@@ -1,0 +1,297 @@
+import type { Locale } from "@/lib/i18n/config";
+import type { EmailTemplate, EmailTemplateData } from "../types";
+
+/**
+ * Email wording in English and Amharic. {placeholders} are filled from the
+ * template data. `cta.url` names the data field that holds the link.
+ */
+export type EmailCopy<T extends EmailTemplate> = {
+  subject: string;
+  preview: string;
+  heading: string;
+  paragraphs: string[];
+  cta?: { label: string; url: keyof EmailTemplateData[T] & string };
+};
+
+type CopyBook = { [T in EmailTemplate]: Record<Locale, EmailCopy<T>> };
+
+export const emailCopy: CopyBook = {
+  welcome: {
+    en: {
+      subject: "Welcome to Zareguzo",
+      preview: "Send it with today's journey.",
+      heading: "Welcome, {name} 👋",
+      paragraphs: [
+        "Thanks for joining Zareguzo — the easiest way to send parcels home with verified travellers already flying your route.",
+        "New members receive £20 delivery credit. Post your first item or trip in about 30 seconds.",
+      ],
+      cta: { label: "Go to my dashboard", url: "dashboardUrl" },
+    },
+    am: {
+      subject: "እንኳን ወደ ዛሬጉዞ በደህና መጡ",
+      preview: "በዛሬው ጉዞ ይላኩት።",
+      heading: "እንኳን ደህና መጡ፣ {name} 👋",
+      paragraphs: [
+        "ዛሬጉዞን ስለተቀላቀሉ እናመሰግናለን — በእርስዎ መስመር አስቀድመው ከሚጓዙ ማንነታቸው ከተረጋገጠ ተጓዦች ጋር ጥቅል ወደ ቤት ለመላክ ቀላሉ መንገድ።",
+        "አዲስ አባላት £20 የማድረሻ ክሬዲት ያገኛሉ። የመጀመሪያ እቃዎን ወይም ጉዞዎን በ30 ሰከንድ ገደማ ይለጥፉ።",
+      ],
+      cta: { label: "ወደ ዳሽቦርዴ ሂድ", url: "dashboardUrl" },
+    },
+  },
+  password_reset: {
+    en: {
+      subject: "Reset your Zareguzo password",
+      preview: "Use this link to choose a new password.",
+      heading: "Reset your password",
+      paragraphs: [
+        "Hi {name}, we received a request to reset your password. The link below works once and expires in 1 hour.",
+        "If you didn't ask for this, you can ignore this email — your password won't change.",
+      ],
+      cta: { label: "Choose a new password", url: "resetUrl" },
+    },
+    am: {
+      subject: "የዛሬጉዞ የይለፍ ቃልዎን ይቀይሩ",
+      preview: "አዲስ የይለፍ ቃል ለመምረጥ ይህን ሊንክ ይጠቀሙ።",
+      heading: "የይለፍ ቃልዎን ይቀይሩ",
+      paragraphs: [
+        "ሰላም {name}፣ የይለፍ ቃልዎን ለመቀየር ጥያቄ ደርሶናል። ከታች ያለው ሊንክ አንድ ጊዜ ብቻ ይሰራል፤ በ1 ሰዓት ውስጥም ያበቃል።",
+        "ይህን ካልጠየቁ ይህን ኢሜል ችላ ማለት ይችላሉ — የይለፍ ቃልዎ አይቀየርም።",
+      ],
+      cta: { label: "አዲስ የይለፍ ቃል ይምረጡ", url: "resetUrl" },
+    },
+  },
+  kyc_submitted: {
+    en: {
+      subject: "We've received your ID documents",
+      preview: "We'll review them shortly.",
+      heading: "ID received — thank you, {name}",
+      paragraphs: [
+        "Our team is reviewing your documents, usually within 1 working day. We'll email you as soon as it's done.",
+        "For your privacy, ID files are deleted automatically 30 days after upload.",
+      ],
+    },
+    am: {
+      subject: "የመታወቂያ ሰነዶችዎ ደርሰውናል",
+      preview: "በቅርቡ እንገመግማቸዋለን።",
+      heading: "መታወቂያዎ ደርሷል — እናመሰግናለን፣ {name}",
+      paragraphs: [
+        "ቡድናችን ሰነዶችዎን እየገመገመ ነው፤ ብዙ ጊዜ በ1 የስራ ቀን ውስጥ። እንደጨረስን በኢሜል እናሳውቅዎታለን።",
+        "ለግላዊነትዎ ሲባል የመታወቂያ ፋይሎች ከተጫኑ ከ30 ቀን በኋላ በራስ-ሰር ይሰረዛሉ።",
+      ],
+    },
+  },
+  kyc_approved: {
+    en: {
+      subject: "You're verified ✅",
+      preview: "Your ID has been approved.",
+      heading: "You're verified, {name} ✅",
+      paragraphs: [
+        "Your ID has been approved. You now have the KYC Verified badge and can be matched with senders and travellers.",
+      ],
+      cta: { label: "Open my dashboard", url: "dashboardUrl" },
+    },
+    am: {
+      subject: "ማንነትዎ ተረጋግጧል ✅",
+      preview: "መታወቂያዎ ጸድቋል።",
+      heading: "ማንነትዎ ተረጋግጧል፣ {name} ✅",
+      paragraphs: [
+        "መታወቂያዎ ጸድቋል። አሁን 'ማንነቱ የተረጋገጠ' ምልክት አግኝተዋል፤ ከላኪዎችና ከተጓዦች ጋር መገናኘትም ይችላሉ።",
+      ],
+      cta: { label: "ዳሽቦርዴን ክፈት", url: "dashboardUrl" },
+    },
+  },
+  kyc_rejected: {
+    en: {
+      subject: "We couldn't verify your ID",
+      preview: "Please upload your documents again.",
+      heading: "We couldn't verify your ID",
+      paragraphs: [
+        "Hi {name}, unfortunately we couldn't approve your documents.",
+        "Reason: {reason}",
+        "Please upload a clear photo of a valid document. Reply to this email if you need help.",
+      ],
+      cta: { label: "Upload again", url: "kycUrl" },
+    },
+    am: {
+      subject: "መታወቂያዎን ማረጋገጥ አልቻልንም",
+      preview: "እባክዎ ሰነዶችዎን እንደገና ይጫኑ።",
+      heading: "መታወቂያዎን ማረጋገጥ አልቻልንም",
+      paragraphs: [
+        "ሰላም {name}፣ እንደ አለመታደል ሆኖ ሰነዶችዎን ማጽደቅ አልቻልንም።",
+        "ምክንያት፦ {reason}",
+        "እባክዎ የሚሰራ ሰነድ ግልጽ ፎቶ ይጫኑ። እርዳታ ከፈለጉ ለዚህ ኢሜል ምላሽ ይስጡ።",
+      ],
+      cta: { label: "እንደገና ይጫኑ", url: "kycUrl" },
+    },
+  },
+  match_created: {
+    en: {
+      subject: "New match: {route}",
+      preview: "{weightKg} kg · {price}",
+      heading: "You have a new match",
+      paragraphs: [
+        "Hi {name}, a match has been created for {route}: {weightKg} kg for {price}.",
+        "Next step: the sender pays into escrow. The traveller is only paid after the parcel is collected.",
+      ],
+      cta: { label: "View match", url: "matchUrl" },
+    },
+    am: {
+      subject: "አዲስ ግጥሚያ፦ {route}",
+      preview: "{weightKg} ኪ.ግ · {price}",
+      heading: "አዲስ ግጥሚያ አለዎት",
+      paragraphs: [
+        "ሰላም {name}፣ ለ{route} ግጥሚያ ተፈጥሯል፦ {weightKg} ኪ.ግ በ{price}።",
+        "ቀጣዩ እርምጃ፦ ላኪው ክፍያውን በአደራ (እስክሮው) ያስገባል። ተጓዡ የሚከፈለው ጥቅሉ ከተረከበ በኋላ ብቻ ነው።",
+      ],
+      cta: { label: "ግጥሚያውን ይመልከቱ", url: "matchUrl" },
+    },
+  },
+  match_paid_escrow: {
+    en: {
+      subject: "Payment held in escrow — {route}",
+      preview: "{amount} is held securely.",
+      heading: "Payment held securely in escrow 🛡️",
+      paragraphs: [
+        "Hi {name}, {amount} for {route} is now held securely in escrow by Zareguzo.",
+        "You can now arrange the handover. The sender has the one-time drop-off code.",
+      ],
+      cta: { label: "Arrange handover", url: "matchUrl" },
+    },
+    am: {
+      subject: "ክፍያው በአደራ ተይዟል — {route}",
+      preview: "{amount} በደህንነት ተይዟል።",
+      heading: "ክፍያው በአደራ በደህንነት ተይዟል 🛡️",
+      paragraphs: [
+        "ሰላም {name}፣ ለ{route} የተከፈለው {amount} አሁን በዛሬጉዞ በአደራ (እስክሮው) በደህንነት ተይዟል።",
+        "አሁን ርክክቡን ማመቻቸት ይችላሉ። የአንድ ጊዜ ማስረከቢያ ኮዱ በላኪው እጅ ነው።",
+      ],
+      cta: { label: "ርክክቡን ያመቻቹ", url: "matchUrl" },
+    },
+  },
+  handover_required: {
+    en: {
+      subject: "Action needed: {handoverType} for {route}",
+      preview: "Confirm the handover with your code.",
+      heading: "Time for the {handoverType}",
+      paragraphs: [
+        "Hi {name}, the {handoverType} for {route} is due.",
+        "Meet in a public place or at a Zareguzo hub, check the item, and confirm with the one-time code. Never share codes in advance.",
+      ],
+      cta: { label: "Open handover", url: "matchUrl" },
+    },
+    am: {
+      subject: "እርምጃ ያስፈልጋል፦ {handoverType} ለ{route}",
+      preview: "ርክክቡን በኮድዎ ያረጋግጡ።",
+      heading: "የ{handoverType} ጊዜ ደርሷል",
+      paragraphs: [
+        "ሰላም {name}፣ የ{route} {handoverType} ጊዜው ደርሷል።",
+        "በሕዝብ ቦታ ወይም በዛሬጉዞ ማዕከል ይገናኙ፣ እቃውን ይፈትሹ፣ በአንድ ጊዜ ኮዱም ያረጋግጡ። ኮዶችን አስቀድመው በፍጹም አያጋሩ።",
+      ],
+      cta: { label: "ርክክቡን ክፈት", url: "matchUrl" },
+    },
+  },
+  delivery_confirmed: {
+    en: {
+      subject: "Delivered ✅ — {route}",
+      preview: "The parcel has been collected.",
+      heading: "Your parcel has been delivered ✅",
+      paragraphs: [
+        "Hi {name}, the parcel for {route} has been collected in Addis Ababa.",
+        "If something is wrong, you can open a dispute until {releaseDate}. After that, payment is released to the traveller.",
+      ],
+      cta: { label: "View delivery", url: "matchUrl" },
+    },
+    am: {
+      subject: "ደርሷል ✅ — {route}",
+      preview: "ጥቅሉ ተረክቧል።",
+      heading: "ጥቅልዎ ደርሷል ✅",
+      paragraphs: [
+        "ሰላም {name}፣ የ{route} ጥቅል በአዲስ አበባ ተረክቧል።",
+        "ችግር ካለ እስከ {releaseDate} ድረስ ቅሬታ ማቅረብ ይችላሉ። ከዚያ በኋላ ክፍያው ለተጓዡ ይለቀቃል።",
+      ],
+      cta: { label: "ማድረሻውን ይመልከቱ", url: "matchUrl" },
+    },
+  },
+  dispute_opened: {
+    en: {
+      subject: "Dispute opened — {route}",
+      preview: "Payment is on hold while we review.",
+      heading: "A dispute has been opened",
+      paragraphs: [
+        "Hi {name}, a dispute has been opened for {route}. The payment stays on hold in escrow while our team reviews the evidence.",
+        "We'll contact both parties, usually within 2 working days. You can add evidence from the match page.",
+      ],
+      cta: { label: "View dispute", url: "matchUrl" },
+    },
+    am: {
+      subject: "ቅሬታ ቀርቧል — {route}",
+      preview: "እስክንመረምር ድረስ ክፍያው ተይዟል።",
+      heading: "ቅሬታ ቀርቧል",
+      paragraphs: [
+        "ሰላም {name}፣ ለ{route} ቅሬታ ቀርቧል። ቡድናችን ማስረጃውን እስኪመረምር ድረስ ክፍያው በአደራ ተይዞ ይቆያል።",
+        "ሁለቱንም ወገኖች እናነጋግራለን፤ ብዙ ጊዜ በ2 የስራ ቀናት ውስጥ። ከግጥሚያው ገጽ ማስረጃ መጨመር ይችላሉ።",
+      ],
+      cta: { label: "ቅሬታውን ይመልከቱ", url: "matchUrl" },
+    },
+  },
+  dispute_resolved: {
+    en: {
+      subject: "Dispute resolved — {route}",
+      preview: "Outcome: {outcome}",
+      heading: "Your dispute has been resolved",
+      paragraphs: ["Hi {name}, we've reviewed the dispute for {route}.", "Outcome: {outcome}", "{notes}"],
+      cta: { label: "View details", url: "matchUrl" },
+    },
+    am: {
+      subject: "ቅሬታው ተፈቷል — {route}",
+      preview: "ውጤት፦ {outcome}",
+      heading: "ቅሬታዎ ተፈቷል",
+      paragraphs: ["ሰላም {name}፣ የ{route} ቅሬታን መርምረናል።", "ውጤት፦ {outcome}", "{notes}"],
+      cta: { label: "ዝርዝሩን ይመልከቱ", url: "matchUrl" },
+    },
+  },
+  account_suspended: {
+    en: {
+      subject: "Your Zareguzo account has been suspended",
+      preview: "Please contact support.",
+      heading: "Your account has been suspended",
+      paragraphs: [
+        "Hi {name}, your account has been suspended, so you can't sign in or be matched for now.",
+        "Reason: {reason}",
+        "If you think this is a mistake, reply to this email or write to info@zareguzo.site.",
+      ],
+    },
+    am: {
+      subject: "የዛሬጉዞ መለያዎ ታግዷል",
+      preview: "እባክዎ ድጋፍ ሰጪ ቡድናችንን ያግኙ።",
+      heading: "መለያዎ ታግዷል",
+      paragraphs: [
+        "ሰላም {name}፣ መለያዎ ስለታገደ ለጊዜው መግባትም ሆነ መገናኘት አይችሉም።",
+        "ምክንያት፦ {reason}",
+        "ስህተት ነው ብለው ካሰቡ ለዚህ ኢሜል ምላሽ ይስጡ ወይም ወደ info@zareguzo.site ይጻፉ።",
+      ],
+    },
+  },
+  admin_email_changed: {
+    en: {
+      subject: "Your Zareguzo email address was changed",
+      preview: "Your sign-in email is now {newEmail}.",
+      heading: "Your email address was changed",
+      paragraphs: [
+        "Hi {name}, our support team changed the email on your account from {oldEmail} to {newEmail}.",
+        "Reason: {reason}",
+        "If you didn't ask for this, contact info@zareguzo.site immediately.",
+      ],
+    },
+    am: {
+      subject: "የዛሬጉዞ ኢሜል አድራሻዎ ተቀይሯል",
+      preview: "የመግቢያ ኢሜልዎ አሁን {newEmail} ነው።",
+      heading: "የኢሜል አድራሻዎ ተቀይሯል",
+      paragraphs: [
+        "ሰላም {name}፣ የድጋፍ ቡድናችን የመለያዎን ኢሜል ከ{oldEmail} ወደ {newEmail} ቀይሯል።",
+        "ምክንያት፦ {reason}",
+        "ይህን ካልጠየቁ ወዲያውኑ info@zareguzo.site ን ያግኙ።",
+      ],
+    },
+  },
+};

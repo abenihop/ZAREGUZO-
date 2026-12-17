@@ -1,0 +1,239 @@
+-- Zareguzo business-rule tests. Runs as superuser and switches role/JWT
+-- to simulate each user. Any failed assertion aborts with an error.
+\set ON_ERROR_STOP 1
+set client_min_messages = warning;
+
+create schema test;
+grant usage on schema test to anon, authenticated;
+
+-- Run SQL and require it to fail with a message matching p_pattern.
+create function test.expect_error(p_sql text, p_pattern text) returns void language plpgsql as $$
+begin
+  execute p_sql;
+  raise exception 'EXPECTED ERROR matching "%" but statement succeeded: %', p_pattern, p_sql;
+exception when others then
+  if sqlerrm like 'EXPECTED ERROR%' then raise; end if;
+  if sqlerrm !~* p_pattern then
+    raise exception 'Wrong error for %: got "%", wanted "%"', p_sql, sqlerrm, p_pattern;
+  end if;
+end $$;
+create function test.ok(p_cond boolean, p_label text) returns void language plpgsql as $$
+begin
+  if p_cond is not true then raise exception 'ASSERTION FAILED: %', p_label; end if;
+end $$;
+grant execute on all functions in schema test to anon, authenticated;
+
+-- Act as a user (null = anon) / as superuser.
+create function test.act_as(p_uid uuid) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claim.sub', coalesce(p_uid::text, ''), false);
+end $$;
+
+-- ── Fixtures ─────────────────────────────────────────────────────────
+insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at) values
+  ('00000000-0000-0000-0000-00000000000a', 'admin@test.local',    '{"full_name":"Ada Admin","role":"admin"}', now()),
+  ('00000000-0000-0000-0000-0000000000a1', 'traveler@test.local', '{"full_name":"Tewodros Bekele","role":"traveler","phone":"+447700900001"}', now()),
+  ('00000000-0000-0000-0000-0000000000b1', 'sender@test.local',   '{"full_name":"Selam Haile","role":"sender","preferred_language":"am"}', now()),
+  ('00000000-0000-0000-0000-0000000000c1', 'hub@test.local',      '{"full_name":"Hana Hub","role":"sender"}', now()),
+  ('00000000-0000-0000-0000-0000000000d1', 'other@test.local',    '{"full_name":"Other Person","role":"sender","phone":"+447700900001"}', now());
+
+-- Sign-up can never self-assign admin; it falls back to sender.
+select test.ok((select role from public.users where id = '00000000-0000-0000-0000-00000000000a') = 'sender', 'signup cannot self-assign admin');
+select test.ok((select preferred_language from public.users where email = 'sender@test.local') = 'am', 'language from metadata');
+select test.ok((select phone from public.users where email = 'other@test.local') is null, 'duplicate phone dropped, signup not blocked');
+-- Superuser (SQL editor) promotes staff.
+update public.users set role = 'admin'     where email = 'admin@test.local';
+update public.users set role = 'hub_staff' where email = 'hub@test.local';
+update public.hubs set staff_user_ids = array['00000000-0000-0000-0000-0000000000c1'::uuid] where city = 'Addis Ababa';
+select test.ok((select count(*) from public.hubs) = 7, '7 hubs seeded');
+
+-- Auth sync: login timestamp flows into public.users
+update auth.users set last_sign_in_at = now() where email = 'traveler@test.local';
+select test.ok((select last_login_at is not null from public.users where email = 'traveler@test.local'), 'last_login_at synced');
+
+\set T '''00000000-0000-0000-0000-0000000000a1'''
+\set S '''00000000-0000-0000-0000-0000000000b1'''
+\set A '''00000000-0000-0000-0000-00000000000a'''
+\set H '''00000000-0000-0000-0000-0000000000c1'''
+\set O '''00000000-0000-0000-0000-0000000000d1'''
+
+-- ── Users: self-service limits ───────────────────────────────────────
+set role authenticated;
+select test.act_as(:T);
+select test.expect_error($$update public.users set kyc_status = 'approved' where id = auth.uid()$$, 'Only an administrator');
+select test.expect_error($$update public.users set role = 'admin' where id = auth.uid()$$, 'cannot change to this role');
+select test.expect_error($$update public.users set account_status = 'active', status_reason = 'x' where id = auth.uid()$$, 'Only an administrator');
+select test.ok((select count(*) from public.users) = 1, 'user sees only own row');
+select test.expect_error($$select * from public.match_codes$$, 'permission denied');
+
+-- ── Trips: traveller must tick both confirmations ────────────────────
+select test.expect_error($$insert into public.trips (traveler_id, departure_city, flight_date, available_kg, price_per_kg) values (auth.uid(), 'London', current_date + 3, 10, 8)$$, 'confirm your visa');
+update public.users set visa_status_confirmed = true where id = auth.uid();
+select test.expect_error($$insert into public.trips (traveler_id, departure_city, flight_date, available_kg, price_per_kg) values (auth.uid(), 'London', current_date + 3, 10, 8)$$, 'confirm your visa');
+update public.users set route_document_valid_confirmed = true where id = auth.uid();
+insert into public.trips (id, traveler_id, departure_city, flight_date, airline, available_kg, remaining_kg, price_per_kg, currency)
+values ('10000000-0000-0000-0000-000000000001', auth.uid(), 'London', current_date + 3, 'Placeholder Air', 10, 99, 8, 'GBP');
+select test.ok((select remaining_kg from public.trips where id = '10000000-0000-0000-0000-000000000001') = 10, 'remaining_kg set from available_kg');
+select test.expect_error($$update public.trips set remaining_kg = 50 where id = '10000000-0000-0000-0000-000000000001'$$, 'cannot be edited directly');
+
+-- Senders and hub staff cannot post trips (no posting on behalf of users).
+select test.act_as(:S);
+select test.expect_error($$insert into public.trips (traveler_id, departure_city, flight_date, available_kg, price_per_kg) values (auth.uid(), 'London', current_date + 3, 10, 8)$$, 'row-level security|Only travellers');
+select test.act_as(:H);
+select test.expect_error($$insert into public.trips (traveler_id, departure_city, flight_date, available_kg, price_per_kg) values ('00000000-0000-0000-0000-0000000000a1', 'London', current_date + 3, 10, 8)$$, 'row-level security|Only travellers');
+select test.expect_error($$insert into public.items (sender_id, description, weight_kg, prohibited_items_ack) values ('00000000-0000-0000-0000-0000000000b1', 'Coffee', 2, true)$$, 'row-level security|Only senders');
+
+-- ── Items ───────────────────────────────────────────────────────────
+select test.act_as(:S);
+select test.expect_error($$insert into public.items (sender_id, description, weight_kg, prohibited_items_ack) values (auth.uid(), 'Gifts for family', 3, false)$$, 'prohibited|check constraint');
+insert into public.items (id, sender_id, description, weight_kg, prohibited_items_ack)
+values ('20000000-0000-0000-0000-000000000001', auth.uid(), 'Gifts for family', 3, true),
+       ('20000000-0000-0000-0000-000000000002', auth.uid(), 'Documents for embassy', 1, true),
+       ('20000000-0000-0000-0000-000000000003', auth.uid(), 'Too heavy box', 12, true);
+
+-- ── KYC: Fayda format ───────────────────────────────────────────────
+select test.act_as(:T);
+select test.expect_error($$insert into public.kyc_documents (user_id, document_type, document_number) values (auth.uid(), 'fayda', '1234')$$, 'kyc_fayda_format');
+insert into public.kyc_documents (user_id, document_type, document_number, file_url, expiry_date)
+values (auth.uid(), 'fayda', '0123 4567 8901', 'x/y.jpg', current_date + 400);
+select test.ok((select document_number = '012345678901' and expiry_date is null and delete_after = (uploaded_at at time zone 'utc')::date + 30
+                from public.kyc_documents limit 1), 'fayda stored as 12-digit text, blank expiry, 30-day delete_after');
+select test.ok((select kyc_status from public.users where id = auth.uid()) = 'pending', 'kyc pending after upload');
+
+-- ── Matching blocked until KYC approved ─────────────────────────────
+select test.act_as(:S);
+select test.expect_error($$select public.create_match('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001')$$, 'ID verification');
+
+-- Hub staff cannot review KYC; admin can.
+select test.act_as(:H);
+select test.expect_error($$select public.admin_review_kyc('00000000-0000-0000-0000-0000000000a1', 'approved')$$, 'Admins only');
+select test.ok((select count(*) from public.kyc_documents) = 0, 'hub staff cannot see KYC documents');
+select test.act_as(:A);
+select test.expect_error($$select public.admin_review_kyc('00000000-0000-0000-0000-0000000000a1', 'rejected')$$, 'rejection reason');
+select public.admin_review_kyc(:T, 'approved');
+
+-- ── Matching rules ──────────────────────────────────────────────────
+select test.act_as(:S);
+select test.expect_error($$select public.create_match('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000003')$$, 'exceeds the space left');
+select test.expect_error($$insert into public.matches (trip_id, item_id, traveler_id, sender_id, agreed_weight_kg, agreed_price, currency) values ('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000a1', auth.uid(), 1, 1, 'GBP')$$, 'permission denied');
+create temp table m1 as select public.create_match('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001') as id;
+select test.ok((select remaining_kg from public.trips where id = '10000000-0000-0000-0000-000000000001') = 7, 'remaining_kg reserved');
+select test.ok((select status from public.items where id = '20000000-0000-0000-0000-000000000001') = 'matched', 'item matched');
+select test.ok((select amount = 24 and platform_fee = 2.40 and status = 'pending' from public.payments where match_id = (select id from m1)), 'payment pending, 3kg × £8, 10% fee');
+select test.ok((select count(*) from public.get_match_codes((select id from m1))) = 0, 'codes hidden before payment');
+select test.expect_error($$select public.create_match('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001')$$, 'no longer open');
+
+-- Sender can pick a method on a pending payment but nothing else.
+update public.payments set method = 'telebirr' where match_id = (select id from m1);
+select test.expect_error($$update public.payments set status = 'held_in_escrow' where match_id = (select id from m1)$$, 'cannot be edited directly');
+select test.expect_error($$update public.matches set status = 'paid_escrow' where id = (select id from m1)$$, 'not allowed');
+
+-- ── Chat masking before reveal ──────────────────────────────────────
+insert into public.messages (match_id, sender_id, body)
+values ((select id from m1), auth.uid(), 'Call me on +44 7700 900123 or selam.h@gmail.com, flight is 2026-12-20, price £24');
+select test.ok((select body = 'Call me on [phone hidden] or [email hidden], flight is 2026-12-20, price £24' and contains_contact_info
+                from public.messages order by sent_at desc limit 1), 'phone and email masked, date kept');
+select test.act_as(:O);
+select test.expect_error($$insert into public.messages (match_id, sender_id, body) values ((select id from m1), auth.uid(), 'hi')$$, 'row-level security|not part');
+select test.ok((select count(*) from public.messages) = 0, 'outsider cannot read chat');
+
+-- ── Escrow via admin (ManualPaymentProvider path) ───────────────────
+select test.act_as(:S);
+select test.expect_error($$select public.admin_mark_payment_held((select id from public.payments where match_id = (select id from m1)), 'telebirr', 'TB-1')$$, 'Admins only');
+select test.act_as(:A);
+select public.admin_mark_payment_held((select id from public.payments where match_id = (select id from m1)), 'telebirr', 'TB-REF-001');
+select test.ok((select status from public.matches where id = (select id from m1)) = 'paid_escrow', 'match paid_escrow after payment held');
+select test.expect_error($$select public.admin_release_payment((select id from public.payments where match_id = (select id from m1)))$$, 'requires a collection handover');
+select test.expect_error($$update public.matches set status = 'delivered' where id = (select id from m1)$$, 'collection handover');
+
+-- ── Contact reveal needs escrow + both consents ─────────────────────
+select test.act_as(:S);
+select test.ok((select count(*) from public.get_match_codes((select id from m1))) = 1, 'sender sees codes after payment');
+select test.ok((select count(*) from public.get_match_contacts((select id from m1))) = 0, 'contacts hidden before consent');
+update public.matches set sender_contact_consent_at = now() where id = (select id from m1);
+select test.expect_error($$update public.matches set traveler_contact_consent_at = now() where id = (select id from m1)$$, 'Only the traveller');
+select test.act_as(:T);
+select test.ok((select count(*) from public.get_match_codes((select id from m1))) = 0, 'traveller cannot see handover codes');
+update public.matches set traveler_contact_consent_at = now() where id = (select id from m1);
+select test.ok((select contact_revealed_at is not null from public.matches where id = (select id from m1)), 'contact revealed');
+select test.ok((select count(*) from public.get_match_contacts((select id from m1))) = 2, 'contacts visible after reveal');
+insert into public.messages (match_id, sender_id, body) values ((select id from m1), auth.uid(), 'My number is +44 7700 900123');
+select test.ok((select body like '%900123' from public.messages order by sent_at desc limit 1), 'no masking after reveal');
+
+-- ── Handovers with codes ────────────────────────────────────────────
+reset role;
+create temp table codes as select * from public.match_codes where match_id = (select id from m1);
+grant select on codes to authenticated;
+set role authenticated;
+select test.act_as(:O);
+select test.expect_error($$select public.confirm_handover((select id from m1), 'drop_off', '000000')$$, 'Only the traveller or hub staff');
+select test.act_as(:T);
+select test.ok((select public.confirm_handover((select id from m1), 'drop_off', 'wrong1') ->> 'error') = 'invalid_code', 'wrong code rejected');
+select test.expect_error($$select public.confirm_handover((select id from m1), 'collection', (select collection_code from codes))$$, 'with the traveller first');
+select test.ok((select (public.confirm_handover((select id from m1), 'drop_off', (select drop_off_code from codes), null, 'sig', null, 'Met at Heathrow') ->> 'ok')::boolean), 'drop-off confirmed');
+select test.ok((select status from public.matches where id = (select id from m1)) = 'handed_to_traveler', 'handed_to_traveler');
+update public.matches set status = 'in_transit' where id = (select id from m1);
+select test.ok((select status from public.items where id = '20000000-0000-0000-0000-000000000001') = 'in_transit', 'item in_transit');
+-- Collection at the Addis hub by hub staff
+select test.act_as(:H);
+select test.ok((select (public.confirm_handover((select id from m1), 'collection', (select collection_code from codes),
+                (select id from public.hubs where city = 'Addis Ababa')) ->> 'ok')::boolean), 'collection confirmed at hub');
+select test.ok((select status from public.matches where id = (select id from m1)) = 'delivered', 'delivered');
+
+-- ── 72-hour window ──────────────────────────────────────────────────
+select test.act_as(:A);
+select test.expect_error($$select public.admin_release_payment((select id from public.payments where match_id = (select id from m1)))$$, '72-hour');
+reset role;
+update public.handovers set handover_at = now() - interval '73 hours' where match_id = (select id from m1) and handover_type = 'collection';
+set role authenticated;
+select test.act_as(:S);
+select test.expect_error($$select public.open_dispute((select id from m1), 'Item arrived damaged and wet')$$, 'window has closed');
+select test.act_as(:A);
+select public.admin_release_payment((select id from public.payments where match_id = (select id from m1)));
+select test.ok((select status = 'released' and released_at is not null from public.payments where match_id = (select id from m1)), 'escrow released');
+
+-- Reviews after delivery
+select test.act_as(:S);
+insert into public.reviews (match_id, reviewer_id, reviewee_id, rating, comment) values ((select id from m1), auth.uid(), auth.uid(), 5, 'Great');
+select test.ok((select avg_rating = 5 and kyc_verified from public.public_profiles where id = :T), 'public profile rating + verified');
+
+-- ── Dispute → refund restores capacity ──────────────────────────────
+create temp table m2 as select public.create_match('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000002') as id;
+select test.ok((select remaining_kg from public.trips where id = '10000000-0000-0000-0000-000000000001') = 6, 'second reservation');
+select test.act_as(:A);
+select public.admin_mark_payment_held((select id from public.payments where match_id = (select id from m2)), 'bank_transfer', 'BT-002');
+select test.act_as(:S);
+select public.open_dispute((select id from m2), 'Traveller has not responded for 5 days');
+select test.ok((select status from public.matches where id = (select id from m2)) = 'disputed', 'match disputed');
+select test.act_as(:A);
+select public.resolve_dispute((select id from public.disputes where match_id = (select id from m2)), 'resolved_sender', 'Refund approved');
+select test.ok((select status from public.payments where match_id = (select id from m2)) = 'refunded', 'payment refunded');
+select test.ok((select status from public.matches where id = (select id from m2)) = 'refunded', 'match refunded');
+select test.ok((select remaining_kg from public.trips where id = '10000000-0000-0000-0000-000000000001') = 7, 'capacity restored');
+select test.ok((select status from public.items where id = '20000000-0000-0000-0000-000000000002') = 'open', 'item reopened');
+
+-- ── Suspension blocks access and matching ───────────────────────────
+select test.expect_error($$select public.admin_set_account_status('00000000-0000-0000-0000-0000000000b1', 'suspended', '')$$, 'reason is required');
+select public.admin_set_account_status(:S, 'suspended', 'Chargeback investigation');
+select test.ok((select status_changed_by = :A and status_changed_at is not null from public.users where id = :S), 'status_changed_by recorded');
+select test.act_as(:S);
+select test.ok((select count(*) from public.items) = 0 and (select count(*) from public.users) = 0, 'suspended user sees nothing');
+select test.expect_error($$select public.create_match('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000002')$$, 'active account');
+select test.act_as(:A);
+select public.admin_set_account_status(:S, 'active', 'Investigation closed');
+
+-- ── Anonymous visitors ──────────────────────────────────────────────
+reset role;
+set role anon;
+select test.act_as(null);
+select test.ok((select count(*) from public.trips) = 1, 'anon sees open trips');
+select test.ok((select count(*) from public.hubs) = 7, 'anon sees hubs');
+select test.expect_error($$select * from public.users$$, 'permission denied');
+select test.expect_error($$select * from public.payments$$, 'permission denied');
+
+-- ── Audit trail ─────────────────────────────────────────────────────
+reset role;
+select test.ok((select count(*) from public.audit_log where entity_type = 'payment' and action = 'status_changed') >= 4, 'payment status changes audited');
+select test.ok((select count(*) from public.audit_log where entity_type = 'user' and action = 'account_status_changed' and performed_by = :A) = 2, 'suspension audited with admin');
+select test.ok((select count(*) from public.audit_log where action = 'handover_code_failed') = 1, 'failed code audited');
+select test.ok((select count(*) from public.audit_log where metadata::text like '%signature_data%') = 0, 'signatures not copied into audit');

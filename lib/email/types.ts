@@ -1,0 +1,38 @@
+/** Every transactional email and the data it needs. */
+export type EmailTemplateData = {
+  welcome: { name: string; dashboardUrl: string };
+  password_reset: { name: string; resetUrl: string };
+  kyc_submitted: { name: string };
+  kyc_approved: { name: string; dashboardUrl: string };
+  kyc_rejected: { name: string; reason: string; kycUrl: string };
+  match_created: { name: string; route: string; weightKg: string; price: string; matchUrl: string };
+  match_paid_escrow: { name: string; route: string; amount: string; matchUrl: string };
+  handover_required: { name: string; route: string; handoverType: string; matchUrl: string };
+  delivery_confirmed: { name: string; route: string; releaseDate: string; matchUrl: string };
+  dispute_opened: { name: string; route: string; matchUrl: string };
+  dispute_resolved: { name: string; route: string; outcome: string; notes: string; matchUrl: string };
+  account_suspended: { name: string; reason: string };
+  admin_email_changed: { name: string; oldEmail: string; newEmail: string; reason: string };
+};
+
+export type EmailTemplate = keyof EmailTemplateData;
+
+export const EMAIL_TEMPLATES = [
+  "welcome",
+  "password_reset",
+  "kyc_submitted",
+  "kyc_approved",
+  "kyc_rejected",
+  "match_created",
+  "match_paid_escrow",
+  "handover_required",
+  "delivery_confirmed",
+  "dispute_opened",
+  "dispute_resolved",
+  "account_suspended",
+  "admin_email_changed",
+] as const satisfies readonly EmailTemplate[];
+
+export function isEmailTemplate(value: unknown): value is EmailTemplate {
+  return typeof value === "string" && (EMAIL_TEMPLATES as readonly string[]).includes(value);
+}

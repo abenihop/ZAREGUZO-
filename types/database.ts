@@ -1,0 +1,309 @@
+/**
+ * Database types for Zareguzo — hand-written to mirror supabase/migrations.
+ * When connected to a project you can regenerate with:
+ *   npx supabase gen types typescript --linked > types/database.generated.ts
+ */
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type UserRole = "traveler" | "sender" | "hub_staff" | "admin";
+export type KycStatus = "not_submitted" | "pending" | "approved" | "rejected";
+export type AppLanguage = "en" | "am";
+export type AccountStatus = "active" | "suspended" | "banned";
+export type KycDocumentType = "passport" | "driving_licence" | "arc" | "travel_document" | "fayda" | "national_id";
+export type CurrencyCode = "GBP" | "USD" | "AED" | "ETB";
+export type TripStatus = "open" | "matched" | "completed" | "cancelled";
+export type ItemStatus = "open" | "matched" | "in_transit" | "delivered" | "cancelled" | "disputed";
+export type MatchStatus =
+  | "pending_payment" | "paid_escrow" | "handed_to_traveler" | "in_transit"
+  | "delivered" | "disputed" | "cancelled" | "refunded";
+export type HandoverType = "drop_off" | "collection";
+export type PaymentMethod = "telebirr" | "chapa" | "paypal" | "card" | "bank_transfer" | "cash";
+export type PaymentStatus = "pending" | "held_in_escrow" | "released" | "refunded" | "failed";
+export type DisputeStatus = "open" | "under_review" | "resolved_traveler" | "resolved_sender" | "resolved_split" | "closed";
+export type HubType = "partner_shop" | "owned_hub";
+export type HubStatus = "active" | "inactive";
+export type AuditEntityType = "user" | "trip" | "item" | "match" | "payment" | "dispute" | "handover" | "kyc_document" | "hub";
+export type EmailStatus = "sent" | "failed";
+
+export type UserRow = {
+  id: string;
+  email: string;
+  phone: string | null;
+  full_name: string;
+  role: UserRole;
+  country: string | null;
+  kyc_status: KycStatus;
+  kyc_reviewed_by: string | null;
+  kyc_reviewed_at: string | null;
+  kyc_rejection_reason: string | null;
+  preferred_language: AppLanguage;
+  visa_status_confirmed: boolean;
+  route_document_valid_confirmed: boolean;
+  account_status: AccountStatus;
+  status_reason: string | null;
+  status_changed_by: string | null;
+  status_changed_at: string | null;
+  force_password_reset: boolean;
+  email_verified: boolean;
+  last_login_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type KycDocumentRow = {
+  id: string;
+  user_id: string;
+  document_type: KycDocumentType;
+  document_number: string;
+  file_url: string | null;
+  expiry_date: string | null;
+  uploaded_at: string;
+  reviewed_at: string | null;
+  delete_after: string;
+  deleted_at: string | null;
+};
+
+export type TripRow = {
+  id: string;
+  traveler_id: string;
+  departure_city: string;
+  destination_city: string;
+  flight_date: string;
+  airline: string | null;
+  available_kg: number;
+  remaining_kg: number;
+  price_per_kg: number;
+  currency: CurrencyCode;
+  status: TripStatus;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ItemRow = {
+  id: string;
+  sender_id: string;
+  description: string;
+  weight_kg: number;
+  photo_urls: string[];
+  destination_city: string;
+  preferred_date: string | null;
+  declared_value: number | null;
+  prohibited_items_ack: boolean;
+  status: ItemStatus;
+  created_at: string;
+  updated_at: string;
+};
+
+export type MatchRow = {
+  id: string;
+  trip_id: string;
+  item_id: string;
+  traveler_id: string;
+  sender_id: string;
+  agreed_weight_kg: number;
+  agreed_price: number;
+  currency: CurrencyCode;
+  status: MatchStatus;
+  sender_contact_consent_at: string | null;
+  traveler_contact_consent_at: string | null;
+  contact_revealed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type MatchCodesRow = {
+  match_id: string;
+  drop_off_code: string;
+  collection_code: string;
+  created_at: string;
+};
+
+export type HandoverRow = {
+  id: string;
+  match_id: string;
+  handover_type: HandoverType;
+  hub_id: string | null;
+  confirmed_by_user_id: string;
+  counterparty_user_id: string | null;
+  signature_data: string | null;
+  photo_url: string | null;
+  notes: string | null;
+  handover_at: string;
+  created_at: string;
+};
+
+export type PaymentRow = {
+  id: string;
+  match_id: string;
+  payer_id: string;
+  payee_id: string;
+  amount: number;
+  currency: CurrencyCode;
+  method: PaymentMethod;
+  status: PaymentStatus;
+  platform_fee: number;
+  external_reference: string | null;
+  held_at: string | null;
+  released_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type DisputeRow = {
+  id: string;
+  match_id: string;
+  raised_by_user_id: string;
+  reason: string;
+  evidence_urls: string[];
+  status: DisputeStatus;
+  resolved_by: string | null;
+  resolution_notes: string | null;
+  opened_at: string;
+  resolved_at: string | null;
+};
+
+export type HubRow = {
+  id: string;
+  name: string;
+  type: HubType;
+  city: string;
+  country: string;
+  address: string | null;
+  contact_phone: string | null;
+  opening_hours: string | null;
+  staff_user_ids: string[];
+  status: HubStatus;
+  created_at: string;
+};
+
+export type MessageRow = {
+  id: string;
+  match_id: string;
+  sender_id: string;
+  body: string;
+  contains_contact_info: boolean;
+  sent_at: string;
+  read_at: string | null;
+};
+
+export type AuditLogRow = {
+  id: string;
+  entity_type: AuditEntityType;
+  entity_id: string;
+  action: string;
+  performed_by: string | null;
+  metadata: Json;
+  created_at: string;
+};
+
+export type EmailLogRow = {
+  id: string;
+  user_id: string | null;
+  to_email: string;
+  template: string;
+  resend_id: string | null;
+  status: EmailStatus;
+  error: string | null;
+  created_at: string;
+};
+
+export type ReviewRow = {
+  id: string;
+  match_id: string;
+  reviewer_id: string;
+  reviewee_id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+};
+
+export type PublicProfileRow = {
+  id: string;
+  display_name: string;
+  role: UserRole;
+  country: string | null;
+  kyc_verified: boolean;
+  avg_rating: number | null;
+  review_count: number;
+  member_since: string;
+};
+
+/** Columns with database defaults become optional on insert. */
+type Insertable<Row, Required extends keyof Row> = Pick<Row, Required> & Partial<Omit<Row, Required>>;
+
+type Table<Row, Insert> = {
+  Row: Row;
+  Insert: Insert;
+  Update: Partial<Row>;
+  Relationships: [];
+};
+
+export type Database = {
+  public: {
+    Tables: {
+      users: Table<UserRow, Insertable<UserRow, "id" | "email">>;
+      kyc_documents: Table<KycDocumentRow, Insertable<KycDocumentRow, "user_id" | "document_type" | "document_number">>;
+      trips: Table<TripRow, Insertable<TripRow, "traveler_id" | "departure_city" | "flight_date" | "available_kg" | "price_per_kg">>;
+      items: Table<ItemRow, Insertable<ItemRow, "sender_id" | "description" | "weight_kg" | "prohibited_items_ack">>;
+      matches: Table<MatchRow, Insertable<MatchRow, "trip_id" | "item_id" | "traveler_id" | "sender_id" | "agreed_weight_kg" | "agreed_price" | "currency">>;
+      match_codes: Table<MatchCodesRow, Insertable<MatchCodesRow, "match_id" | "drop_off_code" | "collection_code">>;
+      handovers: Table<HandoverRow, Insertable<HandoverRow, "match_id" | "handover_type" | "confirmed_by_user_id">>;
+      payments: Table<PaymentRow, Insertable<PaymentRow, "match_id" | "payer_id" | "payee_id" | "amount" | "currency">>;
+      disputes: Table<DisputeRow, Insertable<DisputeRow, "match_id" | "raised_by_user_id" | "reason">>;
+      hubs: Table<HubRow, Insertable<HubRow, "name" | "city" | "country">>;
+      messages: Table<MessageRow, Insertable<MessageRow, "match_id" | "sender_id" | "body">>;
+      audit_log: Table<AuditLogRow, Insertable<AuditLogRow, "entity_type" | "entity_id" | "action">>;
+      email_logs: Table<EmailLogRow, Insertable<EmailLogRow, "to_email" | "template" | "status">>;
+      reviews: Table<ReviewRow, Insertable<ReviewRow, "match_id" | "reviewer_id" | "reviewee_id" | "rating">>;
+    };
+    Views: {
+      public_profiles: { Row: PublicProfileRow; Relationships: [] };
+    };
+    Functions: {
+      create_match: { Args: { p_trip_id: string; p_item_id: string; p_weight_kg?: number | null }; Returns: string };
+      get_match_codes: { Args: { p_match_id: string }; Returns: { drop_off_code: string; collection_code: string }[] };
+      get_match_contacts: { Args: { p_match_id: string }; Returns: { user_id: string; full_name: string; email: string; phone: string | null }[] };
+      confirm_handover: {
+        Args: {
+          p_match_id: string; p_type: HandoverType; p_code: string; p_hub_id?: string | null;
+          p_signature_data?: string | null; p_photo_url?: string | null; p_notes?: string | null;
+        };
+        Returns: Json;
+      };
+      open_dispute: { Args: { p_match_id: string; p_reason: string; p_evidence_urls?: string[] }; Returns: string };
+      resolve_dispute: { Args: { p_dispute_id: string; p_outcome: DisputeStatus; p_notes: string }; Returns: DisputeRow };
+      admin_mark_payment_held: { Args: { p_payment_id: string; p_method: PaymentMethod; p_external_reference?: string | null }; Returns: PaymentRow };
+      admin_release_payment: { Args: { p_payment_id: string }; Returns: PaymentRow };
+      admin_refund_payment: { Args: { p_payment_id: string; p_reason: string }; Returns: PaymentRow };
+      admin_review_kyc: { Args: { p_user_id: string; p_decision: KycStatus; p_reason?: string | null }; Returns: UserRow };
+      admin_set_account_status: { Args: { p_user_id: string; p_status: AccountStatus; p_reason: string }; Returns: UserRow };
+      log_admin_action: {
+        Args: { p_actor_id: string; p_entity: AuditEntityType; p_entity_id: string; p_action: string; p_metadata?: Json };
+        Returns: undefined;
+      };
+      mask_contact_info: { Args: { p_body: string }; Returns: { masked_body: string; has_contact: boolean }[] };
+      is_admin: { Args: Record<string, never>; Returns: boolean };
+    };
+    Enums: {
+      user_role: UserRole;
+      kyc_status: KycStatus;
+      app_language: AppLanguage;
+      account_status: AccountStatus;
+      kyc_document_type: KycDocumentType;
+      currency_code: CurrencyCode;
+      trip_status: TripStatus;
+      item_status: ItemStatus;
+      match_status: MatchStatus;
+      handover_type: HandoverType;
+      payment_method: PaymentMethod;
+      payment_status: PaymentStatus;
+      dispute_status: DisputeStatus;
+      hub_type: HubType;
+      hub_status: HubStatus;
+      audit_entity_type: AuditEntityType;
+      email_status: EmailStatus;
+    };
+    CompositeTypes: Record<string, never>;
+  };
+};

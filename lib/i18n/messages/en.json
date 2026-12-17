@@ -1,0 +1,145 @@
+{
+  "brand": {
+    "name": "Zareguzo",
+    "tagline": "Send it with today's journey."
+  },
+  "language": {
+    "english": "English",
+    "amharic": "አማርኛ",
+    "toggleLabel": "Change language"
+  },
+  "nav": {
+    "howItWorks": "How It Works",
+    "liveJourneys": "Live Journeys",
+    "pricing": "Pricing",
+    "about": "About",
+    "trustSafety": "Trust & Safety",
+    "blog": "Blog",
+    "business": "For Business",
+    "login": "Log in",
+    "getStarted": "Get Started",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "hero": {
+    "title": "Sending home shouldn't cost £300 and take a week.",
+    "subtitle": "Connect with a verified traveller already flying your route.",
+    "line": "Same day. You set the price. Payment protected.",
+    "whatCanISend": "What can I send? →",
+    "sendItem": "📦 Send an Item →",
+    "earn": "✈️ Earn While Travelling",
+    "promo": "🎁 New members receive £20 delivery credit · Most deliveries £30–£120",
+    "businessLink": "Using Zareguzo for business? Explore Business Portal →"
+  },
+  "cta": {
+    "getStarted": "Get Started",
+    "findTraveller": "Find a Traveller →",
+    "sendYourPackage": "Send Your Package →",
+    "explorePortal": "Explore Business Portal →",
+    "claimCredit": "Claim £20 & send your first package",
+    "book": "Book →",
+    "viewAll": "View all →",
+    "viewDetails": "View Details"
+  },
+  "postForm": {
+    "title": "Post in 30 seconds",
+    "sendItem": "📦 Send Item",
+    "travelling": "✈️ I'm Travelling",
+    "from": "From",
+    "to": "To",
+    "fromPlaceholder": "e.g. London",
+    "defaultDestination": "Addis Ababa",
+    "date": "Travel / send date",
+    "packageSize": "Package size",
+    "sizes": {
+      "documents": "Documents",
+      "small": "Small parcel",
+      "medium": "5kg–10kg",
+      "large": "10kg–23kg"
+    },
+    "submit": "Find a Traveller →",
+    "submitTraveller": "Post my trip →",
+    "note": "Free to join · No subscription · You control your price"
+  },
+  "howItWorks": {
+    "title": "How Zareguzo Works",
+    "steps": {
+      "post": {
+        "title": "Post",
+        "body": "Senders post what needs delivering. Travellers post their route, date and spare kilos."
+      },
+      "match": {
+        "title": "Match",
+        "body": "We connect you with ID-verified people on the same route. Agree the weight and price."
+      },
+      "handoff": {
+        "title": "Handoff",
+        "body": "Pay into escrow, then hand over the parcel using a one-time code."
+      },
+      "deliver": {
+        "title": "Deliver",
+        "body": "The recipient collects in Addis Ababa with their code. Payment is released after the 72-hour protection window."
+      }
+    },
+    "forTravellers": {
+      "title": "For Travellers",
+      "body": "Turn spare luggage space into income on flights you're already taking."
+    },
+    "forSenders": {
+      "title": "For Senders",
+      "body": "Send same-day with a verified traveller, often for far less than a courier."
+    }
+  },
+  "prohibited": {
+    "title": "Prohibited items",
+    "intro": "For everyone's safety, travellers will not carry the following. Senders must confirm their parcel contains none of them.",
+    "items": [
+      "Cash, cheques, gold and precious stones",
+      "Illegal drugs and controlled substances",
+      "Prescription medicine without a valid prescription in the recipient's name",
+      "Weapons, ammunition, replicas and fireworks",
+      "Flammable, explosive or pressurised items (lighters, gas, aerosols, e-cigarette refills)",
+      "Loose lithium batteries, and power banks in checked luggage",
+      "Alcohol and tobacco above duty-free allowances",
+      "Counterfeit goods and items that infringe copyright",
+      "Perishable food, meat, dairy, live plants, seeds or animals",
+      "Hazardous chemicals, corrosive or toxic substances",
+      "Items restricted by Ethiopian customs, such as drones or satellite phones without a permit",
+      "Sealed packages the traveller is not allowed to inspect"
+    ],
+    "ack": "I confirm my item contains no prohibited items and I allow the traveller to inspect it.",
+    "footnote": "This list follows standard international airline baggage and dangerous-goods rules and Ethiopian customs restrictions. If in doubt, ask us before you send."
+  },
+  "escrow": {
+    "title": "Your payment is protected",
+    "body": "When you book, your payment is held securely in escrow by Zareguzo. It is not paid to the traveller until your parcel is collected.",
+    "steps": [
+      "You pay into escrow once the match is confirmed.",
+      "The traveller receives your parcel using your drop-off code.",
+      "The recipient collects in Addis Ababa with the collection code.",
+      "Payment is released to the traveller 72 hours after collection, if no dispute is opened."
+    ],
+    "disputeNote": "Something wrong? Open a dispute within 72 hours of collection and the payment stays on hold while we review it.",
+    "heldBadge": "Payment held securely in escrow"
+  },
+  "support": {
+    "title": "Need help?",
+    "body": "Our team replies in English and Amharic.",
+    "email": "info@zareguzo.site",
+    "contact": "Contact support",
+    "hours": "Monday to Saturday, 09:00–19:00 (UK time)"
+  },
+  "auth": {
+    "errors": {
+      "invalidCredentials": "Email or password is incorrect.",
+      "accountSuspended": "Your account is suspended. Please contact support.",
+      "accountBanned": "This account has been closed. Please contact support.",
+      "emailNotVerified": "Please verify your email address first. Check your inbox.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "common": {
+    "comingSoon": "Coming soon",
+    "addisAbaba": "Addis Ababa"
+  }
+}

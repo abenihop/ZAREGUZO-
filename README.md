@@ -1,2 +1,118 @@
-# ZAREGUZO-
-a peer-to-peer crowdsourced parcel delivery marketplace
+# Zareguzo
+
+Peer-to-peer parcel delivery from the UK, US and Dubai to Addis Ababa — connecting senders with ID-verified travellers who have spare luggage space. *Send it with today's journey.*
+
+Zareguzo Ltd · Registered in England & Wales · info@zareguzo.site · www.zareguzo.site
+
+**Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage) · Resend + React Email.
+
+> Payments: no gateway is integrated. Payments are recorded manually by an admin through `ManualPaymentProvider`. See [`docs/payments-handoff.md`](docs/payments-handoff.md).
+
+## Status
+
+| Step | Scope | State |
+|---|---|---|
+| 1 | Setup, database, auth, i18n, email, payments interface | ✅ done |
+| 2 | Global layout & homepage | next |
+| 3–8 | Marketplace pages, dashboards, KYC/admin, content, audit, deploy | planned |
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env.local   # then fill in your Supabase + Resend values
+npm run dev                  # http://localhost:3000
+```
+
+### Connect your Supabase project (one time)
+
+```bash
+npx supabase login
+npx supabase link --project-ref YOUR_PROJECT_REF
+npx supabase db push         # applies everything in supabase/migrations
+```
+
+This creates all tables, enums, indexes, triggers, RPC functions, Row Level Security policies and the 4 storage buckets (`kyc-documents`, `item-photos`, `handover-photos`, `dispute-evidence`).
+
+Then create your own admin account: sign up on the site (or add a user in Supabase → Authentication → Users), and run:
+
+```bash
+npm run make-admin -- you@example.com
+```
+
+Optional test data for a development project (hubs, 7 `@example.com` accounts, trips, items):
+
+```bash
+SEED_ALLOW=1 SEED_PASSWORD='a-strong-password' npm run seed
+```
+
+The 7 hubs alone can also be loaded by pasting `supabase/seed.sql` into the Supabase SQL editor.
+
+### Supabase dashboard settings
+
+- **Authentication → URL Configuration:** Site URL `https://www.zareguzo.site`; redirect URLs `http://localhost:3000/**`, `https://www.zareguzo.site/**`, `https://zareguzo-*-zareguzo.vercel.app/**`.
+- **Authentication → Emails → SMTP:** host `smtp.resend.com`, port `465`, user `resend`, password = Resend API key, sender `noreply@zareguzo.site`.
+- **Authentication → Emails → Templates → Confirm signup:** set the link to
+  `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/dashboard`
+  (the default link also works; this one avoids an extra redirect).
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server |
+| `npm run build` | Production build |
+| `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
+| `npm run db:push` | Apply migrations to the linked Supabase project |
+| `npm run db:test` | Apply migrations to a throwaway **local** Postgres and run the business-rule tests (needs `psql`/`createdb` as a superuser) |
+| `npm run seed` | Development seed (guarded by `SEED_ALLOW=1`) |
+| `npm run make-admin -- email` | Promote an account to admin |
+
+## Project structure
+
+```
+app/
+  layout.tsx                 Fonts (Inter + Noto Sans Ethiopic), language provider
+  page.tsx                   Temporary holding page (homepage arrives in Step 2)
+  auth/confirm/route.ts      Lands every email link (sign-up, reset, email change)
+  api/emails/test/route.ts   Admin-only email test sender
+components/i18n/             LanguageProvider, LanguageToggle ("English / አማርኛ")
+lib/
+  env.ts                     Typed access to environment variables
+  supabase/                  client.ts (browser) · server.ts (RLS, per request) · admin.ts (service role) · proxy.ts
+  auth/                      session.ts (requireUser/requireRole) · actions.ts (sign up/in/out, reset) · password-reset.ts
+  admin/users.ts             Suspend / reactivate / reset password / change email (admin only, audited)
+  i18n/                      messages/en.json + am.json, server + client helpers
+  email/                     Resend wrapper, base layout, 13 bilingual templates, email_logs logging
+  payments/                  PaymentProvider interface, ManualPaymentProvider, gateway stubs (TODO)
+proxy.ts                     Session refresh + redirect signed-out users from /dashboard, /admin, /hub
+supabase/
+  migrations/                0100 tables · 0200 functions & triggers · 0300 RLS · 0400 storage
+  seed.sql                   7 hubs
+  tests/                     Local Supabase stub + business-rule tests
+scripts/                     seed.ts, make-admin.ts
+types/database.ts            Database types
+docs/payments-handoff.md     For the payments developer
+```
+
+## How the rules are enforced
+
+The important rules live **in the database**, so no page or API route can skip them:
+
+- **Roles** `traveler`, `sender`, `hub_staff`, `admin`. Sign-up can only choose traveller or sender; staff roles are set by an admin.
+- **Users post their own data.** Trips can only be created by the traveller themselves, items by the sender themselves — hub staff and admins cannot create them for users.
+- **Matching** (`create_match()`): traveller KYC must be `approved`, both travel-document boxes ticked, accounts active, trip open with `remaining_kg > 0`, and weight ≤ remaining. Weight is reserved immediately and returned if the match is cancelled or refunded.
+- **Account status:** every RLS policy requires `account_status = 'active'`. Suspending also bans the user in Supabase Auth so they cannot log in.
+- **Contact details** stay hidden until escrow is held **and** both parties consent (`contact_revealed_at`). Before that, phone numbers and emails in chat are masked by the database.
+- **Handovers** need the one-time 6-digit code held by the sender (drop-off) or recipient (collection). The traveller never sees the codes. 5 wrong codes per hour locks the match.
+- **Escrow release** requires a `collection` handover, 72 hours passed, and no open dispute — enforced even for the service role.
+- **KYC:** passport, driving licence, ARC, travel document, Fayda (12-digit text, no expiry), national ID. Only admins can see or review documents. Files are scheduled for deletion 30 days after upload (`delete_after`); the purge job arrives in Step 5.
+- **Audit log:** every status change to users, KYC, trips, items, matches, payments, disputes, handovers and hubs is recorded with who did it.
+
+### Schema notes (differences from the original brief)
+
+- `users` has no `password_hash` — passwords are stored only by Supabase Auth.
+- `matches` adds `sender_contact_consent_at` and `traveler_contact_consent_at`.
+- New `match_codes` table (handover codes, hidden from the traveller) and `reviews` table (traveller ratings).
+- `audit_entity_type` adds `kyc_document` and `hub`.
+- Extra storage bucket `dispute-evidence`.

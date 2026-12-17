@@ -1,0 +1,67 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
+import { getActiveUserWithRole } from "@/lib/auth/session";
+import { sendEmail, EMAIL_TEMPLATES, type EmailTemplate, type EmailTemplateData } from "@/lib/email";
+import { publicEnv } from "@/lib/env";
+
+/**
+ * Admin-only: send any template with sample data to check Resend and the
+ * wording in both languages.
+ *   GET  /api/emails/test           → list templates
+ *   POST /api/emails/test  { template, to?, locale? }  (to defaults to the admin's own email)
+ */
+export async function GET() {
+  const admin = await getActiveUserWithRole("admin");
+  if (!admin) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  return NextResponse.json({ templates: EMAIL_TEMPLATES });
+}
+
+const bodySchema = z.object({
+  template: z.enum(EMAIL_TEMPLATES),
+  to: z.email().optional(),
+  locale: z.enum(["en", "am"]).optional(),
+});
+
+export async function POST(request: NextRequest) {
+  const admin = await getActiveUserWithRole("admin");
+  if (!admin) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  const parsed = bodySchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid request", issues: z.flattenError(parsed.error).fieldErrors }, { status: 400 });
+  }
+
+  const { template, locale } = parsed.data;
+  const to = parsed.data.to ?? admin.profile.email;
+  const result = await sendEmail({
+    template,
+    to,
+    userId: admin.id,
+    locale: locale ?? admin.profile.preferred_language,
+    data: sampleData(template, admin.profile.full_name),
+  });
+
+  return NextResponse.json(result, { status: result.ok ? 200 : 502 });
+}
+
+function sampleData<T extends EmailTemplate>(template: T, name: string): EmailTemplateData[T] {
+  const app = publicEnv.appUrl();
+  const matchUrl = `${app}/dashboard/matches/sample`;
+  const route = "London → Addis Ababa";
+  const samples: EmailTemplateData = {
+    welcome: { name, dashboardUrl: `${app}/dashboard` },
+    password_reset: { name, resetUrl: `${app}/reset-password?sample=1` },
+    kyc_submitted: { name },
+    kyc_approved: { name, dashboardUrl: `${app}/dashboard` },
+    kyc_rejected: { name, reason: "The photo was blurred (sample)", kycUrl: `${app}/dashboard/kyc` },
+    match_created: { name, route, weightKg: "3", price: "£24.00", matchUrl },
+    match_paid_escrow: { name, route, amount: "£24.00", matchUrl },
+    handover_required: { name, route, handoverType: "drop-off", matchUrl },
+    delivery_confirmed: { name, route, releaseDate: "19 Dec 2026, 14:00", matchUrl },
+    dispute_opened: { name, route, matchUrl },
+    dispute_resolved: { name, route, outcome: "Resolved in favour of the sender", notes: "Refund issued (sample).", matchUrl },
+    account_suspended: { name, reason: "Sample reason for testing" },
+    admin_email_changed: { name, oldEmail: "old@example.com", newEmail: "new@example.com", reason: "Sample reason" },
+  };
+  return samples[template];
+}
