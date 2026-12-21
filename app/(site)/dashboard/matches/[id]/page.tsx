@@ -1,0 +1,297 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ShieldCheck } from "lucide-react";
+import { requireUser } from "@/lib/auth/session";
+import { getTranslations } from "@/lib/i18n/server";
+import { createClient } from "@/lib/supabase/server";
+import { getMatch, releaseDate } from "@/lib/matches";
+import { ManualPaymentProvider } from "@/lib/payments";
+import { formatDate, formatKg, formatMoney } from "@/lib/format";
+import { cityName } from "@/components/journeys/JourneyCard";
+import { Timeline } from "@/components/match/Timeline";
+import { Chat } from "@/components/match/Chat";
+import {
+  AdminMarkPaid,
+  CancelBookingButton,
+  DisputeForm,
+  HandoverCodeForm,
+  InTransitButton,
+  PaymentChooser,
+  ReviewForm,
+  ShareContactButton,
+} from "@/components/match/Panels";
+import type { MessageRow } from "@/types/database";
+
+export const metadata: Metadata = { title: "Booking", robots: { index: false } };
+
+const STATUS_BADGE: Record<string, string> = {
+  pending_payment: "badge-warning",
+  paid_escrow: "badge-info",
+  handed_to_traveler: "badge-info",
+  in_transit: "badge-info",
+  delivered: "badge-success",
+  disputed: "badge-danger",
+  cancelled: "badge-danger",
+  refunded: "badge-danger",
+};
+
+function Panel({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
+  return (
+    <section id={id} className="scroll-mt-24 rounded-card border border-line bg-white p-5 sm:p-6">
+      <h2 className="text-lg font-extrabold">{title}</h2>
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+export default async function MatchPage({ params, searchParams }: PageProps<"/dashboard/matches/[id]">) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  const user = await requireUser(`/dashboard/matches/${id}`);
+  const data = await getMatch(id);
+  if (!data) notFound();
+  const { match: m, handovers, disputes, reviews } = data;
+  const { t, locale } = await getTranslations();
+  const supabase = await createClient();
+
+  const isSender = user.id === m.sender_id;
+  const isTraveller = user.id === m.traveler_id;
+  const isAdmin = user.profile.role === "admin";
+  const p = m.payment;
+  const ref = ManualPaymentProvider.referenceFor(m.id);
+  const money = (n: number) => formatMoney(n, m.currency, locale);
+  const closed = m.status === "cancelled" || m.status === "refunded";
+  const paid = p?.status === "held_in_escrow" || p?.status === "released";
+  const dropOff = handovers.find((h) => h.handover_type === "drop_off");
+  const collection = handovers.find((h) => h.handover_type === "collection");
+  const release = releaseDate(handovers);
+  const openDispute = disputes.find((d) => d.status === "open" || d.status === "under_review");
+  const lastDispute = disputes[0];
+  const otherName = isSender ? m.travellerName : m.senderName;
+  const destination = m.trip ? cityName(t, m.trip.destination_city) : "";
+
+  const [codes, contacts, messages] = await Promise.all([
+    isSender && paid ? supabase.rpc("get_match_codes", { p_match_id: m.id }).then((r) => r.data?.[0] ?? null) : null,
+    m.contact_revealed_at ? supabase.rpc("get_match_contacts", { p_match_id: m.id }).then((r) => r.data ?? []) : [],
+    supabase.from("messages").select("*").eq("match_id", m.id).order("sent_at").limit(500).then((r) => (r.data ?? []) as MessageRow[]),
+  ]);
+  const myConsent = isSender ? m.sender_contact_consent_at : isTraveller ? m.traveler_contact_consent_at : null;
+  const canDispute =
+    (isSender || isTraveller) &&
+    !openDispute &&
+    (["paid_escrow", "handed_to_traveler", "in_transit"].includes(m.status) || (m.status === "delivered" && release !== null && release > new Date()));
+  const reviewed = reviews.some((r) => r.reviewer_id === user.id);
+
+  return (
+    <section className="container-page py-8 lg:py-12">
+      <Link href="/dashboard" className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+        {t("match.back")}
+      </Link>
+
+      <header className="mt-2 flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-extrabold sm:text-3xl">{t("match.title", { ref })}</h1>
+        <span className={STATUS_BADGE[m.status]}>{t(`match.status.${m.status}`)}</span>
+      </header>
+      {m.trip && (
+        <p className="mt-1 text-lg font-bold">
+          {cityName(t, m.trip.departure_city)} <span className="text-accent-500">→</span> {destination} · {formatDate(m.trip.flight_date, locale)}
+        </p>
+      )}
+
+      {sp.offered && m.status === "pending_payment" && (
+        <p className="mt-4 rounded-lg border border-success/30 bg-success-bg px-4 py-3 font-medium text-success">{t("tripParcels.offered")}</p>
+      )}
+
+      <div className="mt-6 rounded-card border border-line bg-surface p-4 sm:p-6">
+        <Timeline t={t} status={m.status} paymentStatus={p?.status ?? null} hasDropOff={Boolean(dropOff)} hasCollection={Boolean(collection)} />
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-start">
+        <div className="space-y-6">
+          {/* Summary */}
+          <Panel title={t("match.summary.item")}>
+            <p className="font-semibold">{m.item?.description}</p>
+            <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+              {[
+                [t("match.summary.weight"), `${formatKg(m.agreed_weight_kg)} kg`],
+                [t("match.summary.price"), money(m.agreed_price)],
+                [t("match.summary.sender"), m.senderName],
+                [t("match.summary.traveller"), m.travellerName],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded-lg border border-line bg-surface p-3">
+                  <dt className="text-ink-muted">{k}</dt>
+                  <dd className="font-bold">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            {isTraveller && p && (
+              <p className="mt-3 text-sm text-ink-muted">
+                {t("match.summary.earnings", { amount: money(Number(p.amount) - Number(p.platform_fee)), fee: money(Number(p.platform_fee)) })}
+              </p>
+            )}
+          </Panel>
+
+          {/* Payment */}
+          <Panel title={t("match.payment.title")} id="payment">
+            {m.status === "cancelled" ? (
+              <p className="text-ink-muted">{t("match.payment.cancelled")}</p>
+            ) : p?.status === "refunded" ? (
+              <p className="badge-danger">{t("match.payment.refunded")}</p>
+            ) : p?.status === "released" ? (
+              <p className="badge-success">{t("match.payment.released")}</p>
+            ) : paid ? (
+              <p className="flex items-center gap-2 rounded-lg bg-success-bg px-4 py-3 font-bold text-success">
+                <ShieldCheck aria-hidden className="h-5 w-5" /> {t("escrow.heldBadge")}
+              </p>
+            ) : isSender && p ? (
+              <PaymentChooser matchId={m.id} current={p.method} reference={ref} />
+            ) : (
+              <p className="text-ink-muted">{t("match.payment.travellerWaiting")}</p>
+            )}
+            {m.status === "pending_payment" && (isSender || isTraveller) && (
+              <div className="mt-4 border-t border-line pt-4">
+                <CancelBookingButton matchId={m.id} label={isSender ? t("match.payment.cancel") : t("match.payment.decline")} />
+              </div>
+            )}
+          </Panel>
+
+          {/* Codes (sender) */}
+          {isSender && !closed && (
+            <Panel title={t("match.codes.title")}>
+              {codes ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {[
+                    [t("match.codes.dropOff"), codes.drop_off_code, t("match.codes.dropOffHint")],
+                    [t("match.codes.collection"), codes.collection_code, t("match.codes.collectionHint", { city: destination })],
+                  ].map(([label, code, hint]) => (
+                    <div key={label} className="rounded-lg border border-line bg-surface p-4">
+                      <p className="text-sm font-semibold text-ink-muted">{label}</p>
+                      <p className="mt-1 font-mono text-3xl font-extrabold tracking-[0.3em]">{code}</p>
+                      <p className="mt-2 text-sm text-ink-muted">{hint}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-ink-muted">{t("match.codes.hidden")}</p>
+              )}
+            </Panel>
+          )}
+
+          {/* Handover */}
+          {!closed && (
+            <Panel title={t("match.handover.title")}>
+              {collection ? (
+                <p className="rounded-lg bg-success-bg px-4 py-3 font-medium text-success">
+                  {t("match.handover.delivered", {
+                    date: formatDate(collection.handover_at, locale),
+                    release: release ? formatDate(release.toISOString(), locale) : "",
+                  })}
+                </p>
+              ) : !paid ? (
+                <p className="text-ink-muted">{t("match.handover.waitingPayment")}</p>
+              ) : isTraveller && m.status === "paid_escrow" ? (
+                <HandoverCodeForm matchId={m.id} type="drop_off" />
+              ) : isTraveller && (m.status === "handed_to_traveler" || m.status === "in_transit") ? (
+                <div className="space-y-4">
+                  {m.status === "handed_to_traveler" && <InTransitButton matchId={m.id} />}
+                  <HandoverCodeForm matchId={m.id} type="collection" />
+                </div>
+              ) : m.status === "paid_escrow" ? (
+                <p>{t("match.handover.senderWaitingDropOff")}</p>
+              ) : (
+                <p>{t("match.handover.senderWithTraveller")}</p>
+              )}
+            </Panel>
+          )}
+
+          {/* Dispute */}
+          {(openDispute || canDispute || lastDispute) && (
+            <Panel title={t("match.dispute.title")}>
+              {openDispute ? (
+                <p className="rounded-lg bg-danger-bg px-4 py-3 font-medium text-danger">{t("match.dispute.open")}</p>
+              ) : (
+                <div className="space-y-3">
+                  {lastDispute && <p className="text-sm text-ink-muted">{t("match.dispute.resolved", { outcome: lastDispute.status.replace(/_/g, " ") })}</p>}
+                  {canDispute && (
+                    <>
+                      <p className="text-sm text-ink-muted">{t("match.dispute.window")}</p>
+                      <DisputeForm matchId={m.id} />
+                    </>
+                  )}
+                </div>
+              )}
+            </Panel>
+          )}
+
+          {/* Review */}
+          {m.status === "delivered" && (isSender || isTraveller) && (
+            <Panel title={t("match.steps.delivered")}>
+              {reviewed ? <p className="text-success">{t("match.review.thanks")}</p> : <ReviewForm matchId={m.id} name={otherName} />}
+            </Panel>
+          )}
+
+          {/* Admin test tool */}
+          {isAdmin && p?.status === "pending" && m.status === "pending_payment" && (
+            <section className="rounded-card border-2 border-dashed border-warning bg-warning-bg p-5">
+              <h2 className="font-extrabold">{t("match.admin.title")}</h2>
+              <p className="mt-1 text-sm text-ink-muted">{t("match.admin.note")}</p>
+              <div className="mt-4">
+                <AdminMarkPaid paymentId={p.id} method={p.method} />
+              </div>
+            </section>
+          )}
+        </div>
+
+        <div className="space-y-6 lg:sticky lg:top-24">
+          {/* Contact details */}
+          {(isSender || isTraveller) && !closed && (
+            <Panel title={t("match.contact.title")}>
+              {m.contact_revealed_at ? (
+                <ul className="space-y-3">
+                  {contacts
+                    .filter((c) => c.user_id !== user.id)
+                    .map((c) => (
+                      <li key={c.user_id} className="rounded-lg border border-line bg-surface p-4">
+                        <p className="font-bold">{c.full_name}</p>
+                        {c.phone ? (
+                          <a className="flex min-h-11 items-center gap-1 text-sm font-semibold text-brand-600 hover:underline" href={`tel:${c.phone}`}>
+                            <span className="font-normal text-ink-muted">{t("match.contact.phone")}:</span> {c.phone}
+                          </a>
+                        ) : (
+                          <p className="flex min-h-11 items-center text-sm text-ink-muted">
+                            {t("match.contact.phone")}: {t("match.contact.notGiven")}
+                          </p>
+                        )}
+                        <a className="flex min-h-11 items-center gap-1 break-all text-sm font-semibold text-brand-600 hover:underline" href={`mailto:${c.email}`}>
+                          <span className="font-normal text-ink-muted">{t("match.contact.email")}:</span> {c.email}
+                        </a>
+                      </li>
+                    ))}
+                </ul>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-sm text-ink-muted">{t("match.contact.locked")}</p>
+                  {myConsent ? <p className="badge-info">{t("match.contact.waiting")}</p> : paid && <ShareContactButton matchId={m.id} />}
+                </div>
+              )}
+            </Panel>
+          )}
+
+          {/* Chat */}
+          {(isSender || isTraveller || isAdmin) && (
+            <Panel title={t("match.chat.title")}>
+              <Chat
+                matchId={m.id}
+                me={user.id}
+                otherName={isAdmin && !isSender && !isTraveller ? "" : otherName}
+                initial={messages}
+                closed={closed || (isAdmin && !isSender && !isTraveller)}
+                revealed={Boolean(m.contact_revealed_at)}
+              />
+            </Panel>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

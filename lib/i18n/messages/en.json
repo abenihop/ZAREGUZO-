@@ -553,7 +553,6 @@
     "postTrip": "Post a trip",
     "postItem": "Send an item",
     "findTraveller": "Find a traveller",
-    "matchCreated": "Booking request sent. Payment and chat open in the next update of your dashboard.",
     "status": {
       "open": "Open",
       "matched": "Matched",
@@ -564,6 +563,164 @@
       "disputed": "Disputed"
     },
     "kgLeftOf": "{left} of {total} kg left",
-    "neededBy": "Needed by {date}"
+    "neededBy": "Needed by {date}",
+    "stats": {
+      "inEscrow": "Held in escrow",
+      "paidOut": "Paid out",
+      "active": "Active deliveries",
+      "toPay": "Waiting for you to pay"
+    },
+    "requests": "New booking requests",
+    "requestsHint": "The sender has booked your space and will pay next. Decline if you can't carry it.",
+    "noRequests": "No new requests.",
+    "deliveries": "Deliveries",
+    "noDeliveries": "No active deliveries.",
+    "myBookings": "My bookings",
+    "noBookings": "No bookings yet. Find a traveller for one of your items.",
+    "payNow": "Pay now",
+    "open": "Open",
+    "parcelsForTrip": "Parcels you could carry →",
+    "history": "Past bookings"
+  },
+  "match": {
+    "title": "Booking {ref}",
+    "back": "← Dashboard",
+    "status": {
+      "pending_payment": "Waiting for payment",
+      "paid_escrow": "Paid · in escrow",
+      "handed_to_traveler": "With the traveller",
+      "in_transit": "In transit",
+      "delivered": "Delivered",
+      "disputed": "In dispute",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded"
+    },
+    "steps": {
+      "booked": "Booked",
+      "paid": "Paid into escrow",
+      "droppedOff": "Handed to traveller",
+      "inTransit": "In transit",
+      "delivered": "Collected",
+      "released": "Payment released"
+    },
+    "summary": {
+      "item": "Item",
+      "weight": "Weight",
+      "price": "Price",
+      "flight": "Flight",
+      "sender": "Sender",
+      "traveller": "Traveller",
+      "earnings": "You receive {amount} after delivery ({fee} platform fee)."
+    },
+    "payment": {
+      "title": "Payment",
+      "choose": "How would you like to pay?",
+      "methods": {
+        "telebirr": "telebirr",
+        "chapa": "Chapa",
+        "paypal": "PayPal",
+        "card": "Debit or credit card",
+        "bank_transfer": "Bank transfer",
+        "cash": "Cash at a Zareguzo hub"
+      },
+      "comingSoon": "Coming soon",
+      "continue": "Show payment details",
+      "reference": "Your payment reference",
+      "instructions": "How to pay",
+      "waiting": "Once we receive your payment we'll move it into escrow and email you. The traveller is paid only after collection.",
+      "changeMethod": "Choose a different method",
+      "released": "Paid out to the traveller",
+      "refunded": "Refunded to the sender",
+      "travellerWaiting": "Waiting for the sender to pay. You'll get an email when the money is in escrow.",
+      "cancel": "Cancel booking",
+      "decline": "Decline request",
+      "cancelled": "This booking was cancelled.",
+      "howTo": {
+        "bank_transfer": "Pay by bank transfer to Zareguzo Ltd. We'll email you our account details within 1 working hour.",
+        "telebirr": "Pay by telebirr to the Zareguzo merchant account. We'll email you the merchant number within 1 working hour.",
+        "cash": "Pay in cash at any Zareguzo hub and keep your receipt.",
+        "quote": "Quote reference {ref} with your payment so we can match it."
+      }
+    },
+    "codes": {
+      "title": "Your handover codes",
+      "dropOff": "Drop-off code",
+      "dropOffHint": "Give this to the traveller only when you hand over your parcel.",
+      "collection": "Collection code",
+      "collectionHint": "Send this to the person collecting in {city}. They give it to the traveller at collection.",
+      "hidden": "Your codes appear here once payment is in escrow."
+    },
+    "handover": {
+      "title": "Handover",
+      "waitingPayment": "Handover opens once the payment is in escrow.",
+      "dropOffPrompt": "When the sender hands you the parcel, check it, then enter their drop-off code.",
+      "collectionPrompt": "When you hand the parcel to the recipient, enter their collection code.",
+      "codeLabel": "6-digit code",
+      "confirmDropOff": "Confirm drop-off",
+      "confirmCollection": "Confirm collection",
+      "markInTransit": "I've departed: mark in transit",
+      "senderWaitingDropOff": "Meet the traveller and give them your drop-off code when you hand over the parcel.",
+      "senderWithTraveller": "Your parcel is with the traveller.",
+      "delivered": "Collected on {date}. Payment is released to the traveller after {release} if no dispute is opened."
+    },
+    "contact": {
+      "title": "Contact details",
+      "locked": "Contact details stay hidden until payment is in escrow and you both agree to share them.",
+      "share": "Share my contact details",
+      "waiting": "You've agreed. Waiting for the other person.",
+      "phone": "Phone",
+      "email": "Email",
+      "notGiven": "Not given"
+    },
+    "chat": {
+      "title": "Messages",
+      "placeholder": "Write a message…",
+      "send": "Send",
+      "empty": "No messages yet. Say hello and agree where to meet.",
+      "maskedNote": "Phone numbers and emails are hidden until contact details are shared.",
+      "masked": "Contact details hidden",
+      "closed": "This conversation is closed.",
+      "you": "You"
+    },
+    "dispute": {
+      "title": "Something wrong?",
+      "button": "Open a dispute",
+      "reason": "What went wrong?",
+      "reasonHint": "At least 10 characters. Our team replies within 1 working day.",
+      "submit": "Open dispute",
+      "open": "A dispute is open. The payment stays on hold while our team reviews it.",
+      "resolved": "The dispute was resolved: {outcome}.",
+      "window": "Open a dispute within 72 hours of collection. The payment stays on hold while our team reviews it."
+    },
+    "review": {
+      "title": "Rate {name}",
+      "comment": "Comment (optional)",
+      "submit": "Send review",
+      "thanks": "Thanks for your review.",
+      "star": "{n} stars"
+    },
+    "admin": {
+      "title": "Admin: confirm a manual payment",
+      "note": "Test tool for the manual payment flow. Only admins see this.",
+      "method": "Paid by",
+      "reference": "Bank or telebirr reference (optional)",
+      "submit": "Mark as paid (held in escrow)"
+    },
+    "errors": {
+      "invalid_code": "That code is not correct.",
+      "too_many_attempts": "Too many wrong codes. Try again in an hour or contact support.",
+      "dispute_reason": "Please describe the problem in at least 10 characters.",
+      "already_reviewed": "You have already reviewed this delivery."
+    }
+  },
+  "tripParcels": {
+    "title": "Parcels for your trip",
+    "subtitle": "{from} → {to} · {date} · {kg} kg left",
+    "none": "No parcels match this trip yet. New items are posted every day.",
+    "offer": "Offer to carry · {price}",
+    "offered": "Offer sent. The sender has been emailed to pay.",
+    "needsKyc": "You can offer to carry parcels once your ID is verified.",
+    "neededBy": "Needed by {date}",
+    "from": "From {name}"
   }
 }

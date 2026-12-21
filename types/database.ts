@@ -284,6 +284,13 @@ export type Database = {
       };
       mask_contact_info: { Args: { p_body: string }; Returns: { masked_body: string; has_contact: boolean }[] };
       is_admin: { Args: Record<string, never>; Returns: boolean };
+      open_items_for_trip: {
+        Args: { p_trip_id: string };
+        Returns: {
+          item_id: string; description: string; weight_kg: number; photo_urls: string[];
+          preferred_date: string | null; sender_name: string; created_at: string;
+        }[];
+      };
     };
     Enums: {
       user_role: UserRole;

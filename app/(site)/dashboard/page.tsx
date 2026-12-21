@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { signOut } from "@/lib/auth/actions";
 import { getTranslations } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate, formatKg, formatMoney } from "@/lib/format";
+import { getMatches, type MatchView } from "@/lib/matches";
+import { formatDate, formatKg, formatMoney, todayIso } from "@/lib/format";
+import type { Translator } from "@/lib/i18n/translate";
+import type { Locale } from "@/lib/i18n/config";
+import type { CurrencyCode, ItemRow, TripRow } from "@/types/database";
 import { cityName } from "@/components/journeys/JourneyCard";
-import type { ItemRow, TripRow } from "@/types/database";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false } };
 
@@ -19,8 +23,69 @@ const STATUS_STYLE: Record<string, string> = {
   cancelled: "badge-danger",
   disputed: "badge-danger",
 };
+const MATCH_STYLE: Record<string, string> = {
+  pending_payment: "badge-warning",
+  paid_escrow: "badge-info",
+  handed_to_traveler: "badge-info",
+  in_transit: "badge-info",
+  delivered: "badge-success",
+  disputed: "badge-danger",
+  cancelled: "badge-danger",
+  refunded: "badge-danger",
+};
+const ACTIVE = ["paid_escrow", "handed_to_traveler", "in_transit", "disputed"];
+const DONE = ["delivered", "cancelled", "refunded"];
 
-/** First version of the dashboard. Step 4 adds matches, payments, chat and handovers. */
+/** Sums amounts per currency, e.g. "£40 · US$120". */
+function totals(rows: { amount: number; currency: CurrencyCode }[], locale: Locale) {
+  const by = new Map<CurrencyCode, number>();
+  rows.forEach((r) => by.set(r.currency, (by.get(r.currency) ?? 0) + Number(r.amount)));
+  if (by.size === 0) return formatMoney(0, "GBP", locale);
+  return [...by].map(([c, n]) => formatMoney(Math.round(n * 100) / 100, c, locale)).join(" · ");
+}
+
+function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h2 className="text-xl font-extrabold">{title}</h2>
+      {hint && <p className="mt-1 text-sm text-ink-muted">{hint}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+const Empty = ({ children }: { children: React.ReactNode }) => (
+  <p className="rounded-card border border-dashed border-line p-6 text-center text-ink-muted">{children}</p>
+);
+
+function MatchRowCard({ m, t, locale, role }: { m: MatchView; t: Translator; locale: Locale; role: "sender" | "traveler" }) {
+  const who = role === "sender" ? m.travellerName : m.senderName;
+  const needsPay = role === "sender" && m.status === "pending_payment";
+  return (
+    <li>
+      <Link href={`/dashboard/matches/${m.id}`} className="card flex items-center gap-3 bg-white p-4">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-bold">
+              {m.trip ? `${cityName(t, m.trip.departure_city)} → ${cityName(t, m.trip.destination_city)}` : "—"}
+            </p>
+            <span className={MATCH_STYLE[m.status]}>{t(`match.status.${m.status}`)}</span>
+          </div>
+          <p className="mt-1 line-clamp-1 text-sm text-ink-muted">
+            {m.item?.description} · {formatKg(m.agreed_weight_kg)} kg · {formatMoney(m.agreed_price, m.currency, locale)} · {who}
+            {m.trip ? ` · ${formatDate(m.trip.flight_date, locale, false)}` : ""}
+          </p>
+        </div>
+        {needsPay ? (
+          <span className="btn-primary shrink-0 px-4 text-sm">{t("dashboard.payNow")}</span>
+        ) : (
+          <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-ink-muted" />
+        )}
+      </Link>
+    </li>
+  );
+}
+
 export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   const [user, sp] = await Promise.all([requireUser("/dashboard"), searchParams]);
   const { t, locale } = await getTranslations();
@@ -28,13 +93,46 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const isTraveler = p.role === "traveler";
   const supabase = await createClient();
 
-  const [{ data: trips }, { data: items }] = await Promise.all([
+  const [{ data: trips }, { data: items }, allMatches] = await Promise.all([
     supabase.from("trips").select("*").eq("traveler_id", p.id).order("flight_date", { ascending: false }).limit(20),
     supabase.from("items").select("*").eq("sender_id", p.id).order("created_at", { ascending: false }).limit(20),
+    getMatches({ limit: 100 }),
   ]);
+  // Admins can read every booking; the dashboard shows only their own.
+  const mine = allMatches.filter((m) => m.sender_id === p.id || m.traveler_id === p.id);
+  const asTraveller = mine.filter((m) => m.traveler_id === p.id);
+  const asSender = mine.filter((m) => m.sender_id === p.id);
 
   const kycTone = { not_submitted: "badge-warning", pending: "badge-info", approved: "badge-success", rejected: "badge-danger" }[p.kyc_status];
   const firstName = p.full_name.split(" ")[0] || p.email;
+  const today = todayIso();
+
+  const stats = isTraveler
+    ? [
+        {
+          label: t("dashboard.stats.inEscrow"),
+          value: totals(
+            asTraveller.filter((m) => m.payment?.status === "held_in_escrow").map((m) => ({ amount: Number(m.payment!.amount) - Number(m.payment!.platform_fee), currency: m.currency })),
+            locale,
+          ),
+        },
+        {
+          label: t("dashboard.stats.paidOut"),
+          value: totals(
+            asTraveller.filter((m) => m.payment?.status === "released").map((m) => ({ amount: Number(m.payment!.amount) - Number(m.payment!.platform_fee), currency: m.currency })),
+            locale,
+          ),
+        },
+        { label: t("dashboard.stats.active"), value: String(asTraveller.filter((m) => ACTIVE.includes(m.status)).length) },
+      ]
+    : [
+        { label: t("dashboard.stats.toPay"), value: String(asSender.filter((m) => m.status === "pending_payment").length) },
+        { label: t("dashboard.stats.active"), value: String(asSender.filter((m) => ACTIVE.includes(m.status)).length) },
+        {
+          label: t("dashboard.stats.inEscrow"),
+          value: totals(asSender.filter((m) => m.payment?.status === "held_in_escrow").map((m) => ({ amount: m.payment!.amount, currency: m.currency })), locale),
+        },
+      ];
 
   return (
     <section className="container-page py-10 lg:py-14">
@@ -51,7 +149,6 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       </div>
 
       {sp.posted === "trip" && <p className="mt-6 rounded-lg border border-success/30 bg-success-bg px-4 py-3 font-medium text-success">{t("post.trip.success")}</p>}
-      {sp.booked && <p className="mt-6 rounded-lg border border-success/30 bg-success-bg px-4 py-3 font-medium text-success">{t("dashboard.matchCreated")}</p>}
 
       {(isTraveler || p.kyc_status !== "not_submitted") && (
         <div className="mt-6 flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-4">
@@ -62,6 +159,15 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           </p>
         </div>
       )}
+
+      <dl className="mt-6 grid gap-3 sm:grid-cols-3">
+        {stats.map((s) => (
+          <div key={s.label} className="rounded-card border border-line bg-white p-4">
+            <dt className="text-sm text-ink-muted">{s.label}</dt>
+            <dd className="mt-1 text-2xl font-extrabold">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         {isTraveler ? (
@@ -80,60 +186,111 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         )}
       </div>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-2">
-        {(isTraveler || (trips?.length ?? 0) > 0) && (
-          <div>
-            <h2 className="text-xl font-extrabold">{t("dashboard.myTrips")}</h2>
-            {trips && trips.length > 0 ? (
-              <ul className="mt-4 space-y-3">
-                {(trips as TripRow[]).map((trip) => (
-                  <li key={trip.id} className="card bg-white p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-bold">
-                        {cityName(t, trip.departure_city)} → {cityName(t, trip.destination_city)}
+      <div className="mt-10 grid gap-10 lg:grid-cols-2">
+        {isTraveler ? (
+          <>
+            <Section title={t("dashboard.requests")} hint={t("dashboard.requestsHint")}>
+              {asTraveller.some((m) => m.status === "pending_payment") ? (
+                <ul className="space-y-3">
+                  {asTraveller.filter((m) => m.status === "pending_payment").map((m) => (
+                    <MatchRowCard key={m.id} m={m} t={t} locale={locale} role="traveler" />
+                  ))}
+                </ul>
+              ) : (
+                <Empty>{t("dashboard.noRequests")}</Empty>
+              )}
+            </Section>
+            <Section title={t("dashboard.deliveries")}>
+              {asTraveller.some((m) => ACTIVE.includes(m.status)) ? (
+                <ul className="space-y-3">
+                  {asTraveller.filter((m) => ACTIVE.includes(m.status)).map((m) => (
+                    <MatchRowCard key={m.id} m={m} t={t} locale={locale} role="traveler" />
+                  ))}
+                </ul>
+              ) : (
+                <Empty>{t("dashboard.noDeliveries")}</Empty>
+              )}
+            </Section>
+            <Section title={t("dashboard.myTrips")}>
+              {trips && trips.length > 0 ? (
+                <ul className="space-y-3">
+                  {(trips as TripRow[]).map((trip) => (
+                    <li key={trip.id} className="card bg-white p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="font-bold">
+                          {cityName(t, trip.departure_city)} → {cityName(t, trip.destination_city)}
+                        </p>
+                        <span className={STATUS_STYLE[trip.status]}>{t(`dashboard.status.${trip.status}`)}</span>
+                      </div>
+                      <p className="mt-1 text-sm text-ink-muted">
+                        {formatDate(trip.flight_date, locale)} · {t("dashboard.kgLeftOf", { left: formatKg(trip.remaining_kg), total: formatKg(trip.available_kg) })} ·{" "}
+                        {t("journeys.card.perKg", { price: formatMoney(trip.price_per_kg, trip.currency, locale) })}
                       </p>
-                      <span className={STATUS_STYLE[trip.status]}>{t(`dashboard.status.${trip.status}`)}</span>
-                    </div>
-                    <p className="mt-1 text-sm text-ink-muted">
-                      {formatDate(trip.flight_date, locale)} · {t("dashboard.kgLeftOf", { left: formatKg(trip.remaining_kg), total: formatKg(trip.available_kg) })} ·{" "}
-                      {t("journeys.card.perKg", { price: formatMoney(trip.price_per_kg, trip.currency, locale) })}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-4 rounded-card border border-dashed border-line p-6 text-center text-ink-muted">{t("dashboard.noTrips")}</p>
-            )}
-          </div>
+                      {trip.status === "open" && trip.flight_date >= today && Number(trip.remaining_kg) > 0 && (
+                        <Link href={`/dashboard/trips/${trip.id}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
+                          {t("dashboard.parcelsForTrip")}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <Empty>{t("dashboard.noTrips")}</Empty>
+              )}
+            </Section>
+          </>
+        ) : (
+          <>
+            <Section title={t("dashboard.myBookings")}>
+              {asSender.some((m) => !DONE.includes(m.status)) ? (
+                <ul className="space-y-3">
+                  {asSender.filter((m) => !DONE.includes(m.status)).map((m) => (
+                    <MatchRowCard key={m.id} m={m} t={t} locale={locale} role="sender" />
+                  ))}
+                </ul>
+              ) : (
+                <Empty>{t("dashboard.noBookings")}</Empty>
+              )}
+            </Section>
+            <Section title={t("dashboard.myItems")}>
+              {items && items.length > 0 ? (
+                <ul className="space-y-3">
+                  {(items as ItemRow[]).map((item) => (
+                    <li key={item.id} className="card bg-white p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="line-clamp-1 min-w-0 flex-1 font-bold">{item.description}</p>
+                        <span className={STATUS_STYLE[item.status]}>{t(`dashboard.status.${item.status}`)}</span>
+                      </div>
+                      <p className="mt-1 text-sm text-ink-muted">
+                        {formatKg(item.weight_kg)} kg → {cityName(t, item.destination_city)}
+                        {item.preferred_date ? ` · ${t("dashboard.neededBy", { date: formatDate(item.preferred_date, locale, false) })}` : ""}
+                      </p>
+                      {item.status === "open" && (
+                        <Link
+                          href={`/live-journeys?${new URLSearchParams({ to: item.destination_city, kg: String(item.weight_kg), item: item.id })}`}
+                          className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline"
+                        >
+                          {t("dashboard.findTraveller")} →
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <Empty>{t("dashboard.noItems")}</Empty>
+              )}
+            </Section>
+          </>
         )}
 
-        {(!isTraveler || (items?.length ?? 0) > 0) && (
-          <div>
-            <h2 className="text-xl font-extrabold">{t("dashboard.myItems")}</h2>
-            {items && items.length > 0 ? (
-              <ul className="mt-4 space-y-3">
-                {(items as ItemRow[]).map((item) => (
-                  <li key={item.id} className="card bg-white p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="line-clamp-1 min-w-0 flex-1 font-bold">{item.description}</p>
-                      <span className={STATUS_STYLE[item.status]}>{t(`dashboard.status.${item.status}`)}</span>
-                    </div>
-                    <p className="mt-1 text-sm text-ink-muted">
-                      {formatKg(item.weight_kg)} kg → {cityName(t, item.destination_city)}
-                      {item.preferred_date ? ` · ${t("dashboard.neededBy", { date: formatDate(item.preferred_date, locale, false) })}` : ""}
-                    </p>
-                    {item.status === "open" && (
-                      <Link href={`/live-journeys?${new URLSearchParams({ to: item.destination_city, kg: String(item.weight_kg), item: item.id })}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
-                        {t("dashboard.findTraveller")} →
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-4 rounded-card border border-dashed border-line p-6 text-center text-ink-muted">{t("dashboard.noItems")}</p>
-            )}
-          </div>
+        {mine.some((m) => DONE.includes(m.status)) && (
+          <Section title={t("dashboard.history")}>
+            <ul className="space-y-3">
+              {mine.filter((m) => DONE.includes(m.status)).map((m) => (
+                <MatchRowCard key={m.id} m={m} t={t} locale={locale} role={m.sender_id === p.id ? "sender" : "traveler"} />
+              ))}
+            </ul>
+          </Section>
         )}
       </div>
     </section>

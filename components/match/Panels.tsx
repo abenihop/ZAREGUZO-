@@ -1,0 +1,293 @@
+"use client";
+
+import { useState } from "react";
+import { Star } from "lucide-react";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { FormAlert } from "@/components/auth/AuthShell";
+import {
+  adminMarkPaid,
+  cancelBooking,
+  choosePaymentMethod,
+  confirmHandoverWithCode,
+  leaveReview,
+  markInTransit,
+  openDispute,
+  shareContactDetails,
+} from "@/lib/marketplace/match-actions";
+import type { PaymentMethod } from "@/types/database";
+import { useAction } from "./useAction";
+
+const ENABLED: PaymentMethod[] = ["bank_transfer", "telebirr", "cash"];
+const ALL: PaymentMethod[] = ["telebirr", "chapa", "paypal", "card", "bank_transfer", "cash"];
+
+/** Sender picks a method; the manual provider then shows how to pay. */
+export function PaymentChooser({ matchId, current, reference }: { matchId: string; current: PaymentMethod | null; reference: string }) {
+  const { t } = useLanguage();
+  const { run, error, pending } = useAction();
+  const [method, setMethod] = useState<PaymentMethod | null>(current && ENABLED.includes(current) ? current : null);
+  // Payments default to bank transfer in the database, so always let the sender choose first.
+  const [showing, setShowing] = useState<PaymentMethod | null>(null);
+
+  if (showing) {
+    return (
+      <div className="space-y-3">
+        <div className="rounded-lg border border-line bg-white p-4">
+          <p className="text-sm text-ink-muted">{t("match.payment.reference")}</p>
+          <p className="mt-1 font-mono text-2xl font-extrabold tracking-wider">{reference}</p>
+        </div>
+        <div>
+          <p className="font-bold">
+            {t("match.payment.instructions")} · {t(`match.payment.methods.${showing}`)}
+          </p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
+            <li>{t(`match.payment.howTo.${showing as "bank_transfer" | "telebirr" | "cash"}`)}</li>
+            <li>{t("match.payment.howTo.quote", { ref: reference })}</li>
+          </ul>
+        </div>
+        <p className="text-sm text-ink-muted">{t("match.payment.waiting")}</p>
+        <button type="button" onClick={() => setShowing(null)} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
+          {t("match.payment.changeMethod")}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (method) run(() => choosePaymentMethod({ matchId, method }), () => setShowing(method));
+      }}
+    >
+      {error && <FormAlert tone="error">{error}</FormAlert>}
+      <fieldset>
+        <legend className="field-label">{t("match.payment.choose")}</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {ALL.map((m) => {
+            const enabled = ENABLED.includes(m);
+            return (
+              <label
+                key={m}
+                className={`flex min-h-12 items-center gap-3 rounded-lg border px-3 py-2 ${
+                  !enabled ? "cursor-not-allowed bg-surface opacity-60" : "cursor-pointer bg-white"
+                } ${method === m ? "border-brand-500 ring-2 ring-brand-500/30" : "border-line"}`}
+              >
+                <input type="radio" name="method" value={m} disabled={!enabled} checked={method === m} onChange={() => setMethod(m)} className="h-5 w-5 accent-brand-600" />
+                <span className="flex-1 font-semibold">{t(`match.payment.methods.${m}`)}</span>
+                {!enabled && <span className="badge-warning">{t("match.payment.comingSoon")}</span>}
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+      <button type="submit" disabled={!method || pending} className="btn-primary w-full sm:w-auto">
+        {pending ? t("home.quickPost.submitting") : t("match.payment.continue")}
+      </button>
+    </form>
+  );
+}
+
+export function CancelBookingButton({ matchId, label }: { matchId: string; label: string }) {
+  const { t } = useLanguage();
+  const { run, error, pending } = useAction();
+  return (
+    <div className="space-y-2">
+      {error && <FormAlert tone="error">{error}</FormAlert>}
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() => window.confirm(`${label}?`) && run(() => cancelBooking(matchId))}
+        className="inline-flex min-h-11 items-center rounded-full border border-danger/40 px-5 text-sm font-semibold text-danger hover:bg-danger-bg"
+      >
+        {pending ? t("home.quickPost.submitting") : label}
+      </button>
+    </div>
+  );
+}
+
+/** Traveller enters the sender's drop-off code, or the recipient's collection code. */
+export function HandoverCodeForm({ matchId, type }: { matchId: string; type: "drop_off" | "collection" }) {
+  const { t } = useLanguage();
+  const { run, error, pending } = useAction();
+  const [code, setCode] = useState("");
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        run(() => confirmHandoverWithCode({ matchId, type, code }), () => setCode(""));
+      }}
+    >
+      <p className="text-sm">{type === "drop_off" ? t("match.handover.dropOffPrompt") : t("match.handover.collectionPrompt")}</p>
+      {error && <FormAlert tone="error">{error}</FormAlert>}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+        <div className="flex-1">
+          <label htmlFor={`code-${type}`} className="field-label">
+            {t("match.handover.codeLabel")}
+          </label>
+          <input
+            id={`code-${type}`}
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="\d{6}"
+            required
+            className="field-input font-mono text-xl tracking-[0.4em]"
+          />
+        </div>
+        <button type="submit" disabled={pending || code.length !== 6} className="btn-primary">
+          {pending ? t("home.quickPost.submitting") : type === "drop_off" ? t("match.handover.confirmDropOff") : t("match.handover.confirmCollection")}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function InTransitButton({ matchId }: { matchId: string }) {
+  const { t } = useLanguage();
+  const { run, error, pending } = useAction();
+  return (
+    <div className="space-y-2">
+      {error && <FormAlert tone="error">{error}</FormAlert>}
+      <button type="button" disabled={pending} onClick={() => run(() => markInTransit(matchId))} className="btn-secondary w-full sm:w-auto">
+        {t("match.handover.markInTransit")}
+      </button>
+    </div>
+  );
+}
+
+export function ShareContactButton({ matchId }: { matchId: string }) {
+  const { t } = useLanguage();
+  const { run, error, pending } = useAction();
+  return (
+    <div className="space-y-2">
+      {error && <FormAlert tone="error">{error}</FormAlert>}
+      <button type="button" disabled={pending} onClick={() => run(() => shareContactDetails(matchId))} className="btn-primary w-full sm:w-auto">
+        {t("match.contact.share")}
+      </button>
+    </div>
+  );
+}
+
+export function DisputeForm({ matchId }: { matchId: string }) {
+  const { t } = useLanguage();
+  const { run, error, pending } = useAction();
+  const [open, setOpen] = useState(false);
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-11 items-center rounded-full border border-danger/40 px-5 text-sm font-semibold text-danger hover:bg-danger-bg">
+        {t("match.dispute.button")}
+      </button>
+    );
+  }
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const reason = String(new FormData(e.currentTarget).get("reason") ?? "");
+        run(() => openDispute({ matchId, reason }));
+      }}
+    >
+      {error && <FormAlert tone="error">{error}</FormAlert>}
+      <div>
+        <label htmlFor="reason" className="field-label">
+          {t("match.dispute.reason")}
+        </label>
+        <textarea id="reason" name="reason" required minLength={10} maxLength={2000} rows={4} className="field-input py-3" aria-describedby="reason-hint" />
+        <span id="reason-hint" className="field-hint">
+          {t("match.dispute.reasonHint")}
+        </span>
+      </div>
+      <button type="submit" disabled={pending} className="inline-flex min-h-11 items-center rounded-full bg-danger px-6 font-bold text-white hover:brightness-110">
+        {pending ? t("home.quickPost.submitting") : t("match.dispute.submit")}
+      </button>
+    </form>
+  );
+}
+
+export function ReviewForm({ matchId, name }: { matchId: string; name: string }) {
+  const { t } = useLanguage();
+  const { run, error, pending } = useAction();
+  const [rating, setRating] = useState(5);
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const comment = String(new FormData(e.currentTarget).get("comment") ?? "");
+        run(() => leaveReview({ matchId, rating, comment }));
+      }}
+    >
+      <h3 className="font-bold">{t("match.review.title", { name })}</h3>
+      {error && <FormAlert tone="error">{error}</FormAlert>}
+      <div role="radiogroup" aria-label={t("match.review.title", { name })} className="flex gap-1">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={rating === n}
+            aria-label={t("match.review.star", { n })}
+            onClick={() => setRating(n)}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-surface"
+          >
+            <Star aria-hidden className={`h-7 w-7 ${n <= rating ? "fill-accent-500 text-accent-500" : "text-line"}`} />
+          </button>
+        ))}
+      </div>
+      <div>
+        <label htmlFor="comment" className="field-label">
+          {t("match.review.comment")}
+        </label>
+        <textarea id="comment" name="comment" maxLength={1000} rows={2} className="field-input py-3" />
+      </div>
+      <button type="submit" disabled={pending} className="btn-primary">
+        {t("match.review.submit")}
+      </button>
+    </form>
+  );
+}
+
+/** Admin-only test tool: confirm a manual payment arrived (ManualPaymentProvider). */
+export function AdminMarkPaid({ paymentId, method }: { paymentId: string; method: PaymentMethod | null }) {
+  const { t } = useLanguage();
+  const { run, error, pending } = useAction();
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        run(() => adminMarkPaid({ paymentId, method: f.get("method") as PaymentMethod, reference: String(f.get("reference") ?? "") }));
+      }}
+    >
+      {error && <FormAlert tone="error">{error}</FormAlert>}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="admin-method" className="field-label">
+            {t("match.admin.method")}
+          </label>
+          <select id="admin-method" name="method" defaultValue={method ?? "bank_transfer"} className="field-input">
+            {ALL.map((m) => (
+              <option key={m} value={m}>
+                {t(`match.payment.methods.${m}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="admin-ref" className="field-label">
+            {t("match.admin.reference")}
+          </label>
+          <input id="admin-ref" name="reference" maxLength={120} className="field-input" />
+        </div>
+      </div>
+      <button type="submit" disabled={pending} className="btn-primary">
+        {pending ? t("home.quickPost.submitting") : t("match.admin.submit")}
+      </button>
+    </form>
+  );
+}

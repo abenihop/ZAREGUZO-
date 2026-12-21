@@ -1,0 +1,78 @@
+import "server-only";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { sendEmail } from "@/lib/email";
+import { publicEnv } from "@/lib/env";
+import { formatDate, formatKg, formatMoney } from "@/lib/format";
+
+type Party = { id: string; email: string; full_name: string; preferred_language: string };
+
+const DROP_OFF_LABEL: Record<string, string> = { en: "drop-off", am: "ማስረከብ" };
+export type MatchContext = {
+  matchId: string;
+  route: string;
+  weightKg: string;
+  price: string;
+  matchUrl: string;
+  sender: Party;
+  traveller: Party;
+};
+
+/** Loads what the booking emails need, with the service role (server only). */
+async function loadContext(matchId: string): Promise<MatchContext | null> {
+  const admin = createAdminClient();
+  const { data: m } = await admin.from("matches").select("*").eq("id", matchId).maybeSingle();
+  if (!m) return null;
+  const [{ data: trip }, { data: users }] = await Promise.all([
+    admin.from("trips").select("departure_city, destination_city").eq("id", m.trip_id).maybeSingle(),
+    admin.from("users").select("id, email, full_name, preferred_language").in("id", [m.sender_id, m.traveler_id]),
+  ]);
+  const sender = users?.find((u) => u.id === m.sender_id);
+  const traveller = users?.find((u) => u.id === m.traveler_id);
+  if (!trip || !sender || !traveller) return null;
+  return {
+    matchId,
+    route: `${trip.departure_city} → ${trip.destination_city}`,
+    weightKg: formatKg(m.agreed_weight_kg),
+    price: formatMoney(m.agreed_price, m.currency),
+    matchUrl: `${publicEnv.appUrl()}/dashboard/matches/${matchId}`,
+    sender,
+    traveller,
+  };
+}
+
+export type BookingEvent = "created" | "paid" | "delivered" | "dispute_opened";
+
+/**
+ * Emails both people on a booking. Never throws: a failed email must not
+ * undo the action that triggered it (failures are logged in email_logs).
+ */
+export async function notifyBooking(matchId: string, event: BookingEvent, extra: { releaseAt?: Date } = {}) {
+  try {
+    const ctx = await loadContext(matchId);
+    if (!ctx) return;
+    const base = { route: ctx.route, matchUrl: ctx.matchUrl };
+    await Promise.all(
+      [ctx.sender, ctx.traveller].flatMap((p) => {
+        const name = p.full_name.split(" ")[0] || p.full_name;
+        const common = { to: p.email, userId: p.id };
+        switch (event) {
+          case "created":
+            return [sendEmail({ ...common, template: "match_created", data: { ...base, name, weightKg: ctx.weightKg, price: ctx.price } })];
+          case "paid":
+            return [
+              sendEmail({ ...common, template: "match_paid_escrow", data: { ...base, name, amount: ctx.price } }),
+              sendEmail({ ...common, template: "handover_required", data: { ...base, name, handoverType: DROP_OFF_LABEL[p.preferred_language] ?? DROP_OFF_LABEL.en } }),
+            ];
+          case "delivered": {
+            const releaseDate = formatDate((extra.releaseAt ?? new Date(Date.now() + 72 * 3600e3)).toISOString());
+            return [sendEmail({ ...common, template: "delivery_confirmed", data: { ...base, name, releaseDate } })];
+          }
+          case "dispute_opened":
+            return [sendEmail({ ...common, template: "dispute_opened", data: { ...base, name } })];
+        }
+      }),
+    );
+  } catch (err) {
+    console.error("[notifyBooking]", event, err);
+  }
+}

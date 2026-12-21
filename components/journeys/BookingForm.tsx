@@ -31,16 +31,16 @@ export function BookingForm({
   const first = items.find((i) => i.id === preselect && fits(i)) ?? items.find(fits);
   const [itemId, setItemId] = useState(first?.id);
   const [error, setError] = useState<string>();
-  const [done, setDone] = useState(false);
+  const [matchId, setMatchId] = useState<string>();
   const [pending, startTransition] = useTransition();
   const postHref = `/post/item?trip=${tripId}`;
 
-  if (done) {
+  if (matchId) {
     return (
       <div className="space-y-4">
         <FormAlert tone="success">{t("journeys.detail.requestSent")}</FormAlert>
-        <Link href="/dashboard?booked=1" className="btn-primary w-full">
-          {t("nav.dashboard")}
+        <Link href={`/dashboard/matches/${matchId}#payment`} className="btn-primary w-full">
+          {t("dashboard.payNow")}
         </Link>
       </div>
     );
@@ -63,7 +63,7 @@ export function BookingForm({
     setError(undefined);
     startTransition(async () => {
       const r = await requestBooking({ tripId, itemId });
-      if (r.ok) setDone(true);
+      if (r.ok) setMatchId(r.id);
       else setError(errorMessage(t, r.error));
     });
   }

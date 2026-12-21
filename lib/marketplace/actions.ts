@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { todayIso } from "@/lib/format";
+import { notifyBooking } from "./notify";
 
 /**
  * Marketplace writes. Every write runs with the signed-in user's own Supabase
@@ -155,7 +156,7 @@ export async function requestBooking(input: { tripId: string; itemId: string }):
   const { data, error } = await supabase.rpc("create_match", { p_trip_id: ids.data.tripId, p_item_id: ids.data.itemId });
   if (error || !data) return { ok: false, error: error?.message ?? "generic" };
 
-  // TODO(step 4): send the match_created email to both parties.
+  await notifyBooking(data, "created");
   revalidatePath("/dashboard");
   revalidatePath("/live-journeys");
   return { ok: true, id: data };

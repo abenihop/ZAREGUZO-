@@ -237,3 +237,29 @@ select test.ok((select count(*) from public.audit_log where entity_type = 'payme
 select test.ok((select count(*) from public.audit_log where entity_type = 'user' and action = 'account_status_changed' and performed_by = :A) = 2, 'suspension audited with admin');
 select test.ok((select count(*) from public.audit_log where action = 'handover_code_failed') = 1, 'failed code audited');
 select test.ok((select count(*) from public.audit_log where metadata::text like '%signature_data%') = 0, 'signatures not copied into audit');
+
+-- ── 0600: parcels a traveller could carry ───────────────────────────
+reset role;
+set role authenticated;
+select test.act_as(:T);
+insert into public.trips (id, traveler_id, departure_city, destination_city, flight_date, available_kg, price_per_kg)
+values ('10000000-0000-0000-0000-0000000000f1', auth.uid(), 'London', 'Addis Ababa', current_date + 5, 4, 6);
+select test.act_as(:S);
+insert into public.items (id, sender_id, description, weight_kg, destination_city, prohibited_items_ack)
+values ('20000000-0000-0000-0000-0000000000f1', auth.uid(), 'Small parcel for Addis', 2, 'addis ababa ', true),
+       ('20000000-0000-0000-0000-0000000000f2', auth.uid(), 'Parcel for Dubai', 2, 'Dubai', true),
+       ('20000000-0000-0000-0000-0000000000f3', auth.uid(), 'Heavy parcel for Addis', 9, 'Addis Ababa', true);
+select test.expect_error($$select * from public.open_items_for_trip('10000000-0000-0000-0000-0000000000f1')$$, 'Trip not found');
+select test.act_as(:T);
+select test.ok((select array_agg(item_id) from public.open_items_for_trip('10000000-0000-0000-0000-0000000000f1'))
+               @> array['20000000-0000-0000-0000-0000000000f1'::uuid], 'traveller sees fitting parcel to same destination');
+select test.ok(not exists (select 1 from public.open_items_for_trip('10000000-0000-0000-0000-0000000000f1')
+               where item_id in ('20000000-0000-0000-0000-0000000000f2', '20000000-0000-0000-0000-0000000000f3')), 'other destinations and too-heavy parcels hidden');
+select test.ok(not exists (select 1 from public.open_items_for_trip('10000000-0000-0000-0000-0000000000f1') where sender_name ~ '@'), 'no sender contact details exposed');
+-- Traveller accepts the parcel: same rules as a sender booking.
+create temp table m_offer as select public.create_match('10000000-0000-0000-0000-0000000000f1', '20000000-0000-0000-0000-0000000000f1') as id;
+select test.ok((select status = 'pending_payment' and agreed_price = 12 from public.matches where id = (select id from m_offer)), 'traveller-initiated match pending payment');
+-- Either party can cancel before payment; capacity comes back.
+update public.matches set status = 'cancelled' where id = (select id from m_offer);
+select test.ok((select remaining_kg from public.trips where id = '10000000-0000-0000-0000-0000000000f1') = 4, 'declined offer returns capacity');
+reset role;
