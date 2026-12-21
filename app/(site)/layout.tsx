@@ -1,10 +1,11 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { getTranslations } from "@/lib/i18n/server";
+import { getCurrentUser } from "@/lib/auth/session";
 
 /** Public marketing pages: sticky navbar, content, footer. */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const { t } = await getTranslations();
+  const [{ t }, user] = await Promise.all([getTranslations(), getCurrentUser().catch(() => null)]);
   return (
     <>
       <a
@@ -13,7 +14,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       >
         {t("nav.skipToContent")}
       </a>
-      <Navbar />
+      <Navbar signedIn={Boolean(user?.profile)} />
       <main id="main" className="min-h-[60vh]">
         {children}
       </main>

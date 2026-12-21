@@ -1,0 +1,189 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowRight, CircleCheck } from "lucide-react";
+import { getTranslations } from "@/lib/i18n/server";
+import { ROUTES, routeBySlug, routeHref } from "@/lib/routes-data";
+import { formatMoney } from "@/lib/format";
+import { searchJourneys } from "@/lib/journeys";
+import { JourneyCard, cityName } from "@/components/journeys/JourneyCard";
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return ROUTES.map((r) => ({ slug: r.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/routes/[slug]">): Promise<Metadata> {
+  const r = routeBySlug((await params).slug);
+  if (!r) return {};
+  const title = `${r.from} to ${r.to} Delivery`;
+  return {
+    title,
+    description: `Send parcels from ${r.from} to ${r.to} with an ID-verified traveller. Escrow-protected payment, from ${formatMoney(r.priceFrom.amount, r.priceFrom.currency)}.`,
+    alternates: { canonical: routeHref(r) },
+  };
+}
+
+const CAN_SEND = [
+  { key: "clothes", emoji: "👕" },
+  { key: "medicine", emoji: "💊" },
+  { key: "gifts", emoji: "🎁" },
+  { key: "electronics", emoji: "📱" },
+  { key: "food", emoji: "☕" },
+  { key: "documents", emoji: "📄" },
+] as const;
+
+export default async function RoutePage({ params }: PageProps<"/routes/[slug]">) {
+  const route = routeBySlug((await params).slug);
+  if (!route) notFound();
+
+  const { t, locale } = await getTranslations();
+  const from = cityName(t, route.from);
+  const to = cityName(t, route.to);
+  const price = formatMoney(route.priceFrom.amount, route.priceFrom.currency, locale);
+  const time = t("routes.hours", { h: route.hours });
+  const searchHref = `/live-journeys?${new URLSearchParams({ from: route.from, to: route.to })}`;
+  const journeys = (await searchJourneys({ from: route.from, to: route.to }, 3)).slice(0, 3);
+  const related = route.related.map(routeBySlug).filter((r) => r !== undefined);
+  const isFeeder = route.kind === "feeder";
+
+  return (
+    <>
+      {/* Hero */}
+      <section className="border-b border-line bg-tint-orange">
+        <div className="container-page py-12 lg:py-16">
+          <p className="inline-flex rounded-full bg-white px-3 py-1.5 text-xs font-bold tracking-wide text-accent-700 ring-1 ring-accent-500/30">
+            {isFeeder ? t("routes.pillDomestic") : t("routes.pill")}
+          </p>
+          <h1 className="mt-5 max-w-3xl text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">{t("routes.h1", { from, to })}</h1>
+          <p className="mt-3 text-xl font-bold text-accent-700">{t("routes.priceFrom", { price })}</p>
+          <p className="mt-4 max-w-2xl text-lg text-ink-muted">
+            {isFeeder ? t("routes.bodyFeeder", { from }) : t("routes.bodyInternational", { from })}
+          </p>
+          <ul className="mt-6 grid max-w-3xl grid-cols-2 gap-2 lg:grid-cols-4">
+            {[
+              isFeeder ? t("routes.pills.rail", { time }) : t("routes.pills.flight", { time }),
+              t("routes.pills.price", { price }),
+              t("routes.pills.escrow"),
+              t("routes.pills.verified"),
+            ].map((p) => (
+              <li key={p} className="flex min-h-11 items-center rounded-full bg-white px-3 py-2 text-sm font-semibold ring-1 ring-line">
+                {p}
+              </li>
+            ))}
+          </ul>
+          <Link href={searchHref} className="btn-primary mt-8 w-full px-7 text-base sm:w-auto">
+            {t("routes.sendFrom", { from })}
+          </Link>
+        </div>
+      </section>
+
+      {/* Upcoming journeys on this route, when there are any */}
+      {journeys.length > 0 && (
+        <section className="container-page pt-12 lg:pt-16" aria-labelledby="route-journeys">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="route-journeys" className="text-2xl font-extrabold sm:text-3xl">
+              {t("journeys.title")}
+            </h2>
+            <Link href={searchHref} className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+              {t("cta.viewAll")}
+            </Link>
+          </div>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {journeys.map((j) => (
+              <JourneyCard key={j.id} j={j} t={t} locale={locale} />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* How it works */}
+      <section className="container-page py-12 lg:py-16" aria-labelledby="route-how">
+        <h2 id="route-how" className="text-2xl font-extrabold sm:text-3xl">
+          {t("routes.howTitle")}
+        </h2>
+        <ol className="mt-6 grid gap-4 md:grid-cols-3">
+          {(["one", "two", "three"] as const).map((k, i) => (
+            <li key={k} className="card p-6">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent-500 text-lg font-extrabold text-white">{i + 1}</span>
+              <h3 className="mt-4 text-lg font-bold">{t(`routes.how.${k}.title`)}</h3>
+              <p className="mt-2 text-ink-muted">{t(`routes.how.${k}.body`, { from })}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* Why use Zareguzo */}
+      <section className="bg-surface" aria-labelledby="route-why">
+        <div className="container-page py-12 lg:py-16">
+          <h2 id="route-why" className="text-2xl font-extrabold sm:text-3xl">
+            {t("routes.whyTitle")}
+          </h2>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {t.list("routes.why").map((w) => (
+              <li key={w} className="flex items-start gap-3 rounded-card border border-line bg-white p-4">
+                <CircleCheck aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-success" />
+                <span className="font-medium">{w}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* What can I send */}
+      <section className="container-page py-12 lg:py-16" aria-labelledby="route-send">
+        <h2 id="route-send" className="text-2xl font-extrabold sm:text-3xl">
+          {t("routes.canSendTitle")}
+        </h2>
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {CAN_SEND.map(({ key, emoji }) => (
+            <li key={key} className="card p-5">
+              <span aria-hidden className="text-3xl">
+                {emoji}
+              </span>
+              <h3 className="mt-3 font-bold">{t(`routes.canSend.${key}.title`)}</h3>
+              <p className="mt-1 text-sm text-ink-muted">{t(`routes.canSend.${key}.body`)}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-sm text-ink-muted">
+          {t("routes.prohibitedNote")}{" "}
+          <Link href="/trust-safety#prohibited-items" className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+            {t("routes.prohibitedLink")}
+          </Link>
+        </p>
+      </section>
+
+      {/* Related routes */}
+      <section className="bg-surface" aria-labelledby="route-related">
+        <div className="container-page py-12 lg:py-16">
+          <h2 id="route-related" className="text-2xl font-extrabold sm:text-3xl">
+            {t("routes.relatedTitle")}
+          </h2>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+            {related.map((r) => (
+              <li key={r.slug}>
+                <Link href={routeHref(r)} className="card flex min-h-14 items-center justify-between gap-3 bg-white px-5 py-4 font-bold hover:text-brand-600">
+                  <span>
+                    {cityName(t, r.from)} <span className="text-accent-500">→</span> {cityName(t, r.to)}
+                  </span>
+                  <ArrowRight aria-hidden className="h-5 w-5 shrink-0" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="container-page py-12 lg:py-16">
+        <div className="rounded-card bg-ink px-6 py-12 text-center text-white sm:px-12">
+          <h2 className="text-2xl font-extrabold sm:text-3xl">{t("routes.finalTitle", { from, to })}</h2>
+          <Link href={searchHref} className="btn-primary mt-6 w-full px-7 text-base sm:w-auto">
+            {t("routes.finalButton")} <ArrowRight aria-hidden className="h-5 w-5" />
+          </Link>
+        </div>
+      </section>
+    </>
+  );
+}

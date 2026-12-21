@@ -9,7 +9,7 @@ import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import { useT } from "@/components/i18n/LanguageProvider";
 import { MAIN_NAV } from "@/lib/site";
 
-export function Navbar() {
+export function Navbar({ signedIn = false }: { signedIn?: boolean }) {
   const t = useT();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -42,6 +42,7 @@ export function Navbar() {
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const close = () => setOpen(false);
+  const primary = signedIn ? { href: "/dashboard", label: t("nav.dashboard") } : { href: "/signup", label: t("nav.getStarted") };
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
@@ -69,14 +70,16 @@ export function Navbar() {
         <div className="flex items-center gap-1 sm:gap-2">
           <LanguageToggle compact className="inline-flex sm:hidden" />
           <LanguageToggle className="hidden sm:inline-flex" />
+          {!signedIn && (
           <Link
             href="/login"
             className="hidden min-h-11 items-center whitespace-nowrap rounded-md px-3 text-sm font-semibold hover:text-brand-600 xl:inline-flex"
           >
             {t("nav.login")}
           </Link>
-          <Link href="/signup" className="btn-primary hidden whitespace-nowrap px-4 text-sm lg:inline-flex xl:px-5">
-            {t("nav.getStarted")}
+          )}
+          <Link href={primary.href} className="btn-primary hidden whitespace-nowrap px-4 text-sm lg:inline-flex xl:px-5">
+            {primary.label}
           </Link>
           <button
             ref={menuButton}
@@ -136,11 +139,13 @@ export function Navbar() {
             </div>
             <hr className="my-6 border-line" />
             <div className="flex flex-col gap-3 pb-8">
-              <Link href="/login" onClick={close} className="btn-secondary w-full">
-                {t("nav.login")}
-              </Link>
-              <Link href="/signup" onClick={close} className="btn-primary w-full">
-                {t("nav.getStarted")}
+              {!signedIn && (
+                <Link href="/login" onClick={close} className="btn-secondary w-full">
+                  {t("nav.login")}
+                </Link>
+              )}
+              <Link href={primary.href} onClick={close} className="btn-primary w-full">
+                {primary.label}
               </Link>
             </div>
           </nav>

@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getTranslations } from "@/lib/i18n/server";
+import { getCurrentUser } from "@/lib/auth/session";
+import { safeNextPath } from "@/lib/auth/redirects";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { SignupForm } from "@/components/auth/SignupForm";
+
+export const metadata: Metadata = { title: "Create your account" };
+
+export default async function SignupPage({ searchParams }: PageProps<"/signup">) {
+  const sp = await searchParams;
+  const next = typeof sp.next === "string" ? safeNextPath(sp.next) : undefined;
+  const user = await getCurrentUser();
+  if (user?.profile?.account_status === "active") redirect(next ?? "/dashboard");
+
+  // A traveller signing up from "I'm Travelling" lands on the trip form after confirming.
+  const role = sp.role === "traveler" || next?.startsWith("/post/trip") ? "traveler" : "sender";
+  const { t } = await getTranslations();
+
+  return (
+    <AuthShell title={t("auth.signup.title")} subtitle={t("auth.signup.subtitle")}>
+      <SignupForm initialRole={role} next={next} />
+    </AuthShell>
+  );
+}

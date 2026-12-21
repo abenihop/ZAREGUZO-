@@ -23,6 +23,7 @@ const signUpSchema = z.object({
     .optional()
     .or(z.literal("")),
   preferredLanguage: z.enum(["en", "am"]).default("en"),
+  next: z.string().optional(),
 });
 
 /** Email + password sign-up. Supabase sends the confirmation email (via Resend SMTP). */
@@ -31,14 +32,14 @@ export async function signUp(input: z.input<typeof signUpSchema>): Promise<Actio
   if (!parsed.success) {
     return { ok: false, error: "Please check the form", fieldErrors: z.flattenError(parsed.error).fieldErrors };
   }
-  const { email, password, fullName, role, country, phone, preferredLanguage } = parsed.data;
+  const { email, password, fullName, role, country, phone, preferredLanguage, next } = parsed.data;
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      emailRedirectTo: `${publicEnv.appUrl()}/auth/confirm?next=/dashboard`,
+      emailRedirectTo: `${publicEnv.appUrl()}/auth/confirm?flow=signup&next=${encodeURIComponent(safeNextPath(next))}`,
       data: { full_name: fullName, role, country, phone: phone || undefined, preferred_language: preferredLanguage },
     },
   });

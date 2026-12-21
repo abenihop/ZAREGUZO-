@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) return failure(request);
     userId = data.user?.id;
-    isSignup = next === "/dashboard";
+    isSignup = searchParams.get("flow") === "signup";
   } else {
     return failure(request);
   }

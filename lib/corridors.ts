@@ -17,8 +17,8 @@ export type Corridor = {
 export const HOME_CORRIDORS: Corridor[] = [
   { from: "London", to: "Addis Ababa", badge: "home.corridors.mostPopular", tint: "blue", href: "/routes/london-to-addis-ababa" },
   { from: "Washington DC", to: "Addis Ababa", badge: "home.corridors.highDemand", tint: "green", href: "/routes/washington-dc-to-addis-ababa" },
-  { from: "Manchester", to: "London Heathrow", badge: "home.corridors.ukDomestic", tint: "purple", href: "/live-journeys?from=Manchester&to=London%20Heathrow" },
-  { from: "Birmingham", to: "London Heathrow", badge: "home.corridors.ukDomestic", tint: "cyan", href: "/live-journeys?from=Birmingham&to=London%20Heathrow" },
+  { from: "Manchester", to: "London Heathrow", badge: "home.corridors.ukDomestic", tint: "purple", href: "/routes/manchester-to-london-heathrow" },
+  { from: "Birmingham", to: "London Heathrow", badge: "home.corridors.ukDomestic", tint: "cyan", href: "/routes/birmingham-to-london-heathrow" },
   { from: "Dubai", to: "Addis Ababa", badge: "home.corridors.growing", tint: "yellow", href: "/routes/dubai-to-addis-ababa" },
   { from: "Glasgow", to: "Addis Ababa", badge: "home.corridors.newCorridor", tint: "orange", href: "/routes/glasgow-to-addis-ababa" },
 ];

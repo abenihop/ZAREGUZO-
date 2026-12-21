@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/admin", "/hub"];
+const PROTECTED_PREFIXES = ["/dashboard", "/admin", "/hub", "/post"];
 
 /**
  * Refreshes the Supabase session cookie on every request and redirects

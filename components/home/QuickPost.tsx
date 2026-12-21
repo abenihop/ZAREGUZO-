@@ -40,10 +40,9 @@ export function QuickPost() {
     if (date) params.set("date", date);
     params.set("kg", String(size.kg));
 
-    // Step 3 turns these into real posts for signed-in users.
+    // Both go to the real post forms; signed-out visitors are sent to log in first.
     startTransition(() => {
-      if (mode === "send") router.push(`/live-journeys?${params}`);
-      else router.push(`/signup?role=traveler&${params}`);
+      router.push(mode === "send" ? `/post/item?${params}` : `/post/trip?${params}`);
     });
   }
 

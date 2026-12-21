@@ -1,0 +1,133 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getTranslations } from "@/lib/i18n/server";
+import { searchJourneys } from "@/lib/journeys";
+import { CITIES } from "@/lib/site";
+import { todayIso } from "@/lib/format";
+import { JourneyCard } from "@/components/journeys/JourneyCard";
+
+export const metadata: Metadata = {
+  title: "Live Journeys",
+  description: "ID-verified travellers flying from the UK, US and Dubai to Addis Ababa soon, with space for your parcel.",
+};
+
+const WEIGHTS = [
+  { kg: "", label: "journeys.filters.anyWeight" },
+  { kg: "0.5", label: "postForm.sizes.documents" },
+  { kg: "5", label: "postForm.sizes.small" },
+  { kg: "10", label: "postForm.sizes.medium" },
+  { kg: "23", label: "postForm.sizes.large" },
+] as const;
+
+const str = (v: string | string[] | undefined, max = 80) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+export default async function LiveJourneysPage({ searchParams }: PageProps<"/live-journeys">) {
+  const sp = await searchParams;
+  const from = str(sp.from);
+  // "To" defaults to Addis Ababa; an explicit empty value means "anywhere".
+  const to = sp.to === undefined ? "Addis Ababa" : str(sp.to);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(str(sp.date)) ? str(sp.date) : "";
+  const kgNum = Number(str(sp.kg));
+  const kg = Number.isFinite(kgNum) && kgNum > 0 && kgNum <= 100 ? kgNum : undefined;
+  const item = /^[0-9a-f-]{36}$/i.test(str(sp.item)) ? str(sp.item) : "";
+
+  const [{ t, locale }, journeys] = await Promise.all([getTranslations(), searchJourneys({ from, to, date, kg })]);
+  // Keep the chosen item when opening a journey, so booking can preselect it.
+  const cardQuery = item ? `?item=${item}` : "";
+  const weightValue = kg ? String(WEIGHTS.find((w) => w.kg && Number(w.kg) >= kg)?.kg ?? kg) : "";
+  const postItemHref = `/post/item?${new URLSearchParams({ ...(from && { from }), ...(to && { to }), ...(kg && { kg: String(kg) }) })}`;
+
+  return (
+    <>
+      <section className="border-b border-line bg-surface">
+        <div className="container-page py-10 lg:py-12">
+          <h1 className="text-3xl font-extrabold sm:text-4xl lg:text-5xl">{t("journeys.title")}</h1>
+          <p className="mt-2 max-w-2xl text-lg text-ink-muted">{t("journeys.subtitle")}</p>
+
+          <form method="get" action="/live-journeys" className="mt-6 grid gap-3 rounded-card border border-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end">
+            {item && <input type="hidden" name="item" value={item} />}
+            <div>
+              <label htmlFor="f-from" className="field-label">
+                {t("journeys.filters.from")}
+              </label>
+              <input id="f-from" name="from" list="f-cities" defaultValue={from} placeholder={t("postForm.fromPlaceholder")} className="field-input" />
+            </div>
+            <div>
+              <label htmlFor="f-to" className="field-label">
+                {t("journeys.filters.to")}
+              </label>
+              <input id="f-to" name="to" list="f-cities" defaultValue={to} className="field-input" />
+            </div>
+            <datalist id="f-cities">
+              {CITIES.map((c) => (
+                <option key={c.value} value={c.value} />
+              ))}
+            </datalist>
+            <div>
+              <label htmlFor="f-date" className="field-label">
+                {t("journeys.filters.date")}
+              </label>
+              <input id="f-date" name="date" type="date" min={todayIso()} defaultValue={date} className="field-input" />
+            </div>
+            <div>
+              <label htmlFor="f-kg" className="field-label">
+                {t("journeys.filters.weight")}
+              </label>
+              <select id="f-kg" name="kg" defaultValue={weightValue} className="field-input">
+                {WEIGHTS.map((w) => (
+                  <option key={w.kg} value={w.kg}>
+                    {t(w.label)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex gap-2 sm:col-span-2 lg:col-span-1">
+              <button type="submit" className="btn-primary min-h-12 flex-1 lg:flex-none">
+                {t("journeys.filters.search")}
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section className="container-page py-10 lg:py-12" aria-live="polite">
+        {item && <p className="mb-6 rounded-lg border border-success/30 bg-success-bg px-4 py-3 font-medium text-success">{t("journeys.itemBanner")}</p>}
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="font-semibold">{journeys.length === 1 ? t("journeys.countOne") : t("journeys.count", { count: journeys.length })}</p>
+          {(from || to !== "Addis Ababa" || date || kg) && (
+            <Link href={`/live-journeys${cardQuery}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
+              {t("journeys.filters.reset")}
+            </Link>
+          )}
+        </div>
+
+        {journeys.length > 0 ? (
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {journeys.map((j) => (
+              <JourneyCard key={j.id} j={j} t={t} locale={locale} query={cardQuery} />
+            ))}
+          </ul>
+        ) : (
+          <div className="mt-6 rounded-card border border-dashed border-line bg-surface px-6 py-12 text-center">
+            <p aria-hidden className="text-4xl">
+              ✈️
+            </p>
+            <h2 className="mt-3 text-xl font-extrabold">{t("journeys.none")}</h2>
+            <p className="mx-auto mt-2 max-w-md text-ink-muted">{t("journeys.noneBody")}</p>
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+              {!item && (
+                <Link href={postItemHref} className="btn-primary">
+                  {t("journeys.postItem")}
+                </Link>
+              )}
+              <Link href="/post/trip" className="btn-secondary">
+                {t("journeys.postTrip")}
+              </Link>
+            </div>
+          </div>
+        )}
+      </section>
+    </>
+  );
+}

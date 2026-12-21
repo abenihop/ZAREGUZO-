@@ -1,0 +1,117 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { BadgeCheck, ShieldCheck } from "lucide-react";
+import { getTranslations } from "@/lib/i18n/server";
+import { getJourney } from "@/lib/journeys";
+import { getCurrentUser } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
+import { formatDate, formatKg, formatMoney } from "@/lib/format";
+import { cityName, Rating } from "@/components/journeys/JourneyCard";
+import { BookingForm } from "@/components/journeys/BookingForm";
+
+export const metadata: Metadata = { title: "Journey details" };
+
+export default async function JourneyPage({ params, searchParams }: PageProps<"/live-journeys/[id]">) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  const journey = await getJourney(id);
+  if (!journey) notFound();
+
+  const [{ t, locale }, user] = await Promise.all([getTranslations(), getCurrentUser()]);
+  const j = journey;
+  const preselect = typeof sp.item === "string" ? sp.item : undefined;
+  const here = `/live-journeys/${j.id}${preselect ? `?item=${preselect}` : ""}`;
+  const profile = user?.profile;
+
+  let items: { id: string; description: string; weight_kg: number }[] = [];
+  if (profile?.role === "sender") {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("items")
+      .select("id, description, weight_kg")
+      .eq("sender_id", profile.id)
+      .eq("status", "open")
+      .order("created_at", { ascending: false })
+      .limit(20);
+    items = data ?? [];
+  }
+
+  const memberSince = new Intl.DateTimeFormat(locale === "am" ? "am-ET" : "en-GB", { month: "long", year: "numeric" }).format(
+    new Date(j.traveller.member_since),
+  );
+
+  return (
+    <section className="container-page py-8 lg:py-12">
+      <Link href={`/live-journeys${preselect ? `?item=${preselect}` : ""}`} className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+        {t("journeys.detail.back")}
+      </Link>
+
+      <div className="mt-4 grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
+        <div className="space-y-6">
+          <div className="card bg-white p-6 hover:shadow-none">
+            <p className="text-sm font-semibold text-ink-muted">{t("journeys.detail.traveller")}</p>
+            <div className="mt-1 flex flex-wrap items-center gap-3">
+              <h1 className="text-3xl font-extrabold">{j.traveller.display_name}</h1>
+              <span className="badge-success">
+                <BadgeCheck aria-hidden className="h-3.5 w-3.5" />
+                {t("journeys.card.verified")}
+              </span>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+              <Rating t={t} avg={j.traveller.avg_rating} count={j.traveller.review_count} />
+              <span className="text-sm text-ink-muted">{t("journeys.detail.memberSince", { date: memberSince })}</span>
+            </div>
+          </div>
+
+          <div className="card bg-white p-6 hover:shadow-none">
+            <p className="text-2xl font-extrabold">
+              {cityName(t, j.departure_city)} <span className="text-accent-500">→</span> {cityName(t, j.destination_city)}
+            </p>
+            <dl className="mt-5 grid gap-4 sm:grid-cols-2">
+              {[
+                [t("journeys.detail.flightDate"), formatDate(j.flight_date, locale)],
+                [t("journeys.detail.airline"), j.airline || t("journeys.detail.notSaid")],
+                [t("journeys.detail.space"), t("journeys.card.kgLeft", { kg: formatKg(j.remaining_kg) })],
+                [t("journeys.detail.price"), t("journeys.card.perKg", { price: formatMoney(j.price_per_kg, j.currency, locale) })],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded-lg border border-line bg-surface p-4">
+                  <dt className="text-sm text-ink-muted">{k}</dt>
+                  <dd className="mt-1 text-lg font-bold">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-4 text-sm text-ink-muted">
+              {t("journeys.detail.estimate", { kg: 5, price: formatMoney(5 * Number(j.price_per_kg), j.currency, locale) })}
+            </p>
+          </div>
+        </div>
+
+        <aside id="book" className="scroll-mt-24 rounded-card border-2 border-brand-500 bg-white p-6 lg:sticky lg:top-24">
+          <h2 className="text-xl font-extrabold">{t("journeys.detail.bookTitle")}</h2>
+          <div className="mt-4">
+            {!user ? (
+              <div className="space-y-3">
+                <Link href={`/login?next=${encodeURIComponent(`${here}#book`)}`} className="btn-primary w-full">
+                  {t("journeys.detail.signIn")}
+                </Link>
+                <Link href={`/signup?role=sender&next=${encodeURIComponent(`${here}#book`)}`} className="btn-secondary w-full">
+                  {t("journeys.detail.signUp")}
+                </Link>
+              </div>
+            ) : profile?.id === j.traveler_id ? (
+              <p className="text-ink-muted">{t("journeys.detail.ownTrip")}</p>
+            ) : profile?.role === "sender" ? (
+              <BookingForm tripId={j.id} items={items} remainingKg={j.remaining_kg} pricePerKg={j.price_per_kg} currency={j.currency} preselect={preselect} />
+            ) : (
+              <p className="text-ink-muted">{t("journeys.detail.travellerAccount")}</p>
+            )}
+          </div>
+          <p className="mt-5 flex gap-2 border-t border-line pt-4 text-sm text-ink-muted">
+            <ShieldCheck aria-hidden className="h-5 w-5 shrink-0 text-success" />
+            {t("journeys.detail.protected")}
+          </p>
+        </aside>
+      </div>
+    </section>
+  );
+}
