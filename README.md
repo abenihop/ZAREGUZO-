@@ -24,29 +24,24 @@ cp .env.example .env.local   # then fill in your Supabase + Resend values
 npm run dev                  # http://localhost:3000
 ```
 
-### Connect your Supabase project (one time)
+### Connect your Supabase project (one time, no local machine needed)
 
-```bash
-npx supabase login
-npx supabase link --project-ref YOUR_PROJECT_REF
-npx supabase db push         # applies everything in supabase/migrations
+Migrations are applied by the **Database** GitHub Action (`.github/workflows/database.yml`). It needs one repository secret, added in GitHub → **Settings → Secrets and variables → Actions → New repository secret**:
+
+- **Name:** `SUPABASE_DB_URL`
+- **Value:** in Supabase click **Connect** (top of the dashboard) → **Connection string** → method **Session pooler** → copy the URI and replace `[YOUR-PASSWORD]` with your database password (reset it under Project Settings → Database if you don't know it). It looks like `postgresql://postgres.abcdxyz:PASSWORD@aws-0-eu-west-2.pooler.supabase.com:5432/postgres`.
+
+Then open GitHub → **Actions → Database → Run workflow**. It tests the migrations on a throwaway database, then applies them to Supabase (tables, rules, access policies, storage buckets and the 7 hubs). It also runs automatically whenever a change to `supabase/` reaches `main`.
+
+**Make yourself an admin:** sign up on the site (or add a user in Supabase → Authentication → Users), then in Supabase → **SQL Editor** run:
+
+```sql
+update public.users set role = 'admin' where email = 'you@example.com';
 ```
 
-This creates all tables, enums, indexes, triggers, RPC functions, Row Level Security policies and the 4 storage buckets (`kyc-documents`, `item-photos`, `handover-photos`, `dispute-evidence`).
+From a computer instead: `npx supabase db push --remote=YOUR_REF` and `npm run make-admin -- you@example.com`.
 
-Then create your own admin account: sign up on the site (or add a user in Supabase → Authentication → Users), and run:
-
-```bash
-npm run make-admin -- you@example.com
-```
-
-Optional test data for a development project (hubs, 7 `@example.com` accounts, trips, items):
-
-```bash
-SEED_ALLOW=1 SEED_PASSWORD='a-strong-password' npm run seed
-```
-
-The 7 hubs alone can also be loaded by pasting `supabase/seed.sql` into the Supabase SQL editor.
+Optional test data for a development project (hubs, 7 `@example.com` accounts, trips, items): `SEED_ALLOW=1 SEED_PASSWORD='a-strong-password' npm run seed`.
 
 ### Supabase dashboard settings
 
@@ -63,7 +58,7 @@ The 7 hubs alone can also be loaded by pasting `supabase/seed.sql` into the Supa
 | `npm run dev` | Dev server |
 | `npm run build` | Production build |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
-| `npm run db:push` | Apply migrations to the linked Supabase project |
+| `npm run db:push` | Apply migrations to the linked Supabase project (normally done by the GitHub Action) |
 | `npm run db:test` | Apply migrations to a throwaway **local** Postgres and run the business-rule tests (needs `psql`/`createdb` as a superuser) |
 | `npm run seed` | Development seed (guarded by `SEED_ALLOW=1`) |
 | `npm run make-admin -- email` | Promote an account to admin |

@@ -1,0 +1,80 @@
+# Applies supabase/migrations to the Supabase project — no local machine needed.
+#
+# One-time setup — add ONE repository secret
+# (GitHub → Settings → Secrets and variables → Actions → New repository secret):
+#   SUPABASE_DB_URL  Supabase → "Connect" button (top of the dashboard) → Connection string →
+#                    Method: "Session pooler" → copy the URI and replace [YOUR-PASSWORD]
+#                    with your database password. Looks like:
+#                    postgresql://postgres.abcdxyz:PASSWORD@aws-0-eu-west-2.pooler.supabase.com:5432/postgres
+#   (The session pooler works over IPv4, which GitHub's runners need.)
+#
+# Runs on every push to main that changes the database, and on demand from
+# the Actions tab ("Run workflow"). Tests must pass before anything is applied.
+name: Database
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/seed.sql"
+      - "supabase/tests/**"
+      - ".github/workflows/database.yml"
+  pull_request:
+    paths:
+      - "supabase/**"
+  workflow_dispatch:
+
+concurrency:
+  group: supabase-migrations
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Test migrations on a throwaway database
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply migrations + run business-rule tests
+        run: bash supabase/tests/run-local.sh
+
+  deploy:
+    name: Apply migrations to Supabase
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Check the secret is set
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Missing repository secret SUPABASE_DB_URL — add it under Settings → Secrets and variables → Actions (see the top of database.yml), then re-run this workflow."
+            exit 1
+          fi
+          case "$SUPABASE_DB_URL" in
+            *YOUR-PASSWORD*) echo "::error::SUPABASE_DB_URL still contains [YOUR-PASSWORD] — replace it with your database password."; exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Show pending migrations
+        run: npx supabase db push --remote="$SUPABASE_DB_URL" --dry-run --yes
+      - name: Apply migrations (+ hub seed)
+        run: npx supabase db push --remote="$SUPABASE_DB_URL" --include-seed --yes

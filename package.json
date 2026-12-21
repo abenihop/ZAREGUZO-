@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "db:push": "supabase db push",
+    "db:push": "supabase db push --remote",
     "db:test": "bash supabase/tests/run-local.sh",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
     "make-admin": "tsx --env-file=.env.local scripts/make-admin.ts"
