@@ -1,0 +1,138 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useId, useState, useTransition, type FormEvent } from "react";
+import { useT } from "@/components/i18n/LanguageProvider";
+import { CITIES } from "@/lib/site";
+
+type Mode = "send" | "travel";
+
+/** Package sizes and the weight (kg) each one stands for. */
+const SIZES = [
+  { value: "documents", kg: 0.5, label: "postForm.sizes.documents" },
+  { value: "small", kg: 5, label: "postForm.sizes.small" },
+  { value: "medium", kg: 10, label: "postForm.sizes.medium" },
+  { value: "large", kg: 23, label: "postForm.sizes.large" },
+] as const;
+
+const inputClass =
+  "block min-h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink placeholder:text-ink-muted/70 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30";
+
+export function QuickPost() {
+  const t = useT();
+  const router = useRouter();
+  const id = useId();
+  const [mode, setMode] = useState<Mode>("send");
+  const [pending, startTransition] = useTransition();
+  const today = new Date().toISOString().slice(0, 10);
+
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const size = SIZES.find((s) => s.value === form.get("size")) ?? SIZES[1];
+    const params = new URLSearchParams();
+    const from = String(form.get("from") ?? "").trim();
+    const to = String(form.get("to") ?? "").trim();
+    const date = String(form.get("date") ?? "");
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
+    if (date) params.set("date", date);
+    params.set("kg", String(size.kg));
+
+    // Step 3 turns these into real posts for signed-in users.
+    startTransition(() => {
+      if (mode === "send") router.push(`/live-journeys?${params}`);
+      else router.push(`/signup?role=traveler&${params}`);
+    });
+  }
+
+  return (
+    <section id="post" className="container-page scroll-mt-20 py-12 lg:py-16" aria-labelledby={`${id}-title`}>
+      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+        <div className="card p-5 hover:shadow-none sm:p-8">
+          <h2 id={`${id}-title`} className="text-2xl font-extrabold sm:text-3xl">
+            {t("postForm.title")}
+          </h2>
+
+          <div role="group" aria-label={t("home.quickPost.modeLabel")} className="mt-5 grid grid-cols-2 gap-1 rounded-full border border-line bg-white p-1 sm:inline-grid">
+            {(["send", "travel"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setMode(m)}
+                aria-pressed={mode === m}
+                className={`min-h-11 rounded-full px-4 text-sm font-bold transition-colors sm:px-6 ${
+                  mode === m ? "bg-brand-600 text-white" : "text-ink hover:bg-surface"
+                }`}
+              >
+                {m === "send" ? t("postForm.sendItem") : t("postForm.travelling")}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={onSubmit} className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <div>
+              <label htmlFor={`${id}-from`} className="mb-1.5 block text-sm font-semibold">
+                {t("postForm.from")}
+              </label>
+              <input id={`${id}-from`} name="from" list={`${id}-cities`} placeholder={t("postForm.fromPlaceholder")} autoComplete="off" required className={inputClass} />
+            </div>
+            <div>
+              <label htmlFor={`${id}-to`} className="mb-1.5 block text-sm font-semibold">
+                {t("postForm.to")}
+              </label>
+              <input id={`${id}-to`} name="to" list={`${id}-cities`} defaultValue="Addis Ababa" autoComplete="off" required className={inputClass} />
+            </div>
+            <div>
+              <label htmlFor={`${id}-date`} className="mb-1.5 block text-sm font-semibold">
+                {t("postForm.date")}
+              </label>
+              <input id={`${id}-date`} name="date" type="date" min={today} className={inputClass} />
+            </div>
+            <div>
+              <label htmlFor={`${id}-size`} className="mb-1.5 block text-sm font-semibold">
+                {t("postForm.packageSize")}
+              </label>
+              <select id={`${id}-size`} name="size" defaultValue="small" className={inputClass}>
+                {SIZES.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {t(s.label)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <datalist id={`${id}-cities`}>
+              {CITIES.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {t(c.label)}
+                </option>
+              ))}
+            </datalist>
+
+            <div className="md:col-span-2 xl:col-span-4">
+              <button type="submit" disabled={pending} className="btn-primary w-full text-base sm:w-auto sm:px-10">
+                {pending ? t("home.quickPost.submitting") : mode === "send" ? t("postForm.submit") : t("postForm.submitTraveller")}
+              </button>
+              <p className="mt-3 text-sm text-ink-muted">{t("postForm.note")}</p>
+              <Link href="/business" className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
+                {t("cta.explorePortal")}
+              </Link>
+            </div>
+          </form>
+        </div>
+
+        <aside className="card flex flex-col justify-between gap-4 bg-tint-blue p-6 sm:p-8">
+          <div>
+            <h3 className="text-xl font-extrabold">{t("home.quickPost.businessTitle")}</h3>
+            <p className="mt-2 text-ink-muted">{t("home.quickPost.businessBody")}</p>
+          </div>
+          <Link href="/business" className="btn-secondary w-full">
+            {t("cta.explorePortal")}
+          </Link>
+        </aside>
+      </div>
+    </section>
+  );
+}

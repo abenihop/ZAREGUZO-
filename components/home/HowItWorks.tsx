@@ -1,0 +1,74 @@
+import Link from "next/link";
+import { Check } from "lucide-react";
+import { getTranslations } from "@/lib/i18n/server";
+
+const STEPS = [
+  { key: "post", icon: "📦" },
+  { key: "match", icon: "👥" },
+  { key: "handoff", icon: "🛡️" },
+  { key: "deliver", icon: "✅" },
+] as const;
+
+export async function HowItWorks() {
+  const { t } = await getTranslations();
+
+  return (
+    <section id="how-it-works" className="bg-surface" aria-labelledby="how-title">
+      <div className="container-page py-12 lg:py-16">
+        <h2 id="how-title" className="text-2xl font-extrabold sm:text-3xl lg:text-4xl">
+          {t("howItWorks.title")}
+        </h2>
+
+        <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map((s, i) => (
+            <li key={s.key} className="card relative bg-white p-6">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-extrabold text-brand-600">{String(i + 1).padStart(2, "0")}</span>
+                <span aria-hidden className="text-2xl">
+                  {s.icon}
+                </span>
+              </div>
+              <h3 className="mt-3 text-xl font-bold">
+                {t(`howItWorks.steps.${s.key}.title`)}
+                {i < STEPS.length - 1 && (
+                  <span aria-hidden className="ml-2 hidden text-ink-muted lg:inline">
+                    ›
+                  </span>
+                )}
+              </h3>
+              <p className="mt-2 text-ink-muted">{t(`howItWorks.steps.${s.key}.body`)}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          {(
+            [
+              { title: "howItWorks.forTravellers.title", body: "howItWorks.forTravellers.body", points: "home.how.travellerPoints", cta: "home.how.travellerCta", href: "/signup?role=traveler", icon: "✈️" },
+              { title: "howItWorks.forSenders.title", body: "howItWorks.forSenders.body", points: "home.how.senderPoints", cta: "home.how.senderCta", href: "/live-journeys", icon: "📦" },
+            ] as const
+          ).map((card) => (
+            <div key={card.title} className="card flex flex-col bg-white p-6 sm:p-8">
+              <h3 className="text-xl font-extrabold">
+                <span aria-hidden>{card.icon} </span>
+                {t(card.title)}
+              </h3>
+              <p className="mt-2 text-ink-muted">{t(card.body)}</p>
+              <ul className="mt-4 flex-1 space-y-2">
+                {t.list(card.points).map((p) => (
+                  <li key={p} className="flex gap-2">
+                    <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-success" />
+                    {p}
+                  </li>
+                ))}
+              </ul>
+              <Link href={card.href} className="btn-primary mt-6 w-full sm:w-auto sm:self-start">
+                {t(card.cta)}
+              </Link>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

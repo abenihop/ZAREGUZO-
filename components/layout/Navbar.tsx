@@ -1,0 +1,151 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
+import { Logo } from "./Logo";
+import { LanguageToggle } from "@/components/i18n/LanguageToggle";
+import { useT } from "@/components/i18n/LanguageProvider";
+import { MAIN_NAV } from "@/lib/site";
+
+export function Navbar() {
+  const t = useT();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  // Lock page scroll while the drawer is open; close on Escape.
+  useEffect(() => {
+    if (!open) return;
+    const trigger = menuButton.current;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    closeButton.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+      trigger?.focus();
+    };
+  }, [open]);
+
+  // Close the drawer if the viewport grows past the mobile breakpoint.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => mq.matches && setOpen(false);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const close = () => setOpen(false);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+      <div className="container-page flex min-h-16 items-center justify-between gap-3">
+        <Logo />
+
+        <nav aria-label={t("nav.mainMenu")} className="hidden lg:block">
+          <ul className="flex items-center xl:gap-2">
+            {MAIN_NAV.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-1.5 text-[13px] font-medium transition-colors hover:text-brand-600 xl:px-2.5 xl:text-sm ${
+                    isActive(item.href) ? "text-brand-600" : "text-ink"
+                  }`}
+                >
+                  {t(item.label)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="flex items-center gap-1 sm:gap-2">
+          <LanguageToggle compact className="inline-flex sm:hidden" />
+          <LanguageToggle className="hidden sm:inline-flex" />
+          <Link
+            href="/login"
+            className="hidden min-h-11 items-center whitespace-nowrap rounded-md px-3 text-sm font-semibold hover:text-brand-600 xl:inline-flex"
+          >
+            {t("nav.login")}
+          </Link>
+          <Link href="/signup" className="btn-primary hidden whitespace-nowrap px-4 text-sm lg:inline-flex xl:px-5">
+            {t("nav.getStarted")}
+          </Link>
+          <button
+            ref={menuButton}
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-expanded={open}
+            aria-controls="mobile-drawer"
+            aria-label={t("nav.openMenu")}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink hover:bg-surface lg:hidden"
+          >
+            <Menu aria-hidden className="h-6 w-6" />
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <div
+          id="mobile-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("nav.mainMenu")}
+          className="fixed inset-0 z-50 flex h-dvh flex-col overflow-y-auto bg-white lg:hidden"
+        >
+          <div className="container-page flex min-h-16 items-center justify-between border-b border-line">
+            <Logo onClick={close} />
+            <button
+              ref={closeButton}
+              type="button"
+              onClick={close}
+              aria-label={t("nav.closeMenu")}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-surface"
+            >
+              <X aria-hidden className="h-6 w-6" />
+            </button>
+          </div>
+
+          <nav className="container-page flex flex-1 flex-col py-4">
+            <ul className="flex flex-col">
+              {MAIN_NAV.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={close}
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                    className={`flex min-h-12 items-center border-b border-line/70 text-lg font-semibold ${
+                      isActive(item.href) ? "text-brand-600" : "text-ink"
+                    }`}
+                  >
+                    {t(item.label)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-6">
+              <LanguageToggle className="inline-flex text-base" />
+            </div>
+            <hr className="my-6 border-line" />
+            <div className="flex flex-col gap-3 pb-8">
+              <Link href="/login" onClick={close} className="btn-secondary w-full">
+                {t("nav.login")}
+              </Link>
+              <Link href="/signup" onClick={close} className="btn-primary w-full">
+                {t("nav.getStarted")}
+              </Link>
+            </div>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}

@@ -19,7 +19,9 @@
     "login": "Log in",
     "getStarted": "Get Started",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "skipToContent": "Skip to content",
+    "mainMenu": "Main menu"
   },
   "hero": {
     "title": "Sending home shouldn't cost £300 and take a week.",
@@ -141,5 +143,168 @@
   "common": {
     "comingSoon": "Coming soon",
     "addisAbaba": "Addis Ababa"
+  },
+  "cities": {
+    "london": "London",
+    "manchester": "Manchester",
+    "birmingham": "Birmingham",
+    "glasgow": "Glasgow",
+    "leeds": "Leeds",
+    "washingtonDc": "Washington DC",
+    "dubai": "Dubai",
+    "addisAbaba": "Addis Ababa",
+    "heathrow": "London Heathrow"
+  },
+  "home": {
+    "trust": {
+      "steps": {
+        "post": "Post",
+        "match": "Match",
+        "handoff": "Handoff",
+        "deliver": "Deliver"
+      },
+      "bullets": [
+        "ID-verified travellers",
+        "Payment held in escrow",
+        "Tracked from handoff to delivery"
+      ]
+    },
+    "comparison": {
+      "eyebrow": "Why not just use a courier?",
+      "title": "Same package. Very different experience.",
+      "courierTitle": "Traditional courier",
+      "zareguzoTitle": "Zareguzo",
+      "courier": [
+        "£150–£300 for a small parcel",
+        "5–10 working days",
+        "Customs delays and hidden fees",
+        "Your parcel waits in warehouses",
+        "Call-centre support only"
+      ],
+      "zareguzo": [
+        "Most deliveries £30–£120",
+        "Same day or next day",
+        "You agree the price",
+        "Hand-carried by an ID-verified traveller",
+        "Payment protected by escrow"
+      ]
+    },
+    "story": {
+      "title": "Sending home shouldn't be this hard.",
+      "paragraphs": [
+        "Medicine for a parent. Documents that can't wait. A gift for a wedding you can't be at.",
+        "Every day, people fly from the UK, the US and Dubai to Addis Ababa with space to spare in their luggage. Zareguzo connects you with them: ID-verified, payment-protected, and on your terms."
+      ],
+      "creditBadge": "🎁 £20 free credit",
+      "creditSub": "New members only",
+      "creditBody": "Use it on your first delivery. No subscription, no catch."
+    },
+    "quickPost": {
+      "businessTitle": "🏢 Zareguzo for Business",
+      "businessBody": "Regular shipments of documents, parts or stock? Get dedicated support, invoicing and priority matching.",
+      "modeLabel": "What would you like to do?",
+      "submitting": "One moment…"
+    },
+    "how": {
+      "travellerPoints": [
+        "Post your flight and spare kilos in under a minute",
+        "Choose which parcels you carry, and inspect them first",
+        "Get paid once the parcel is collected"
+      ],
+      "senderPoints": [
+        "Post your item and see travellers on your route",
+        "Pay into escrow, not to the traveller",
+        "Track every handoff until it's collected"
+      ],
+      "travellerCta": "Start earning →",
+      "senderCta": "Send an item →"
+    },
+    "rail": {
+      "eyebrow": "Powered by Movement",
+      "title": "🚆 Rail — Same-Day UK Corridors",
+      "body": "Not near Heathrow? Travellers going by train carry parcels the same day from London, Manchester, Birmingham and Glasgow to Heathrow, so your item makes the right flight."
+    },
+    "corridors": {
+      "title": "Active Corridors",
+      "mostPopular": "Most Popular",
+      "highDemand": "High Demand",
+      "ukDomestic": "UK Domestic",
+      "growing": "Growing Route",
+      "newCorridor": "New Corridor",
+      "live": "Live",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "travellersAvailable": "{count} travellers available",
+      "travellerAvailable": "1 traveller available",
+      "noTravellers": "Be the first to post this route"
+    },
+    "useCases": {
+      "title": "What people use Zareguzo for",
+      "items": {
+        "diaspora": {
+          "title": "Diaspora & Home Goods",
+          "tag": "Consumer",
+          "body": "Clothes, gifts, coffee and keepsakes for family back home."
+        },
+        "handCarry": {
+          "title": "Airport Hand-Carry",
+          "tag": "Premium",
+          "body": "Urgent items handed over at the airport and carried in the cabin."
+        },
+        "legal": {
+          "title": "Legal Documents",
+          "tag": "B2B & Personal",
+          "body": "Contracts, certificates and signed papers delivered by hand, fast."
+        },
+        "medical": {
+          "title": "Medical & Pharmaceutical",
+          "tag": "B2B",
+          "body": "Prescribed medicine and supplies with the right paperwork."
+        },
+        "parts": {
+          "title": "Business-Critical Parts",
+          "tag": "B2B",
+          "body": "Spare parts that keep machines, vehicles and projects running."
+        },
+        "retail": {
+          "title": "Retail & E-Commerce",
+          "tag": "B2B",
+          "body": "Small stock and online orders for shops in Addis Ababa."
+        }
+      }
+    },
+    "testimonials": {
+      "title": "What our members say",
+      "escrowPill": "Escrow-protected",
+      "sampleNote": "Example reviews shown before launch. Real member reviews will appear here.",
+      "items": {
+        "dawit": "My mum got her medicine the same evening. I agreed the price myself, and the payment stayed in escrow until she had it.",
+        "kalkidan": "I sent documents for my brother's visa. A verified traveller had them in Addis the next day, far cheaper than a courier.",
+        "yonas": "I fly Dubai to Addis every month. Now my spare kilos pay for my trip, and I always know exactly what I'm carrying."
+      }
+    },
+    "bottomCta": {
+      "title": "Someone is flying that route today",
+      "subtitle": "Your package should already be moving.",
+      "expanding": "🌍 Expanding: UK & US → Ethiopia"
+    }
+  },
+  "footer": {
+    "description": "Zareguzo connects people sending parcels to Ethiopia with ID-verified travellers already flying the route. Payments are protected by escrow.",
+    "explore": "Explore",
+    "support": "Support",
+    "legal": "Legal",
+    "helpContact": "Help & Contact",
+    "prohibitedItems": "Prohibited items",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "cookies": "Cookie Policy",
+    "carrierAgreement": "Carrier Agreement",
+    "equality": "Equality & Diversity",
+    "copyright": "© 2026 Zareguzo Ltd · Registered in England & Wales",
+    "status": "All systems operational",
+    "phoneSoon": "UK phone line coming soon",
+    "social": "Follow Zareguzo",
+    "comingSoon": "coming soon"
   }
 }
