@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { signOut } from "@/lib/auth/actions";
@@ -90,6 +91,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const [user, sp] = await Promise.all([requireUser("/dashboard"), searchParams]);
   const { t, locale } = await getTranslations();
   const p = user.profile;
+  if (p.role === "hub_staff") redirect("/hub");
   const isTraveler = p.role === "traveler";
   const supabase = await createClient();
 
@@ -150,13 +152,28 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
 
       {sp.posted === "trip" && <p className="mt-6 rounded-lg border border-success/30 bg-success-bg px-4 py-3 font-medium text-success">{t("post.trip.success")}</p>}
 
-      {(isTraveler || p.kyc_status !== "not_submitted") && (
+      {p.role === "admin" && (
+        <Link href="/admin" className="btn-primary mt-6 w-full sm:w-auto">
+          Open admin →
+        </Link>
+      )}
+
+      {p.role !== "admin" && (isTraveler || p.kyc_status !== "not_submitted") && (
         <div className="mt-6 flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-4">
           <span className={kycTone}>KYC</span>
           <p className="flex-1 text-sm font-medium">
             {t(`dashboard.kyc.${p.kyc_status}`, { reason: p.kyc_rejection_reason ?? "" })}
-            {p.kyc_status !== "approved" && p.kyc_status !== "pending" && <span className="text-ink-muted"> {t("dashboard.kyc.comingSoon")}</span>}
           </p>
+          {p.kyc_status !== "approved" && p.kyc_status !== "pending" && (
+            <Link href="/dashboard/kyc" className="btn-primary w-full px-4 text-sm sm:w-auto">
+              {t("dashboard.kyc.verifyNow")}
+            </Link>
+          )}
+          {p.kyc_status === "approved" && isTraveler && (!p.visa_status_confirmed || !p.route_document_valid_confirmed) && (
+            <Link href="/dashboard/kyc" className="text-sm font-semibold text-brand-600">
+              {t("dashboard.kyc.confirmDocs")}
+            </Link>
+          )}
         </div>
       )}
 

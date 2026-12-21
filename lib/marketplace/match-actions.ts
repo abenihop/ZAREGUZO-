@@ -14,7 +14,7 @@ import type { MessageRow } from "@/types/database";
  */
 export type ActionResult<T = undefined> = { ok: true; data?: T } | { ok: false; error: string };
 
-const uuid = z.uuid();
+const uuid = z.guid();
 const fail = (error: unknown): { ok: false; error: string } => ({
   ok: false,
   error: typeof error === "string" ? error : ((error as { message?: string })?.message ?? "generic"),
@@ -134,23 +134,46 @@ export async function shareContactDetails(matchId: string): Promise<ActionResult
 }
 
 // ── Handovers by code (traveller). Hub handovers come in Step 5. ─────
-export async function confirmHandoverWithCode(input: { matchId: string; type: "drop_off" | "collection"; code: string }): Promise<ActionResult> {
+export async function confirmHandoverWithCode(input: {
+  matchId: string;
+  type: "drop_off" | "collection";
+  code: string;
+  hubId?: string;
+  signature?: string;
+  photoPath?: string;
+  notes?: string;
+}): Promise<ActionResult> {
   const parsed = z
-    .object({ matchId: uuid, type: z.enum(["drop_off", "collection"]), code: z.string().trim().regex(/^\d{6}$/, "invalid_code") })
+    .object({
+      matchId: uuid,
+      type: z.enum(["drop_off", "collection"]),
+      code: z.string().trim().regex(/^\d{6}$/, "invalid_code"),
+      hubId: uuid.optional(),
+      signature: z.string().startsWith("data:image/png;base64,").max(300_000).optional(),
+      photoPath: z.string().max(300).optional(),
+      notes: z.string().trim().max(1000).optional(),
+    })
     .safeParse(input);
-  if (!parsed.success) return fail("invalid_code");
+  if (!parsed.success) return fail(parsed.error.issues.some((i) => i.path[0] === "code") ? "invalid_code" : "invalid");
+  const d = parsed.data;
+  if (d.photoPath && (!d.photoPath.startsWith(`${d.matchId}/`) || d.photoPath.includes(".."))) return fail("invalid");
   if (!(await activeUser())) return fail("signed_out");
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("confirm_handover", {
-    p_match_id: parsed.data.matchId,
-    p_type: parsed.data.type,
-    p_code: parsed.data.code,
+    p_match_id: d.matchId,
+    p_type: d.type,
+    p_code: d.code,
+    p_hub_id: d.hubId ?? null,
+    p_signature_data: d.signature ?? null,
+    p_photo_url: d.photoPath ?? null,
+    p_notes: d.notes || null,
   });
   if (error) return fail(error);
   const result = data as { ok: boolean; error?: string };
   if (!result.ok) return fail(result.error ?? "invalid_code");
-  if (parsed.data.type === "collection") await notifyBooking(parsed.data.matchId, "delivered");
-  refresh(parsed.data.matchId);
+  if (d.type === "collection") await notifyBooking(d.matchId, "delivered");
+  refresh(d.matchId);
+  revalidatePath("/hub");
   return { ok: true };
 }
 
@@ -196,12 +219,22 @@ export async function fetchMessages(matchId: string): Promise<ActionResult<Messa
 }
 
 // ── Disputes and reviews ────────────────────────────────────────────
-export async function openDispute(input: { matchId: string; reason: string }): Promise<ActionResult> {
-  const parsed = z.object({ matchId: uuid, reason: z.string().trim().min(10).max(2000) }).safeParse(input);
+export async function openDispute(input: { matchId: string; reason: string; evidence?: string[] }): Promise<ActionResult> {
+  const parsed = z
+    .object({ matchId: uuid, reason: z.string().trim().min(10).max(2000), evidence: z.array(z.string().max(300)).max(5).default([]) })
+    .safeParse(input);
   if (!parsed.success) return fail("dispute_reason");
-  if (!(await activeUser())) return fail("signed_out");
+  const user = await activeUser();
+  if (!user) return fail("signed_out");
+  // Evidence must sit in this user's own folder for this booking.
+  const prefix = `${parsed.data.matchId}/${user.id}/`;
+  if (parsed.data.evidence.some((p) => !p.startsWith(prefix) || p.includes(".."))) return fail("invalid");
   const supabase = await createClient();
-  const { error } = await supabase.rpc("open_dispute", { p_match_id: parsed.data.matchId, p_reason: parsed.data.reason });
+  const { error } = await supabase.rpc("open_dispute", {
+    p_match_id: parsed.data.matchId,
+    p_reason: parsed.data.reason,
+    p_evidence_urls: parsed.data.evidence,
+  });
   if (error) return fail(error);
   await notifyBooking(parsed.data.matchId, "dispute_opened");
   refresh(parsed.data.matchId);

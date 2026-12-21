@@ -1,0 +1,227 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getActiveUserWithRole } from "@/lib/auth/session";
+import { sendEmail } from "@/lib/email";
+import { publicEnv } from "@/lib/env";
+import { ManualPaymentProvider } from "@/lib/payments/manual-provider";
+import type { DisputeStatus, HubStatus, HubType, UserRole } from "@/types/database";
+
+/**
+ * Admin-only operations. Each one re-checks the admin role, runs with the
+ * admin's own Supabase session (so database rules apply and the audit log
+ * names them) and only uses the service role to read email addresses.
+ */
+export type AdminResult = { ok: true } | { ok: false; error: string };
+
+const uuid = z.guid();
+const reason = z.string().trim().min(5, "Please give a reason (at least 5 characters)").max(1000);
+
+async function admin() {
+  const a = await getActiveUserWithRole("admin");
+  if (!a) throw new Error("Only administrators can do this.");
+  return a;
+}
+
+function fail(e: unknown): AdminResult {
+  if (e instanceof z.ZodError) return { ok: false, error: e.issues[0]?.message ?? "Invalid input" };
+  if (e && typeof e === "object" && "message" in e) return { ok: false, error: String(e.message) };
+  return { ok: false, error: "Something went wrong" };
+}
+
+// ── KYC review ──────────────────────────────────────────────────────
+export async function reviewKyc(input: { userId: string; decision: "approved" | "rejected"; reason?: string; nameMatches?: boolean }): Promise<AdminResult> {
+  try {
+    await admin();
+    const userId = uuid.parse(input.userId);
+    if (input.decision === "approved" && !input.nameMatches) {
+      return { ok: false, error: "Confirm the name on the document matches the account before approving." };
+    }
+    const why = input.decision === "rejected" ? reason.parse(input.reason) : null;
+    const supabase = await createClient();
+    const { data: user, error } = await supabase.rpc("admin_review_kyc", { p_user_id: userId, p_decision: input.decision, p_reason: why });
+    if (error) throw error;
+
+    const app = publicEnv.appUrl();
+    const name = user.full_name || user.email;
+    if (input.decision === "approved") {
+      await sendEmail({ template: "kyc_approved", to: user.email, userId, data: { name, dashboardUrl: `${app}/dashboard` } });
+    } else {
+      await sendEmail({ template: "kyc_rejected", to: user.email, userId, data: { name, reason: why!, kycUrl: `${app}/dashboard/kyc` } });
+    }
+    revalidatePath("/admin/kyc");
+    revalidatePath("/admin");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ── Escrow ──────────────────────────────────────────────────────────
+export async function releasePayment(paymentId: string): Promise<AdminResult> {
+  try {
+    await admin();
+    const row = await new ManualPaymentProvider(await createClient()).release({ paymentId: uuid.parse(paymentId) });
+    revalidatePath(`/dashboard/matches/${row.match_id}`);
+    revalidatePath("/admin/matches");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function refundPayment(input: { paymentId: string; reason: string }): Promise<AdminResult> {
+  try {
+    await admin();
+    const row = await new ManualPaymentProvider(await createClient()).refund({ paymentId: uuid.parse(input.paymentId), reason: reason.parse(input.reason) });
+    revalidatePath(`/dashboard/matches/${row.match_id}`);
+    revalidatePath("/admin/matches");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ── Disputes ────────────────────────────────────────────────────────
+const OUTCOME_LABEL: Record<string, Record<string, string>> = {
+  en: {
+    resolved_traveler: "Resolved in favour of the traveller",
+    resolved_sender: "Resolved in favour of the sender — the payment is refunded",
+    resolved_split: "Resolved with a split between sender and traveller",
+    closed: "Closed — the delivery continues as normal",
+  },
+  am: {
+    resolved_traveler: "ለተጓዡ በሚጠቅም ሁኔታ ተፈቷል",
+    resolved_sender: "ለላኪው በሚጠቅም ሁኔታ ተፈቷል — ክፍያው ተመላሽ ይደረጋል",
+    resolved_split: "በላኪው እና በተጓዡ መካከል በመከፋፈል ተፈቷል",
+    closed: "ተዘግቷል — መላኩ እንደተለመደው ይቀጥላል",
+  },
+};
+
+export async function resolveDispute(input: { disputeId: string; outcome: DisputeStatus; notes: string }): Promise<AdminResult> {
+  try {
+    await admin();
+    const disputeId = uuid.parse(input.disputeId);
+    const notes = input.outcome === "under_review" ? input.notes.trim() : reason.parse(input.notes);
+    const supabase = await createClient();
+    const { data: d, error } = await supabase.rpc("resolve_dispute", { p_dispute_id: disputeId, p_outcome: input.outcome, p_notes: notes });
+    if (error) throw error;
+
+    if (input.outcome !== "under_review") {
+      const svc = createAdminClient();
+      const { data: m } = await svc.from("matches").select("id, sender_id, traveler_id, trip_id").eq("id", d.match_id).single();
+      if (m) {
+        const [{ data: trip }, { data: people }] = await Promise.all([
+          svc.from("trips").select("departure_city, destination_city").eq("id", m.trip_id).maybeSingle(),
+          svc.from("users").select("id, email, full_name, preferred_language").in("id", [m.sender_id, m.traveler_id]),
+        ]);
+        const route = trip ? `${trip.departure_city} → ${trip.destination_city}` : "";
+        await Promise.all(
+          (people ?? []).map((p) => {
+            const lang = p.preferred_language === "am" ? "am" : "en";
+            return sendEmail({
+              template: "dispute_resolved",
+              to: p.email,
+              userId: p.id,
+              data: {
+                name: p.full_name || p.email,
+                route,
+                outcome: OUTCOME_LABEL[lang][input.outcome] ?? input.outcome,
+                notes,
+                matchUrl: `${publicEnv.appUrl()}/dashboard/matches/${m.id}`,
+              },
+            });
+          }),
+        );
+      }
+    }
+    revalidatePath(`/admin/disputes/${disputeId}`);
+    revalidatePath("/admin/disputes");
+    revalidatePath(`/dashboard/matches/${d.match_id}`);
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ── Hubs ────────────────────────────────────────────────────────────
+const hubSchema = z.object({
+  id: z.guid().optional(),
+  name: z.string().trim().min(2, "Enter the hub name").max(120),
+  type: z.enum(["partner_shop", "owned_hub"]),
+  city: z.string().trim().min(2, "Enter the city").max(80),
+  country: z.string().trim().min(2, "Enter the country").max(80),
+  address: z.string().trim().max(300).optional(),
+  contactPhone: z.string().trim().max(40).optional(),
+  openingHours: z.string().trim().max(200).optional(),
+  status: z.enum(["active", "inactive"]),
+  staffEmails: z.string().max(4000).optional(),
+});
+
+export async function saveHub(input: z.input<typeof hubSchema>): Promise<AdminResult> {
+  try {
+    await admin();
+    const h = hubSchema.parse(input);
+    const supabase = await createClient();
+
+    // Staff are given by email and must already have the hub_staff role.
+    const emails = [...new Set((h.staffEmails ?? "").split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean))];
+    let staffIds: string[] = [];
+    if (emails.length) {
+      const { data: staff, error } = await supabase.from("users").select("id, email, role").in("email", emails);
+      if (error) throw error;
+      const missing = emails.filter((e) => !staff?.some((s) => s.email.toLowerCase() === e));
+      if (missing.length) return { ok: false, error: `No account found for: ${missing.join(", ")}` };
+      const wrong = staff!.filter((s) => s.role !== "hub_staff");
+      if (wrong.length) return { ok: false, error: `Give these accounts the Hub staff role first: ${wrong.map((s) => s.email).join(", ")}` };
+      staffIds = staff!.map((s) => s.id);
+    }
+
+    const row = {
+      name: h.name,
+      type: h.type as HubType,
+      city: h.city,
+      country: h.country,
+      address: h.address || null,
+      contact_phone: h.contactPhone || null,
+      opening_hours: h.openingHours || null,
+      status: h.status as HubStatus,
+      staff_user_ids: staffIds,
+    };
+    const { error } = h.id ? await supabase.from("hubs").update(row).eq("id", h.id) : await supabase.from("hubs").insert(row);
+    if (error) throw error;
+    revalidatePath("/admin/hubs");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ── Roles ───────────────────────────────────────────────────────────
+export async function setUserRole(input: { userId: string; role: UserRole; reason: string }): Promise<AdminResult> {
+  try {
+    const actor = await admin();
+    const userId = uuid.parse(input.userId);
+    const role = z.enum(["traveler", "sender", "hub_staff", "admin"]).parse(input.role);
+    const why = reason.parse(input.reason);
+    if (userId === actor.id) return { ok: false, error: "You cannot change your own role." };
+    const supabase = await createClient();
+    const { error } = await supabase.from("users").update({ role }).eq("id", userId);
+    if (error) throw error;
+    await createAdminClient().rpc("log_admin_action", {
+      p_actor_id: actor.id,
+      p_entity: "user",
+      p_entity_id: userId,
+      p_action: "role_changed",
+      p_metadata: { role, reason: why },
+    });
+    revalidatePath(`/admin/users/${userId}`);
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+

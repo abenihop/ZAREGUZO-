@@ -544,7 +544,9 @@
       "pending": "Your ID is being reviewed. We'll email you when it's done.",
       "approved": "Your ID is verified.",
       "rejected": "Your ID could not be verified: {reason}",
-      "comingSoon": "ID upload opens soon."
+      "comingSoon": "ID upload opens soon.",
+      "verifyNow": "Verify my ID →",
+      "confirmDocs": "Confirm your travel documents →"
     },
     "myTrips": "My trips",
     "myItems": "My items",
@@ -690,7 +692,10 @@
       "submit": "Open dispute",
       "open": "A dispute is open. The payment stays on hold while our team reviews it.",
       "resolved": "The dispute was resolved: {outcome}.",
-      "window": "Open a dispute within 72 hours of collection. The payment stays on hold while our team reviews it."
+      "window": "Open a dispute within 72 hours of collection. The payment stays on hold while our team reviews it.",
+      "evidence": "Photos or documents (optional)",
+      "evidenceHint": "Up to 5 files, 15 MB each. Only you, the other person and Zareguzo can see them.",
+      "uploadFailed": "Your files didn't upload. Check your connection and try again."
     },
     "review": {
       "title": "Rate {name}",
@@ -722,5 +727,95 @@
     "needsKyc": "You can offer to carry parcels once your ID is verified.",
     "neededBy": "Needed by {date}",
     "from": "From {name}"
+  },
+  "kycPage": {
+    "title": "Verify your ID",
+    "subtitle": "Every traveller and sender is checked before they can be matched. It usually takes less than one working day.",
+    "status": {
+      "not_submitted": "Not verified",
+      "pending": "In review",
+      "approved": "Verified",
+      "rejected": "Not accepted"
+    },
+    "upload": "Upload an ID document",
+    "uploadAgain": "Upload a new ID document",
+    "docType": "Document type",
+    "types": {
+      "passport": "Passport",
+      "driving_licence": "UK driving licence",
+      "arc": "Application Registration Card (ARC)",
+      "travel_document": "UK Home Office travel document",
+      "fayda": "Fayda (Ethiopian digital ID)",
+      "national_id": "National ID card"
+    },
+    "typeHints": {
+      "passport": "Photo page, any country",
+      "driving_licence": "Full or provisional photocard",
+      "arc": "Issued to asylum seekers in the UK",
+      "travel_document": "Refugee or stateless travel document",
+      "fayda": "12-digit Fayda number",
+      "national_id": "Government-issued photo ID"
+    },
+    "docNumber": "Document number",
+    "faydaNumber": "Fayda number (12 digits)",
+    "faydaHint": "Fayda has no expiry date, so we don't ask for one.",
+    "expiry": "Expiry date",
+    "optional": "optional",
+    "file": "Photo or scan of the document",
+    "fileHint": "JPG, PNG, HEIC or PDF, up to 10 MB. Make sure every corner and your photo are clear.",
+    "takePhoto": "Take a photo",
+    "chooseFile": "Choose a file",
+    "privacy": "Only Zareguzo administrators can see your document. The file is deleted automatically 30 days after upload.",
+    "submit": "Submit for review",
+    "uploading": "Uploading securely…",
+    "submitted": "Thanks — your document is with our team. We'll email you when it's reviewed.",
+    "checksSaved": "Saved.",
+    "saveChecks": "Save my confirmations",
+    "history": "Documents you've sent",
+    "uploadedOn": "Uploaded {date}",
+    "deletesOn": "file deleted on {date}",
+    "fileDeleted": "file deleted",
+    "errors": {
+      "fileType": "Please choose a photo (JPG, PNG, HEIC) or a PDF.",
+      "fileSize": "That file is over 10 MB.",
+      "fileMissing": "Add a photo or scan of your document.",
+      "upload": "The upload didn't work. Check your connection and try again."
+    }
+  },
+  "hub": {
+    "title": "Hub handovers",
+    "subtitle": "Find the booking by its reference, check the code, take a photo of the parcel and get a signature.",
+    "noHubs": "You are not assigned to an active hub yet. Ask a Zareguzo administrator to add you.",
+    "reference": "Booking reference",
+    "find": "Find booking",
+    "notFound": "No booking with that reference is ready for a handover.",
+    "ambiguous": "More than one booking matches. Ask for the full reference.",
+    "item": "Item",
+    "flight": "Flight date",
+    "sender": "Sender",
+    "traveller": "Traveller",
+    "dropOffTitle": "📦 Drop-off: parcel handed over for the journey",
+    "collectionTitle": "✅ Collection: parcel collected at the destination",
+    "nothingToDo": "This booking doesn't need a handover right now.",
+    "atHub": "Your hub",
+    "codeDropOff": "6-digit drop-off code (from the sender)",
+    "codeCollection": "6-digit collection code (from the recipient)",
+    "photo": "Photo of the parcel",
+    "takePhoto": "Take a photo",
+    "retakePhoto": "Take another photo",
+    "signDropOff": "Signature of the person handing over the parcel",
+    "signCollection": "Signature of the person collecting the parcel",
+    "clear": "Clear",
+    "notes": "Notes (optional)",
+    "notesHint": "e.g. packaging condition, seal number",
+    "confirmDropOff": "Confirm drop-off",
+    "confirmCollection": "Confirm collection",
+    "doneDropOff": "Drop-off confirmed. Both people can see it on their booking.",
+    "doneCollection": "Collection confirmed. The parcel is delivered and the 72-hour dispute window has started.",
+    "errors": {
+      "photo": "Take a photo of the parcel first.",
+      "signature": "Ask for a signature first.",
+      "upload": "The photo didn't upload. Check the connection and try again."
+    }
   }
 }

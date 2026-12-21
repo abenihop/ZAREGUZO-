@@ -30,3 +30,6 @@ export const todayIso = () => new Date().toISOString().slice(0, 10);
 
 /** Trims "12.50" → 12.5, "3.00" → 3 for display. */
 export const formatKg = (kg: number) => String(Number(kg));
+
+/** Current time in ms. A plain helper so server components can read the clock per request. */
+export const nowMs = () => Date.now();

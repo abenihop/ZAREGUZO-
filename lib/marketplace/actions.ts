@@ -144,7 +144,7 @@ export async function switchRole(role: "sender" | "traveler"): Promise<{ ok: boo
 
 // ── Booking request: sender picks one of their items for a trip ─────
 export async function requestBooking(input: { tripId: string; itemId: string }): Promise<PostResult> {
-  const ids = z.object({ tripId: z.uuid(), itemId: z.uuid() }).safeParse(input);
+  const ids = z.object({ tripId: z.guid(), itemId: z.guid() }).safeParse(input);
   if (!ids.success) return { ok: false, error: "invalid" };
   const user = await activeUser();
   if (!user) return { ok: false, error: "signed_out" };

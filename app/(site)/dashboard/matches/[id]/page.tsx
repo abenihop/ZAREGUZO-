@@ -7,10 +7,11 @@ import { getTranslations } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getMatch, releaseDate } from "@/lib/matches";
 import { ManualPaymentProvider } from "@/lib/payments";
-import { formatDate, formatKg, formatMoney } from "@/lib/format";
+import { formatDate, formatKg, formatMoney, nowMs } from "@/lib/format";
 import { cityName } from "@/components/journeys/JourneyCard";
 import { Timeline } from "@/components/match/Timeline";
 import { Chat } from "@/components/match/Chat";
+import { EscrowActions } from "@/components/admin/EscrowActions";
 import {
   AdminMarkPaid,
   CancelBookingButton,
@@ -215,7 +216,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
                   {canDispute && (
                     <>
                       <p className="text-sm text-ink-muted">{t("match.dispute.window")}</p>
-                      <DisputeForm matchId={m.id} />
+                      <DisputeForm matchId={m.id} userId={user.id} />
                     </>
                   )}
                 </div>
@@ -239,6 +240,27 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
                 <AdminMarkPaid paymentId={p.id} method={p.method} />
               </div>
             </section>
+          )}
+          {isAdmin && p?.status === "held_in_escrow" && (
+            <section className="rounded-card border-2 border-dashed border-warning bg-warning-bg p-5">
+              <h2 className="font-extrabold">Admin: escrow</h2>
+              <div className="mt-4">
+                <EscrowActions
+                  paymentId={p.id}
+                  canRelease={m.status === "delivered" && !!release && release.getTime() <= nowMs()}
+                  releaseNote={
+                    m.status !== "delivered"
+                      ? "Release opens once the collection handover is confirmed."
+                      : release && release.getTime() > nowMs()
+                        ? `Dispute window open until ${release.toUTCString()}.`
+                        : "The 72-hour dispute window has passed."
+                  }
+                />
+              </div>
+            </section>
+          )}
+          {isAdmin && m.status === "disputed" && (
+            <Link href="/admin/disputes" className="btn-secondary w-full">Open the Dispute Centre →</Link>
           )}
         </div>
 

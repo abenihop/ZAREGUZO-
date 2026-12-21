@@ -16,6 +16,7 @@ import {
 } from "@/lib/marketplace/match-actions";
 import type { PaymentMethod } from "@/types/database";
 import { useAction } from "./useAction";
+import { createClient } from "@/lib/supabase/client";
 
 const ENABLED: PaymentMethod[] = ["bank_transfer", "telebirr", "cash"];
 const ALL: PaymentMethod[] = ["telebirr", "chapa", "paypal", "card", "bank_transfer", "cash"];
@@ -171,10 +172,13 @@ export function ShareContactButton({ matchId }: { matchId: string }) {
   );
 }
 
-export function DisputeForm({ matchId }: { matchId: string }) {
+export function DisputeForm({ matchId, userId }: { matchId: string; userId: string }) {
   const { t } = useLanguage();
   const { run, error, pending } = useAction();
   const [open, setOpen] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
+  const [uploadError, setUploadError] = useState<string>();
+  const [uploading, setUploading] = useState(false);
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-11 items-center rounded-full border border-danger/40 px-5 text-sm font-semibold text-danger hover:bg-danger-bg">
@@ -182,16 +186,39 @@ export function DisputeForm({ matchId }: { matchId: string }) {
       </button>
     );
   }
+
+  async function upload(): Promise<string[] | null> {
+    try {
+      const supabase = createClient();
+      const paths: string[] = [];
+      for (const file of files) {
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+        const path = `${matchId}/${userId}/${crypto.randomUUID()}.${ext}`;
+        const { error: e } = await supabase.storage.from("dispute-evidence").upload(path, file, { contentType: file.type, upsert: false });
+        if (e) return null;
+        paths.push(path);
+      }
+      return paths;
+    } catch {
+      return null;
+    }
+  }
+
   return (
     <form
       className="space-y-3"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
         const reason = String(new FormData(e.currentTarget).get("reason") ?? "");
-        run(() => openDispute({ matchId, reason }));
+        setUploadError(undefined);
+        setUploading(true);
+        const evidence = await upload();
+        setUploading(false);
+        if (!evidence) return setUploadError(t("match.dispute.uploadFailed"));
+        run(() => openDispute({ matchId, reason, evidence }));
       }}
     >
-      {error && <FormAlert tone="error">{error}</FormAlert>}
+      {(error || uploadError) && <FormAlert tone="error">{uploadError ?? error}</FormAlert>}
       <div>
         <label htmlFor="reason" className="field-label">
           {t("match.dispute.reason")}
@@ -201,8 +228,25 @@ export function DisputeForm({ matchId }: { matchId: string }) {
           {t("match.dispute.reasonHint")}
         </span>
       </div>
-      <button type="submit" disabled={pending} className="inline-flex min-h-11 items-center rounded-full bg-danger px-6 font-bold text-white hover:brightness-110">
-        {pending ? t("home.quickPost.submitting") : t("match.dispute.submit")}
+      <div>
+        <label htmlFor="evidence" className="field-label">
+          {t("match.dispute.evidence")}
+        </label>
+        <input
+          id="evidence"
+          type="file"
+          multiple
+          accept="image/*,application/pdf"
+          onChange={(e) => {
+            const picked = [...(e.target.files ?? [])].filter((f) => f.size <= 15 * 1024 * 1024).slice(0, 5);
+            setFiles(picked);
+          }}
+          className="block min-h-11 w-full text-sm file:mr-3 file:min-h-11 file:rounded-full file:border file:border-line file:bg-white file:px-4 file:font-semibold"
+        />
+        <span className="field-hint">{t("match.dispute.evidenceHint")}</span>
+      </div>
+      <button type="submit" disabled={pending || uploading} className="inline-flex min-h-11 items-center rounded-full bg-danger px-6 font-bold text-white hover:brightness-110">
+        {pending || uploading ? t("home.quickPost.submitting") : t("match.dispute.submit")}
       </button>
     </form>
   );

@@ -13,8 +13,18 @@ Zareguzo Ltd · Registered in England & Wales · info@zareguzo.site · www.zareg
 | Step | Scope | State |
 |---|---|---|
 | 1 | Setup, database, auth, i18n, email, payments interface | ✅ done |
-| 2 | Global layout & homepage | next |
-| 3–8 | Marketplace pages, dashboards, KYC/admin, content, audit, deploy | planned |
+| 2 | Global layout & homepage | ✅ done |
+| 3 | Post forms, Live Journeys, route pages | ✅ done |
+| 4 | Dashboards, booking flow, chat, manual escrow | ✅ done |
+| 5 | KYC, hub handovers, Dispute Centre, admin area | ✅ done |
+| 6–8 | Content & legal pages, audit, deploy | planned |
+
+### Operations (Step 5)
+
+- **ID checks:** users upload at `/dashboard/kyc`; admins review at `/admin/kyc`. Only admins can see ID files.
+- **30-day deletion:** `vercel.json` runs `/api/cron/kyc-purge` daily at 03:17 UTC. Set `CRON_SECRET` in Vercel; Vercel Cron sends it automatically. The same job deletes dispute evidence 90 days after a dispute is resolved.
+- **Hub staff:** in `/admin/users/[id]` change the role to `hub_staff`, then add their email to a hub in `/admin/hubs`. They then use `/hub`.
+- **Admin area:** `/admin` (overview, KYC, users, bookings, disputes, hubs, audit log, email tests). Admins only; everyone else gets a 404.
 
 ## Run locally
 

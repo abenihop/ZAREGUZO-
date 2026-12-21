@@ -18,7 +18,7 @@ export type AdminActionResult = { ok: true } | { ok: false; error: string };
 
 const BAN_FOREVER = "876000h"; // ~100 years; "none" lifts it
 const reasonSchema = z.string().trim().min(5, "Please give a reason (at least 5 characters)").max(1000);
-const uuidSchema = z.uuid();
+const uuidSchema = z.guid();
 
 async function requireAdmin() {
   const admin = await getActiveUserWithRole("admin");
