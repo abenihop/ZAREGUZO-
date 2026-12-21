@@ -1,0 +1,33 @@
+-- Read-only overview of what Zareguzo objects exist. Prints no personal data.
+\pset footer off
+\echo '== Migration history'
+select to_regclass('supabase_migrations.schema_migrations') is not null as has_history \gset
+\if :has_history
+select coalesce(string_agg(version, ', ' order by version), '(empty)') as applied_versions from supabase_migrations.schema_migrations;
+\else
+\echo '(no migration history table)'
+\endif
+
+\echo '== Enum types in public'
+select string_agg(typname, ', ' order by typname) as types from pg_type t join pg_namespace n on n.oid = t.typnamespace
+where n.nspname = 'public' and t.typtype = 'e';
+
+\echo '== Tables in public (approx. rows)'
+select c.relname as table, c.reltuples::bigint as approx_rows, c.relrowsecurity as rls
+from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relkind = 'r' order by 1;
+
+\echo '== Views / functions / policies'
+select
+  (select count(*) from pg_views where schemaname = 'public') as views,
+  (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public') as functions,
+  (select count(*) from pg_policies where schemaname = 'public') as public_policies,
+  (select count(*) from pg_policies where schemaname = 'storage' and tablename = 'objects') as storage_policies,
+  (select count(*) from pg_trigger where tgrelid = 'auth.users'::regclass and not tgisinternal) as auth_user_triggers;
+
+\echo '== Storage buckets'
+select id, public from storage.buckets order by id;
+
+\echo '== Accounts'
+select (select count(*) from auth.users) as auth_users,
+       (select count(*) from information_schema.tables where table_schema = 'public' and table_name = 'users') as public_users_table;

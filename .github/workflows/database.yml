@@ -24,6 +24,16 @@ on:
     paths:
       - "supabase/**"
   workflow_dispatch:
+    inputs:
+      action:
+        description: "apply = apply new migrations · inspect = read-only report · reset-and-apply = DELETE Zareguzo tables/data and re-apply"
+        type: choice
+        options: [apply, inspect, reset-and-apply]
+        default: apply
+      confirm:
+        description: "Type RESET to allow reset-and-apply (deletes all Zareguzo data)"
+        required: false
+        default: ""
 
 concurrency:
   group: supabase-migrations
@@ -51,10 +61,23 @@ jobs:
       - name: Apply migrations + run business-rule tests
         run: bash supabase/tests/run-local.sh
 
+  inspect:
+    name: Inspect Supabase (read-only)
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'inspect'
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Report existing objects
+        run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/ops/inspect.sql
+
   deploy:
     name: Apply migrations to Supabase
     needs: test
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: >-
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_dispatch' || inputs.action != 'inspect')
     runs-on: ubuntu-latest
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
@@ -74,6 +97,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Reset Zareguzo objects (only with confirm = RESET)
+        if: github.event_name == 'workflow_dispatch' && inputs.action == 'reset-and-apply'
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if [ "$CONFIRM" != "RESET" ]; then
+            echo "::error::reset-and-apply needs confirm = RESET. Nothing was changed."
+            exit 1
+          fi
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/ops/reset-zareguzo.sql
       - name: Show pending migrations
         run: npx supabase db push --remote="$SUPABASE_DB_URL" --dry-run --yes
       - name: Apply migrations (+ hub seed)
