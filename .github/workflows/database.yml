@@ -26,9 +26,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "apply = apply new migrations · inspect = read-only report · reset-and-apply = DELETE Zareguzo tables/data and re-apply"
+        description: "apply = apply new migrations · inspect = read-only report · adopt-existing = record SQL-Editor-created schema as applied, then apply · reset-and-apply = DELETE Zareguzo tables/data and re-apply"
         type: choice
-        options: [apply, inspect, reset-and-apply]
+        options: [apply, inspect, adopt-existing, reset-and-apply]
         default: apply
       confirm:
         description: "Type RESET to allow reset-and-apply (deletes all Zareguzo data)"
@@ -107,6 +107,16 @@ jobs:
             exit 1
           fi
           psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f supabase/ops/reset-zareguzo.sql
+      - name: Record schema created in the SQL Editor as applied
+        if: github.event_name == 'workflow_dispatch' && inputs.action == 'adopt-existing'
+        run: |
+          ok=$(psql "$SUPABASE_DB_URL" -XtAc "select to_regclass('public.users') is not null and to_regclass('public.reviews') is not null and to_regclass('public.public_profiles') is not null")
+          if [ "$ok" != "t" ]; then
+            echo "::error::The Zareguzo tables are not all present, so nothing was recorded. Use 'inspect' to check."
+            exit 1
+          fi
+          npx supabase migration repair --remote="$SUPABASE_DB_URL" --status applied \
+            20261216000100 20261216000200 20261216000300 20261216000400 --yes
       - name: Show pending migrations
         run: npx supabase db push --remote="$SUPABASE_DB_URL" --dry-run --yes
       - name: Apply migrations (+ hub seed)
