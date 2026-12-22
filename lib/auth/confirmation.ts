@@ -51,8 +51,10 @@ export async function createAccountAndSendConfirmation(a: NewAccount): Promise<"
   });
   if (error || !data.properties?.hashed_token) {
     if (error?.code === "email_exists" || error?.status === 422) {
-      // Already registered: if it's still unconfirmed, just send a fresh link.
-      return (await resendConfirmationEmail(a.email, a.next)) ? "sent" : "exists";
+      // Already registered: unconfirmed gets a fresh link, confirmed gets a "just log in" email.
+      if (await resendConfirmationEmail(a.email, a.next)) return "sent";
+      await sendAccountExistsEmail(a.email);
+      return "exists";
     }
     console.error("[auth] sign-up link:", error?.code ?? error?.message);
     return "error";
@@ -92,4 +94,17 @@ export async function resendConfirmationEmail(email: string, next?: string): Pro
     data: { name: profile.full_name || email, confirmUrl: confirmUrl(data.properties.hashed_token, "magiclink", next) },
   });
   return result.ok;
+}
+
+/** Tells an existing, confirmed member that they already have an account. */
+async function sendAccountExistsEmail(email: string) {
+  const admin = createAdminClient();
+  const { data: profile } = await admin.from("users").select("id, full_name, email_verified").eq("email", email).maybeSingle();
+  if (!profile?.email_verified) return;
+  await sendEmail({
+    template: "account_exists",
+    to: email,
+    userId: profile.id,
+    data: { name: profile.full_name || email, loginUrl: `${publicEnv.appUrl()}/login` },
+  });
 }

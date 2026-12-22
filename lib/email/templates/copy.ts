@@ -65,6 +65,28 @@ export const emailCopy: CopyBook = {
       cta: { label: "ኢሜይሌን አረጋግጥ", url: "confirmUrl" },
     },
   },
+  account_exists: {
+    en: {
+      subject: "You already have a Zareguzo account",
+      preview: "Log in with your existing account.",
+      heading: "Welcome back, {name}",
+      paragraphs: [
+        "Someone (probably you) tried to create a new Zareguzo account with this email address. You already have an account, and it's confirmed.",
+        "Just log in. If you've forgotten your password, tap \"Forgot password?\" on the login page. If this wasn't you, you can ignore this email.",
+      ],
+      cta: { label: "Log in", url: "loginUrl" },
+    },
+    am: {
+      subject: "የዛሬጉዞ መለያ አስቀድመው አለዎት",
+      preview: "ባለዎት መለያ ይግቡ።",
+      heading: "እንኳን ደህና መጡ፣ {name}",
+      paragraphs: [
+        "አንድ ሰው (ምናልባት እርስዎ) በዚህ ኢሜይል አዲስ የዛሬጉዞ መለያ ለመክፈት ሞክሯል። መለያ አስቀድመው አለዎት፣ ተረጋግጧልም።",
+        "በቀላሉ ይግቡ። የይለፍ ቃልዎን ከረሱ በመግቢያ ገጹ ላይ \"የይለፍ ቃል ረሱ?\" የሚለውን ይጫኑ። ይህ እርስዎ ካልሆኑ ይህን ኢሜይል ችላ ማለት ይችላሉ።",
+      ],
+      cta: { label: "ግባ", url: "loginUrl" },
+    },
+  },
   password_reset: {
     en: {
       subject: "Reset your Zareguzo password",

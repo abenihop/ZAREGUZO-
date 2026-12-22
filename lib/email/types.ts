@@ -2,6 +2,7 @@
 export type EmailTemplateData = {
   welcome: { name: string; dashboardUrl: string };
   confirm_email: { name: string; confirmUrl: string };
+  account_exists: { name: string; loginUrl: string };
   password_reset: { name: string; resetUrl: string };
   kyc_submitted: { name: string };
   kyc_approved: { name: string; dashboardUrl: string };
@@ -21,6 +22,7 @@ export type EmailTemplate = keyof EmailTemplateData;
 export const EMAIL_TEMPLATES = [
   "welcome",
   "confirm_email",
+  "account_exists",
   "password_reset",
   "kyc_submitted",
   "kyc_approved",

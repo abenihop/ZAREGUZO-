@@ -51,6 +51,7 @@ function sampleData<T extends EmailTemplate>(template: T, name: string): EmailTe
   const samples: EmailTemplateData = {
     welcome: { name, dashboardUrl: `${app}/dashboard` },
     confirm_email: { name, confirmUrl: `${app}/auth/confirm?sample=1` },
+    account_exists: { name, loginUrl: `${app}/login` },
     password_reset: { name, resetUrl: `${app}/reset-password?sample=1` },
     kyc_submitted: { name },
     kyc_approved: { name, dashboardUrl: `${app}/dashboard` },
