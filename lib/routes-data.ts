@@ -6,40 +6,94 @@ import type { CurrencyCode } from "@/types/database";
  * until real pricing is agreed.
  */
 export type RouteKind = "international" | "feeder";
+export type RouteRegion = "uk" | "northAmerica" | "europe" | "middleEast" | "africa" | "ukRail";
 
 export type RouteInfo = {
   slug: string;
   from: string; // stored English city name, as used in trips.departure_city
   to: string;
   kind: RouteKind;
+  region: RouteRegion;
   /** Typical door-to-door journey time in hours (flight, or train for feeders). */
   hours: number;
   priceFrom: { amount: number; currency: CurrencyCode };
+  /**
+   * True only where Ethiopian Airlines flies direct from this city to Addis Ababa.
+   * The route page then says so. Check against the airline's current schedule
+   * before switching a route on or off.
+   */
+  directFlight: boolean;
   related: string[];
 };
 
 const slugOf = (from: string, to: string) =>
   `${from}-to-${to}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-function route(from: string, to: string, kind: RouteKind, hours: number, amount: number, currency: CurrencyCode, related: [string, string][]): RouteInfo {
-  return { slug: slugOf(from, to), from, to, kind, hours, priceFrom: { amount, currency }, related: related.map(([f, t]) => slugOf(f, t)) };
-}
-
 const ADDIS = "Addis Ababa";
 const LHR = "London Heathrow";
 
+type Def = {
+  from: string;
+  to?: string;
+  region: RouteRegion;
+  hours: number;
+  price: [number, CurrencyCode];
+  direct?: boolean;
+  /** Departure cities of related routes to Addis Ababa, or [from, to] pairs. */
+  related: (string | [string, string])[];
+};
+
+function route(d: Def): RouteInfo {
+  const to = d.to ?? ADDIS;
+  return {
+    slug: slugOf(d.from, to),
+    from: d.from,
+    to,
+    kind: to === ADDIS ? "international" : "feeder",
+    region: d.region,
+    hours: d.hours,
+    priceFrom: { amount: d.price[0], currency: d.price[1] },
+    directFlight: d.direct ?? false,
+    related: d.related.map((r) => (typeof r === "string" ? slugOf(r, ADDIS) : slugOf(r[0], r[1]))),
+  };
+}
+
+const US = ["Washington DC", "New York", "Atlanta", "Los Angeles", "Seattle"];
+const others = (list: string[], self: string) => list.filter((c) => c !== self);
+
+const usRoute = (from: string, hours: number, direct: boolean) =>
+  route({ from, region: "northAmerica", hours, price: [100, "USD"], direct, related: [...others(US, from), "Toronto", "London"] });
+
 export const ROUTES: RouteInfo[] = [
-  route("London", ADDIS, "international", 7, 80, "GBP", [["Manchester", ADDIS], ["Birmingham", ADDIS], ["Glasgow", ADDIS], ["Manchester", LHR]]),
-  route("Manchester", ADDIS, "international", 10, 80, "GBP", [["London", ADDIS], ["Manchester", LHR], ["Birmingham", ADDIS], ["Glasgow", ADDIS]]),
-  route("Birmingham", ADDIS, "international", 10, 80, "GBP", [["London", ADDIS], ["Birmingham", LHR], ["Manchester", ADDIS], ["Glasgow", ADDIS]]),
-  route("Glasgow", ADDIS, "international", 11, 80, "GBP", [["London", ADDIS], ["Glasgow", LHR], ["Manchester", ADDIS], ["Birmingham", ADDIS]]),
-  route("Washington DC", ADDIS, "international", 13, 100, "USD", [["London", ADDIS], ["Dubai", ADDIS]]),
-  route("Dubai", ADDIS, "international", 4, 370, "AED", [["London", ADDIS], ["Washington DC", ADDIS]]),
-  // UK feeder routes: rail travellers bring parcels to Heathrow for the evening flight.
-  route("Manchester", LHR, "feeder", 2.5, 25, "GBP", [["Manchester", ADDIS], ["Birmingham", LHR], ["Glasgow", LHR], ["London", ADDIS]]),
-  route("Birmingham", LHR, "feeder", 1.5, 25, "GBP", [["Birmingham", ADDIS], ["Manchester", LHR], ["Glasgow", LHR], ["London", ADDIS]]),
-  route("Glasgow", LHR, "feeder", 5, 35, "GBP", [["Glasgow", ADDIS], ["Manchester", LHR], ["Birmingham", LHR], ["London", ADDIS]]),
+  // United Kingdom
+  route({ from: "London", region: "uk", hours: 7, price: [80, "GBP"], direct: true, related: ["Manchester", "Birmingham", "Glasgow", "Frankfurt", "Stockholm", "Washington DC"] }),
+  route({ from: "Manchester", region: "uk", hours: 10, price: [80, "GBP"], related: ["London", "Birmingham", "Glasgow", ["Manchester", LHR]] }),
+  route({ from: "Birmingham", region: "uk", hours: 10, price: [80, "GBP"], related: ["London", "Manchester", "Glasgow", ["Birmingham", LHR]] }),
+  route({ from: "Glasgow", region: "uk", hours: 11, price: [80, "GBP"], related: ["London", "Manchester", "Birmingham", ["Glasgow", LHR]] }),
+  // United States and Canada (Los Angeles and Seattle connect via another gateway)
+  usRoute("Washington DC", 13, true),
+  usRoute("New York", 13, true),
+  usRoute("Atlanta", 15, true),
+  usRoute("Los Angeles", 20, false),
+  usRoute("Seattle", 20, false),
+  route({ from: "Toronto", region: "northAmerica", hours: 13, price: [120, "CAD"], direct: true, related: [...US, "London"] }),
+  // Europe
+  route({ from: "Frankfurt", region: "europe", hours: 7, price: [90, "EUR"], direct: true, related: ["Stockholm", "Warsaw", "London"] }),
+  route({ from: "Stockholm", region: "europe", hours: 9, price: [1000, "SEK"], direct: true, related: ["Frankfurt", "Warsaw", "London"] }),
+  route({ from: "Warsaw", region: "europe", hours: 10, price: [400, "PLN"], related: ["Frankfurt", "Stockholm", "London"] }),
+  // Gulf
+  route({ from: "Dubai", region: "middleEast", hours: 4, price: [350, "AED"], direct: true, related: ["Riyadh", "Jeddah", "London"] }),
+  route({ from: "Riyadh", region: "middleEast", hours: 3, price: [350, "SAR"], direct: true, related: ["Dubai", "Jeddah", "Johannesburg"] }),
+  route({ from: "Jeddah", region: "middleEast", hours: 2.5, price: [350, "SAR"], direct: true, related: ["Dubai", "Riyadh", "Johannesburg"] }),
+  // Africa
+  route({ from: "Johannesburg", region: "africa", hours: 5.5, price: [1500, "ZAR"], direct: true, related: ["Dubai", "Riyadh", "Jeddah", "London"] }),
+  // UK rail feeders to Heathrow
+  route({ from: "Manchester", to: LHR, region: "ukRail", hours: 2.5, price: [25, "GBP"], related: ["Manchester", ["Birmingham", LHR], ["Glasgow", LHR], "London"] }),
+  route({ from: "Birmingham", to: LHR, region: "ukRail", hours: 1.5, price: [25, "GBP"], related: ["Birmingham", ["Manchester", LHR], ["Glasgow", LHR], "London"] }),
+  route({ from: "Glasgow", to: LHR, region: "ukRail", hours: 5, price: [35, "GBP"], related: ["Glasgow", ["Manchester", LHR], ["Birmingham", LHR], "London"] }),
 ];
+
+export const ROUTE_REGIONS: RouteRegion[] = ["uk", "northAmerica", "europe", "middleEast", "africa", "ukRail"];
 
 export const routeBySlug = (slug: string) => ROUTES.find((r) => r.slug === slug);
 export const routeHref = (r: Pick<RouteInfo, "slug">) => `/routes/${r.slug}`;

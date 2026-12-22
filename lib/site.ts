@@ -1,4 +1,5 @@
 import type { MessageKey } from "@/lib/i18n/translate";
+import type { CurrencyCode } from "@/types/database";
 
 /** Company details and links used across the site. */
 export const SITE = {
@@ -90,21 +91,66 @@ export const FOOTER_NAV: { title: MessageKey; items: NavItem[] }[] = [
   },
 ];
 
-/** Cities used by the forms and corridors (value = stored English name). */
-export const CITIES: { value: string; label: MessageKey }[] = [
-  { value: "London", label: "cities.london" },
-  { value: "Manchester", label: "cities.manchester" },
-  { value: "Birmingham", label: "cities.birmingham" },
-  { value: "Leeds", label: "cities.leeds" },
-  { value: "Glasgow", label: "cities.glasgow" },
-  { value: "Washington DC", label: "cities.washingtonDc" },
-  { value: "Dubai", label: "cities.dubai" },
-  { value: "London Heathrow", label: "cities.heathrow" },
-  { value: "Addis Ababa", label: "cities.addisAbaba" },
+export type CityRegion = "uk" | "northAmerica" | "europe" | "middleEast" | "africa" | "ethiopia";
+
+export type City = {
+  value: string; // stored English name, as in trips.departure_city
+  label: MessageKey;
+  region: CityRegion;
+  /** Default currency for trips departing from here. */
+  currency: CurrencyCode;
+  /** Extra text shown in the suggestion list, e.g. "DMV". */
+  hint?: string;
+};
+
+/** Cities suggested in the forms and used by corridors and route pages. People can still type any other city. */
+export const CITIES: City[] = [
+  // United Kingdom
+  { value: "London", label: "cities.london", region: "uk", currency: "GBP" },
+  { value: "Manchester", label: "cities.manchester", region: "uk", currency: "GBP" },
+  { value: "Birmingham", label: "cities.birmingham", region: "uk", currency: "GBP" },
+  { value: "Leeds", label: "cities.leeds", region: "uk", currency: "GBP" },
+  { value: "Glasgow", label: "cities.glasgow", region: "uk", currency: "GBP" },
+  { value: "London Heathrow", label: "cities.heathrow", region: "uk", currency: "GBP" },
+  // United States and Canada
+  { value: "Washington DC", label: "cities.washingtonDc", region: "northAmerica", currency: "USD", hint: "DMV" },
+  { value: "New York", label: "cities.newYork", region: "northAmerica", currency: "USD" },
+  { value: "Atlanta", label: "cities.atlanta", region: "northAmerica", currency: "USD" },
+  { value: "Los Angeles", label: "cities.losAngeles", region: "northAmerica", currency: "USD" },
+  { value: "Seattle", label: "cities.seattle", region: "northAmerica", currency: "USD" },
+  { value: "Toronto", label: "cities.toronto", region: "northAmerica", currency: "CAD" },
+  // Europe
+  { value: "Frankfurt", label: "cities.frankfurt", region: "europe", currency: "EUR" },
+  { value: "Stockholm", label: "cities.stockholm", region: "europe", currency: "SEK" },
+  { value: "Warsaw", label: "cities.warsaw", region: "europe", currency: "PLN" },
+  // Gulf
+  { value: "Dubai", label: "cities.dubai", region: "middleEast", currency: "AED" },
+  { value: "Sharjah", label: "cities.sharjah", region: "middleEast", currency: "AED" },
+  { value: "Abu Dhabi", label: "cities.abuDhabi", region: "middleEast", currency: "AED" },
+  { value: "Riyadh", label: "cities.riyadh", region: "middleEast", currency: "SAR" },
+  { value: "Jeddah", label: "cities.jeddah", region: "middleEast", currency: "SAR" },
+  // Africa
+  { value: "Johannesburg", label: "cities.johannesburg", region: "africa", currency: "ZAR" },
+  // Destination
+  { value: "Addis Ababa", label: "cities.addisAbaba", region: "ethiopia", currency: "ETB" },
 ];
 
+export const cityByName = (city: string) => CITIES.find((c) => c.value.toLowerCase() === city.trim().toLowerCase());
+
+/** Text shown for a city in suggestion lists: "Washington DC (DMV)". */
+export const citySuggestion = (c: City, name: string) => (c.hint ? `${name} (${c.hint})` : name);
+
+/** Default trip currency for a departure city: exact match, then partial ("washington" → USD), else GBP. */
+export function currencyForCity(city: string): CurrencyCode {
+  const c = city.trim().toLowerCase();
+  const exact = cityByName(c);
+  if (exact) return exact.currency;
+  if (c.length < 3) return "GBP";
+  return CITIES.find((x) => x.value.toLowerCase().includes(c) || c.includes(x.value.toLowerCase()))?.currency ?? "GBP";
+}
+
 export function cityLabelKey(city: string): MessageKey | null {
-  return CITIES.find((c) => c.value.toLowerCase() === city.toLowerCase())?.label ?? null;
+  return cityByName(city)?.label ?? null;
 }
 
 /** URL slug for route landing pages, e.g. "Washington DC" → "washington-dc". */

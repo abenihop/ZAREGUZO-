@@ -40,7 +40,7 @@ export async function ActiveCorridors() {
             <span aria-hidden className="h-3 w-3 rounded-full bg-success" />
             {t("home.corridors.title")}
           </h2>
-          <Link href="/live-journeys" className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+          <Link href="/routes" className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
             {t("cta.viewAll")}
           </Link>
         </div>

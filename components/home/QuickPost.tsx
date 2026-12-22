@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { useT } from "@/components/i18n/LanguageProvider";
-import { CITIES } from "@/lib/site";
+import { CITIES, citySuggestion } from "@/lib/site";
 
 type Mode = "send" | "travel";
 
@@ -105,7 +105,7 @@ export function QuickPost() {
             <datalist id={`${id}-cities`}>
               {CITIES.map((c) => (
                 <option key={c.value} value={c.value}>
-                  {t(c.label)}
+                  {citySuggestion(c, t(c.label))}
                 </option>
               ))}
             </datalist>

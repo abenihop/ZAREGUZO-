@@ -11,7 +11,9 @@ export type KycStatus = "not_submitted" | "pending" | "approved" | "rejected";
 export type AppLanguage = "en" | "am";
 export type AccountStatus = "active" | "suspended" | "banned";
 export type KycDocumentType = "passport" | "driving_licence" | "arc" | "travel_document" | "fayda" | "national_id";
-export type CurrencyCode = "GBP" | "USD" | "AED" | "ETB";
+/** Order used in currency pickers. Keep in step with the currency_code enum in the database. */
+export const CURRENCY_CODES = ["GBP", "USD", "EUR", "CAD", "AED", "SAR", "SEK", "PLN", "ZAR", "ETB"] as const;
+export type CurrencyCode = (typeof CURRENCY_CODES)[number];
 export type TripStatus = "open" | "matched" | "completed" | "cancelled";
 export type ItemStatus = "open" | "matched" | "in_transit" | "delivered" | "cancelled" | "disputed";
 export type MatchStatus =

@@ -3,12 +3,16 @@ import type { CurrencyCode } from "@/types/database";
 
 const intlLocale = (locale: Locale) => (locale === "am" ? "am-ET" : "en-GB");
 
-/** "£80", "$12.50", "AED 40". Whole numbers drop the decimals. */
+/** £, $ and € show as symbols; the rest as codes so they're never ambiguous ("CAD 120", not "$120"). */
+const SYMBOL_CURRENCIES = new Set<CurrencyCode>(["GBP", "USD", "EUR"]);
+
+/** "£80", "$12.50", "€90", "CAD 120", "AED 40". Whole numbers drop the decimals. */
 export function formatMoney(amount: number, currency: CurrencyCode, locale: Locale = "en") {
   const whole = Number.isInteger(Number(amount));
   return new Intl.NumberFormat(intlLocale(locale), {
     style: "currency",
     currency,
+    currencyDisplay: SYMBOL_CURRENCIES.has(currency) ? "narrowSymbol" : currency === "ETB" ? "symbol" : "code",
     minimumFractionDigits: whole ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(Number(amount));

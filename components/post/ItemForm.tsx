@@ -7,7 +7,7 @@ import { ImagePlus, X } from "lucide-react";
 import { createItem } from "@/lib/marketplace/actions";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/i18n/LanguageProvider";
-import { CITIES } from "@/lib/site";
+import { CITIES, citySuggestion } from "@/lib/site";
 import { FormAlert } from "@/components/auth/AuthShell";
 import { errorMessage, FieldError, invalidProps, type FieldErrors } from "./shared";
 
@@ -138,7 +138,7 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
           <input id="destinationCity" name="destinationCity" list="item-cities" required defaultValue={defaults.to || "Addis Ababa"} className="field-input" {...invalidProps(fieldErrors, "destinationCity")} />
           <datalist id="item-cities">
             {CITIES.map((c) => (
-              <option key={c.value} value={c.value} />
+              <option key={c.value} value={c.value}>{citySuggestion(c, t(c.label))}</option>
             ))}
           </datalist>
           <FieldError errors={fieldErrors} name="destinationCity" />

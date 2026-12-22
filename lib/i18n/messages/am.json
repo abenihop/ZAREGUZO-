@@ -206,7 +206,20 @@
     "washingtonDc": "ዋሽንግተን ዲሲ",
     "dubai": "ዱባይ",
     "addisAbaba": "አዲስ አበባ",
-    "heathrow": "ለንደን ሂትሮው"
+    "heathrow": "ለንደን ሂትሮው",
+    "newYork": "ኒው ዮርክ",
+    "atlanta": "አትላንታ",
+    "losAngeles": "ሎስ አንጀለስ",
+    "seattle": "ሲያትል",
+    "toronto": "ቶሮንቶ",
+    "frankfurt": "ፍራንክፈርት",
+    "stockholm": "ስቶክሆልም",
+    "warsaw": "ዋርሶ",
+    "sharjah": "ሻርጃ",
+    "abuDhabi": "አቡ ዳቢ",
+    "riyadh": "ሪያድ",
+    "jeddah": "ጅዳ",
+    "johannesburg": "ጆሃንስበርግ"
   },
   "home": {
     "trust": {
@@ -473,7 +486,7 @@
     "pills": {
       "flight": "✈️ {time} በረራ",
       "rail": "🚆 በባቡር {time}",
-      "price": "💷 ከ{price} ጀምሮ",
+      "price": "{emoji} ከ{price} ጀምሮ",
       "escrow": "🛡️ በእስክሮው የተጠበቀ",
       "verified": "✅ ማንነታቸው የተረጋገጠ ተጓዦች"
     },
@@ -534,7 +547,24 @@
     "relatedTitle": "ተዛማጅ የማድረሻ መስመሮች",
     "finalTitle": "ከ{from} ወደ {to} ለመላክ ዝግጁ ነዎት?",
     "finalButton": "ጥቅልዎን ይላኩ →",
-    "hours": "~{h} ሰዓት"
+    "hours": "~{h} ሰዓት",
+    "whyDirect": "ከ{from} ወደ አዲስ አበባ ቀጥታ የኢትዮጵያ አየር መንገድ በረራዎች — ተጓዥዎ በ{from} ተሳፍሮ አዲስ አበባ ማዕከል ይደርሳል።",
+    "whyConnecting": "ተጓዦች ከ{from} ወደ አዲስ አበባ በቀጥታ ወይም በትራንዚት ይበራሉ — ጥቅልዎ ከእነሱ ጋር እስከ አዲስ አበባ ማዕከል ይጓዛል።",
+    "index": {
+      "pill": "🌍 ሁሉም የማድረሻ መስመሮች",
+      "title": "የዛሬጉዞ ተጓዦች የሚበሩባቸው ከተሞች",
+      "intro": "ዋጋዎችን፣ አሠራሩን እና በቅርቡ የሚበሩትን ለማየት ከተማዎን ይምረጡ። ከተማዎ አልተዘረዘረም? ተጓዦች ከማንኛውም ቦታ ጉዞ መለጠፍ ይችላሉ።",
+      "from": "ከ{price} ጀምሮ",
+      "otherCity": "ከሌላ ቦታ ነው የሚበሩት? የቀጥታ ጉዞዎችን ይፈልጉ ወይም ከማንኛውም ከተማ ጉዞዎን ይለጥፉ።",
+      "regions": {
+        "uk": "ዩናይትድ ኪንግደም",
+        "northAmerica": "አሜሪካ እና ካናዳ",
+        "europe": "አውሮፓ",
+        "middleEast": "የባሕረ ሰላጤው አገሮች",
+        "africa": "አፍሪካ",
+        "ukRail": "በዩኬ ባቡር ወደ ሂትሮው"
+      }
+    }
   },
   "dashboard": {
     "title": "ሰላም {name}",

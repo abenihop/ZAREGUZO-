@@ -5,6 +5,7 @@ import { ArrowRight, CircleCheck } from "lucide-react";
 import { getTranslations } from "@/lib/i18n/server";
 import { ROUTES, routeBySlug, routeHref } from "@/lib/routes-data";
 import { formatMoney } from "@/lib/format";
+import type { CurrencyCode } from "@/types/database";
 import { searchJourneys } from "@/lib/journeys";
 import { JourneyCard, cityName } from "@/components/journeys/JourneyCard";
 
@@ -23,6 +24,9 @@ export async function generateMetadata({ params }: PageProps<"/routes/[slug]">):
     alternates: { canonical: routeHref(r) },
   };
 }
+
+/** Banknote emoji for the price pill. */
+const MONEY_EMOJI: Partial<Record<CurrencyCode, string>> = { GBP: "💷", USD: "💵", CAD: "💵", EUR: "💶" };
 
 const CAN_SEND = [
   { key: "clothes", emoji: "👕" },
@@ -63,7 +67,7 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
           <ul className="mt-6 grid max-w-3xl grid-cols-2 gap-2 lg:grid-cols-4">
             {[
               isFeeder ? t("routes.pills.rail", { time }) : t("routes.pills.flight", { time }),
-              t("routes.pills.price", { price }),
+              t("routes.pills.price", { price, emoji: MONEY_EMOJI[route.priceFrom.currency] ?? "💰" }),
               t("routes.pills.escrow"),
               t("routes.pills.verified"),
             ].map((p) => (
@@ -120,7 +124,10 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
             {t("routes.whyTitle")}
           </h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {t.list("routes.why").map((w) => (
+            {[
+              ...(isFeeder ? [] : [route.directFlight ? t("routes.whyDirect", { from }) : t("routes.whyConnecting", { from })]),
+              ...t.list("routes.why"),
+            ].map((w) => (
               <li key={w} className="flex items-start gap-3 rounded-card border border-line bg-white p-4">
                 <CircleCheck aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-success" />
                 <span className="font-medium">{w}</span>

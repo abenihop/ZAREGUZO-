@@ -1,5 +1,6 @@
 "use server";
 
+import { CURRENCY_CODES } from "@/types/database";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -78,7 +79,7 @@ const tripSchema = z.object({
   airline: z.string().trim().max(80).optional().or(z.literal("")),
   availableKg: z.coerce.number().positive("Enter the spare space").max(100, "100 kg maximum"),
   pricePerKg: z.coerce.number().min(0).max(10_000),
-  currency: z.enum(["GBP", "USD", "AED", "ETB"]),
+  currency: z.enum(CURRENCY_CODES),
   visaStatusConfirmed: z.literal(true, "Please confirm your visa status"),
   routeDocumentValidConfirmed: z.literal(true, "Please confirm your travel document"),
 });

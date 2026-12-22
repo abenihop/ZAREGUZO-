@@ -206,7 +206,20 @@
     "washingtonDc": "Washington DC",
     "dubai": "Dubai",
     "addisAbaba": "Addis Ababa",
-    "heathrow": "London Heathrow"
+    "heathrow": "London Heathrow",
+    "newYork": "New York",
+    "atlanta": "Atlanta",
+    "losAngeles": "Los Angeles",
+    "seattle": "Seattle",
+    "toronto": "Toronto",
+    "frankfurt": "Frankfurt",
+    "stockholm": "Stockholm",
+    "warsaw": "Warsaw",
+    "sharjah": "Sharjah",
+    "abuDhabi": "Abu Dhabi",
+    "riyadh": "Riyadh",
+    "jeddah": "Jeddah",
+    "johannesburg": "Johannesburg"
   },
   "home": {
     "trust": {
@@ -473,7 +486,7 @@
     "pills": {
       "flight": "✈️ {time} flight",
       "rail": "🚆 {time} by train",
-      "price": "💷 From {price}",
+      "price": "{emoji} From {price}",
       "escrow": "🛡️ Escrow protected",
       "verified": "✅ ID-verified travellers"
     },
@@ -534,7 +547,24 @@
     "relatedTitle": "Related delivery routes",
     "finalTitle": "Ready to send from {from} to {to}?",
     "finalButton": "Send Your Package →",
-    "hours": "~{h}h"
+    "hours": "~{h}h",
+    "whyDirect": "Direct Ethiopian Airlines flights from {from} to Addis Ababa — your traveller boards in {from} and arrives at the Addis hub.",
+    "whyConnecting": "Travellers fly from {from} to Addis Ababa, direct or with a connection — your parcel travels with them all the way to the Addis hub.",
+    "index": {
+      "pill": "🌍 ALL DELIVERY ROUTES",
+      "title": "Where Zareguzo travellers fly from",
+      "intro": "Choose your city to see prices, how it works and who is flying soon. Don't see your city? Travellers can post a trip from anywhere.",
+      "from": "From {price}",
+      "otherCity": "Flying from somewhere else? Search Live Journeys or post your trip from any city.",
+      "regions": {
+        "uk": "United Kingdom",
+        "northAmerica": "United States & Canada",
+        "europe": "Europe",
+        "middleEast": "Gulf",
+        "africa": "Africa",
+        "ukRail": "UK rail to Heathrow"
+      }
+    }
   },
   "dashboard": {
     "title": "Hi {name}",

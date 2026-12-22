@@ -133,3 +133,10 @@ grep -rn TODO_PLACEHOLDER app components lib
 ```
 
 They are the company number, registered office, ICO number, phone and governing law in `lib/site.ts`, shown on the Terms, Privacy Policy, footer and Help pages.
+
+## Route network
+
+- **Cities** (suggestions in every form, with Amharic names and default currency): `CITIES` in `lib/site.ts`. People can still type any other city.
+- **Route pages** (`/routes/<from>-to-addis-ababa`, listed at `/routes`): `ROUTES` in `lib/routes-data.ts`, with "from" price, journey time, region and related routes. Adding a route is one line.
+- **Direct-flight line:** a route page says "Direct Ethiopian Airlines flights from …" only when its `directFlight` flag is true. It is off for Los Angeles, Seattle, Warsaw, Manchester, Birmingham and Glasgow, which have no confirmed direct service. Check the airline's current schedule before changing a flag.
+- **Currencies:** GBP, USD, EUR, CAD, AED, SAR, SEK, PLN, ZAR, ETB (`CURRENCY_CODES` in `types/database.ts`, matching the `currency_code` enum). To add one, add a migration with `alter type public.currency_code add value …` and add it to that list.

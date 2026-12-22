@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s · Zareguzo",
   },
   description:
-    "Peer-to-peer parcel delivery from the UK, US and Dubai to Addis Ababa. Connect with ID-verified travellers already flying your route. Payment protected by escrow.",
+    "Peer-to-peer parcel delivery to Addis Ababa from the UK, US, Canada, Europe, the Gulf and South Africa. Connect with ID-verified travellers already flying your route. Payment protected by escrow.",
   applicationName: "Zareguzo",
 };
 

@@ -4,21 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { createTrip } from "@/lib/marketplace/actions";
 import { useT } from "@/components/i18n/LanguageProvider";
-import { CITIES } from "@/lib/site";
+import { CITIES, citySuggestion, currencyForCity as currencyFor } from "@/lib/site";
+import { CURRENCY_CODES, type CurrencyCode } from "@/types/database";
 import { FormAlert } from "@/components/auth/AuthShell";
 import { errorMessage, FieldError, invalidProps, type FieldErrors } from "./shared";
 
-const CURRENCIES = ["GBP", "USD", "AED", "ETB"] as const;
-type Currency = (typeof CURRENCIES)[number];
-
-/** Sensible default currency for where the traveller departs from. */
-function currencyFor(city: string): Currency {
-  const c = city.toLowerCase();
-  if (c.includes("washington") || c.includes("dc") || c.includes("new york")) return "USD";
-  if (c.includes("dubai")) return "AED";
-  if (c.includes("addis")) return "ETB";
-  return "GBP";
-}
+type Currency = CurrencyCode;
 
 type Props = {
   defaults: { from?: string; to?: string; date?: string; kg?: string };
@@ -64,7 +55,9 @@ export function TripForm({ defaults }: Props) {
       {error && <FormAlert tone="error">{error}</FormAlert>}
       <datalist id="trip-cities">
         {CITIES.map((c) => (
-          <option key={c.value} value={c.value} />
+          <option key={c.value} value={c.value}>
+            {citySuggestion(c, t(c.label))}
+          </option>
         ))}
       </datalist>
 
@@ -134,7 +127,7 @@ export function TripForm({ defaults }: Props) {
               }}
               className="field-input"
             >
-              {CURRENCIES.map((c) => (
+              {CURRENCY_CODES.map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>

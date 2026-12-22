@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "@/lib/i18n/server";
 import { searchJourneys } from "@/lib/journeys";
-import { CITIES } from "@/lib/site";
+import { CITIES, citySuggestion } from "@/lib/site";
 import { todayIso } from "@/lib/format";
 import { JourneyCard } from "@/components/journeys/JourneyCard";
 
 export const metadata: Metadata = {
   title: "Live Journeys",
-  description: "ID-verified travellers flying from the UK, US and Dubai to Addis Ababa soon, with space for your parcel.",
+  description: "ID-verified travellers flying to Addis Ababa from the UK, US, Canada, Europe, the Gulf and South Africa, with space for your parcel.",
 };
 
 const WEIGHTS = [
@@ -60,7 +60,7 @@ export default async function LiveJourneysPage({ searchParams }: PageProps<"/liv
             </div>
             <datalist id="f-cities">
               {CITIES.map((c) => (
-                <option key={c.value} value={c.value} />
+                <option key={c.value} value={c.value}>{citySuggestion(c, t(c.label))}</option>
               ))}
             </datalist>
             <div>
