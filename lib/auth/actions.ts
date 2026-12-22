@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { publicEnv } from "@/lib/env";
 import { sendPasswordResetEmail } from "./password-reset";
 import { safeNextPath } from "./redirects";
 import { sendWelcomeOnce } from "./welcome";
+import { createAccountAndSendConfirmation, resendConfirmationEmail } from "./confirmation";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string; fieldErrors?: Record<string, string[]> };
 
@@ -27,7 +27,7 @@ const signUpSchema = z.object({
   next: z.string().optional(),
 });
 
-/** Email + password sign-up. Supabase sends the confirmation email (via Resend SMTP). */
+/** Email + password sign-up. The confirmation email is sent through Resend (lib/auth/confirmation.ts). */
 export async function signUp(input: z.input<typeof signUpSchema>): Promise<ActionResult> {
   const parsed = signUpSchema.safeParse(input);
   if (!parsed.success) {
@@ -35,16 +35,18 @@ export async function signUp(input: z.input<typeof signUpSchema>): Promise<Actio
   }
   const { email, password, fullName, role, country, phone, preferredLanguage, next } = parsed.data;
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const outcome = await createAccountAndSendConfirmation({
     email,
     password,
-    options: {
-      emailRedirectTo: `${publicEnv.appUrl()}/auth/confirm?flow=signup&next=${encodeURIComponent(safeNextPath(next))}`,
-      data: { full_name: fullName, role, country, phone: phone || undefined, preferred_language: preferredLanguage },
-    },
+    fullName,
+    role,
+    country,
+    phone: phone || undefined,
+    preferredLanguage,
+    next,
   });
-  if (error) return { ok: false, error: error.message };
+  if (outcome === "error") return { ok: false, error: "We couldn't send your confirmation email. Please try again in a minute." };
+  // "exists" (already confirmed) gets the same answer, so the form never reveals who has an account.
   return { ok: true, message: "Check your email to confirm your account." };
 }
 
@@ -95,13 +97,7 @@ export async function signIn(input: z.input<typeof signInSchema>): Promise<Actio
 export async function resendConfirmation(input: { email: string; next?: string }): Promise<ActionResult> {
   const email = z.email().safeParse(input.email.trim().toLowerCase());
   if (!email.success) return { ok: false, error: "invalid_email" };
-  const supabase = await createClient();
-  const { error } = await supabase.auth.resend({
-    type: "signup",
-    email: email.data,
-    options: { emailRedirectTo: `${publicEnv.appUrl()}/auth/confirm?flow=signup&next=${encodeURIComponent(safeNextPath(input.next))}` },
-  });
-  if (error) console.warn("[auth] resend confirmation:", error.code ?? error.message);
+  await resendConfirmationEmail(email.data, input.next);
   return { ok: true };
 }
 

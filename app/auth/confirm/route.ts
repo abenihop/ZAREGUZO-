@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
     const { data, error } = await supabase.auth.verifyOtp({ type: typeParam as EmailOtpType, token_hash: tokenHash });
     if (error) return failure(request);
     userId = data.user?.id;
-    isSignup = typeParam === "signup" || typeParam === "email";
+    isSignup = typeParam === "signup" || typeParam === "email" || isSignupFlow;
   } else if (code) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {

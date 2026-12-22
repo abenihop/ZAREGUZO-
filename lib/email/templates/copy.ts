@@ -43,6 +43,28 @@ export const emailCopy: CopyBook = {
       cta: { label: "ወደ ዳሽቦርዴ ሂድ", url: "dashboardUrl" },
     },
   },
+  confirm_email: {
+    en: {
+      subject: "Confirm your Zareguzo email",
+      preview: "One tap to activate your account.",
+      heading: "Confirm your email, {name}",
+      paragraphs: [
+        "Thanks for joining Zareguzo. Tap the button below to confirm your email address and activate your account.",
+        "The link works once. If you didn't create a Zareguzo account, you can ignore this email.",
+      ],
+      cta: { label: "Confirm my email", url: "confirmUrl" },
+    },
+    am: {
+      subject: "የዛሬጉዞ ኢሜይልዎን ያረጋግጡ",
+      preview: "መለያዎን ለማንቃት አንድ ጊዜ ይጫኑ።",
+      heading: "ኢሜይልዎን ያረጋግጡ፣ {name}",
+      paragraphs: [
+        "ዛሬጉዞን ስለተቀላቀሉ እናመሰግናለን። የኢሜይል አድራሻዎን ለማረጋገጥ እና መለያዎን ለማንቃት ከታች ያለውን ቁልፍ ይጫኑ።",
+        "ሊንኩ አንድ ጊዜ ብቻ ይሰራል። የዛሬጉዞ መለያ ካልከፈቱ ይህን ኢሜይል ችላ ማለት ይችላሉ።",
+      ],
+      cta: { label: "ኢሜይሌን አረጋግጥ", url: "confirmUrl" },
+    },
+  },
   password_reset: {
     en: {
       subject: "Reset your Zareguzo password",
