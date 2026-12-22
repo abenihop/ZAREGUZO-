@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Ethiopic } from "next/font/google";
+import { SITE } from "@/lib/site";
 import { LanguageProvider } from "@/components/i18n/LanguageProvider";
 import { getTranslations } from "@/lib/i18n/server";
 import { publicEnv } from "@/lib/env";
@@ -34,6 +35,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   // Long page copy (How It Works, Pricing, Trust & Safety, Help) is rendered on
   // the server only, so it is not sent to the browser with every page.
   const { pages: _serverOnly, ...clientMessages } = messages;
+  // While the welcome credit is switched off, don't ship its wording to the browser at all.
+  if (!SITE.welcomeCreditActive) {
+    const { promo: _promo, ...hero } = clientMessages.hero;
+    const { claimCredit: _claim, ...cta } = clientMessages.cta;
+    const { creditBadge: _b, creditSub: _s, creditBody: _c, ...story } = clientMessages.home.story;
+    Object.assign(clientMessages, { hero, cta, home: { ...clientMessages.home, story } });
+  }
 
   return (
     <html lang={locale} className={`${inter.variable} ${notoEthiopic.variable}`}>
