@@ -26,8 +26,8 @@ const USERS: SeedUser[] = [
   { key: "kalkidan", email: "traveler.dc@example.com", fullName: "Kalkidan Abebe", role: "traveler", country: "United States", approved: true },
   { key: "yonas", email: "traveler.dubai@example.com", fullName: "Yonas Mekonnen", role: "traveler", country: "United Arab Emirates", approved: true },
   { key: "meron", email: "traveler.uk@example.com", fullName: "Meron Girma", role: "traveler", country: "United Kingdom", approved: true },
-  { key: "selam", email: "sender.one@example.com", fullName: "Selam Haile", role: "sender", country: "United Kingdom" },
-  { key: "abel", email: "sender.two@example.com", fullName: "Abel Tadesse", role: "sender", country: "United States" },
+  { key: "selam", email: "sender.one@example.com", fullName: "Selam Haile", role: "sender", country: "United Kingdom", approved: true },
+  { key: "abel", email: "sender.two@example.com", fullName: "Abel Tadesse", role: "sender", country: "United States", approved: true },
   { key: "hana", email: "hub.addis@example.com", fullName: "Hana Wolde", role: "hub_staff", country: "Ethiopia" },
 ];
 

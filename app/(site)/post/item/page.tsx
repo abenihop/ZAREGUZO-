@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
@@ -22,7 +23,26 @@ export default async function PostItemPage({ searchParams }: PageProps<"/post/it
         <h1 className="text-3xl font-extrabold sm:text-4xl">{t("post.item.title")}</h1>
         <p className="mt-2 text-ink-muted">{t("post.item.subtitle")}</p>
         <div className="mt-8 rounded-card border border-line bg-white p-5 sm:p-8">
-          {user.profile.role === "sender" ? (
+          {user.profile.role === "sender" && user.profile.kyc_status !== "approved" ? (
+            <div className="space-y-4 rounded-card border border-warning/30 bg-warning-bg p-5">
+              <h2 className="text-lg font-bold">🛡️ {t("post.kycGate.title")}</h2>
+              <p className="text-ink-muted">
+                {t(`post.kycGate.${user.profile.kyc_status === "pending" ? "pending" : user.profile.kyc_status === "rejected" ? "rejected" : "not_submitted"}`, {
+                  reason: user.profile.kyc_rejection_reason ?? "",
+                })}
+              </p>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                {user.profile.kyc_status !== "pending" && (
+                  <Link href="/dashboard/kyc" className="btn-primary w-full text-center sm:w-auto">
+                    {t("post.kycGate.button")}
+                  </Link>
+                )}
+                <Link href="/dashboard" className="btn-secondary w-full text-center sm:w-auto">
+                  {t("post.kycGate.dashboard")}
+                </Link>
+              </div>
+            </div>
+          ) : user.profile.role === "sender" ? (
             <ItemForm
               userId={user.id}
               tripId={tripId && /^[0-9a-f-]{36}$/i.test(tripId) ? tripId : undefined}

@@ -95,6 +95,7 @@ No gateway is integrated, by design. `ManualPaymentProvider` is the working defa
 
 ## 5. ID checks (KYC) and the 30-day deletion
 
+- **Who needs it:** travellers before anyone can book them, and senders before they can post an item or book (database policy on `items` plus a check on every new booking). Unverified senders see a "Verify your ID first" card instead of the item form.
 - Users upload at `/dashboard/kyc`, by file or phone camera. Document types depend on country: UK → passport, driving licence, ARC, Home Office travel document; Ethiopia → Fayda (12-digit number stored as text, no expiry), passport, national ID; everyone else → passport, national ID.
 - Files go to the private `kyc-documents` bucket under the user's own folder. Only admins can open them, through links that expire in minutes. Hub staff never see them.
 - Admins review at `/admin/kyc` (image, name, number, expiry) and approve or reject with a reason. Both outcomes are emailed.

@@ -428,6 +428,14 @@
     "errors": {
       "notAllowed": "Your account can't do this. Please contact support.",
       "photoUpload": "A photo could not be uploaded. Try a smaller JPG or PNG."
+    },
+    "kycGate": {
+      "title": "Verify your ID first",
+      "not_submitted": "For everyone's safety, senders need an approved ID check before posting an item or booking a traveller. It takes about 2 minutes, and we usually review it within 1 working day.",
+      "pending": "Your ID is being reviewed. We'll email you as soon as it's approved, and then you can post your item.",
+      "rejected": "Your ID could not be verified: {reason}. Please upload it again.",
+      "button": "Verify my ID →",
+      "dashboard": "Back to my dashboard"
     }
   },
   "journeys": {
@@ -579,7 +587,7 @@
     "roleTraveler": "Traveller account",
     "roleSender": "Sender account",
     "kyc": {
-      "not_submitted": "Verify your ID to start matching. Travellers must be verified before anyone can book them.",
+      "not_submitted": "Verify your ID to start posting and booking. Every sender and traveller is ID-checked before they can use Zareguzo.",
       "pending": "Your ID is being reviewed. We'll email you when it's done.",
       "approved": "Your ID is verified.",
       "rejected": "Your ID could not be verified: {reason}",

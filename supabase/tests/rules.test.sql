@@ -85,6 +85,12 @@ select test.expect_error($$insert into public.items (sender_id, description, wei
 
 -- ── Items ───────────────────────────────────────────────────────────
 select test.act_as(:S);
+-- Senders need an approved ID check before posting.
+select test.expect_error($$insert into public.items (sender_id, description, weight_kg, prohibited_items_ack) values (auth.uid(), 'Gifts for family', 3, true)$$, 'row-level security');
+reset role;
+update public.users set kyc_status = 'approved' where id = :S;
+set role authenticated;
+select test.act_as(:S);
 select test.expect_error($$insert into public.items (sender_id, description, weight_kg, prohibited_items_ack) values (auth.uid(), 'Gifts for family', 3, false)$$, 'prohibited|check constraint');
 insert into public.items (id, sender_id, description, weight_kg, prohibited_items_ack)
 values ('20000000-0000-0000-0000-000000000001', auth.uid(), 'Gifts for family', 3, true),
