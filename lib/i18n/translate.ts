@@ -9,17 +9,29 @@ type StringPaths<T, P extends string = ""> = {
       : StringPaths<T[K], `${P}${K}.`>;
 }[keyof T & string];
 
+/** Dot-paths to arrays of objects, e.g. "pages.how.faq". */
+type ItemPaths<T, P extends string = ""> = {
+  [K in keyof T & string]: T[K] extends readonly string[]
+    ? never
+    : T[K] extends readonly object[]
+      ? `${P}${K}`
+      : T[K] extends string
+        ? never
+        : ItemPaths<T[K], `${P}${K}.`>;
+}[keyof T & string];
+
 /** Dot-paths to string arrays, e.g. "prohibited.items". */
 type ListPaths<T, P extends string = ""> = {
   [K in keyof T & string]: T[K] extends readonly string[]
     ? `${P}${K}`
-    : T[K] extends string
+    : T[K] extends string | readonly unknown[]
       ? never
       : ListPaths<T[K], `${P}${K}.`>;
 }[keyof T & string];
 
 export type MessageKey = StringPaths<Messages>;
 export type MessageListKey = ListPaths<Messages>;
+export type MessageItemsKey = ItemPaths<Messages>;
 
 function lookup(messages: Messages, key: string): unknown {
   return key.split(".").reduce<unknown>((node, part) => {
@@ -31,6 +43,8 @@ function lookup(messages: Messages, key: string): unknown {
 export type Translator = {
   (key: MessageKey, vars?: Record<string, string | number>): string;
   list: (key: MessageListKey) => string[];
+  /** Arrays of objects such as FAQ entries; every entry has the same shape in both languages. */
+  items: <T = Record<string, string>>(key: MessageItemsKey) => T[];
 };
 
 export function createTranslator(messages: Messages): Translator {
@@ -44,5 +58,9 @@ export function createTranslator(messages: Messages): Translator {
     const value = lookup(messages, key);
     return Array.isArray(value) ? (value as string[]) : [];
   };
+  t.items = (<T,>(key: string) => {
+    const value = lookup(messages, key);
+    return Array.isArray(value) ? (value as T[]) : [];
+  }) as Translator["items"];
   return t;
 }

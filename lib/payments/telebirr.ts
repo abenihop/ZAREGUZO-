@@ -4,7 +4,7 @@ import type { ConfirmHeldInput, InitiatePaymentInput, InitiatePaymentResult, Web
 
 /**
  * telebirr direct merchant integration (Ethio telecom). NOT IMPLEMENTED.
- * Env: TELEBIRR_MERCHANT_ID, TELEBIRR_APP_ID, TELEBIRR_PRIVATE_KEY. Webhook: /api/webhooks/telebirr.
+ * Env: TELEBIRR_MERCHANT_ID, TELEBIRR_APP_ID, TELEBIRR_PRIVATE_KEY, TELEBIRR_PUBLIC_KEY. Webhook: /api/webhooks/telebirr.
  * Alternative: take telebirr through Chapa instead (see chapa.ts).
  */
 export class TelebirrProvider implements PaymentProvider {

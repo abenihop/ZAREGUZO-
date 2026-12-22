@@ -5,6 +5,13 @@ export const SITE = {
   name: "Zareguzo",
   legalName: "Zareguzo Ltd",
   email: "info@zareguzo.site",
+  /** TODO(content): Companies House number and registered office, shown in the legal pages. */
+  companyNumber: null as string | null,
+  registeredOffice: null as string | null,
+  /** TODO(content): ICO data protection registration number, once registered. */
+  icoNumber: null as string | null,
+  /** Date shown as "Last updated" on the legal pages. Change it whenever their text changes. */
+  legalUpdated: "22 December 2026",
   /** TODO(content): add the UK phone number in E.164 form, e.g. "+442000000000". */
   phone: null as string | null,
   phoneDisplay: null as string | null,
@@ -19,6 +26,15 @@ export const SITE = {
   /** Set to false once real member reviews replace the examples on the homepage. */
   testimonialsAreExamples: true,
 } as const;
+
+/** "Zareguzo Ltd, registered in England & Wales (company number …), registered office …" */
+export function companyLine() {
+  return [
+    `${SITE.legalName}, a company registered in England & Wales`,
+    SITE.companyNumber ? ` (company number ${SITE.companyNumber})` : "",
+    SITE.registeredOffice ? `, registered office ${SITE.registeredOffice}` : "",
+  ].join("");
+}
 
 export type NavItem = { href: string; label: MessageKey };
 

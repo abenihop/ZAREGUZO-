@@ -194,7 +194,8 @@
   },
   "common": {
     "comingSoon": "Coming soon",
-    "addisAbaba": "Addis Ababa"
+    "addisAbaba": "Addis Ababa",
+    "englishOnly": "This page is currently available in English only."
   },
   "cities": {
     "london": "London",
@@ -816,6 +817,199 @@
       "photo": "Take a photo of the parcel first.",
       "signature": "Ask for a signature first.",
       "upload": "The photo didn't upload. Check the connection and try again."
+    }
+  },
+  "pages": {
+    "how": {
+      "pill": "📦 HOW IT WORKS",
+      "title": "Send with someone already making the journey",
+      "intro": "Zareguzo matches people sending parcels with ID-verified travellers who have spare luggage space on the same route. Your payment is held in escrow until the parcel is collected.",
+      "sendersTitle": "Sending an item",
+      "senders": [
+        {
+          "title": "Post your item",
+          "body": "Describe it, add photos and the weight, and confirm it contains no prohibited items. It takes about 30 seconds."
+        },
+        {
+          "title": "Choose a traveller",
+          "body": "Browse Live Journeys for verified travellers on your route and date, and send a booking request."
+        },
+        {
+          "title": "Pay into escrow",
+          "body": "Your payment is held by Zareguzo. The traveller is not paid until your parcel is collected."
+        },
+        {
+          "title": "Hand over with a code",
+          "body": "Meet the traveller or use a Zareguzo hub. Give your 6-digit drop-off code only when you hand the parcel over."
+        },
+        {
+          "title": "Collected in Addis Ababa",
+          "body": "Share the collection code with the person receiving it. They give it to the traveller when they collect."
+        }
+      ],
+      "travellersTitle": "Travelling and earning",
+      "travellers": [
+        {
+          "title": "Verify your ID",
+          "body": "Upload a passport or other accepted ID once. Only verified travellers appear in Live Journeys."
+        },
+        {
+          "title": "Post your trip",
+          "body": "Add your route, flight date, spare kilos and your own price per kg."
+        },
+        {
+          "title": "Accept parcels",
+          "body": "Senders book your space, or you offer to carry parcels already posted on your route."
+        },
+        {
+          "title": "Check before you carry",
+          "body": "You may inspect every parcel. Refuse anything that looks wrong or appears on the prohibited list."
+        },
+        {
+          "title": "Get paid",
+          "body": "Your earnings are released 72 hours after the parcel is collected, unless a dispute is opened."
+        }
+      ],
+      "codesTitle": "Two codes keep every handover honest",
+      "codesBody": "Each booking has a drop-off code and a collection code. The traveller can only confirm a handover with the right code, so nobody can claim a parcel was handed over or delivered when it wasn't.",
+      "faqTitle": "Common questions",
+      "faq": [
+        {
+          "q": "How fast is delivery?",
+          "a": "Usually the same day the traveller flies. London to Addis Ababa is about 7 hours in the air."
+        },
+        {
+          "q": "Who sets the price?",
+          "a": "Travellers set their price per kg. You see the full price before you book, and there are no hidden charges."
+        },
+        {
+          "q": "Can I talk to the traveller?",
+          "a": "Yes, in the booking chat. Phone numbers and emails stay hidden until payment is in escrow and you both agree to share them."
+        },
+        {
+          "q": "What if something goes wrong?",
+          "a": "Open a dispute up to 72 hours after collection. The payment stays on hold while our team reviews it."
+        },
+        {
+          "q": "Do I need to verify my ID as a sender?",
+          "a": "Yes. Everyone on Zareguzo is ID-checked, which keeps the community safe for travellers too."
+        }
+      ],
+      "cta": "Ready to send?",
+      "ctaBody": "Post your item and see who is flying your route."
+    },
+    "pricing": {
+      "pill": "💷 PRICING",
+      "title": "Simple, fair pricing",
+      "intro": "Free to join, no subscription. Travellers set their own price per kg, and you see the full amount before you book.",
+      "points": [
+        {
+          "emoji": "✅",
+          "title": "Free to join",
+          "body": "No sign-up fee and no monthly subscription."
+        },
+        {
+          "emoji": "⚖️",
+          "title": "Priced by weight",
+          "body": "You pay the traveller's price per kg for the weight you agree. Most deliveries cost £30–£120."
+        },
+        {
+          "emoji": "🛡️",
+          "title": "Service fee included",
+          "body": "Senders pay the price shown. Zareguzo keeps a {fee}% service fee from the traveller's payout to run escrow, ID checks and support."
+        }
+      ],
+      "tableTitle": "Typical starting prices",
+      "tableHint": "Prices are set by travellers and change with dates and demand. These are typical starting prices.",
+      "route": "Route",
+      "from": "From",
+      "time": "Journey time",
+      "exampleTitle": "Example",
+      "example": "A traveller from London charges £8 per kg. You send 5 kg, so you pay £40. The traveller receives £{payout} after the {fee}% service fee, 72 hours after your parcel is collected.",
+      "creditTitle": "🎁 £20 credit for new members",
+      "creditBody": "New members receive £20 off their first delivery. The credit is applied by our team when you pay.",
+      "cta": "Find a traveller"
+    },
+    "trust": {
+      "pill": "🛡️ TRUST & SAFETY",
+      "title": "Safety built into every delivery",
+      "intro": "Every person is ID-checked, every payment is protected and every handover is confirmed with a code.",
+      "pillars": [
+        {
+          "emoji": "🪪",
+          "title": "Verified ID",
+          "body": "Everyone uploads an accepted ID, such as a passport, UK driving licence or Fayda. Our team reviews it by hand."
+        },
+        {
+          "emoji": "🛡️",
+          "title": "Escrow payments",
+          "body": "Your money is held by Zareguzo and only paid to the traveller 72 hours after collection."
+        },
+        {
+          "emoji": "🔢",
+          "title": "Handover codes",
+          "body": "One-time codes for drop-off and collection prove who handed over what, and when."
+        },
+        {
+          "emoji": "💬",
+          "title": "Private chat",
+          "body": "Phone numbers and emails are hidden in chat until payment is in escrow and both people agree to share them."
+        },
+        {
+          "emoji": "⚖️",
+          "title": "Fair disputes",
+          "body": "If something goes wrong, open a dispute within 72 hours. A person on our team reviews the evidence from both sides."
+        },
+        {
+          "emoji": "⭐",
+          "title": "Real reviews",
+          "body": "Only people who completed a delivery together can review each other."
+        }
+      ],
+      "kycTitle": "How we check ID",
+      "kycBody": "Only Zareguzo administrators can see your document. Hub staff and other members never see it. The file is deleted automatically 30 days after upload, and we keep only the result of the check.",
+      "travellerTitle": "Travellers: check every parcel",
+      "travellerBody": "You are responsible for what is in your luggage. Ask to see inside every parcel, never carry sealed items you cannot inspect, and refuse anything you are unsure about. Each trip, you also confirm your visa and travel documents are valid.",
+      "reportTitle": "Report a concern",
+      "reportBody": "If you think someone is breaking the rules or an item is unsafe, email us straight away. In an emergency, contact the police or airport security first."
+    },
+    "help": {
+      "pill": "💬 HELP & CONTACT",
+      "title": "How can we help?",
+      "intro": "Find quick answers below, or write to us. We reply in English and Amharic.",
+      "emailTitle": "Email",
+      "hoursTitle": "Opening hours",
+      "langTitle": "Languages",
+      "langBody": "English and Amharic",
+      "responseTime": "We usually reply within one working day.",
+      "faqTitle": "Frequently asked questions",
+      "faq": [
+        {
+          "q": "How do I verify my ID?",
+          "a": "Go to your dashboard and choose Verify my ID. Upload a photo or scan of your document. We review it within one working day."
+        },
+        {
+          "q": "How do I pay?",
+          "a": "Open your booking and choose a payment method. You'll see a payment reference. Your money is held in escrow until collection."
+        },
+        {
+          "q": "Where do I find my handover codes?",
+          "a": "On your booking page once payment is in escrow. Only the sender sees them. Never share a code before the handover."
+        },
+        {
+          "q": "How do I cancel a booking?",
+          "a": "You can cancel from the booking page before payment. After payment, write to us and we'll help."
+        },
+        {
+          "q": "When do travellers get paid?",
+          "a": "72 hours after the parcel is collected, if no dispute is open."
+        },
+        {
+          "q": "How do I delete my account?",
+          "a": "Email us from the address on your account. We'll delete your data unless the law requires us to keep it for longer."
+        }
+      ],
+      "emailSubject": "Zareguzo support request"
     }
   }
 }

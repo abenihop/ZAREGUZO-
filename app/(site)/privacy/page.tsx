@@ -1,0 +1,160 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LegalPage } from "@/components/content/Page";
+import { SITE, companyLine } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "How Zareguzo collects, uses and protects personal data under UK GDPR and Ethiopia’s Personal Data Protection Proclamation No. 1321/2024.",
+};
+
+const mail = <a href={`mailto:${SITE.email}`}>{SITE.email}</a>;
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage
+      title="Privacy Policy"
+      updated={SITE.legalUpdated}
+      intro={
+        <p>
+          This policy explains what personal data Zareguzo collects, why, who we share it with and the rights you have. It applies to everyone who uses zareguzo.site,
+          including senders, travellers, recipients named in a booking and hub staff. We follow the UK General Data Protection Regulation and the Data Protection Act 2018
+          (“UK GDPR”), and Ethiopia’s Personal Data Protection Proclamation No. 1321/2024 (“the Proclamation”) for people in Ethiopia.
+        </p>
+      }
+      sections={[
+        {
+          id: "who",
+          title: "Who we are",
+          body: (
+            <>
+              <p>
+                The data controller is {companyLine()}. You can contact us, including about data protection, at {mail}.
+                {SITE.icoNumber ? ` We are registered with the UK Information Commissioner’s Office under number ${SITE.icoNumber}.` : ""}
+              </p>
+            </>
+          ),
+        },
+        {
+          id: "data",
+          title: "The data we collect",
+          body: (
+            <ul>
+              <li><strong>Account details:</strong> your name, email address, phone number (optional), country, preferred language and whether you use Zareguzo as a sender, traveller or hub staff member.</li>
+              <li><strong>Identity checks:</strong> the type and number of your ID document, its expiry date, and a photo or scan of it. For Fayda, we store the 12-digit number. We also record whether you confirmed your visa and travel documents.</li>
+              <li><strong>Trips and items:</strong> routes, dates, airline (optional), available weight and price; item descriptions, weights, photos and declared values.</li>
+              <li><strong>Bookings and payments:</strong> agreed weight and price, payment method, payment references and status. We do not store card numbers.</li>
+              <li><strong>Messages:</strong> chat messages within a booking. Phone numbers and emails in messages are hidden automatically until both people agree to share contact details.</li>
+              <li><strong>Handovers:</strong> the time and place of each drop-off and collection, a photo of the parcel, a signature and any notes.</li>
+              <li><strong>Disputes and reviews:</strong> what you report, the evidence you upload, our decision, and ratings you give or receive.</li>
+              <li><strong>Technical data:</strong> the cookies described in our <Link href="/cookies">Cookie Policy</Link>, and server logs such as IP address and browser type, kept for security.</li>
+            </ul>
+          ),
+        },
+        {
+          id: "use",
+          title: "How we use it, and our lawful bases",
+          body: (
+            <>
+              <table>
+                <thead>
+                  <tr><th>Purpose</th><th>Lawful basis</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Creating your account, matching senders and travellers, running bookings, chat and handovers</td><td>Performing our contract with you</td></tr>
+                  <tr><td>Checking identity and documents, preventing fraud and keeping members safe</td><td>Our legitimate interests in a safe marketplace, and legal obligations where they apply</td></tr>
+                  <tr><td>Holding payments in escrow, releasing and refunding them, keeping financial records</td><td>Contract and legal obligation</td></tr>
+                  <tr><td>Sending service emails (bookings, payments, ID checks, account changes)</td><td>Contract</td></tr>
+                  <tr><td>Handling disputes, enforcing our Terms and keeping an audit log of important actions</td><td>Legitimate interests</td></tr>
+                  <tr><td>Responding to lawful requests from authorities</td><td>Legal obligation</td></tr>
+                </tbody>
+              </table>
+              <p>
+                Where the Proclamation or another law requires your consent, we ask for it, and you can withdraw it at any time. We do not use your data for advertising,
+                we do not sell it, and we do not use automated facial recognition: a person on our team reviews ID documents.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: "sharing",
+          title: "Who we share it with",
+          body: (
+            <ul>
+              <li><strong>The other person in a booking:</strong> your display name (first name and initial), rating and booking details. Your phone and email are shared only after payment is in escrow and you both agree.</li>
+              <li><strong>Hub staff:</strong> the booking details and names needed to confirm a handover. Hub staff never see ID documents.</li>
+              <li><strong>Our service providers,</strong> who process data only on our instructions: Supabase (database, login and file storage), Vercel (website hosting) and Resend (email delivery). When card and mobile-money payments are added, the payment provider will receive the data needed to process your payment.</li>
+              <li><strong>Authorities,</strong> such as the police, customs or regulators, when the law requires it or to protect someone’s safety.</li>
+            </ul>
+          ),
+        },
+        {
+          id: "transfers",
+          title: "International transfers",
+          body: (
+            <p>
+              Zareguzo connects people in the UK, the United States, the United Arab Emirates and Ethiopia, so data travels between these countries, and some of our providers
+              process data in the United States or the European Economic Area. When data leaves the UK we use safeguards recognised by UK GDPR, such as adequacy regulations
+              or the International Data Transfer Agreement. When data about people in Ethiopia is transferred abroad, we do so only as the Proclamation allows, with
+              appropriate safeguards. Ask us at {mail} for details.
+            </p>
+          ),
+        },
+        {
+          id: "retention",
+          title: "How long we keep it",
+          body: (
+            <ul>
+              <li><strong>ID document images:</strong> deleted automatically 30 days after upload. We keep the document type, number and result of the check while your account is open.</li>
+              <li><strong>Dispute evidence:</strong> deleted 90 days after the dispute is resolved.</li>
+              <li><strong>Bookings, payments and the audit log:</strong> kept while needed for the booking and any dispute, and for up to six years where we must keep financial and legal records.</li>
+              <li><strong>Your account:</strong> kept until you ask us to close it. We then delete or anonymise your data, except records we must keep by law.</li>
+            </ul>
+          ),
+        },
+        {
+          id: "rights",
+          title: "Your rights",
+          body: (
+            <>
+              <p>Under UK GDPR and the Proclamation, you can ask us to:</p>
+              <ul>
+                <li>give you a copy of your data;</li>
+                <li>correct data that is wrong or incomplete;</li>
+                <li>delete your data, or restrict how we use it;</li>
+                <li>stop using your data where we rely on legitimate interests;</li>
+                <li>send your data to you or another service in a usable format;</li>
+                <li>withdraw consent you have given.</li>
+              </ul>
+              <p>
+                Email {mail}. We reply within one month. If you are unhappy with our answer, you can complain to the UK Information Commissioner’s Office
+                (<a href="https://ico.org.uk" rel="noreferrer">ico.org.uk</a>) or, in Ethiopia, to the Ethiopian Communications Authority, which supervises the Proclamation.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: "security",
+          title: "How we protect your data",
+          body: (
+            <p>
+              Data is encrypted in transit. Access rules in our database mean members can only see their own data and the details of their own bookings. ID documents and
+              dispute evidence are stored privately and only administrators can open them, through links that expire after a few minutes. Important actions, such as
+              account suspensions and payment releases, are recorded in an audit log.
+            </p>
+          ),
+        },
+        {
+          id: "age",
+          title: "Age",
+          body: <p>You must be 18 or over to use Zareguzo. We do not knowingly collect data about children.</p>,
+        },
+        {
+          id: "changes",
+          title: "Changes to this policy",
+          body: <p>We will update this page when our practices change and, for important changes, tell you by email before they take effect.</p>,
+        },
+      ]}
+    />
+  );
+}

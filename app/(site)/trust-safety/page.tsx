@@ -1,0 +1,62 @@
+import type { Metadata } from "next";
+import { Ban, Mail } from "lucide-react";
+import { getTranslations } from "@/lib/i18n/server";
+import { SITE } from "@/lib/site";
+import { CardGrid, PageHero, Section } from "@/components/content/Page";
+
+export const metadata: Metadata = {
+  title: "Trust & Safety",
+  description: "ID-verified members, escrow-protected payments, handover codes and the list of items travellers will not carry.",
+};
+
+export default async function TrustSafetyPage() {
+  const { t } = await getTranslations();
+  return (
+    <>
+      <PageHero pill={t("pages.trust.pill")} title={t("pages.trust.title")} intro={t("pages.trust.intro")} tint="bg-tint-green" />
+      <Section title={`✅ ${t("pages.trust.title")}`}>
+        <CardGrid items={t.items<{ emoji: string; title: string; body: string }>("pages.trust.pillars")} />
+      </Section>
+
+      <Section id="escrow" title={`🛡️ ${t("escrow.title")}`} intro={t("escrow.body")} className="bg-surface">
+        <ol className="max-w-3xl space-y-3">
+          {t.list("escrow.steps").map((s, i) => (
+            <li key={s} className="flex gap-3 rounded-card border border-line bg-white p-4">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-success text-sm font-bold text-white">{i + 1}</span>
+              <span>{s}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 max-w-3xl text-ink-muted">{t("escrow.disputeNote")}</p>
+      </Section>
+
+      <Section id="prohibited-items" title={`🚫 ${t("prohibited.title")}`} intro={t("prohibited.intro")}>
+        <ul className="grid gap-3 md:grid-cols-2">
+          {t.list("prohibited.items").map((item) => (
+            <li key={item} className="flex gap-3 rounded-card border border-danger/20 bg-danger-bg p-4">
+              <Ban aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-danger" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 max-w-3xl text-sm text-ink-muted">{t("prohibited.footnote")}</p>
+      </Section>
+
+      <Section title={`🪪 ${t("pages.trust.kycTitle")}`} className="bg-surface">
+        <div className="grid gap-4 lg:grid-cols-2">
+          <p className="rounded-card border border-line bg-white p-5">{t("pages.trust.kycBody")}</p>
+          <div className="rounded-card border border-line bg-white p-5">
+            <h3 className="text-lg font-bold">✈️ {t("pages.trust.travellerTitle")}</h3>
+            <p className="mt-1 text-ink-muted">{t("pages.trust.travellerBody")}</p>
+          </div>
+        </div>
+      </Section>
+
+      <Section id="report" title={t("pages.trust.reportTitle")} intro={t("pages.trust.reportBody")}>
+        <a href={`mailto:${SITE.email}?subject=${encodeURIComponent("Safety concern")}`} className="btn-primary w-full sm:w-auto">
+          <Mail aria-hidden className="h-4 w-4" /> {SITE.email}
+        </a>
+      </Section>
+    </>
+  );
+}
