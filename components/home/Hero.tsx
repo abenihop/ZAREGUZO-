@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "@/lib/i18n/server";
+import { SITE } from "@/lib/site";
 
 export async function Hero() {
   const { t } = await getTranslations();
@@ -42,7 +43,7 @@ export async function Hero() {
           </div>
 
           <p className="mt-6 inline-flex max-w-full rounded-2xl bg-white/10 px-4 py-2 text-sm text-white ring-1 ring-white/20 backdrop-blur">
-            {t("hero.promo")}
+            {t(SITE.welcomeCreditActive ? "hero.promo" : "hero.promoNoCredit")}
           </p>
           <p className="mt-5">
             <Link href="/business" className="inline-flex min-h-11 items-center text-sm font-semibold text-white/90 underline-offset-4 hover:text-white hover:underline">

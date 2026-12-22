@@ -33,6 +33,12 @@ export const SITE = {
     x: "",
     linkedin: "",
   },
+  /**
+   * £20 welcome credit. Off: nothing applies it yet, so the site must not promise it.
+   * Switching it on shows the offer on the homepage, Pricing page and welcome email;
+   * only do that once the team actually gives the credit (see docs/project-overview.md).
+   */
+  welcomeCreditActive: false as boolean,
   /** Set to false once real member reviews replace the examples on the homepage. */
   testimonialsAreExamples: true,
 } as const;

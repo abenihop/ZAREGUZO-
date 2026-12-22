@@ -131,7 +131,7 @@ English by default; the "English / አማርኛ" toggle in the navbar and mobile
 
 ### Left for the Zareguzo team (content and business)
 - Replace `TODO_PLACEHOLDER` company details; ICO registration; solicitor review of the legal pages.
-- **£20 welcome credit:** the homepage, Pricing page and welcome email promise it, but nothing applies it yet. Either honour it manually (admin deducts it when marking the first payment) or remove the wording before launch.
+- **£20 welcome credit (switched off):** the offer is hidden from the homepage, Pricing page and welcome email, which say "Free to join" instead. When you decide to launch it, decide how it's applied (for example an admin takes £20 off a new member's first payment), then set `welcomeCreditActive: true` in `lib/site.ts`. The original wording comes back in both languages.
 - Real hero photo; real testimonials; social links; blog articles.
 - Real prices, journey times, and confirmation of direct-flight flags per route.
 - Native-speaker review of the Amharic.
@@ -155,4 +155,4 @@ English by default; the "English / አማርኛ" toggle in the navbar and mobile
 | Admin screens: dashboard, KYC, users, bookings, handovers, disputes, hubs, audit log, email test | ✅ Handover confirmation is at `/hub`, which admins can also use |
 | Responsive rules 320–1920px, Amharic line height, next/image, lazy loading | ✅ |
 | `.env.example`, no secrets in the repo | ✅ |
-| £20 welcome credit | ⚠️ Advertised but not applied (see §8) |
+| £20 welcome credit | ⏸️ Switched off until you launch it (see §8). The spec's promo lines are kept and return when it's switched on. |

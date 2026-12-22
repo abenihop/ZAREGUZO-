@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { getTranslations } from "@/lib/i18n/server";
+import { SITE } from "@/lib/site";
 
 export async function Story() {
   const { t } = await getTranslations();
+  const credit = SITE.welcomeCreditActive;
 
   return (
     <section className="bg-surface" aria-labelledby="story-title">
@@ -19,11 +21,11 @@ export async function Story() {
         </div>
 
         <div className="rounded-card border border-line bg-white p-6 shadow-card-hover sm:p-8">
-          <span className="badge-warning text-sm">{t("home.story.creditSub")}</span>
-          <p className="mt-3 text-2xl font-extrabold sm:text-3xl">{t("home.story.creditBadge")}</p>
-          <p className="mt-2 text-ink-muted">{t("home.story.creditBody")}</p>
-          <Link href="/signup" className="btn-primary mt-6 w-full text-center">
-            {t("cta.claimCredit")}
+          <span className="badge-warning text-sm">{t(credit ? "home.story.creditSub" : "home.story.freeSub")}</span>
+          <p className="mt-3 text-2xl font-extrabold sm:text-3xl">{t(credit ? "home.story.creditBadge" : "home.story.freeBadge")}</p>
+          <p className="mt-2 text-ink-muted">{t(credit ? "home.story.creditBody" : "home.story.freeBody")}</p>
+          <Link href={credit ? "/signup" : "/post/item"} className="btn-primary mt-6 w-full text-center">
+            {t(credit ? "cta.claimCredit" : "cta.sendFirst")}
           </Link>
         </div>
       </div>

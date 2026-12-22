@@ -1,3 +1,4 @@
+import { SITE } from "@/lib/site";
 import type { Locale } from "@/lib/i18n/config";
 import type { EmailTemplate, EmailTemplateData } from "../types";
 
@@ -23,7 +24,9 @@ export const emailCopy: CopyBook = {
       heading: "Welcome, {name} 👋",
       paragraphs: [
         "Thanks for joining Zareguzo — the easiest way to send parcels home with verified travellers already flying your route.",
-        "New members receive £20 delivery credit. Post your first item or trip in about 30 seconds.",
+        SITE.welcomeCreditActive
+          ? "New members receive £20 delivery credit. Post your first item or trip in about 30 seconds."
+          : "Joining is free and there's no subscription. Post your first item or trip in about 30 seconds.",
       ],
       cta: { label: "Go to my dashboard", url: "dashboardUrl" },
     },
@@ -33,7 +36,9 @@ export const emailCopy: CopyBook = {
       heading: "እንኳን ደህና መጡ፣ {name} 👋",
       paragraphs: [
         "ዛሬጉዞን ስለተቀላቀሉ እናመሰግናለን — በእርስዎ መስመር አስቀድመው ከሚጓዙ ማንነታቸው ከተረጋገጠ ተጓዦች ጋር ጥቅል ወደ ቤት ለመላክ ቀላሉ መንገድ።",
-        "አዲስ አባላት £20 የማድረሻ ክሬዲት ያገኛሉ። የመጀመሪያ እቃዎን ወይም ጉዞዎን በ30 ሰከንድ ገደማ ይለጥፉ።",
+        SITE.welcomeCreditActive
+          ? "አዲስ አባላት £20 የማድረሻ ክሬዲት ያገኛሉ። የመጀመሪያ እቃዎን ወይም ጉዞዎን በ30 ሰከንድ ገደማ ይለጥፉ።"
+          : "መቀላቀል ነጻ ነው፣ ወርሃዊ ክፍያም የለም። የመጀመሪያ እቃዎን ወይም ጉዞዎን በ30 ሰከንድ ገደማ ይለጥፉ።",
       ],
       cta: { label: "ወደ ዳሽቦርዴ ሂድ", url: "dashboardUrl" },
     },

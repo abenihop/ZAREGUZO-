@@ -33,7 +33,8 @@
     "sendItem": "📦 Send an Item →",
     "earn": "✈️ Earn While Travelling",
     "promo": "🎁 New members receive £20 delivery credit · Most deliveries £30–£120",
-    "businessLink": "Using Zareguzo for business? Explore Business Portal →"
+    "businessLink": "Using Zareguzo for business? Explore Business Portal →",
+    "promoNoCredit": "✅ Free to join · No subscription · Most deliveries £30–£120"
   },
   "cta": {
     "getStarted": "Get Started",
@@ -43,7 +44,8 @@
     "claimCredit": "Claim £20 & send your first package",
     "book": "Book →",
     "viewAll": "View all →",
-    "viewDetails": "View Details"
+    "viewDetails": "View Details",
+    "sendFirst": "Send your first package"
   },
   "postForm": {
     "title": "Post in 30 seconds",
@@ -263,7 +265,10 @@
       ],
       "creditBadge": "🎁 £20 free credit",
       "creditSub": "New members only",
-      "creditBody": "Use it on your first delivery. No subscription, no catch."
+      "creditBody": "Use it on your first delivery. No subscription, no catch.",
+      "freeSub": "No subscription",
+      "freeBadge": "📦 Free to join",
+      "freeBody": "Create an account and post your first item in about 30 seconds. You only pay when you book a traveller."
     },
     "quickPost": {
       "businessTitle": "🏢 Zareguzo for Business",
@@ -966,7 +971,9 @@
       "example": "A traveller from London charges £8 per kg. You send 5 kg, so you pay £40. The traveller receives £{payout} after the {fee}% service fee, 72 hours after your parcel is collected.",
       "creditTitle": "🎁 £20 credit for new members",
       "creditBody": "New members receive £20 off their first delivery. The credit is applied by our team when you pay.",
-      "cta": "Find a traveller"
+      "cta": "Find a traveller",
+      "freeTitle": "📦 No hidden costs",
+      "freeBody": "There's no sign-up fee or subscription. You see the full price before you book, and you only pay for deliveries you book."
     },
     "trust": {
       "pill": "🛡️ TRUST & SAFETY",

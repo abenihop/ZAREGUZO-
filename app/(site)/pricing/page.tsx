@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "@/lib/i18n/server";
 import { serverEnv } from "@/lib/env";
+import { SITE } from "@/lib/site";
 import { formatMoney } from "@/lib/format";
 import { ROUTES, routeHref } from "@/lib/routes-data";
 import { cityName } from "@/components/journeys/JourneyCard";
@@ -54,8 +55,8 @@ export default async function PricingPage() {
         <div className="grid gap-4 lg:grid-cols-2">
           <p className="rounded-card border border-line bg-white p-5 text-lg">{t("pages.pricing.example", { fee, payout })}</p>
           <div className="rounded-card border border-accent-500/30 bg-tint-yellow p-5">
-            <h3 className="text-lg font-bold">{t("pages.pricing.creditTitle")}</h3>
-            <p className="mt-1 text-ink-muted">{t("pages.pricing.creditBody")}</p>
+            <h3 className="text-lg font-bold">{t(SITE.welcomeCreditActive ? "pages.pricing.creditTitle" : "pages.pricing.freeTitle")}</h3>
+            <p className="mt-1 text-ink-muted">{t(SITE.welcomeCreditActive ? "pages.pricing.creditBody" : "pages.pricing.freeBody")}</p>
           </div>
         </div>
       </Section>
