@@ -31,3 +31,17 @@ select id, public from storage.buckets order by id;
 \echo '== Accounts'
 select (select count(*) from auth.users) as auth_users,
        (select count(*) from information_schema.tables where table_schema = 'public' and table_name = 'users') as public_users_table;
+
+\echo '== Sign-ups (counts only, no addresses)'
+select count(*) as total,
+       count(*) filter (where email_confirmed_at is not null) as confirmed,
+       count(*) filter (where email_confirmed_at is null) as unconfirmed,
+       count(*) filter (where email_confirmed_at is null and confirmation_sent_at is not null) as unconfirmed_link_sent
+from auth.users;
+
+\echo '== Emails sent through Resend, last 14 days (no addresses)'
+select template, status, count(*) as n, max(created_at) as latest, left(max(coalesce(error, '')), 160) as sample_error
+from public.email_logs
+where created_at > now() - interval '14 days'
+group by template, status
+order by template, status;
