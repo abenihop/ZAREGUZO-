@@ -1,0 +1,92 @@
+import "server-only";
+import { CircleAlert, CircleCheck, Info } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { nowMs, todayIso } from "@/lib/format";
+
+type Check = { label: string; ok: boolean | "info"; detail: string };
+
+/**
+ * Production readiness at a glance, for admins: which settings are in place
+ * and whether email and the daily ID-deletion job are working. Shows only
+ * yes/no and counts, never the values of secrets.
+ */
+export async function SetupCheck() {
+  const env = process.env;
+  const appUrl = env.NEXT_PUBLIC_APP_URL ?? "";
+  const supabase = await createClient();
+  const today = todayIso();
+
+  let serviceRoleWorks = false;
+  try {
+    const { error } = await createAdminClient().from("hubs").select("id", { head: true, count: "exact" });
+    serviceRoleWorks = !error;
+  } catch {
+    serviceRoleWorks = false;
+  }
+
+  const weekAgo = new Date(nowMs() - 7 * 864e5).toISOString();
+  const [{ data: lastEmail }, { count: failedEmails }, { count: overdueKyc }] = await Promise.all([
+    supabase.from("email_logs").select("status, created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("email_logs").select("id", { head: true, count: "exact" }).eq("status", "failed").gte("created_at", weekAgo),
+    supabase.from("kyc_documents").select("id", { head: true, count: "exact" }).is("deleted_at", null).lt("delete_after", today),
+  ]);
+
+  const sender = env.EMAIL_FROM ?? "Zareguzo <noreply@zareguzo.site>";
+  const checks: Check[] = [
+    { label: "Supabase service key", ok: serviceRoleWorks, detail: serviceRoleWorks ? "Set and working" : "Missing or wrong: SUPABASE_SERVICE_ROLE_KEY" },
+    {
+      label: "Site address",
+      ok: appUrl.startsWith("https://") && !appUrl.includes("localhost"),
+      detail: appUrl ? appUrl : "Missing: NEXT_PUBLIC_APP_URL (email links will point to localhost)",
+    },
+    { label: "Email key", ok: Boolean(env.RESEND_API_KEY), detail: env.RESEND_API_KEY ? "RESEND_API_KEY is set" : "Missing: RESEND_API_KEY" },
+    { label: "Email sender", ok: /@zareguzo\.site>?$/.test(sender), detail: sender },
+    {
+      label: "Email delivery",
+      ok: lastEmail ? lastEmail.status === "sent" && !failedEmails : "info",
+      detail: lastEmail
+        ? `Last email ${lastEmail.status}; ${failedEmails ?? 0} failed in the last 7 days (see Emails)`
+        : "No emails sent yet. Send a test from Emails.",
+    },
+    { label: "Daily ID deletion job", ok: Boolean(env.CRON_SECRET), detail: env.CRON_SECRET ? "CRON_SECRET is set" : "Missing: CRON_SECRET, so ID files are not deleted after 30 days" },
+    {
+      label: "Overdue ID files",
+      ok: !overdueKyc,
+      detail: overdueKyc ? `${overdueKyc} ID file(s) past their deletion date: check the cron job in Vercel` : "None",
+    },
+    {
+      label: "Payments",
+      ok: "info",
+      detail: `${env.PAYMENT_PROVIDER ?? "manual"} provider, ${env.PLATFORM_FEE_PERCENT ?? 10}% fee. Live gateways: see docs/payments-handoff.md`,
+    },
+  ];
+
+  const problems = checks.filter((c) => c.ok === false).length;
+  return (
+    <section className="mt-6 rounded-card border border-line bg-white p-4" aria-labelledby="setup-check">
+      <h2 id="setup-check" className="text-lg font-extrabold">
+        Setup check{" "}
+        <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-bold ${problems ? "bg-warning-bg text-warning" : "bg-success-bg text-success"}`}>
+          {problems ? `${problems} to fix` : "All good"}
+        </span>
+      </h2>
+      <ul className="mt-3 grid gap-2 md:grid-cols-2">
+        {checks.map((c) => (
+          <li key={c.label} className="flex items-start gap-2 text-sm">
+            {c.ok === "info" ? (
+              <Info aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-info" />
+            ) : c.ok ? (
+              <CircleCheck aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+            ) : (
+              <CircleAlert aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+            )}
+            <span className="min-w-0 break-words">
+              <span className="font-semibold">{c.label}:</span> <span className="text-ink-muted">{c.detail}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

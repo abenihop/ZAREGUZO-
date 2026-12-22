@@ -1,0 +1,133 @@
+# Deployment guide
+
+How Zareguzo runs in production, and how to set it up again from scratch (for a new environment, a staging copy or a new team member).
+
+**Today:** the site is live at **https://www.zareguzo.site**, hosted on Vercel, deployed automatically from the `main` branch of `abenihop/zareguzo-`. The database is a Supabase project. Email goes through Resend from `noreply@zareguzo.site`.
+
+---
+
+## 1. How a change reaches production
+
+```
+push to main ──► Vercel builds and deploys the site (2–3 min)
+             └─► if supabase/** changed: GitHub "Database" workflow
+                 tests the migrations on a throwaway database,
+                 then applies them to Supabase
+pull request ──► GitHub "CI" workflow: lint, type check, build
+             └─► Vercel preview deployment with its own URL
+```
+
+Nobody needs to run anything on their own computer.
+
+## 2. Accounts and plans
+
+| Service | Used for | Plan note |
+|---|---|---|
+| GitHub | Code, Actions (database + CI) | Free is fine. Consider making the repo private. |
+| Vercel | Hosting, daily cron job | **Hobby is for non-commercial use only. Move to Pro before commercial launch.** |
+| Supabase | Database, login, file storage | Free projects pause after a week without traffic and have no daily backups. **Move to Pro before launch** (backups, no pausing). |
+| Resend | Transactional email | Free allows 3,000 emails/month, 100/day. Upgrade when volume grows. |
+
+Choose a **London (eu-west-2)** region for Supabase if you create a new project, so UK personal data stays in the UK.
+
+## 3. Environment variables (Vercel → Settings → Environment Variables)
+
+Set each for **Production** and **Preview**. All are listed in `.env.example`.
+
+| Variable | Required | Value |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase → Project Settings → API → Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | Supabase → Project Settings → API → anon public key |
+| `SUPABASE_SERVICE_ROLE_KEY` | yes | Supabase → Project Settings → API → service_role key (secret) |
+| `RESEND_API_KEY` | yes | Resend → API Keys (sending access) |
+| `NEXT_PUBLIC_APP_URL` | yes | `https://www.zareguzo.site` (no trailing slash) |
+| `CRON_SECRET` | yes | Any long random string. Protects the daily ID-deletion job. |
+| `EMAIL_FROM` | no | Default `Zareguzo <noreply@zareguzo.site>` |
+| `EMAIL_REPLY_TO` | no | Default `info@zareguzo.site` |
+| `PLATFORM_FEE_PERCENT` | no | Default `10` |
+| `PAYMENT_PROVIDER` | no | `manual` until a gateway is integrated |
+| `CHAPA_*`, `TELEBIRR_*`, `PAYPAL_*`, `STRIPE_*` | no | Leave empty: for the payments developer |
+
+`NEXT_PUBLIC_*` values are built into the site, so **redeploy after changing them** (Deployments → ⋯ → Redeploy).
+
+**Check:** log in as an admin and open `/admin`. The **Setup check** panel shows whether each setting is in place, whether email is being delivered and whether the ID-deletion job is running. It never shows secret values.
+
+## 4. GitHub (Settings → Secrets and variables → Actions)
+
+| Secret | Value |
+|---|---|
+| `SUPABASE_DB_URL` | Supabase → **Connect** → Connection string → **Session pooler** URI, with your database password filled in |
+
+The **Database** workflow (Actions → Database → Run workflow) has four modes:
+
+| Mode | Use |
+|---|---|
+| `apply` | Normal. Tests, then applies new migrations and the hub seed. Runs automatically on `main`. |
+| `inspect` | Read-only report of what exists in the database. |
+| `adopt-existing` | For a database set up by hand in the SQL Editor: records existing migrations as applied without changing anything. |
+| `reset-and-apply` | **Deletes all Zareguzo tables and data.** Only runs if you type `RESET`. Never use on production with real users. |
+
+## 5. Supabase settings (dashboard)
+
+1. **Authentication → URL Configuration**
+   - Site URL: `https://www.zareguzo.site`
+   - Redirect URLs: `https://www.zareguzo.site/**`, `https://zareguzo-*-zareguzo.vercel.app/**` (previews), `http://localhost:3000/**` (developers)
+2. **Authentication → Emails → SMTP Settings** (so sign-up emails come from your domain)
+   - Host `smtp.resend.com`, port `465`, username `resend`, password = Resend API key, sender `noreply@zareguzo.site`, name `Zareguzo`
+3. **Authentication → Emails → Templates → Confirm signup** (optional, avoids a redirect): link
+   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/dashboard`
+4. **Authentication → Sign In / Providers → Email:** keep **Confirm email** on.
+5. **Storage:** the four buckets (`kyc-documents`, `item-photos`, `handover-photos`, `dispute-evidence`) and their access rules are created by the migrations. Don't change them by hand.
+6. **Database → Backups:** on Pro, check daily backups are on. Consider Point-in-Time Recovery once money is moving.
+
+## 6. Resend
+
+- Domain `zareguzo.site` must show **Verified** (SPF, DKIM records in your DNS).
+- Optional but recommended: add a DMARC record (`_dmarc.zareguzo.site`, `v=DMARC1; p=none; rua=mailto:info@zareguzo.site`) to improve delivery.
+- Test from `/admin/emails`; results are logged in the `email_logs` table and on the same page.
+- Resend sends mail but has no inbox. `info@zareguzo.site` needs a mailbox (Google Workspace, Zoho, or Resend Inboxes) to receive replies and support requests.
+
+## 7. Domain (Vercel → Settings → Domains)
+
+- `www.zareguzo.site`: production.
+- `zareguzo.site`: **redirect** to `www.zareguzo.site` (already in place).
+
+## 8. Scheduled job
+
+`vercel.json` runs `GET /api/cron/kyc-purge` daily at 03:17 UTC. Vercel sends `Authorization: Bearer $CRON_SECRET` automatically. It deletes ID files 30 days after upload and dispute evidence 90 days after a dispute is resolved. Check it in Vercel → Settings → Cron Jobs (you can also run it once from there), and in the admin **Setup check** ("Overdue ID files" should say None).
+
+## 9. First admin
+
+1. Sign up on the site, or Supabase → Authentication → Users → Add user.
+2. Supabase → SQL Editor:
+   ```sql
+   update public.users set role = 'admin' where email = 'you@example.com';
+   ```
+3. After that, promote people from `/admin/users` → the person → **Change role**.
+
+## 10. Go-live checklist
+
+- [ ] Vercel on Pro, Supabase on Pro with backups.
+- [ ] All required environment variables set; admin **Setup check** shows "All good".
+- [ ] Test email received from `/admin/emails`, in English and Amharic.
+- [ ] Sign up, confirm email, log in, reset password: all links land on www.zareguzo.site.
+- [ ] One full booking on production with two test accounts: post trip → ID approved → book → mark paid → handover codes → release. Then delete the test accounts.
+- [ ] `TODO_PLACEHOLDER` company details replaced (`grep -rn TODO_PLACEHOLDER app components lib`).
+- [ ] Legal pages reviewed by a solicitor; ICO registration done.
+- [ ] £20 welcome credit: either honoured (see project overview) or removed from the site.
+- [ ] Example testimonials replaced by real reviews (`SITE.testimonialsAreExamples = false`).
+- [ ] Route prices, journey times and direct-flight flags confirmed (`lib/routes-data.ts`).
+- [ ] Amharic reviewed by a native speaker.
+- [ ] Payment account details ready to send to senders (until a gateway is live).
+
+## 11. If something goes wrong
+
+| Symptom | Likely cause |
+|---|---|
+| Vercel shows "This page doesn't exist" for every page | Framework preset not Next.js. `vercel.json` sets it; check the build log. |
+| Email links go to localhost | `NEXT_PUBLIC_APP_URL` missing or wrong, then redeploy. Also check Supabase Site URL. |
+| Sign-up email never arrives | Supabase SMTP settings, Resend domain status, spam folder. |
+| "Missing environment variable …" in Vercel logs | Add it, then redeploy. |
+| Database workflow fails with "already exists" | Tables were created by hand. Run the workflow in `adopt-existing` mode. |
+| Users can't log in after suspension was lifted | Reactivate from `/admin/users` (it also lifts the Supabase Auth ban). |
+| To roll back a bad deploy | Vercel → Deployments → previous deployment → ⋯ → **Promote to Production**. Database migrations are not rolled back automatically: write a new migration that undoes the change. |

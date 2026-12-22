@@ -1,0 +1,158 @@
+# Zareguzo: project overview
+
+A peer-to-peer parcel delivery marketplace. Senders in the UK, US, Canada, Europe, the Gulf and South Africa send items to Addis Ababa with ID-verified travellers who have spare luggage space. Payment is held in escrow until the parcel is collected.
+
+- **Live site:** https://www.zareguzo.site
+- **Stack:** Next.js 16 (App Router, TypeScript), Tailwind CSS 4, Supabase (Postgres, Auth, Storage), Resend + React Email.
+- **Deployment:** see [deployment.md](deployment.md). **Payments:** see [payments-handoff.md](payments-handoff.md).
+
+---
+
+## 1. Folder structure
+
+```
+app/
+  layout.tsx                    Fonts (Inter + Noto Sans Ethiopic), language provider, site metadata
+  sitemap.ts, robots.ts         SEO (private areas excluded)
+  (site)/                       Every page shares the navbar and footer
+    page.tsx                    Homepage
+    how-it-works/ pricing/ about/ trust-safety/ business/ help/ blog/
+    terms/ privacy/ cookies/ carrier-agreement/ equality-diversity/
+    routes/                     /routes (all routes) and /routes/[from]-to-[to]
+    live-journeys/              Traveller search + /live-journeys/[tripId] (book)
+    post/item, post/trip        Post forms
+    login/ signup/ forgot-password/ reset-password/
+    dashboard/                  Sender + traveller dashboard, kyc/, matches/[id] (booking page), trips/[id]
+    hub/                        Hub staff handover screen
+    admin/                      Overview + setup check, kyc, users, matches, disputes, hubs, audit, emails
+  auth/confirm/route.ts         Where every email link lands
+  api/emails/test               Admin-only email test
+  api/cron/kyc-purge            Daily deletion of ID files and old dispute evidence
+  api/webhooks/{chapa,telebirr,paypal,stripe}   Payment webhook stubs (do nothing yet)
+components/                     UI by area: layout, home, content, journeys, post, match, kyc, hub, admin, auth, i18n
+lib/
+  site.ts                       Company details (TODO_PLACEHOLDER), navigation, CITIES (22 cities)
+  routes-data.ts                ROUTES (20 route pages): price, time, region, direct flight, related routes
+  corridors.ts                  The 6 homepage corridor cards + live traveller counts
+  env.ts                        Environment variables
+  supabase/                     Browser, server (per request, with access rules) and admin (service role) clients
+  auth/                         Session helpers, sign up/in/out, password reset
+  admin/                        Admin actions (KYC review, users, escrow, disputes, hubs, roles)
+  marketplace/                  Post item/trip, booking, chat, handovers, notifications
+  kyc/                          ID upload rules by country
+  email/                        Resend wrapper, 13 bilingual templates, email_logs
+  payments/                     PaymentProvider, ManualPaymentProvider, gateway stubs, webhook helper
+  i18n/messages/{en,am}.json    All site text in English and Amharic
+supabase/
+  migrations/                   Tables, functions & triggers, access rules, storage, later changes
+  seed.sql                      The 7 hubs
+  tests/                        Business-rule tests, run on every database change
+scripts/                        seed.ts (development data), make-admin.ts
+types/database.ts               Database types, CURRENCY_CODES
+docs/                           This file, deployment.md, payments-handoff.md
+.github/workflows/              database.yml (migrations), ci.yml (pull request checks)
+```
+
+## 2. Database
+
+The 12 tables from the brief (`users`, `kyc_documents`, `trips`, `items`, `matches`, `handovers`, `payments`, `disputes`, `hubs`, `messages`, `audit_log`, `email_logs`) plus:
+
+- `match_codes`: the drop-off and collection codes, hidden from the traveller.
+- `reviews`: one review per side per completed booking; the average shows on traveller cards.
+
+Differences from the brief, all agreed during the build: no `password_hash` (Supabase Auth stores passwords); `matches` has `sender_contact_consent_at` and `traveler_contact_consent_at`; `audit_entity_type` includes `kyc_document` and `hub`; a fourth storage bucket `dispute-evidence`; the currency list is GBP, USD, EUR, CAD, AED, SAR, SEK, PLN, ZAR, ETB.
+
+## 3. Roles and the rules that protect them
+
+The rules live **in the database** (functions, triggers and row-level security), so no page, API call or browser trick can skip them.
+
+| Role | Can | Cannot |
+|---|---|---|
+| `sender` | Post own items, book travellers, pay, chat, confirm, dispute, review | Post for others; see others' contact details before consent |
+| `traveler` | Post own trips, accept/offer to carry, chat, hand over with codes | Be booked before ID approval and both document ticks; see handover codes |
+| `hub_staff` | Confirm handovers at their own hubs (`/hub`) | See ID documents, admin screens, or create trips/items for anyone |
+| `admin` | Everything in `/admin`: KYC review, users, payments, escrow, disputes, hubs, audit log | Create trips/items for users; release escrow early |
+
+- **Sign-up** can only choose sender or traveller. Staff roles are set by an admin.
+- **Account status:** suspended or banned accounts are blocked by every access rule, can't be matched, and are banned in Supabase Auth so they can't log in. Suspending needs a reason; it's audited and emailed.
+- **Admin user tools** (`/admin/users/[id]`): suspend/reactivate with reason, send a password reset (Supabase link, Zareguzo email), change email with reason (audited, both addresses notified), change role.
+- **Matching** needs: traveller ID approved, visa and route-document boxes both ticked, both accounts active, trip open with space, weight ≤ space left. Space is reserved at booking and returned on cancel or refund.
+- **Contact details** are hidden until payment is in escrow **and** both people tap Share. Until then, phone numbers and emails in chat are masked by the database.
+- **Handovers** need the sender's 6-digit drop-off code, then the recipient's collection code. Five wrong codes in an hour locks the booking.
+- **Escrow release** needs a collection handover, 72 hours passed and no open dispute. This is enforced even for the service role.
+- **Audit log:** every status change (users, KYC, trips, items, bookings, payments, disputes, handovers, hubs) is recorded with who did it.
+
+## 4. Payments (placeholder)
+
+No gateway is integrated, by design. `ManualPaymentProvider` is the working default:
+
+1. The sender picks a method (bank transfer, telebirr or cash today) and gets a reference like `ZG-1A2B3C4D`.
+2. Staff email the account details (they aren't on the site yet).
+3. An admin clicks **Mark as paid** on the booking and enters the transaction reference. The payment becomes `held_in_escrow`.
+4. After collection + 72 hours, the admin clicks **Release** (or **Refund** with a reason).
+
+**Where the payments developer plugs in:** implement the stubs in `lib/payments/` (`chapa.ts`, `telebirr.ts`, `paypal.ts`, `stripe.ts`), route methods to them in `lib/payments/index.ts`, and finish signature checks in `lib/payments/webhook.ts`. The webhook endpoints at `/api/webhooks/*` refuse everything until then. Full guide: [payments-handoff.md](payments-handoff.md).
+
+## 5. ID checks (KYC) and the 30-day deletion
+
+- Users upload at `/dashboard/kyc`, by file or phone camera. Document types depend on country: UK → passport, driving licence, ARC, Home Office travel document; Ethiopia → Fayda (12-digit number stored as text, no expiry), passport, national ID; everyone else → passport, national ID.
+- Files go to the private `kyc-documents` bucket under the user's own folder. Only admins can open them, through links that expire in minutes. Hub staff never see them.
+- Admins review at `/admin/kyc` (image, name, number, expiry) and approve or reject with a reason. Both outcomes are emailed.
+- Each document gets `delete_after` = upload date + 30 days. The daily job `/api/cron/kyc-purge` (03:17 UTC, `vercel.json`) deletes the file and sets `deleted_at`; the type, number and decision stay as a record. Dispute evidence is deleted 90 days after resolution.
+- The admin **Setup check** warns if any ID file is past its deletion date.
+
+## 6. Seeding
+
+| What | How |
+|---|---|
+| **7 hubs** (London, Manchester, Birmingham, Leeds, Glasgow, DMV, Addis Ababa) | Automatic: `supabase/seed.sql`, applied by the Database workflow. Edit hubs later at `/admin/hubs`. |
+| **Routes and cities** | Code, not data: `ROUTES` in `lib/routes-data.ts` and `CITIES` in `lib/site.ts`. Add a line, push, and the page appears. |
+| **Homepage corridor cards** | `HOME_CORRIDORS` in `lib/corridors.ts`. Traveller counts come live from open trips. |
+| **Test accounts, trips, items** (development projects only) | From a computer: `SEED_ALLOW=1 SEED_PASSWORD='a-strong-password' npm run seed`. Creates 7 `@example.com` accounts. Don't run against production; if you do, delete those users before launch. On production, test with real sign-ups instead. |
+| **First admin** | See [deployment.md §9](deployment.md#9-first-admin). |
+
+## 7. Languages
+
+English by default; the "English / አማርኛ" toggle in the navbar and mobile menu switches the whole site and is remembered for a year (`zg_lang` cookie). Emails use each user's `preferred_language`. All text is in `lib/i18n/messages/en.json` and `am.json`. About, For Business, Blog and the legal pages are English only, with a short Amharic notice. The admin area is English only.
+
+## 8. What's finished, and what's left
+
+### Finished
+- All public pages from the brief, plus a full routes list, in English and Amharic, responsive from 320px to 1440px+ (audited at 6 widths).
+- Accounts, roles, dashboards, posting, search, booking, chat with masking, contact consent, handover codes, hub screen, disputes with evidence, reviews.
+- ID verification with 30-day deletion; full admin area with audit log, email tests and a setup check.
+- 13 bilingual transactional emails through Resend, logged in `email_logs`.
+- Manual escrow payments end to end; payment interface, gateway stubs and webhook stubs.
+- 22 cities, 20 route pages, 10 currencies.
+- Automatic database migrations and pull-request checks on GitHub; deployment on Vercel.
+
+### Left for the payments developer
+- Chapa / telebirr (Ethiopia), card and PayPal (UK, US, others), and traveller payouts. Everything is listed in [payments-handoff.md](payments-handoff.md).
+
+### Left for the Zareguzo team (content and business)
+- Replace `TODO_PLACEHOLDER` company details; ICO registration; solicitor review of the legal pages.
+- **£20 welcome credit:** the homepage, Pricing page and welcome email promise it, but nothing applies it yet. Either honour it manually (admin deducts it when marking the first payment) or remove the wording before launch.
+- Real hero photo; real testimonials; social links; blog articles.
+- Real prices, journey times, and confirmation of direct-flight flags per route.
+- Native-speaker review of the Amharic.
+- Bank and telebirr details to send to senders until a gateway is live.
+
+## 9. Checked against the original brief
+
+| Area | Status |
+|---|---|
+| Brand, tagline, entity line, colours, fonts, 44px controls, 16px inputs | ✅ |
+| Navbar, language toggle, full-screen mobile menu with scroll lock | ✅ |
+| Homepage: every section and the copy from the brief | ✅ The comparison heading reads "Why not just use a courier?" rather than naming DHL, under the brief's no-third-party-brands rule. Say if you want DHL named. |
+| Route pages with all sections | ✅ 20 routes. Route pages name Ethiopian Airlines, as you asked later in the build. |
+| Live Journeys with filters and traveller cards | ✅ |
+| Core and legal pages | ✅ |
+| Roles and every critical rule | ✅ Enforced in the database, with tests |
+| KYC types, Fayda as 12-digit text, camera capture, 30-day deletion | ✅ |
+| Payment methods enum, ManualPaymentProvider, handoff doc | ✅ |
+| 13 email templates, `/api/emails/test`, `email_logs`, preferred language | ✅ |
+| 12 tables, plus `match_codes` and `reviews` | ✅ |
+| Admin screens: dashboard, KYC, users, bookings, handovers, disputes, hubs, audit log, email test | ✅ Handover confirmation is at `/hub`, which admins can also use |
+| Responsive rules 320–1920px, Amharic line height, next/image, lazy loading | ✅ |
+| `.env.example`, no secrets in the repo | ✅ |
+| £20 welcome credit | ⚠️ Advertised but not applied (see §8) |

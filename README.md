@@ -1,10 +1,12 @@
 # Zareguzo
 
-Peer-to-peer parcel delivery from the UK, US and Dubai to Addis Ababa — connecting senders with ID-verified travellers who have spare luggage space. *Send it with today's journey.*
+Peer-to-peer parcel delivery to Addis Ababa from the UK, US, Canada, Europe, the Gulf and South Africa — connecting senders with ID-verified travellers who have spare luggage space. *Send it with today's journey.*
 
 Zareguzo Ltd · Registered in England & Wales · info@zareguzo.site · www.zareguzo.site
 
 **Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage) · Resend + React Email.
+
+> **Start here:** [`docs/project-overview.md`](docs/project-overview.md) (how it all fits together) · [`docs/deployment.md`](docs/deployment.md) (Vercel, Supabase, Resend, go-live checklist).
 
 > Payments: no gateway is integrated. Payments are recorded manually by an admin through `ManualPaymentProvider`. See [`docs/payments-handoff.md`](docs/payments-handoff.md).
 
@@ -19,9 +21,9 @@ Zareguzo Ltd · Registered in England & Wales · info@zareguzo.site · www.zareg
 | 5 | KYC, hub handovers, Dispute Centre, admin area | ✅ done |
 | 6 | Content & legal pages, payments handoff, webhook stubs | ✅ done |
 | 7 | Responsive, Amharic and performance audit | ✅ done |
-| 8 | Deployment handover | planned |
+| 8 | Deployment prep & handover docs | ✅ done |
 
-### Operations (Step 5)
+### Operations
 
 - **ID checks:** users upload at `/dashboard/kyc`; admins review at `/admin/kyc`. Only admins can see ID files.
 - **30-day deletion:** `vercel.json` runs `/api/cron/kyc-purge` daily at 03:17 UTC. Set `CRON_SECRET` in Vercel; Vercel Cron sends it automatically. The same job deletes dispute evidence 90 days after a dispute is resolved.
@@ -69,7 +71,7 @@ Optional test data for a development project (hubs, 7 `@example.com` accounts, t
 |---|---|
 | `npm run dev` | Dev server |
 | `npm run build` | Production build |
-| `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
+| `npm run lint` / `npm run typecheck` | ESLint / TypeScript (also run on every pull request by the CI workflow) |
 | `npm run db:push` | Apply migrations to the linked Supabase project (normally done by the GitHub Action) |
 | `npm run db:test` | Apply migrations to a throwaway **local** Postgres and run the business-rule tests (needs `psql`/`createdb` as a superuser) |
 | `npm run seed` | Development seed (guarded by `SEED_ALLOW=1`) |
@@ -77,30 +79,7 @@ Optional test data for a development project (hubs, 7 `@example.com` accounts, t
 
 ## Project structure
 
-```
-app/
-  layout.tsx                 Fonts (Inter + Noto Sans Ethiopic), language provider
-  page.tsx                   Temporary holding page (homepage arrives in Step 2)
-  auth/confirm/route.ts      Lands every email link (sign-up, reset, email change)
-  api/emails/test/route.ts   Admin-only email test sender
-components/i18n/             LanguageProvider, LanguageToggle ("English / አማርኛ")
-lib/
-  env.ts                     Typed access to environment variables
-  supabase/                  client.ts (browser) · server.ts (RLS, per request) · admin.ts (service role) · proxy.ts
-  auth/                      session.ts (requireUser/requireRole) · actions.ts (sign up/in/out, reset) · password-reset.ts
-  admin/users.ts             Suspend / reactivate / reset password / change email (admin only, audited)
-  i18n/                      messages/en.json + am.json, server + client helpers
-  email/                     Resend wrapper, base layout, 13 bilingual templates, email_logs logging
-  payments/                  PaymentProvider interface, ManualPaymentProvider, gateway stubs (TODO)
-proxy.ts                     Session refresh + redirect signed-out users from /dashboard, /admin, /hub
-supabase/
-  migrations/                0100 tables · 0200 functions & triggers · 0300 RLS · 0400 storage
-  seed.sql                   7 hubs
-  tests/                     Local Supabase stub + business-rule tests
-scripts/                     seed.ts, make-admin.ts
-types/database.ts            Database types
-docs/payments-handoff.md     For the payments developer
-```
+See the folder map in [`docs/project-overview.md`](docs/project-overview.md#1-folder-structure).
 
 ## How the rules are enforced
 
@@ -113,7 +92,7 @@ The important rules live **in the database**, so no page or API route can skip t
 - **Contact details** stay hidden until escrow is held **and** both parties consent (`contact_revealed_at`). Before that, phone numbers and emails in chat are masked by the database.
 - **Handovers** need the one-time 6-digit code held by the sender (drop-off) or recipient (collection). The traveller never sees the codes. 5 wrong codes per hour locks the match.
 - **Escrow release** requires a `collection` handover, 72 hours passed, and no open dispute — enforced even for the service role.
-- **KYC:** passport, driving licence, ARC, travel document, Fayda (12-digit text, no expiry), national ID. Only admins can see or review documents. Files are scheduled for deletion 30 days after upload (`delete_after`); the purge job arrives in Step 5.
+- **KYC:** passport, driving licence, ARC, travel document, Fayda (12-digit text, no expiry), national ID. Only admins can see or review documents. Files are deleted 30 days after upload by the daily `/api/cron/kyc-purge` job.
 - **Audit log:** every status change to users, KYC, trips, items, matches, payments, disputes, handovers and hubs is recorded with who did it.
 
 ### Schema notes (differences from the original brief)

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { formatMoney, nowMs } from "@/lib/format";
 import { PageTitle, Stat } from "@/components/admin/ui";
+import { SetupCheck } from "@/components/admin/SetupCheck";
 import type { CurrencyCode, MatchStatus } from "@/types/database";
 
 export const metadata: Metadata = { title: "Overview" };
@@ -104,6 +105,7 @@ export default async function AdminOverview() {
         <Stat label="Waiting for payment" value={awaitingPayment} href="/admin/matches?status=pending_payment" />
         <Stat label="Accounts" value={users} href="/admin/users" />
       </dl>
+      <SetupCheck />
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
         <Breakdown title="By week" col="Week" rows={byWeek} />
         <Breakdown title="By route" col="Route" rows={byRoute} />
