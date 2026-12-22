@@ -1,4 +1,5 @@
 import "server-only";
+import { headers } from "next/headers";
 import { CircleAlert, CircleCheck, Info } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -14,6 +15,15 @@ type Check = { label: string; ok: boolean | "info"; detail: string };
 export async function SetupCheck() {
   const env = process.env;
   const appUrl = env.NEXT_PUBLIC_APP_URL ?? "";
+  // The address people actually use, so a "www" mismatch is caught.
+  const servedHost = (await headers()).get("host") ?? "";
+  let appHost = "";
+  try {
+    appHost = appUrl ? new URL(appUrl).host : "";
+  } catch {
+    appHost = "";
+  }
+  const isPreview = servedHost.endsWith(".vercel.app");
   const supabase = await createClient();
   const today = todayIso();
 
@@ -37,8 +47,12 @@ export async function SetupCheck() {
     { label: "Supabase service key", ok: serviceRoleWorks, detail: serviceRoleWorks ? "Set and working" : "Missing or wrong: SUPABASE_SERVICE_ROLE_KEY" },
     {
       label: "Site address",
-      ok: appUrl.startsWith("https://") && !appUrl.includes("localhost"),
-      detail: appUrl ? appUrl : "Missing: NEXT_PUBLIC_APP_URL (email links will point to localhost)",
+      ok: appUrl.startsWith("https://") && !appUrl.includes("localhost") && (isPreview || appHost === servedHost),
+      detail: !appUrl
+        ? "Missing: NEXT_PUBLIC_APP_URL (email links will point to localhost)"
+        : !isPreview && appHost && appHost !== servedHost
+          ? `NEXT_PUBLIC_APP_URL is ${appUrl}, but this site is served at https://${servedHost}. Email links must match, then redeploy.`
+          : appUrl,
     },
     { label: "Email key", ok: Boolean(env.RESEND_API_KEY), detail: env.RESEND_API_KEY ? "RESEND_API_KEY is set" : "Missing: RESEND_API_KEY" },
     { label: "Email sender", ok: /@zareguzo\.site>?$/.test(sender), detail: sender },

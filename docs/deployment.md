@@ -40,7 +40,7 @@ Set each for **Production** and **Preview**. All are listed in `.env.example`.
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | Supabase → Project Settings → API → anon public key |
 | `SUPABASE_SERVICE_ROLE_KEY` | yes | Supabase → Project Settings → API → service_role key (secret) |
 | `RESEND_API_KEY` | yes | Resend → API Keys (sending access) |
-| `NEXT_PUBLIC_APP_URL` | yes | `https://www.zareguzo.site` (no trailing slash) |
+| `NEXT_PUBLIC_APP_URL` | yes | `https://www.zareguzo.site`, exactly: with **www**, no trailing slash. Email links and the Supabase redirect list depend on it. |
 | `CRON_SECRET` | yes | Any long random string. Protects the daily ID-deletion job. |
 | `EMAIL_FROM` | no | Default `Zareguzo <noreply@zareguzo.site>` |
 | `EMAIL_REPLY_TO` | no | Default `info@zareguzo.site` |
