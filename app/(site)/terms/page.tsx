@@ -10,6 +10,16 @@ export const metadata: Metadata = {
 
 const mail = <a href={`mailto:${SITE.email}`}>{SITE.email}</a>;
 
+function Contact() {
+  return (
+    <ul>
+      <li>{companyLine()}</li>
+      <li>Email: {mail}</li>
+      {SITE.phone && <li>Phone: <a href={`tel:${SITE.phone}`}>{SITE.phoneDisplay}</a></li>}
+    </ul>
+  );
+}
+
 export default function TermsPage() {
   return (
     <LegalPage
@@ -134,10 +144,15 @@ export default function TermsPage() {
           title: "Changes and governing law",
           body: (
             <p>
-              We may update these terms and will tell you about important changes before they apply. These terms are governed by the law of England and Wales, and the
-              courts of England and Wales have jurisdiction. If you live elsewhere, you keep any protection given to you by the law of the country where you live.
+              We may update these terms and will tell you about important changes before they apply. These terms are governed by the law of {SITE.governingLaw}, and the
+              courts of {SITE.governingLaw} have jurisdiction. If you live elsewhere, you keep any protection given to you by the law of the country where you live.
             </p>
           ),
+        },
+        {
+          id: "contact",
+          title: "Contact us",
+          body: <Contact />,
         },
       ]}
     />

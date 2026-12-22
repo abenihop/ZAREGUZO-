@@ -122,3 +122,13 @@ The important rules live **in the database**, so no page or API route can skip t
 - New `match_codes` table (handover codes, hidden from the traveller) and `reviews` table (traveller ratings).
 - `audit_entity_type` adds `kyc_document` and `hub`.
 - Extra storage bucket `dispute-evidence`.
+
+## Before commercial launch: replace placeholders
+
+Development placeholders are marked `TODO_PLACEHOLDER`. List them with:
+
+```bash
+grep -rn TODO_PLACEHOLDER app components lib
+```
+
+They are the company number, registered office, ICO number, phone and governing law in `lib/site.ts`, shown on the Terms, Privacy Policy, footer and Help pages.

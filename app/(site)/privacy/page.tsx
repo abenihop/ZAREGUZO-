@@ -29,7 +29,8 @@ export default function PrivacyPage() {
           body: (
             <>
               <p>
-                The data controller is {companyLine()}. You can contact us, including about data protection, at {mail}.
+                The data controller is {companyLine()}. You can contact us, including about data protection, at {mail}
+                {SITE.phone ? <> or on <a href={`tel:${SITE.phone}`}>{SITE.phoneDisplay}</a></> : null}.
                 {SITE.icoNumber ? ` We are registered with the UK Information Commissioner’s Office under number ${SITE.icoNumber}.` : ""}
               </p>
             </>

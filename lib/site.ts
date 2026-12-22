@@ -5,16 +5,25 @@ export const SITE = {
   name: "Zareguzo",
   legalName: "Zareguzo Ltd",
   email: "info@zareguzo.site",
-  /** TODO(content): Companies House number and registered office, shown in the legal pages. */
-  companyNumber: null as string | null,
-  registeredOffice: null as string | null,
-  /** TODO(content): ICO data protection registration number, once registered. */
-  icoNumber: null as string | null,
+  // ─────────────────────────────────────────────────────────────────────────
+  // TODO_PLACEHOLDER: development-only company details. Replace every value
+  // marked TODO_PLACEHOLDER with the real details before commercial launch.
+  // Find them all with:  grep -rn TODO_PLACEHOLDER app components lib
+  // ─────────────────────────────────────────────────────────────────────────
+  /** TODO_PLACEHOLDER: Companies House number. */
+  companyNumber: "12345678" as string | null,
+  /** TODO_PLACEHOLDER: registered office address. */
+  registeredOffice: "27 Old Gloucester Street, London, WC1N 3AX, United Kingdom" as string | null,
+  /** TODO_PLACEHOLDER: ICO data protection registration number. */
+  icoNumber: "ZB123456" as string | null,
+  /** TODO_PLACEHOLDER: UK phone number, E.164 form for tel: links. */
+  phone: "+442079460958" as string | null,
+  /** TODO_PLACEHOLDER: UK phone number as displayed. */
+  phoneDisplay: "+44 20 7946 0958" as string | null,
+  /** TODO_PLACEHOLDER: confirm governing law with your solicitor. */
+  governingLaw: "England and Wales",
   /** Date shown as "Last updated" on the legal pages. Change it whenever their text changes. */
   legalUpdated: "22 December 2026",
-  /** TODO(content): add the UK phone number in E.164 form, e.g. "+442000000000". */
-  phone: null as string | null,
-  phoneDisplay: null as string | null,
   /** TODO(content): add social profile URLs once the accounts exist. Empty = shown as "coming soon". */
   social: {
     instagram: "",
@@ -30,7 +39,7 @@ export const SITE = {
 /** "Zareguzo Ltd, registered in England & Wales (company number …), registered office …" */
 export function companyLine() {
   return [
-    `${SITE.legalName}, a company registered in England & Wales`,
+    `${SITE.legalName}, a company registered in ${SITE.governingLaw}`,
     SITE.companyNumber ? ` (company number ${SITE.companyNumber})` : "",
     SITE.registeredOffice ? `, registered office ${SITE.registeredOffice}` : "",
   ].join("");
