@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   const { t } = await getTranslations();
   const error = typeof sp.error === "string" ? sp.error : undefined;
-  const notice = sp.updated ? "auth.login.passwordUpdated" : undefined;
+  const notice = sp.updated ? "auth.login.passwordUpdated" : sp.notice === "confirmed" ? "auth.login.confirmed" : undefined;
 
   return (
     <AuthShell title={t("auth.login.title")} subtitle={t("auth.login.subtitle")}>

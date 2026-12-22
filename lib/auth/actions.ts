@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { publicEnv } from "@/lib/env";
 import { sendPasswordResetEmail } from "./password-reset";
 import { safeNextPath } from "./redirects";
+import { sendWelcomeOnce } from "./welcome";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string; fieldErrors?: Record<string, string[]> };
 
@@ -82,8 +83,26 @@ export async function signIn(input: z.input<typeof signInSchema>): Promise<Actio
     await supabase.auth.signOut();
     return { ok: false, error: profile?.account_status === "banned" ? "account_banned" : "account_suspended" };
   }
+  await sendWelcomeOnce(data.user.id);
   if (profile.force_password_reset) redirect("/reset-password?forced=1");
   redirect(safeNextPath(parsed.data.next));
+}
+
+/**
+ * Sends a new sign-up confirmation link. Always reports success, so the form
+ * never reveals whether an account exists or is already confirmed.
+ */
+export async function resendConfirmation(input: { email: string; next?: string }): Promise<ActionResult> {
+  const email = z.email().safeParse(input.email.trim().toLowerCase());
+  if (!email.success) return { ok: false, error: "invalid_email" };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: email.data,
+    options: { emailRedirectTo: `${publicEnv.appUrl()}/auth/confirm?flow=signup&next=${encodeURIComponent(safeNextPath(input.next))}` },
+  });
+  if (error) console.warn("[auth] resend confirmation:", error.code ?? error.message);
+  return { ok: true };
 }
 
 export async function signOut() {

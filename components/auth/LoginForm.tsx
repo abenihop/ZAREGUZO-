@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
-import { signIn } from "@/lib/auth/actions";
+import { resendConfirmation, signIn } from "@/lib/auth/actions";
 import { useT } from "@/components/i18n/LanguageProvider";
 import type { MessageKey } from "@/lib/i18n/translate";
 import { FormAlert } from "./AuthShell";
@@ -13,17 +13,28 @@ const ERRORS: Record<string, MessageKey> = {
   account_suspended: "auth.errors.accountSuspended",
   account_banned: "auth.errors.accountBanned",
   link_invalid: "auth.errors.linkInvalid",
+  link_expired: "auth.errors.linkExpired",
 };
 
 export function LoginForm({ next, initialError, notice }: { next?: string; initialError?: string; notice?: MessageKey }) {
   const t = useT();
   const [error, setError] = useState(initialError);
+  const [email, setEmail] = useState("");
+  const [resent, setResent] = useState(false);
   const [pending, startTransition] = useTransition();
+
+  function onResend() {
+    startTransition(async () => {
+      await resendConfirmation({ email, next });
+      setResent(true);
+    });
+  }
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     setError(undefined);
+    setResent(false);
     startTransition(async () => {
       // On success the action redirects, so only failures come back.
       const result = await signIn({ email: String(form.get("email")), password: String(form.get("password")), next });
@@ -37,11 +48,19 @@ export function LoginForm({ next, initialError, notice }: { next?: string; initi
     <form onSubmit={onSubmit} className="space-y-4" noValidate={false}>
       {notice && !error && <FormAlert tone="success">{t(notice)}</FormAlert>}
       {error && <FormAlert tone="error">{t(ERRORS[error] ?? "auth.errors.generic")}</FormAlert>}
+      {error === "email_not_verified" &&
+        (resent ? (
+          <FormAlert tone="success">{t("auth.login.resent")}</FormAlert>
+        ) : (
+          <button type="button" onClick={onResend} disabled={pending || !email} className="btn-secondary w-full">
+            {t("auth.login.resend")}
+          </button>
+        ))}
       <div>
         <label htmlFor="email" className="field-label">
           {t("auth.login.email")}
         </label>
-        <input id="email" name="email" type="email" autoComplete="email" required className="field-input" />
+        <input id="email" name="email" type="email" autoComplete="email" required className="field-input" value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
       <div>
         <div className="flex items-end justify-between gap-2">

@@ -1,9 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { sendEmail } from "@/lib/email";
-import { publicEnv } from "@/lib/env";
+import { sendWelcomeOnce } from "@/lib/auth/welcome";
 import { safeNextPath } from "@/lib/auth/redirects";
 
 const OTP_TYPES: EmailOtpType[] = ["signup", "invite", "magiclink", "recovery", "email_change", "email"];
@@ -22,6 +20,10 @@ export async function GET(request: NextRequest) {
 
   let userId: string | undefined;
   let isSignup = false;
+  const isSignupFlow = searchParams.get("flow") === "signup";
+
+  // Supabase sends people back with error details when a link has expired or was already used.
+  if (searchParams.get("error_code") || searchParams.get("error")) return failure(request, "link_expired");
 
   if (tokenHash && typeParam && OTP_TYPES.includes(typeParam as EmailOtpType)) {
     const { data, error } = await supabase.auth.verifyOtp({ type: typeParam as EmailOtpType, token_hash: tokenHash });
@@ -30,9 +32,16 @@ export async function GET(request: NextRequest) {
     isSignup = typeParam === "signup" || typeParam === "email";
   } else if (code) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-    if (error) return failure(request);
+    if (error) {
+      // Supabase only issues a code after it has verified the email link, so the
+      // address IS confirmed. Logging in automatically fails when the link is opened
+      // on another device or inside an email app (the browser that signed up holds
+      // the login key). Send them to log in instead of showing an error.
+      if (isSignupFlow) return NextResponse.redirect(new URL(`/login?notice=confirmed&next=${encodeURIComponent(next)}`, request.url));
+      return failure(request);
+    }
     userId = data.user?.id;
-    isSignup = searchParams.get("flow") === "signup";
+    isSignup = isSignupFlow;
   } else {
     return failure(request);
   }
@@ -41,29 +50,6 @@ export async function GET(request: NextRequest) {
   return NextResponse.redirect(new URL(next, request.url));
 }
 
-function failure(request: NextRequest) {
-  return NextResponse.redirect(new URL("/login?error=link_invalid", request.url));
-}
-
-async function sendWelcomeOnce(userId: string) {
-  try {
-    const admin = createAdminClient();
-    const { count } = await admin
-      .from("email_logs")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", userId)
-      .eq("template", "welcome")
-      .eq("status", "sent");
-    if (count) return;
-    const { data: profile } = await admin.from("users").select("email, full_name").eq("id", userId).maybeSingle();
-    if (!profile) return;
-    await sendEmail({
-      template: "welcome",
-      to: profile.email,
-      userId,
-      data: { name: profile.full_name, dashboardUrl: `${publicEnv.appUrl()}/dashboard` },
-    });
-  } catch (err) {
-    console.error("[auth/confirm] welcome email skipped:", err);
-  }
+function failure(request: NextRequest, reason: "link_invalid" | "link_expired" = "link_invalid") {
+  return NextResponse.redirect(new URL(`/login?error=${reason}`, request.url));
 }

@@ -74,8 +74,9 @@ The **Database** workflow (Actions → Database → Run workflow) has four modes
    - Redirect URLs: `https://www.zareguzo.site/**`, `https://zareguzo-*-zareguzo.vercel.app/**` (previews), `http://localhost:3000/**` (developers)
 2. **Authentication → Emails → SMTP Settings** (so sign-up emails come from your domain)
    - Host `smtp.resend.com`, port `465`, username `resend`, password = Resend API key, sender `noreply@zareguzo.site`, name `Zareguzo`
-3. **Authentication → Emails → Templates → Confirm signup** (optional, avoids a redirect): link
-   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/dashboard`
+3. **Authentication → Emails → Templates → Confirm signup** (recommended): replace the link with
+   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&flow=signup&next=/dashboard`
+   With Supabase's default link, the confirmation only logs people in automatically on the same browser they signed up in. Opened on another device or inside an email app, the email is still confirmed, and the site then asks them to log in. With this link they're logged in on any device.
 4. **Authentication → Sign In / Providers → Email:** keep **Confirm email** on.
 5. **Storage:** the four buckets (`kyc-documents`, `item-photos`, `handover-photos`, `dispute-evidence`) and their access rules are created by the migrations. Don't change them by hand.
 6. **Database → Backups:** on Pro, check daily backups are on. Consider Point-in-Time Recovery once money is moving.

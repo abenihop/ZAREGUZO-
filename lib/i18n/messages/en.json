@@ -140,10 +140,11 @@
       "invalidCredentials": "Email or password is incorrect.",
       "accountSuspended": "Your account is suspended. Please contact support.",
       "accountBanned": "This account has been closed. Please contact support.",
-      "emailNotVerified": "Please verify your email address first. Check your inbox.",
+      "emailNotVerified": "Please confirm your email address first. Check your inbox (and spam folder).",
       "generic": "Something went wrong. Please try again.",
-      "linkInvalid": "That link is invalid or has expired. Please try again.",
-      "checkForm": "Please check the highlighted fields."
+      "linkInvalid": "That link didn't work. If you've already confirmed your email, just log in below. Otherwise, request a new link.",
+      "checkForm": "Please check the highlighted fields.",
+      "linkExpired": "That link has expired or was already used. If you've already confirmed your email, just log in below."
     },
     "login": {
       "title": "Welcome back",
@@ -154,8 +155,10 @@
       "forgot": "Forgot password?",
       "noAccount": "New to Zareguzo?",
       "signupLink": "Create a free account",
-      "confirmed": "Your email is confirmed. Please log in.",
-      "passwordUpdated": "Your password has been updated. Please log in."
+      "confirmed": "Your email is confirmed. Please log in to continue.",
+      "passwordUpdated": "Your password has been updated. Please log in.",
+      "resend": "Send me a new confirmation link",
+      "resent": "If your account still needs confirming, a new link is on its way. Check your inbox and spam folder."
     },
     "signup": {
       "title": "Create your free account",
