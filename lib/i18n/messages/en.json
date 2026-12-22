@@ -696,7 +696,15 @@
       "window": "Open a dispute within 72 hours of collection. The payment stays on hold while our team reviews it.",
       "evidence": "Photos or documents (optional)",
       "evidenceHint": "Up to 5 files, 15 MB each. Only you, the other person and Zareguzo can see them.",
-      "uploadFailed": "Your files didn't upload. Check your connection and try again."
+      "uploadFailed": "Your files didn't upload. Check your connection and try again.",
+      "outcomes": {
+        "resolved_traveler": "decided in the traveller's favour; the payment is released to them",
+        "resolved_sender": "decided in the sender's favour; the payment is refunded",
+        "resolved_split": "the payment is split between sender and traveller",
+        "closed": "closed with no change to the payment",
+        "open": "open",
+        "under_review": "under review"
+      }
     },
     "review": {
       "title": "Rate {name}",

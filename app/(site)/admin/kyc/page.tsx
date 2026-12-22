@@ -108,7 +108,7 @@ export default async function KycQueue({ searchParams }: PageProps<"/admin/kyc">
                           ) : (
                             <a href={url} target="_blank" rel="noreferrer" className="block">
                               {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from private storage */}
-                              <img src={url} alt={`${TYPE_LABEL[d.document_type]} uploaded by ${u.full_name}`} className="max-h-80 w-full rounded-lg border border-line bg-white object-contain" />
+                              <img src={url} alt={`${TYPE_LABEL[d.document_type]} uploaded by ${u.full_name}`} loading="lazy" decoding="async" className="max-h-80 w-full rounded-lg border border-line bg-white object-contain" />
                             </a>
                           )}
                         </div>

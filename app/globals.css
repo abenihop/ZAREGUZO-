@@ -59,7 +59,7 @@
     line-height: 1.65;
   }
   html[lang="am"] :is(h1, h2, h3) {
-    line-height: 1.35;
+    line-height: 1.4;
   }
   /* Inputs: 16px minimum on mobile so iOS does not zoom */
   input,
@@ -211,4 +211,13 @@
   .legal th {
     background: var(--color-surface);
   }
+}
+
+/* Amharic: Ethiopic script needs taller lines than Latin. Unlayered so it
+   wins over Tailwind's text-size utilities, which set their own line height. */
+html[lang="am"] :is(p, li, dd, dt, label, td, th, summary, blockquote, figcaption) {
+  line-height: 1.65;
+}
+html[lang="am"] :is(p, li, dd, dt, label, td, th, summary) :is(h1, h2, h3, h4) {
+  line-height: 1.4;
 }

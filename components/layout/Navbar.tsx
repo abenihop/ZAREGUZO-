@@ -20,13 +20,16 @@ export function Navbar({ signedIn = false }: { signedIn?: boolean }) {
   useEffect(() => {
     if (!open) return;
     const trigger = menuButton.current;
-    const { overflow } = document.body.style;
+    // Lock both <html> and <body>: iOS Safari ignores overflow on body alone.
+    const html = document.documentElement;
+    const prev = [html.style.overflow, document.body.style.overflow];
+    html.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
     closeButton.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = overflow;
+      [html.style.overflow, document.body.style.overflow] = prev;
       window.removeEventListener("keydown", onKey);
       trigger?.focus();
     };

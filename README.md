@@ -18,7 +18,8 @@ Zareguzo Ltd · Registered in England & Wales · info@zareguzo.site · www.zareg
 | 4 | Dashboards, booking flow, chat, manual escrow | ✅ done |
 | 5 | KYC, hub handovers, Dispute Centre, admin area | ✅ done |
 | 6 | Content & legal pages, payments handoff, webhook stubs | ✅ done |
-| 7–8 | Responsive/Amharic audit, deployment handover | planned |
+| 7 | Responsive, Amharic and performance audit | ✅ done |
+| 8 | Deployment handover | planned |
 
 ### Operations (Step 5)
 

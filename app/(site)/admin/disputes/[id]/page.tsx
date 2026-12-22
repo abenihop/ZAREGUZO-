@@ -58,7 +58,7 @@ export default async function DisputeDetail({ params }: PageProps<"/admin/disput
                     <li key={i}>
                       <a href={s.signedUrl} target="_blank" rel="noreferrer">
                         {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from private storage */}
-                        <img src={s.signedUrl} alt={`Evidence ${i + 1}`} loading="lazy" className="aspect-[4/3] w-full rounded-lg border border-line object-cover" />
+                        <img src={s.signedUrl} alt={`Evidence ${i + 1}`} loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-lg border border-line object-cover" />
                       </a>
                     </li>
                   ),

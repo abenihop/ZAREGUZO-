@@ -212,7 +212,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
                 <p className="rounded-lg bg-danger-bg px-4 py-3 font-medium text-danger">{t("match.dispute.open")}</p>
               ) : (
                 <div className="space-y-3">
-                  {lastDispute && <p className="text-sm text-ink-muted">{t("match.dispute.resolved", { outcome: lastDispute.status.replace(/_/g, " ") })}</p>}
+                  {lastDispute && <p className="text-sm text-ink-muted">{t("match.dispute.resolved", { outcome: t(`match.dispute.outcomes.${lastDispute.status}`) })}</p>}
                   {canDispute && (
                     <>
                       <p className="text-sm text-ink-muted">{t("match.dispute.window")}</p>

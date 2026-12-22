@@ -24,7 +24,7 @@ export async function Footer() {
             <li className="inline-flex min-h-11 items-center gap-2">
               <Phone aria-hidden className="h-4 w-4 text-ink-muted" />
               {SITE.phone ? (
-                <a href={`tel:${SITE.phone}`} className="hover:text-brand-600">
+                <a href={`tel:${SITE.phone}`} className="inline-flex min-h-11 items-center hover:text-brand-600">
                   {SITE.phoneDisplay ?? SITE.phone}
                 </a>
               ) : (

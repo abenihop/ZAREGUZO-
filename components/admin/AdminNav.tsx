@@ -18,6 +18,7 @@ const LINKS = [
 export function AdminNav() {
   const path = usePathname();
   return (
+    <div className="relative">
     <nav aria-label="Admin" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       <ul className="flex min-w-max gap-1 border-b border-line">
         {LINKS.map((l) => {
@@ -38,5 +39,8 @@ export function AdminNav() {
         })}
       </ul>
     </nav>
+      {/* Fade on the right edge shows that the tabs scroll sideways on small screens. */}
+      <div aria-hidden className="pointer-events-none absolute inset-y-0 -right-4 w-10 bg-gradient-to-l from-white lg:hidden" />
+    </div>
   );
 }

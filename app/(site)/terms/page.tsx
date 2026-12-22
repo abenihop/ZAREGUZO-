@@ -14,8 +14,14 @@ function Contact() {
   return (
     <ul>
       <li>{companyLine()}</li>
-      <li>Email: {mail}</li>
-      {SITE.phone && <li>Phone: <a href={`tel:${SITE.phone}`}>{SITE.phoneDisplay}</a></li>}
+      <li>
+        Email: <a href={`mailto:${SITE.email}`} className="inline-flex min-h-11 items-center">{SITE.email}</a>
+      </li>
+      {SITE.phone && (
+        <li>
+          Phone: <a href={`tel:${SITE.phone}`} className="inline-flex min-h-11 items-center">{SITE.phoneDisplay}</a>
+        </li>
+      )}
     </ul>
   );
 }

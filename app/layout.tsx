@@ -31,11 +31,14 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const { locale, messages } = await getTranslations();
+  // Long page copy (How It Works, Pricing, Trust & Safety, Help) is rendered on
+  // the server only, so it is not sent to the browser with every page.
+  const { pages: _serverOnly, ...clientMessages } = messages;
 
   return (
     <html lang={locale} className={`${inter.variable} ${notoEthiopic.variable}`}>
       <body>
-        <LanguageProvider locale={locale} messages={messages}>
+        <LanguageProvider locale={locale} messages={clientMessages as typeof messages}>
           {children}
         </LanguageProvider>
       </body>
