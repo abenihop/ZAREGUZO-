@@ -89,7 +89,7 @@ export default function TermsPage() {
           body: (
             <ul>
               <li>The sender pays the agreed price to Zareguzo, which holds it in escrow. It is not paid to the traveller when it is received.</li>
-              <li>Each handover is confirmed with a one-time code. Escrow is released to the traveller 72 hours after the collection handover, provided no dispute is open.</li>
+              <li>Each handover is confirmed with a one-time code. Escrow is released to the traveller 24 hours after the collection handover, provided no dispute is open.</li>
               <li>Zareguzo keeps a service fee from the traveller’s payout, shown on our <Link href="/pricing">Pricing</Link> page. There is no charge to join.</li>
               <li>If an item is not delivered because of the traveller, or a dispute is decided in the sender’s favour, the sender is refunded.</li>
             </ul>
@@ -111,7 +111,7 @@ export default function TermsPage() {
           title: "Disputes",
           body: (
             <p>
-              If something goes wrong, open a dispute from the booking page within 72 hours of collection, or before collection if the delivery has stalled. The payment
+              If something goes wrong, open a dispute from the booking page within 24 hours of collection, or before collection if the delivery has stalled. The payment
               stays on hold while our team reviews the evidence from both people. We may decide in favour of the sender (refund), the traveller (release), or split the
               payment. Our decision on the escrowed payment does not affect any other legal rights you have.
             </p>

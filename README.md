@@ -91,7 +91,7 @@ The important rules live **in the database**, so no page or API route can skip t
 - **Account status:** every RLS policy requires `account_status = 'active'`. Suspending also bans the user in Supabase Auth so they cannot log in.
 - **Contact details** stay hidden until escrow is held **and** both parties consent (`contact_revealed_at`). Before that, phone numbers and emails in chat are masked by the database.
 - **Handovers** need the one-time 6-digit code held by the sender (drop-off) or recipient (collection). The traveller never sees the codes. 5 wrong codes per hour locks the match.
-- **Escrow release** requires a `collection` handover, 72 hours passed, and no open dispute — enforced even for the service role.
+- **Escrow release** requires a `collection` handover, 24 hours passed, and no open dispute — enforced even for the service role.
 - **KYC:** passport, driving licence, ARC, travel document, Fayda (12-digit text, no expiry), national ID. Only admins can see or review documents. Files are deleted 30 days after upload by the daily `/api/cron/kyc-purge` job.
 - **Audit log:** every status change to users, KYC, trips, items, matches, payments, disputes, handovers and hubs is recorded with who did it.
 

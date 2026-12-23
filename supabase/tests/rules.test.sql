@@ -186,11 +186,11 @@ select test.ok((select (public.confirm_handover((select id from m1), 'collection
                 (select id from public.hubs where city = 'Addis Ababa')) ->> 'ok')::boolean), 'collection confirmed at hub');
 select test.ok((select status from public.matches where id = (select id from m1)) = 'delivered', 'delivered');
 
--- ── 72-hour window ──────────────────────────────────────────────────
+-- ── 24-hour window ──────────────────────────────────────────────────
 select test.act_as(:A);
-select test.expect_error($$select public.admin_release_payment((select id from public.payments where match_id = (select id from m1)))$$, '72-hour');
+select test.expect_error($$select public.admin_release_payment((select id from public.payments where match_id = (select id from m1)))$$, '24-hour');
 reset role;
-update public.handovers set handover_at = now() - interval '73 hours' where match_id = (select id from m1) and handover_type = 'collection';
+update public.handovers set handover_at = now() - interval '25 hours' where match_id = (select id from m1) and handover_type = 'collection';
 set role authenticated;
 select test.act_as(:S);
 select test.expect_error($$select public.open_dispute((select id from m1), 'Item arrived damaged and wet')$$, 'window has closed');

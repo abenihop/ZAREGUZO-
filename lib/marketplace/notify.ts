@@ -67,7 +67,7 @@ export async function notifyBooking(matchId: string, event: BookingEvent, extra:
               sendEmail({ ...common, template: "handover_required", data: { ...base, name, handoverType: DROP_OFF_LABEL[p.preferred_language] ?? DROP_OFF_LABEL.en } }),
             ];
           case "delivered": {
-            const releaseDate = formatDate((extra.releaseAt ?? new Date(Date.now() + 72 * 3600e3)).toISOString());
+            const releaseDate = formatDate((extra.releaseAt ?? new Date(Date.now() + 24 * 3600e3)).toISOString());
             return [sendEmail({ ...common, template: "delivery_confirmed", data: { ...base, name, releaseDate } })];
           }
           case "dispute_opened":

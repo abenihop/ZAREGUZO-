@@ -79,7 +79,7 @@ The rules live **in the database** (functions, triggers and row-level security),
 - **Matching** needs: traveller ID approved, visa and route-document boxes both ticked, both accounts active, trip open with space, weight ≤ space left. Space is reserved at booking and returned on cancel or refund.
 - **Contact details** are hidden until payment is in escrow **and** both people tap Share. Until then, phone numbers and emails in chat are masked by the database.
 - **Handovers** need the sender's 6-digit drop-off code, then the recipient's collection code. Five wrong codes in an hour locks the booking.
-- **Escrow release** needs a collection handover, 72 hours passed and no open dispute. This is enforced even for the service role.
+- **Escrow release** needs a collection handover, 24 hours passed and no open dispute. This is enforced even for the service role.
 - **Audit log:** every status change (users, KYC, trips, items, bookings, payments, disputes, handovers, hubs) is recorded with who did it.
 
 ## 4. Payments (placeholder)
@@ -91,7 +91,7 @@ No gateway is integrated, by design. `ManualPaymentProvider` is the working defa
 1. The sender picks a method (bank transfer, telebirr or cash today) and gets a reference like `ZG-1A2B3C4D`.
 2. Staff email the account details (they aren't on the site yet).
 3. An admin clicks **Mark as paid** on the booking and enters the transaction reference. The payment becomes `held_in_escrow`.
-4. After collection + 72 hours, the admin clicks **Release** (or **Refund** with a reason).
+4. After collection + 24 hours, the admin clicks **Release** (or **Refund** with a reason).
 
 **Where the payments developer plugs in:** implement the stubs in `lib/payments/` (`chapa.ts`, `telebirr.ts`, `paypal.ts`, `stripe.ts`), route methods to them in `lib/payments/index.ts`, and finish signature checks in `lib/payments/webhook.ts`. The webhook endpoints at `/api/webhooks/*` refuse everything until then. Full guide: [payments-handoff.md](payments-handoff.md).
 

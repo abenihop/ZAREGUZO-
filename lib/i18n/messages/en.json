@@ -84,7 +84,7 @@
       },
       "deliver": {
         "title": "Deliver",
-        "body": "The recipient collects in Addis Ababa with their code. Payment is released after the 72-hour protection window."
+        "body": "The recipient collects in Addis Ababa with their code. Payment is released after the 24-hour protection window."
       }
     },
     "forTravellers": {
@@ -123,9 +123,9 @@
       "You pay into escrow once the match is confirmed.",
       "The traveller receives your parcel using your drop-off code.",
       "The recipient collects in Addis Ababa with the collection code.",
-      "Payment is released to the traveller 72 hours after collection, if no dispute is opened."
+      "Payment is released to the traveller 24 hours after collection, if no dispute is opened."
     ],
-    "disputeNote": "Something wrong? Open a dispute within 72 hours of collection and the payment stays on hold while we review it.",
+    "disputeNote": "Something wrong? Open a dispute within 24 hours of collection and the payment stays on hold while we review it.",
     "heldBadge": "Payment held securely in escrow"
   },
   "support": {
@@ -493,7 +493,7 @@
       "travellerAccount": "You're signed in with a traveller account. Switch to a sender account to book.",
       "ownTrip": "This is your trip.",
       "tooHeavy": "Too heavy for the space left",
-      "protected": "Your payment is held in escrow and only released 72 hours after your parcel is collected."
+      "protected": "Your payment is held in escrow and only released 24 hours after your parcel is collected."
     },
     "itemBanner": "Your item is posted. Open a journey below and send a booking request."
   },
@@ -749,7 +749,7 @@
       "submit": "Open dispute",
       "open": "A dispute is open. The payment stays on hold while our team reviews it.",
       "resolved": "The dispute was resolved: {outcome}.",
-      "window": "Open a dispute within 72 hours of collection. The payment stays on hold while our team reviews it.",
+      "window": "Open a dispute within 24 hours of collection. The payment stays on hold while our team reviews it.",
       "evidence": "Photos or documents (optional)",
       "evidenceHint": "Up to 5 files, 15 MB each. Only you, the other person and Zareguzo can see them.",
       "uploadFailed": "Your files didn't upload. Check your connection and try again.",
@@ -877,7 +877,7 @@
     "confirmDropOff": "Confirm drop-off",
     "confirmCollection": "Confirm collection",
     "doneDropOff": "Drop-off confirmed. Both people can see it on their booking.",
-    "doneCollection": "Collection confirmed. The parcel is delivered and the 72-hour dispute window has started.",
+    "doneCollection": "Collection confirmed. The parcel is delivered and the 24-hour dispute window has started.",
     "errors": {
       "photo": "Take a photo of the parcel first.",
       "signature": "Ask for a signature first.",
@@ -932,7 +932,7 @@
         },
         {
           "title": "Get paid",
-          "body": "Your earnings are released 72 hours after the parcel is collected, unless a dispute is opened."
+          "body": "Your earnings are released 24 hours after the parcel is collected, unless a dispute is opened."
         }
       ],
       "codesTitle": "Two codes keep every handover honest",
@@ -953,7 +953,7 @@
         },
         {
           "q": "What if something goes wrong?",
-          "a": "Open a dispute up to 72 hours after collection. The payment stays on hold while our team reviews it."
+          "a": "Open a dispute up to 24 hours after collection. The payment stays on hold while our team reviews it."
         },
         {
           "q": "Do I need to verify my ID as a sender?",
@@ -990,7 +990,7 @@
       "from": "From",
       "time": "Journey time",
       "exampleTitle": "Example",
-      "example": "A traveller from London charges £8 per kg. You send 5 kg, so you pay £40. The traveller receives £{payout} after the {fee}% service fee, 72 hours after your parcel is collected.",
+      "example": "A traveller from London charges £8 per kg. You send 5 kg, so you pay £40. The traveller receives £{payout} after the {fee}% service fee, 24 hours after your parcel is collected.",
       "creditTitle": "🎁 £20 credit for new members",
       "creditBody": "New members receive £20 off their first delivery. The credit is applied by our team when you pay.",
       "cta": "Find a traveller",
@@ -1010,7 +1010,7 @@
         {
           "emoji": "🛡️",
           "title": "Escrow payments",
-          "body": "Your money is held by Zareguzo and only paid to the traveller 72 hours after collection."
+          "body": "Your money is held by Zareguzo and only paid to the traveller 24 hours after collection."
         },
         {
           "emoji": "🔢",
@@ -1025,7 +1025,7 @@
         {
           "emoji": "⚖️",
           "title": "Fair disputes",
-          "body": "If something goes wrong, open a dispute within 72 hours. A person on our team reviews the evidence from both sides."
+          "body": "If something goes wrong, open a dispute within 24 hours. A person on our team reviews the evidence from both sides."
         },
         {
           "emoji": "⭐",
@@ -1069,7 +1069,7 @@
         },
         {
           "q": "When do travellers get paid?",
-          "a": "72 hours after the parcel is collected, if no dispute is open."
+          "a": "24 hours after the parcel is collected, if no dispute is open."
         },
         {
           "q": "How do I delete my account?",

@@ -64,8 +64,8 @@ export async function getMatch(id: string) {
   };
 }
 
-/** When the 72-hour protection window ends, from the collection handover. */
+/** When the 24-hour protection window ends, from the collection handover. */
 export function releaseDate(handovers: HandoverRow[]) {
   const c = handovers.find((h) => h.handover_type === "collection");
-  return c ? new Date(new Date(c.handover_at).getTime() + 72 * 3600 * 1000) : null;
+  return c ? new Date(new Date(c.handover_at).getTime() + 24 * 3600 * 1000) : null;
 }

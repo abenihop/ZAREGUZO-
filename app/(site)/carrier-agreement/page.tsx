@@ -67,7 +67,7 @@ export default function CarrierAgreementPage() {
           title: "Getting paid",
           body: (
             <p>
-              Your earnings are the agreed price less Zareguzo’s service fee shown on the <Link href="/pricing">Pricing</Link> page. They are released 72 hours after the
+              Your earnings are the agreed price less Zareguzo’s service fee shown on the <Link href="/pricing">Pricing</Link> page. They are released 24 hours after the
               collection handover, unless a dispute is open. If a dispute is decided against you, the payment may be refunded to the sender in full or in part.
             </p>
           ),

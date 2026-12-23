@@ -261,7 +261,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
                       ? "Release opens once the collection handover is confirmed."
                       : release && release.getTime() > nowMs()
                         ? `Dispute window open until ${release.toUTCString()}.`
-                        : "The 72-hour dispute window has passed."
+                        : "The 24-hour dispute window has passed."
                   }
                 />
               </div>

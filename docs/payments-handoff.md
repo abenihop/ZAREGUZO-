@@ -100,12 +100,12 @@ Today each endpoint: reads the raw body → returns 503 if the secret is unset �
 | Drop-off with the sender's code | traveller or hub staff | | `handed_to_traveler` | `confirm_handover()` |
 | Traveller departs | traveller | | `in_transit` | |
 | Collection with the recipient's code | traveller or hub staff | | `delivered` | `confirm_handover()` |
-| 72 hours after collection, no open dispute | `release()` (admin today) | `released` | | `payments_guard` refuses earlier, **service role included** |
+| 24 hours after collection, no open dispute | `release()` (admin today) | `released` | | `payments_guard` refuses earlier, **service role included** |
 | Dispute decided for the sender, or admin refund | `refund()` | `refunded` | `refunded` (space returned to the trip) | `payments_guard` |
 
 Rules:
 
-- **Never mark `released` from a webhook.** Release is a platform decision after the 72-hour window. A scheduled job may call `release()` later, but it must go through the same database rule.
+- **Never mark `released` from a webhook.** Release is a platform decision after the 24-hour window. A scheduled job may call `release()` later, but it must go through the same database rule.
 - Store the gateway's transaction id in `payments.external_reference`.
 - Use the service-role client only in webhooks and jobs. Admin actions use the admin's own session so the audit log names them.
 - Every status change is written to `audit_log` by database triggers; you do not need to add logging.
@@ -116,7 +116,7 @@ Rules:
 1. The sender opens the booking, picks bank transfer, telebirr or cash and sees a reference like `ZG-1A2B3C4D`.
 2. The booking page shows the matching active details from **Admin → Payment details** (`payment_accounts` table, same currency or "any currency"), and the sender gets a "How to pay" email with the amount, reference and details. If none are set up for that method, the page says the team will email them within 1 working hour.
 3. An admin opens the booking, clicks **Mark as paid**, chooses the method and enters the bank or telebirr transaction id.
-4. After collection plus 72 hours, the admin clicks **Release to traveller** on the booking and pays the traveller outside the system. A refund works the same way, with a required reason.
+4. After collection plus 24 hours, the admin clicks **Release to traveller** on the booking and pays the traveller outside the system. A refund works the same way, with a required reason.
 
 Keep the manual provider working after integration: it is the fallback for bank transfers and cash.
 
@@ -131,7 +131,7 @@ Use each provider's sandbox. Tick every line for every provider.
 - [ ] A webhook with a wrong or missing signature returns 401 and changes nothing.
 - [ ] A webhook for a different amount or currency is ignored.
 - [ ] A failed payment sets `failed` (or stays `pending`) and the sender can try again.
-- [ ] Release before collection, or within 72 hours of collection, is refused.
+- [ ] Release before collection, or within 24 hours of collection, is refused.
 - [ ] Release while a dispute is open is refused.
 - [ ] Release after the window pays the traveller the amount minus the fee and sets `released`.
 - [ ] A refund returns the money and sets the payment and match to `refunded`.

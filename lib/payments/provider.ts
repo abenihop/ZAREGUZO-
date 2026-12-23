@@ -15,7 +15,7 @@ import type {
  * ("held_in_escrow") and paid out to the traveller only on release.
  * The database enforces the rules whatever the provider does:
  *   • held_in_escrow only from pending (match → paid_escrow);
- *   • released only after a 'collection' handover + 72 hours + no open dispute;
+ *   • released only after a 'collection' handover + 24 hours + no open dispute;
  *   • refunded from pending or held_in_escrow (match → refunded).
  */
 export interface PaymentProvider {
