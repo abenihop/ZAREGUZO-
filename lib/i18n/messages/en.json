@@ -835,7 +835,8 @@
       "fileSize": "That file is over 10 MB.",
       "fileMissing": "Add a photo or scan of your document.",
       "upload": "The upload didn't work. Check your connection and try again."
-    }
+    },
+    "preparing": "Preparing your photo…"
   },
   "hub": {
     "title": "Hub handovers",

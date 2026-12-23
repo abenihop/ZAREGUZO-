@@ -10,6 +10,7 @@ import { useT } from "@/components/i18n/LanguageProvider";
 import { FormAlert } from "@/components/auth/AuthShell";
 import { errorMessage, FieldError, invalidProps, type FieldErrors } from "@/components/post/shared";
 import { todayIso } from "@/lib/format";
+import { fileMime, prepareImage } from "@/lib/images/prepare";
 import type { KycDocumentType } from "@/types/database";
 
 export function KycForm({ userId, types }: { userId: string; types: KycDocumentType[] }) {
@@ -26,11 +27,20 @@ export function KycForm({ userId, types }: { userId: string; types: KycDocumentT
   const isFayda = type === "fayda";
   const needsExpiry = expiryRequired(type);
 
-  function pick(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0];
+  const [preparing, setPreparing] = useState(false);
+
+  async function pick(e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = e.target.files?.[0];
     e.target.value = "";
-    if (!f) return;
-    if (!KYC_MIME.includes(f.type)) return setErrors({ file: [t("kycPage.errors.fileType")] });
+    if (!picked) return;
+    setError(undefined);
+    const pickedMime = fileMime(picked);
+    if (pickedMime && !KYC_MIME.includes(pickedMime)) return setErrors({ file: [t("kycPage.errors.fileType")] });
+    // Shrink big phone photos (and convert HEIC where the browser can) before upload.
+    setPreparing(true);
+    const { file: f, mime } = await prepareImage(picked).catch(() => ({ file: picked, mime: fileMime(picked) }));
+    setPreparing(false);
+    if (!KYC_MIME.includes(mime)) return setErrors({ file: [t("kycPage.errors.fileType")] });
     if (f.size > KYC_MAX_BYTES) return setErrors({ file: [t("kycPage.errors.fileSize")] });
     setErrors({});
     setFile(f);
@@ -45,13 +55,16 @@ export function KycForm({ userId, types }: { userId: string; types: KycDocumentT
     setStatus("uploading");
     let path: string;
     try {
-      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const mime = fileMime(file);
+      const ext = mime === "application/pdf" ? "pdf" : mime.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
       path = `${userId}/${crypto.randomUUID()}.${ext}`;
-      const { error: upErr } = await createClient().storage.from("kyc-documents").upload(path, file, { contentType: file.type, upsert: false });
+      const { error: upErr } = await createClient().storage.from("kyc-documents").upload(path, file, { contentType: mime, upsert: false });
       if (upErr) throw upErr;
-    } catch {
+    } catch (err) {
       setStatus("idle");
-      return setError(t("kycPage.errors.upload"));
+      // Show the reason too, so a screenshot tells us exactly what went wrong.
+      const reason = err instanceof Error ? err.message : String(err);
+      return setError(`${t("kycPage.errors.upload")}${reason ? ` (${reason})` : ""}`);
     }
 
     setStatus("saving");
@@ -133,13 +146,14 @@ export function KycForm({ userId, types }: { userId: string; types: KycDocumentT
         </div>
         <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} onChange={pick} aria-label={t("kycPage.takePhoto")} />
         <input ref={fileInput} type="file" accept={KYC_MIME.join(",")} className="sr-only" tabIndex={-1} onChange={pick} aria-label={t("kycPage.chooseFile")} />
-        {file && <p className="mt-2 break-all text-sm font-semibold">✓ {file.name}</p>}
+        {preparing && <p className="mt-2 text-sm text-ink-muted">{t("kycPage.preparing")}</p>}
+        {file && !preparing && <p className="mt-2 break-all text-sm font-semibold">✓ {file.name}</p>}
         <FieldError errors={errors} name="file" />
       </div>
 
       <p className="rounded-card bg-surface p-3 text-sm text-ink-muted">🛡️ {t("kycPage.privacy")}</p>
 
-      <button type="submit" disabled={status !== "idle"} className="btn-primary w-full sm:w-auto">
+      <button type="submit" disabled={status !== "idle" || preparing} className="btn-primary w-full sm:w-auto">
         {status === "uploading" ? t("kycPage.uploading") : status === "saving" ? t("home.quickPost.submitting") : t("kycPage.submit")}
       </button>
     </form>

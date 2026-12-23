@@ -10,6 +10,7 @@ import { useT } from "@/components/i18n/LanguageProvider";
 import { CITIES, citySuggestion } from "@/lib/site";
 import { FormAlert } from "@/components/auth/AuthShell";
 import { errorMessage, FieldError, invalidProps, type FieldErrors } from "./shared";
+import { fileMime, prepareImage } from "@/lib/images/prepare";
 
 const MAX_PHOTOS = 4;
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -33,13 +34,18 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
   const today = new Date().toISOString().slice(0, 10);
   const busy = status !== "idle";
 
-  function addPhotos(files: FileList | null) {
+  async function addPhotos(files: FileList | null) {
     if (!files) return;
-    const ok = [...files].filter((f) => f.type.startsWith("image/") && f.size <= MAX_BYTES);
-    if (ok.length < files.length) setError(t("post.errors.photoUpload"));
+    const picked = [...files];
+    if (fileInput.current) fileInput.current.value = "";
+    // Shrink big phone photos to JPEG (and accept photos the phone labels without a type).
+    const prepared = await Promise.all(
+      picked.map((f) => prepareImage(f, 1600, 0.82).catch(() => ({ file: f, mime: fileMime(f) }))),
+    );
+    const ok = prepared.filter((p) => p.mime.startsWith("image/") && p.file.size <= MAX_BYTES).map((p) => p.file);
+    if (ok.length < picked.length) setError(t("post.errors.photoUpload"));
     const room = MAX_PHOTOS - photos.length;
     setPhotos((p) => [...p, ...ok.slice(0, room).map((file) => ({ file, preview: URL.createObjectURL(file) }))]);
-    if (fileInput.current) fileInput.current.value = "";
   }
 
   async function uploadPhotos(): Promise<string[] | null> {
@@ -48,9 +54,10 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
       const supabase = createClient();
       const urls: string[] = [];
       for (const { file } of photos) {
-        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+        const mime = fileMime(file);
+        const ext = mime.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
         const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-        const { error } = await supabase.storage.from("item-photos").upload(path, file, { contentType: file.type, upsert: false });
+        const { error } = await supabase.storage.from("item-photos").upload(path, file, { contentType: mime, upsert: false });
         if (error) return null;
         urls.push(supabase.storage.from("item-photos").getPublicUrl(path).data.publicUrl);
       }
