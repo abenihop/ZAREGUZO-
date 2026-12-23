@@ -143,6 +143,18 @@ select test.act_as(:O);
 select test.expect_error($$insert into public.messages (match_id, sender_id, body) values ((select id from m1), auth.uid(), 'hi')$$, 'row-level security|not part');
 select test.ok((select count(*) from public.messages) = 0, 'outsider cannot read chat');
 
+-- ── "I've paid" report ──────────────────────────────────────────────
+select test.act_as(:T);
+select test.expect_error($$select public.report_payment_sent((select id from m1), 'not mine')$$, 'not found');
+select test.act_as(:S);
+select test.expect_error($$update public.payments set sender_reported_paid_at = now() where match_id = (select id from m1)$$, 'cannot be edited');
+select test.ok(public.report_payment_sent((select id from m1), '  Barclays FP ref 123  ') is not null, 'sender reports payment sent');
+select test.ok((select sender_payment_note = 'Barclays FP ref 123' and status = 'pending' from public.payments where match_id = (select id from m1)), 'report keeps payment pending, note trimmed');
+select test.expect_error($$select public.report_payment_sent((select id from m1), repeat('x', 201))$$, 'under 200');
+reset role;
+select test.ok((select count(*) >= 1 from public.audit_log where entity_type = 'payment' and metadata::text like '%sender_reported_paid_at%'), 'report is audited');
+set role authenticated;
+
 -- ── Escrow via admin (ManualPaymentProvider path) ───────────────────
 select test.act_as(:S);
 select test.expect_error($$select public.admin_mark_payment_held((select id from public.payments where match_id = (select id from m1)), 'telebirr', 'TB-1')$$, 'Admins only');

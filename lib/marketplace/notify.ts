@@ -118,3 +118,37 @@ export async function sendPaymentInstructions(input: {
     console.error("[sendPaymentInstructions]", err);
   }
 }
+
+/** Tells every active admin that a sender says they've paid (never throws). */
+export async function notifyPaymentReported(input: { matchId: string; method: string; amount: string; reference: string; note: string | null }) {
+  try {
+    const ctx = await loadContext(input.matchId);
+    if (!ctx) return;
+    const admin = createAdminClient();
+    const { data: admins } = await admin.from("users").select("id, email, full_name, preferred_language").eq("role", "admin").eq("account_status", "active");
+    await Promise.all(
+      (admins ?? []).map((a) => {
+        const locale = isLocale(a.preferred_language) ? a.preferred_language : "en";
+        const t = createTranslator(getMessages(locale));
+        return sendEmail({
+          template: "payment_reported",
+          to: a.email,
+          userId: a.id,
+          locale,
+          data: {
+            name: a.full_name.split(" ")[0] || a.full_name,
+            reference: input.reference,
+            route: ctx.route,
+            amount: input.amount,
+            method: t(`match.payment.methods.${input.method as "bank_transfer"}`),
+            sender: ctx.sender.full_name,
+            note: input.note || "—",
+            matchUrl: ctx.matchUrl,
+          },
+        });
+      }),
+    );
+  } catch (err) {
+    console.error("[notifyPaymentReported]", err);
+  }
+}

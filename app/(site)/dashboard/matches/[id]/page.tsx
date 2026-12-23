@@ -19,6 +19,7 @@ import {
   HandoverCodeForm,
   InTransitButton,
   PaymentChooser,
+  PaymentReported,
   ReviewForm,
   ShareContactButton,
 } from "@/components/match/Panels";
@@ -152,10 +153,12 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
               <p className="flex items-center gap-2 rounded-lg bg-success-bg px-4 py-3 font-bold text-success">
                 <ShieldCheck aria-hidden className="h-5 w-5" /> {t("escrow.heldBadge")}
               </p>
+            ) : isSender && p && p.sender_reported_paid_at ? (
+              <PaymentReported reference={ref} method={p.method} reportedAt={p.sender_reported_paid_at} note={p.sender_payment_note} />
             ) : isSender && p ? (
               <PaymentChooser matchId={m.id} current={p.method} reference={ref} available={payMethods} currency={m.currency} />
             ) : (
-              <p className="text-ink-muted">{t("match.payment.travellerWaiting")}</p>
+              <p className="text-ink-muted">{p?.sender_reported_paid_at ? t("match.payment.report.travellerChecking") : t("match.payment.travellerWaiting")}</p>
             )}
             {m.status === "pending_payment" && (isSender || isTraveller) && (
               <div className="mt-4 border-t border-line pt-4">
@@ -244,8 +247,15 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
             <section className="rounded-card border-2 border-dashed border-warning bg-warning-bg p-5">
               <h2 className="font-extrabold">{t("match.admin.title")}</h2>
               <p className="mt-1 text-sm text-ink-muted">{t("match.admin.note")}</p>
+              {p.sender_reported_paid_at && (
+                <p className="mt-3 rounded-lg border border-warning bg-white px-3 py-2 text-sm">
+                  <strong>Sender says they&apos;ve paid</strong> by {t(`match.payment.methods.${p.method}`)} on{" "}
+                  {new Date(p.sender_reported_paid_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/London" })}
+                  {p.sender_payment_note ? <> · note: <span className="break-words">{p.sender_payment_note}</span></> : null}. Check the account for {ref} before marking it paid.
+                </p>
+              )}
               <div className="mt-4">
-                <AdminMarkPaid paymentId={p.id} method={p.method} />
+                <AdminMarkPaid paymentId={p.id} method={p.method} defaultReference={p.sender_payment_note} />
               </div>
             </section>
           )}

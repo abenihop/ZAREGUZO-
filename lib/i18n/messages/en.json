@@ -699,7 +699,21 @@
       "neverDirect": "Never pay a traveller directly. Zareguzo only ever asks you to pay the accounts shown here.",
       "notAvailable": "Not available yet",
       "noneAvailable": "Payment for {currency} bookings isn't open yet. Please email info@zareguzo.site and we'll send you payment details straight away.",
-      "methodUnavailable": "That payment method isn't available for this booking. Please choose another one."
+      "methodUnavailable": "That payment method isn't available for this booking. Please choose another one.",
+      "report": {
+        "title": "Paid already? Let us know",
+        "body": "Once you've sent the money, tap the button so our team knows to look for it. We'll email you as soon as it's confirmed and held in escrow.",
+        "noteLabel": "Transaction ID or note (optional)",
+        "notePlaceholder": "e.g. telebirr transaction ID or bank name",
+        "button": "I've paid",
+        "doneTitle": "Thanks, we're checking your payment",
+        "doneBody": "Our team has been told. We'll email you as soon as the payment is confirmed and held in escrow, and your handover codes will appear here.",
+        "method": "Method",
+        "reportedAt": "Reported",
+        "yourNote": "Your note: {note}",
+        "detailsInEmail": "The payment details are in the \"How to pay\" email we sent you.",
+        "travellerChecking": "The sender says they've paid. We're checking the payment and will email you once it's held in escrow."
+      }
     },
     "codes": {
       "title": "Your handover codes",

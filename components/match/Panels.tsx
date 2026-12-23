@@ -12,6 +12,7 @@ import {
   leaveReview,
   markInTransit,
   openDispute,
+  reportPaymentSent,
   shareContactDetails,
 } from "@/lib/marketplace/match-actions";
 import type { PaymentMethod } from "@/types/database";
@@ -78,6 +79,7 @@ export function PaymentChooser({
           )}
         </div>
         <p className="text-sm text-ink-muted">{t("match.payment.waiting")}</p>
+        {accounts.length > 0 && <ReportPaidForm matchId={matchId} />}
         <button type="button" onClick={() => setShowing(null)} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
           {t("match.payment.changeMethod")}
         </button>
@@ -336,7 +338,66 @@ export function ReviewForm({ matchId, name }: { matchId: string; name: string })
 }
 
 /** Admin-only test tool: confirm a manual payment arrived (ManualPaymentProvider). */
-export function AdminMarkPaid({ paymentId, method }: { paymentId: string; method: PaymentMethod | null }) {
+/** "I've paid": tells the Zareguzo team which payment to look for. */
+function ReportPaidForm({ matchId }: { matchId: string }) {
+  const { t } = useLanguage();
+  const { run, error, pending } = useAction();
+  return (
+    <form
+      className="space-y-3 rounded-lg border border-brand-500/40 bg-info-bg p-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        run(() => reportPaymentSent({ matchId, note: String(f.get("note") ?? "") }));
+      }}
+    >
+      <p className="font-bold">{t("match.payment.report.title")}</p>
+      <p className="text-sm">{t("match.payment.report.body")}</p>
+      {error && <FormAlert tone="error">{error}</FormAlert>}
+      <div>
+        <label htmlFor="paid-note" className="field-label">
+          {t("match.payment.report.noteLabel")}
+        </label>
+        <input id="paid-note" name="note" maxLength={200} placeholder={t("match.payment.report.notePlaceholder")} className="field-input" />
+      </div>
+      <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto">
+        {pending ? t("home.quickPost.submitting") : t("match.payment.report.button")}
+      </button>
+    </form>
+  );
+}
+
+/** Shown to the sender after they've said they paid, until an admin confirms it. */
+export function PaymentReported({ reference, method, reportedAt, note }: { reference: string; method: PaymentMethod; reportedAt: string; note: string | null }) {
+  const { t, locale } = useLanguage();
+  const when = new Intl.DateTimeFormat(locale === "am" ? "am-ET" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: locale === "am" ? "Africa/Addis_Ababa" : "Europe/London" }).format(new Date(reportedAt));
+  return (
+    <div className="space-y-3">
+      <div className="rounded-lg bg-success-bg px-4 py-3 text-success">
+        <p className="font-bold">{t("match.payment.report.doneTitle")}</p>
+        <p className="mt-1 text-sm text-ink">{t("match.payment.report.doneBody")}</p>
+      </div>
+      <dl className="grid gap-2 text-sm sm:grid-cols-3">
+        <div className="rounded-lg border border-line bg-white p-3">
+          <dt className="text-ink-muted">{t("match.payment.reference")}</dt>
+          <dd className="font-mono font-bold">{reference}</dd>
+        </div>
+        <div className="rounded-lg border border-line bg-white p-3">
+          <dt className="text-ink-muted">{t("match.payment.report.method")}</dt>
+          <dd className="font-bold">{t(`match.payment.methods.${method}`)}</dd>
+        </div>
+        <div className="rounded-lg border border-line bg-white p-3">
+          <dt className="text-ink-muted">{t("match.payment.report.reportedAt")}</dt>
+          <dd className="font-bold">{when}</dd>
+        </div>
+      </dl>
+      {note && <p className="break-words text-sm text-ink-muted">{t("match.payment.report.yourNote", { note })}</p>}
+      <p className="text-sm text-ink-muted">{t("match.payment.report.detailsInEmail")}</p>
+    </div>
+  );
+}
+
+export function AdminMarkPaid({ paymentId, method, defaultReference }: { paymentId: string; method: PaymentMethod | null; defaultReference?: string | null }) {
   const { t } = useLanguage();
   const { run, error, pending } = useAction();
   return (
@@ -366,7 +427,7 @@ export function AdminMarkPaid({ paymentId, method }: { paymentId: string; method
           <label htmlFor="admin-ref" className="field-label">
             {t("match.admin.reference")}
           </label>
-          <input id="admin-ref" name="reference" maxLength={120} className="field-input" />
+          <input id="admin-ref" name="reference" maxLength={120} defaultValue={defaultReference?.slice(0, 120) ?? ""} className="field-input" />
         </div>
       </div>
       <button type="submit" disabled={pending} className="btn-primary">

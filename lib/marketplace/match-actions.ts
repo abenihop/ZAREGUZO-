@@ -5,7 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getPaymentProvider, ManualPaymentProvider, type PaymentMethod } from "@/lib/payments";
-import { notifyBooking, sendPaymentInstructions, type PayToAccount } from "./notify";
+import { notifyBooking, notifyPaymentReported, sendPaymentInstructions, type PayToAccount } from "./notify";
 import { formatMoney } from "@/lib/format";
 import type { MessageRow } from "@/types/database";
 
@@ -114,6 +114,31 @@ export async function choosePaymentMethod(input: { matchId: string; method: Paym
   });
   refresh(input.matchId);
   return { ok: true, data: { reference: result.reference, instructions: result.instructions, accounts, emailed: true } };
+}
+
+// ── Sender: "I've paid" — tells admins which payment to look for ──
+export async function reportPaymentSent(input: { matchId: string; note?: string }): Promise<ActionResult> {
+  if (!uuid.safeParse(input.matchId).success) return fail("invalid");
+  const note = (input.note ?? "").trim().slice(0, 200);
+  if (!(await activeUser())) return fail("signed_out");
+  const supabase = await createClient();
+  const { data: before } = await supabase.from("payments").select("sender_reported_paid_at").eq("match_id", input.matchId).maybeSingle();
+  const { error } = await supabase.rpc("report_payment_sent", { p_match_id: input.matchId, p_note: note || null });
+  if (error) return fail(error);
+  if (!before?.sender_reported_paid_at) {
+    const { data: p } = await supabase.from("payments").select("amount, currency, method").eq("match_id", input.matchId).maybeSingle();
+    if (p)
+      await notifyPaymentReported({
+        matchId: input.matchId,
+        method: p.method,
+        amount: formatMoney(p.amount, p.currency),
+        reference: ManualPaymentProvider.referenceFor(input.matchId),
+        note: note || null,
+      });
+  }
+  refresh(input.matchId);
+  revalidatePath("/admin/matches");
+  return { ok: true };
 }
 
 // ── Admin / test: confirm a manual payment arrived → held in escrow ──

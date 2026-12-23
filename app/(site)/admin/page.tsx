@@ -69,11 +69,12 @@ export default async function AdminOverview() {
   const since = new Date(nowMs() - 8 * 7 * 24 * 3600 * 1000).toISOString();
   const count = (q: PromiseLike<{ count: number | null }>) => q.then((r) => r.count ?? 0);
 
-  const [users, pendingKyc, openDisputes, awaitingPayment, { data: escrow }, { data: matches }] = await Promise.all([
+  const [users, pendingKyc, openDisputes, awaitingPayment, toCheck, { data: escrow }, { data: matches }] = await Promise.all([
     count(supabase.from("users").select("id", { count: "exact", head: true })),
     count(supabase.from("users").select("id", { count: "exact", head: true }).eq("kyc_status", "pending")),
     count(supabase.from("disputes").select("id", { count: "exact", head: true }).in("status", ["open", "under_review"])),
     count(supabase.from("matches").select("id", { count: "exact", head: true }).eq("status", "pending_payment")),
+    count(supabase.from("payments").select("id", { count: "exact", head: true }).eq("status", "pending").not("sender_reported_paid_at", "is", null)),
     supabase.from("payments").select("amount, currency").eq("status", "held_in_escrow"),
     supabase
       .from("matches")
@@ -98,10 +99,11 @@ export default async function AdminOverview() {
   return (
     <>
       <PageTitle title="Overview" hint="Paid bookings over the last 8 weeks. Amounts are shown per currency, not converted." />
-      <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Stat label="Held in escrow" value={show(escrowTotal)} href="/admin/matches?status=paid_escrow" />
         <Stat label="Open disputes" value={openDisputes} href="/admin/disputes" tone={openDisputes ? "danger" : undefined} />
         <Stat label="ID checks waiting" value={pendingKyc} href="/admin/kyc" tone={pendingKyc ? "warning" : undefined} />
+        <Stat label="Payments to check" value={toCheck} href="/admin/matches?status=to_check" tone={toCheck ? "warning" : undefined} />
         <Stat label="Waiting for payment" value={awaitingPayment} href="/admin/matches?status=pending_payment" />
         <Stat label="Accounts" value={users} href="/admin/users" />
       </dl>

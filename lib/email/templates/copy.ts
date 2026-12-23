@@ -245,6 +245,30 @@ export const emailCopy: CopyBook = {
       cta: { label: "ርክክቡን ያመቻቹ", url: "matchUrl" },
     },
   },
+  payment_reported: {
+    en: {
+      subject: "Payment to check: {reference} ({amount})",
+      preview: "{sender} says they've paid by {method}.",
+      heading: "A sender says they've paid",
+      paragraphs: [
+        "Hi {name}, {sender} says they've paid {amount} by {method} for booking {reference} ({route}).",
+        "Their note: {note}",
+        "Check the account for the reference {reference}. When the money is there, open the booking and click Mark as paid, so it moves into escrow and the handover can start.",
+      ],
+      cta: { label: "Open the booking", url: "matchUrl" },
+    },
+    am: {
+      subject: "የሚረጋገጥ ክፍያ፦ {reference} ({amount})",
+      preview: "{sender} በ{method} እንደከፈሉ ገልጸዋል።",
+      heading: "አንድ ላኪ እንደከፈለ ገልጿል",
+      paragraphs: [
+        "ሰላም {name}፣ {sender} ለቦታ ማስያዣ {reference} ({route}) {amount} በ{method} እንደከፈሉ ገልጸዋል።",
+        "ማስታወሻቸው፦ {note}",
+        "ማጣቀሻውን {reference} በሂሳቡ ውስጥ ያረጋግጡ። ገንዘቡ ከደረሰ ቦታ ማስያዣውን ከፍተው «እንደተከፈለ ምልክት አድርግ» ይጫኑ፣ ወደ አደራ እንዲገባና ርክክቡ እንዲጀመር።",
+      ],
+      cta: { label: "ቦታ ማስያዣውን ይክፈቱ", url: "matchUrl" },
+    },
+  },
   payment_released: {
     en: {
       subject: "Your earnings are released 💸 — {route}",

@@ -149,6 +149,8 @@ export type PaymentRow = {
   held_at: string | null;
   released_at: string | null;
   release_notified_at: string | null;
+  sender_reported_paid_at: string | null;
+  sender_payment_note: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -295,6 +297,7 @@ export type Database = {
       resolve_dispute: { Args: { p_dispute_id: string; p_outcome: DisputeStatus; p_notes: string }; Returns: DisputeRow };
       admin_mark_payment_held: { Args: { p_payment_id: string; p_method: PaymentMethod; p_external_reference?: string | null }; Returns: PaymentRow };
       admin_release_payment: { Args: { p_payment_id: string }; Returns: PaymentRow };
+      report_payment_sent: { Args: { p_match_id: string; p_note?: string | null }; Returns: string };
       release_due_payments: { Args: { p_limit?: number }; Returns: { payment_id: string; payment_match_id: string }[] };
       admin_refund_payment: { Args: { p_payment_id: string; p_reason: string }; Returns: PaymentRow };
       admin_review_kyc: { Args: { p_user_id: string; p_decision: KycStatus; p_reason?: string | null }; Returns: UserRow };

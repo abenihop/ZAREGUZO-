@@ -10,6 +10,7 @@ export type EmailTemplateData = {
   match_created: { name: string; route: string; weightKg: string; price: string; matchUrl: string };
   payment_instructions: { name: string; route: string; amount: string; method: string; reference: string; details: string; matchUrl: string };
   match_paid_escrow: { name: string; route: string; amount: string; matchUrl: string };
+  payment_reported: { name: string; reference: string; route: string; amount: string; method: string; sender: string; note: string; matchUrl: string };
   payment_released: { name: string; route: string; amount: string; reference: string; matchUrl: string };
   payouts_due: { name: string; count: string; list: string; adminUrl: string };
   handover_required: { name: string; route: string; handoverType: string; matchUrl: string };
@@ -33,6 +34,7 @@ export const EMAIL_TEMPLATES = [
   "match_created",
   "payment_instructions",
   "match_paid_escrow",
+  "payment_reported",
   "payment_released",
   "payouts_due",
   "handover_required",
