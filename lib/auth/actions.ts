@@ -101,6 +101,14 @@ export async function resendConfirmation(input: { email: string; next?: string }
   return { ok: true };
 }
 
+/** Signs out, then opens the login page so another account can continue to `next`. */
+export async function signOutToLogin(next?: string) {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  const path = safeNextPath(next);
+  redirect(`/login?next=${encodeURIComponent(path)}`);
+}
+
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();

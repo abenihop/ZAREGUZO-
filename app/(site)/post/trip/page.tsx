@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
 import { TripForm } from "@/components/post/TripForm";
+import { StaffNotice } from "@/components/post/StaffNotice";
 import { RoleSwitchCard } from "@/components/post/shared";
 
 export const metadata: Metadata = { title: "Post your trip", robots: { index: false } };
@@ -12,7 +12,7 @@ const str = (v: string | string[] | undefined) => (typeof v === "string" ? v.sli
 export default async function PostTripPage({ searchParams }: PageProps<"/post/trip">) {
   const sp = await searchParams;
   const user = await requireUser(`/post/trip?${new URLSearchParams(Object.entries(sp).filter((e): e is [string, string] => typeof e[1] === "string"))}`);
-  if (!["sender", "traveler"].includes(user.profile.role)) notFound();
+  const isStaff = !["sender", "traveler"].includes(user.profile.role);
   const { t } = await getTranslations();
   const p = user.profile;
 
@@ -25,7 +25,9 @@ export default async function PostTripPage({ searchParams }: PageProps<"/post/tr
           <p className="mt-4 rounded-lg border border-info/30 bg-info-bg px-4 py-3 text-sm font-medium text-info">{t("post.trip.kycNote")}</p>
         )}
         <div className="mt-6 rounded-card border border-line bg-white p-5 sm:p-8">
-          {p.role === "traveler" ? (
+          {isStaff ? (
+            <StaffNotice next="/post/trip" />
+          ) : p.role === "traveler" ? (
             <TripForm
               defaults={{ from: str(sp.from), to: str(sp.to), date: str(sp.date), kg: str(sp.kg) }}
             />

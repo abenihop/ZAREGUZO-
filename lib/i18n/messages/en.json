@@ -436,6 +436,11 @@
       "rejected": "Your ID could not be verified: {reason}. Please upload it again.",
       "button": "Verify my ID →",
       "dashboard": "Back to my dashboard"
+    },
+    "staff": {
+      "title": "You're signed in with a staff account",
+      "body": "Admin and hub staff accounts can't post items or trips, so nobody can post on a member's behalf. To try posting, log out and log in with a sender or traveller account.",
+      "button": "Log out and switch account"
     }
   },
   "journeys": {
@@ -1068,5 +1073,11 @@
       ],
       "emailSubject": "Zareguzo support request"
     }
+  },
+  "notFound": {
+    "title": "We couldn't find that page",
+    "body": "The link may be old or mistyped.",
+    "home": "Go to the homepage",
+    "journeys": "Browse live journeys"
   }
 }
