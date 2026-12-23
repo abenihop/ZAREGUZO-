@@ -71,10 +71,18 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
   const otherName = isSender ? m.travellerName : m.senderName;
   const destination = m.trip ? cityName(t, m.trip.destination_city) : "";
 
-  const [codes, contacts, messages] = await Promise.all([
+  const [codes, contacts, messages, payMethods] = await Promise.all([
     isSender && paid ? supabase.rpc("get_match_codes", { p_match_id: m.id }).then((r) => r.data?.[0] ?? null) : null,
     m.contact_revealed_at ? supabase.rpc("get_match_contacts", { p_match_id: m.id }).then((r) => r.data ?? []) : [],
     supabase.from("messages").select("*").eq("match_id", m.id).order("sent_at").limit(500).then((r) => (r.data ?? []) as MessageRow[]),
+    // Methods the sender can use right now: those with active payment details for this currency (or any).
+    isSender && p?.status === "pending"
+      ? supabase
+          .from("payment_accounts")
+          .select("method, currency")
+          .eq("active", true)
+          .then((r) => [...new Set((r.data ?? []).filter((a) => a.currency === null || a.currency === p.currency).map((a) => a.method))])
+      : [],
   ]);
   const myConsent = isSender ? m.sender_contact_consent_at : isTraveller ? m.traveler_contact_consent_at : null;
   const canDispute =
@@ -145,7 +153,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
                 <ShieldCheck aria-hidden className="h-5 w-5" /> {t("escrow.heldBadge")}
               </p>
             ) : isSender && p ? (
-              <PaymentChooser matchId={m.id} current={p.method} reference={ref} />
+              <PaymentChooser matchId={m.id} current={p.method} reference={ref} available={payMethods} currency={m.currency} />
             ) : (
               <p className="text-ink-muted">{t("match.payment.travellerWaiting")}</p>
             )}

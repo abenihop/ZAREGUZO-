@@ -696,7 +696,10 @@
         "quote": "Quote reference {ref} with your payment so we can match it."
       },
       "emailed": "We've also emailed these details to you.",
-      "neverDirect": "Never pay a traveller directly. Zareguzo only ever asks you to pay the accounts shown here."
+      "neverDirect": "Never pay a traveller directly. Zareguzo only ever asks you to pay the accounts shown here.",
+      "notAvailable": "Not available yet",
+      "noneAvailable": "Payment for {currency} bookings isn't open yet. Please email info@zareguzo.site and we'll send you payment details straight away.",
+      "methodUnavailable": "That payment method isn't available for this booking. Please choose another one."
     },
     "codes": {
       "title": "Your handover codes",

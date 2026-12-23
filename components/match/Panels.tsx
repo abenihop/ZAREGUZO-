@@ -22,10 +22,24 @@ const ENABLED: PaymentMethod[] = ["bank_transfer", "telebirr", "cash"];
 const ALL: PaymentMethod[] = ["telebirr", "chapa", "paypal", "card", "bank_transfer", "cash"];
 
 /** Sender picks a method; the manual provider then shows how to pay. */
-export function PaymentChooser({ matchId, current, reference }: { matchId: string; current: PaymentMethod | null; reference: string }) {
+export function PaymentChooser({
+  matchId,
+  current,
+  reference,
+  available,
+  currency,
+}: {
+  matchId: string;
+  current: PaymentMethod | null;
+  reference: string;
+  /** Methods with payment details set up for this booking's currency. */
+  available: PaymentMethod[];
+  currency: string;
+}) {
   const { t } = useLanguage();
   const { run, error, pending } = useAction();
-  const [method, setMethod] = useState<PaymentMethod | null>(current && ENABLED.includes(current) ? current : null);
+  const usable = ENABLED.filter((m) => available.includes(m));
+  const [method, setMethod] = useState<PaymentMethod | null>(current && usable.includes(current) ? current : null);
   // Payments default to bank transfer in the database, so always let the sender choose first.
   const [showing, setShowing] = useState<PaymentMethod | null>(null);
   const [accounts, setAccounts] = useState<{ label: string; details: string; notes: string | null }[]>([]);
@@ -87,11 +101,12 @@ export function PaymentChooser({ matchId, current, reference }: { matchId: strin
       }}
     >
       {error && <FormAlert tone="error">{error}</FormAlert>}
+      {usable.length === 0 && <FormAlert tone="error">{t("match.payment.noneAvailable", { currency })}</FormAlert>}
       <fieldset>
         <legend className="field-label">{t("match.payment.choose")}</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {ALL.map((m) => {
-            const enabled = ENABLED.includes(m);
+            const enabled = usable.includes(m);
             return (
               <label
                 key={m}
@@ -101,7 +116,7 @@ export function PaymentChooser({ matchId, current, reference }: { matchId: strin
               >
                 <input type="radio" name="method" value={m} disabled={!enabled} checked={method === m} onChange={() => setMethod(m)} className="h-5 w-5 accent-brand-600" />
                 <span className="flex-1 font-semibold">{t(`match.payment.methods.${m}`)}</span>
-                {!enabled && <span className="badge-warning">{t("match.payment.comingSoon")}</span>}
+                {!enabled && <span className="badge-warning">{ENABLED.includes(m) ? t("match.payment.notAvailable") : t("match.payment.comingSoon")}</span>}
               </label>
             );
           })}

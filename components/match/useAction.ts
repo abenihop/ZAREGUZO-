@@ -10,6 +10,7 @@ const KNOWN: Record<string, MessageKey> = {
   too_many_attempts: "match.errors.too_many_attempts",
   dispute_reason: "match.errors.dispute_reason",
   already_reviewed: "match.errors.already_reviewed",
+  method_unavailable: "match.payment.methodUnavailable",
   invalid: "auth.errors.checkForm",
   wrong_role: "post.errors.notAllowed",
   signed_out: "post.errors.notAllowed",

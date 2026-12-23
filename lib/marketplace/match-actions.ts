@@ -97,22 +97,23 @@ export async function choosePaymentMethod(input: { matchId: string; method: Paym
     .order("sort_order")
     .order("label");
   const exact = (rows ?? []).filter((r) => r.currency === payment.currency);
-  const accounts: PayToAccount[] = (exact.length ? exact : (rows ?? []).filter((r) => r.currency === null)).map((r) => ({
+  const matching: PayToAccount[] = (exact.length ? exact : (rows ?? []).filter((r) => r.currency === null)).map((r) => ({
     label: r.label,
     details: r.details,
     notes: r.notes,
   }));
-  if (accounts.length) {
-    await sendPaymentInstructions({
-      matchId: input.matchId,
-      method,
-      reference: result.reference,
-      amount: formatMoney(payment.amount, payment.currency),
-      accounts,
-    });
-  }
+  const accounts = matching;
+  // Only methods with details set up can be chosen, so the sender always gets them straight away.
+  if (accounts.length === 0) return fail("method_unavailable");
+  await sendPaymentInstructions({
+    matchId: input.matchId,
+    method,
+    reference: result.reference,
+    amount: formatMoney(payment.amount, payment.currency),
+    accounts,
+  });
   refresh(input.matchId);
-  return { ok: true, data: { reference: result.reference, instructions: result.instructions, accounts, emailed: accounts.length > 0 } };
+  return { ok: true, data: { reference: result.reference, instructions: result.instructions, accounts, emailed: true } };
 }
 
 // ── Admin / test: confirm a manual payment arrived → held in escrow ──
