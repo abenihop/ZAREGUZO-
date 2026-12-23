@@ -8,16 +8,16 @@ export async function Hero() {
 
   return (
     <section className="relative isolate overflow-hidden bg-[#0c122a] text-white">
-      {/* TODO(content): replace with a licensed photo of an airport tarmac at sunset (same filename, ~2400×1350). */}
+      {/* Wing above the clouds at sunset, supplied by the Zareguzo team (1280×562). A 2400px-wide version would look sharper on large screens. */}
       <Image
-        src="/images/hero-tarmac-sunset.jpg"
+        src="/images/hero-wing-sunset.jpg"
         alt=""
         fill
         preload
         sizes="100vw"
-        className="-z-20 object-cover object-[35%_center]"
+        className="-z-20 object-cover object-[72%_center]"
       />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-black/70 via-black/55 to-black/75" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-black/60 via-black/45 to-black/65 lg:bg-gradient-to-r lg:from-black/65 lg:via-black/35 lg:to-transparent" />
 
       <div className="container-page py-16 sm:py-20 lg:py-28">
         <div className="max-w-3xl">
