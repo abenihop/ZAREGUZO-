@@ -39,6 +39,9 @@ select count(*) as total,
        count(*) filter (where email_confirmed_at is null and confirmation_sent_at is not null) as unconfirmed_link_sent
 from auth.users;
 
+\echo '== Payment details (labels only)'
+select sort_order, coalesce(currency::text, 'ANY') as currency, method, active, label from public.payment_accounts order by sort_order;
+
 \echo '== Emails sent through Resend, last 14 days (no addresses)'
 select template, status, count(*) as n, max(created_at) as latest, left(max(coalesce(error, '')), 160) as sample_error
 from public.email_logs
