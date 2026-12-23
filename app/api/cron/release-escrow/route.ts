@@ -27,12 +27,13 @@ async function authorised(request: NextRequest) {
   if (!/^[0-9a-f]{64}$/.test(token)) return false;
   // One-time token: valid once, for a few minutes.
   const hash = createHash("sha256").update(token).digest("hex");
-  const { data } = await createAdminClient()
+  const { data, error } = await createAdminClient()
     .from("cron_tokens")
     .delete()
     .eq("token_hash", hash)
     .gt("expires_at", new Date().toISOString())
     .select("token_hash");
+  if (error) console.error("release-escrow: token check failed:", error.message);
   return Boolean(data?.length);
 }
 
