@@ -11,7 +11,7 @@ export type EmailTemplateData = {
   payment_instructions: { name: string; route: string; amount: string; method: string; reference: string; details: string; matchUrl: string };
   match_paid_escrow: { name: string; route: string; amount: string; matchUrl: string };
   payment_reported: { name: string; reference: string; route: string; amount: string; method: string; sender: string; note: string; matchUrl: string };
-  payment_released: { name: string; route: string; amount: string; reference: string; matchUrl: string };
+  payment_released: { name: string; route: string; amount: string; reference: string; payoutLine: string; payoutUrl: string };
   payouts_due: { name: string; count: string; list: string; adminUrl: string };
   handover_required: { name: string; route: string; handoverType: string; matchUrl: string };
   delivery_confirmed: { name: string; route: string; releaseDate: string; matchUrl: string };

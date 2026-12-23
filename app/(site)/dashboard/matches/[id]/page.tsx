@@ -72,7 +72,11 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
   const otherName = isSender ? m.travellerName : m.senderName;
   const destination = m.trip ? cityName(t, m.trip.destination_city) : "";
 
-  const [codes, contacts, messages, payMethods] = await Promise.all([
+  const payoutPromise =
+    isAdmin && (p?.status === "held_in_escrow" || p?.status === "released")
+      ? supabase.from("payout_details").select("method, currency, account_name, details").eq("user_id", m.traveler_id).maybeSingle().then((r) => r.data)
+      : Promise.resolve(null);
+  const [codes, contacts, messages, payMethods, travellerPayout] = await Promise.all([
     isSender && paid ? supabase.rpc("get_match_codes", { p_match_id: m.id }).then((r) => r.data?.[0] ?? null) : null,
     m.contact_revealed_at ? supabase.rpc("get_match_contacts", { p_match_id: m.id }).then((r) => r.data ?? []) : [],
     supabase.from("messages").select("*").eq("match_id", m.id).order("sent_at").limit(500).then((r) => (r.data ?? []) as MessageRow[]),
@@ -84,6 +88,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
           .eq("active", true)
           .then((r) => [...new Set((r.data ?? []).filter((a) => a.currency === null || a.currency === p.currency).map((a) => a.method))])
       : [],
+    payoutPromise,
   ]);
   const myConsent = isSender ? m.sender_contact_consent_at : isTraveller ? m.traveler_contact_consent_at : null;
   const canDispute =
@@ -259,9 +264,17 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
               </div>
             </section>
           )}
+          {isAdmin && p?.status === "released" && (
+            <section className="rounded-card border-2 border-dashed border-warning bg-warning-bg p-5">
+              <h2 className="font-extrabold">Admin: payout</h2>
+              <p className="mt-1 text-sm">Escrow released{p.released_at ? ` on ${new Date(p.released_at).toUTCString()}` : ""}. Pay the traveller {money(Number(p.amount) - Number(p.platform_fee))}, quoting {ref}.</p>
+              <PayoutBox payout={travellerPayout} name={m.travellerName} />
+            </section>
+          )}
           {isAdmin && p?.status === "held_in_escrow" && (
             <section className="rounded-card border-2 border-dashed border-warning bg-warning-bg p-5">
               <h2 className="font-extrabold">Admin: escrow</h2>
+              <PayoutBox payout={travellerPayout} name={m.travellerName} />
               <div className="mt-4">
                 <EscrowActions
                   paymentId={p.id}
@@ -333,5 +346,19 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
         </div>
       </div>
     </section>
+  );
+}
+
+/** Admin only: where to send the traveller's earnings. */
+function PayoutBox({ payout, name }: { payout: { method: string; currency: string; account_name: string; details: string } | null; name: string }) {
+  if (!payout) {
+    return <p className="mt-3 rounded-lg border border-warning bg-white px-3 py-2 text-sm"><strong>{name}</strong> hasn&apos;t added payout details yet. They were asked to in their release email.</p>;
+  }
+  return (
+    <div className="mt-3 rounded-lg border border-line bg-white p-3 text-sm">
+      <p className="font-bold">Payout details · {payout.method === "telebirr" ? "telebirr" : "Bank transfer"} · {payout.currency}</p>
+      <p className="mt-1">Account name: {payout.account_name}</p>
+      <p className="mt-1 whitespace-pre-line break-words font-mono">{payout.details}</p>
+    </div>
   );
 }

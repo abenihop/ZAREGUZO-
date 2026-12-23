@@ -276,10 +276,10 @@ export const emailCopy: CopyBook = {
       heading: "Your earnings are released, {name}",
       paragraphs: [
         "The parcel for {route} ({reference}) was collected more than 24 hours ago with no problems reported, so your earnings of {amount} have been released from escrow.",
-        "Our team is now sending the money to you. If we don't have your payout details yet, we'll contact you.",
+        "{payoutLine}",
         "Thank you for travelling with Zareguzo. Post your next trip whenever you're ready.",
       ],
-      cta: { label: "View the booking", url: "matchUrl" },
+      cta: { label: "Check my payout details", url: "payoutUrl" },
     },
     am: {
       subject: "ገቢዎ ተለቋል 💸 — {route}",
@@ -287,10 +287,10 @@ export const emailCopy: CopyBook = {
       heading: "ገቢዎ ተለቋል፣ {name}",
       paragraphs: [
         "ለ{route} ({reference}) የተላከው ጥቅል ከ24 ሰዓት በፊት ተረክቧል፣ ምንም ችግር አልተገለጸም፤ ስለዚህ {amount} ገቢዎ ከአደራ (እስክሮው) ተለቋል።",
-        "ቡድናችን ገንዘቡን አሁን እየላከልዎ ነው። የክፍያ መቀበያ ዝርዝሮችዎ ገና ከሌሉን እናገኝዎታለን።",
+        "{payoutLine}",
         "ከዛሬጉዞ ጋር ስለተጓዙ እናመሰግናለን። ቀጣዩን ጉዞዎን በፈለጉ ጊዜ ይለጥፉ።",
       ],
-      cta: { label: "ቦታ ማስያዣውን ይመልከቱ", url: "matchUrl" },
+      cta: { label: "የክፍያ መቀበያ ዝርዝሮቼን ይመልከቱ", url: "payoutUrl" },
     },
   },
   payouts_due: {

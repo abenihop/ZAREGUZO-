@@ -95,10 +95,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const isTraveler = p.role === "traveler";
   const supabase = await createClient();
 
-  const [{ data: trips }, { data: items }, allMatches] = await Promise.all([
+  const [{ data: trips }, { data: items }, allMatches, { data: payout }] = await Promise.all([
     supabase.from("trips").select("*").eq("traveler_id", p.id).order("flight_date", { ascending: false }).limit(20),
     supabase.from("items").select("*").eq("sender_id", p.id).order("created_at", { ascending: false }).limit(20),
     getMatches({ limit: 100 }),
+    isTraveler ? supabase.from("payout_details").select("method, currency").eq("user_id", p.id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   // Admins can read every booking; the dashboard shows only their own.
   const mine = allMatches.filter((m) => m.sender_id === p.id || m.traveler_id === p.id);
@@ -174,6 +175,20 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               {t("dashboard.kyc.confirmDocs")}
             </Link>
           )}
+        </div>
+      )}
+
+      {isTraveler && (
+        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-4">
+          <span className={payout ? "badge-success" : "badge-warning"}>{t("payout.badge")}</span>
+          <p className="min-w-0 flex-1 text-sm font-medium">
+            {payout
+              ? t("payout.current", { method: t(`match.payment.methods.${payout.method as "bank_transfer"}`), currency: payout.currency })
+              : t("payout.missing")}
+          </p>
+          <Link href="/dashboard/payout" className={payout ? "inline-flex min-h-11 items-center text-sm font-semibold text-brand-600" : "btn-primary w-full px-4 text-sm sm:w-auto"}>
+            {payout ? t("payout.edit") : t("payout.add")}
+          </Link>
         </div>
       )}
 

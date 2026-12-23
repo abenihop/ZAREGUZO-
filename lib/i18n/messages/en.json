@@ -1098,5 +1098,27 @@
     "body": "The link may be old or mistyped.",
     "home": "Go to the homepage",
     "journeys": "Browse live journeys"
+  },
+  "payout": {
+    "title": "Payout details",
+    "subtitle": "Tell us where to send your earnings. We pay you after the parcel is collected and the 24-hour protection window has passed.",
+    "badge": "Payouts",
+    "current": "Your earnings go to your {method} account ({currency}).",
+    "missing": "Add where we should send your earnings, so we can pay you as soon as a delivery is complete.",
+    "add": "Add payout details",
+    "edit": "Change",
+    "method": "How should we pay you?",
+    "currency": "Currency of the account",
+    "accountName": "Account holder's name",
+    "bankDetails": "Bank details",
+    "bankPlaceholder": "Bank name\nSort code and account number, or IBAN and BIC/SWIFT",
+    "telebirrNumber": "telebirr number",
+    "telebirrPlaceholder": "+251 9…",
+    "privacy": "Only you and the Zareguzo payments team can see these details. Every change is recorded, and we'll never ask you to send them in chat.",
+    "save": "Save payout details",
+    "saved": "Saved. We'll send your earnings here.",
+    "confirmChange": "Change where your earnings are sent? Only do this if you asked for it yourself.",
+    "emailHave": "Our team is now sending it to your {method} account ({currency}). You can check those details below.",
+    "emailMissing": "You haven't told us where to send it yet. Please add your payout details now so we can pay you."
   }
 }

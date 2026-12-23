@@ -25,7 +25,7 @@ export type PaymentStatus = "pending" | "held_in_escrow" | "released" | "refunde
 export type DisputeStatus = "open" | "under_review" | "resolved_traveler" | "resolved_sender" | "resolved_split" | "closed";
 export type HubType = "partner_shop" | "owned_hub";
 export type HubStatus = "active" | "inactive";
-export type AuditEntityType = "user" | "trip" | "item" | "match" | "payment" | "dispute" | "handover" | "kyc_document" | "hub" | "payment_account";
+export type AuditEntityType = "user" | "trip" | "item" | "match" | "payment" | "dispute" | "handover" | "kyc_document" | "hub" | "payment_account" | "payout_details";
 export type EmailStatus = "sent" | "failed";
 
 export type UserRow = {
@@ -155,6 +155,17 @@ export type PaymentRow = {
   updated_at: string;
 };
 
+export type PayoutDetailsRow = {
+  id: string;
+  user_id: string;
+  method: "bank_transfer" | "telebirr";
+  currency: CurrencyCode;
+  account_name: string;
+  details: string;
+  created_at: string;
+  updated_at: string;
+};
+
 export type CronTokenRow = { token_hash: string; expires_at: string };
 
 export type DisputeRow = {
@@ -276,6 +287,7 @@ export type Database = {
       audit_log: Table<AuditLogRow, Insertable<AuditLogRow, "entity_type" | "entity_id" | "action">>;
       email_logs: Table<EmailLogRow, Insertable<EmailLogRow, "to_email" | "template" | "status">>;
       payment_accounts: Table<PaymentAccountRow, Insertable<PaymentAccountRow, "method" | "label" | "details">>;
+      payout_details: Table<PayoutDetailsRow, Insertable<PayoutDetailsRow, "user_id" | "method" | "currency" | "account_name" | "details">>;
       cron_tokens: Table<CronTokenRow, Insertable<CronTokenRow, "token_hash">>;
       reviews: Table<ReviewRow, Insertable<ReviewRow, "match_id" | "reviewer_id" | "reviewee_id" | "rating">>;
     };

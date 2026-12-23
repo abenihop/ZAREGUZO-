@@ -87,6 +87,7 @@ The rules live **in the database** (functions, triggers and row-level security),
 
 No gateway is integrated, by design. `ManualPaymentProvider` is the working default:
 
+- **Where travellers are paid:** travellers add a bank account or telebirr number at **/dashboard/payout** (`payout_details`; only the owner can change it, the owner and admins can read it, every change is audited). The admin payout email and the booking page show it once escrow is released.
 - **Where senders pay:** admins enter bank, telebirr and cash-hub details under **Admin → Payment details**. The booking page and the "How to pay" email show the active ones for the booking's currency. Every change is in the audit log.
 
 1. The sender picks a method (bank transfer, telebirr or cash today) and gets a reference like `ZG-1A2B3C4D`.

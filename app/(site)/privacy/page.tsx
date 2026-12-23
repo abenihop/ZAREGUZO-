@@ -45,6 +45,7 @@ export default function PrivacyPage() {
               <li><strong>Identity checks:</strong> the type and number of your ID document, its expiry date, and a photo or scan of it. For Fayda, we store the 12-digit number. We also record whether you confirmed your visa and travel documents.</li>
               <li><strong>Trips and items:</strong> routes, dates, airline (optional), available weight and price; item descriptions, weights, photos and declared values.</li>
               <li><strong>Bookings and payments:</strong> agreed weight and price, payment method, payment references and status. We do not store card numbers.</li>
+              <li><strong>Payout details (travellers):</strong> the account holder&apos;s name and the bank account or telebirr number you give us for your earnings. Only you and our payments team can see them, and every change is recorded.</li>
               <li><strong>Messages:</strong> chat messages within a booking. Phone numbers and emails in messages are hidden automatically until both people agree to share contact details.</li>
               <li><strong>Handovers:</strong> the time and place of each drop-off and collection, a photo of the parcel, a signature and any notes.</li>
               <li><strong>Disputes and reviews:</strong> what you report, the evidence you upload, our decision, and ratings you give or receive.</li>

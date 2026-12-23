@@ -60,7 +60,7 @@ function sampleData<T extends EmailTemplate>(template: T, name: string): EmailTe
     match_created: { name, route, weightKg: "3", price: "£24.00", matchUrl },
     match_paid_escrow: { name, route, amount: "£24.00", matchUrl },
     payment_reported: { name, reference: "ZG-3F2A9C1B", route, amount: "£24.00", method: "Bank transfer", sender: "Sara M.", note: "Barclays Faster Payment, ref ZG-3F2A9C1B (sample)", matchUrl },
-    payment_released: { name, route, amount: "£21.60", reference: "ZG-3F2A9C1B", matchUrl },
+    payment_released: { name, route, amount: "£21.60", reference: "ZG-3F2A9C1B", payoutLine: "Our team is now sending it to your bank transfer account (GBP).", payoutUrl: `${app}/dashboard/payout` },
     payouts_due: { name, count: "1", list: "ZG-3F2A9C1B · Abebe K. · £21.60 · London → Addis Ababa (sample)", adminUrl: `${app}/admin/matches?status=delivered` },
     handover_required: { name, route, handoverType: "drop-off", matchUrl },
     delivery_confirmed: { name, route, releaseDate: "19 Dec 2026, 14:00", matchUrl },

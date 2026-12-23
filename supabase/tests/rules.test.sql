@@ -305,3 +305,20 @@ update public.payment_accounts set details = 'Hacked' where label = 'UK bank';
 select test.ok((select details from public.payment_accounts where label = 'UK bank') = 'Sort code 11-11-11', 'members cannot change payment details');
 reset role;
 
+
+-- ── Traveller payout details ────────────────────────────────────────
+set role authenticated;
+select test.act_as(:T);
+insert into public.payout_details (user_id, method, currency, account_name, details)
+values (:S, 'bank_transfer', 'GBP', '  Tsehay A. ', 'Sort code 22-22-22, account 12345678');
+select test.ok((select user_id = :T and account_name = 'Tsehay A.' from public.payout_details), 'owner always set to the caller, name trimmed');
+select test.expect_error($$update public.payout_details set user_id = '00000000-0000-0000-0000-0000000000b1'$$, 'cannot be moved|row-level security');
+select test.act_as(:S);
+select test.ok((select count(*) from public.payout_details) = 0, 'others cannot read payout details');
+update public.payout_details set details = 'Pay me instead';
+select test.act_as(:A);
+select test.ok((select details from public.payout_details where user_id = :T) = 'Sort code 22-22-22, account 12345678', 'admin reads them; nobody else changed them');
+update public.payout_details set details = 'Admin edit';
+select test.ok((select details from public.payout_details where user_id = :T) = 'Sort code 22-22-22, account 12345678', 'even admins cannot change them');
+reset role;
+select test.ok((select count(*) >= 1 from public.audit_log where entity_type = 'payout_details'), 'payout details are audited');
