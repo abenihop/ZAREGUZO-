@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/admin/matches", label: "Bookings" },
   { href: "/admin/disputes", label: "Disputes" },
   { href: "/hub", label: "Handovers" },
+  { href: "/admin/payment-details", label: "Payment details" },
   { href: "/admin/hubs", label: "Hubs" },
   { href: "/admin/audit", label: "Audit log" },
   { href: "/admin/emails", label: "Emails" },

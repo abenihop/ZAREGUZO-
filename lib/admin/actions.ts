@@ -8,7 +8,7 @@ import { getActiveUserWithRole } from "@/lib/auth/session";
 import { sendEmail } from "@/lib/email";
 import { publicEnv } from "@/lib/env";
 import { ManualPaymentProvider } from "@/lib/payments/manual-provider";
-import type { DisputeStatus, HubStatus, HubType, UserRole } from "@/types/database";
+import { CURRENCY_CODES, type DisputeStatus, type HubStatus, type HubType, type UserRole } from "@/types/database";
 
 /**
  * Admin-only operations. Each one re-checks the admin role, runs with the
@@ -225,3 +225,40 @@ export async function setUserRole(input: { userId: string; role: UserRole; reaso
   }
 }
 
+
+// ── Payment details shown to senders (manual payments) ─────────────
+const paymentAccountSchema = z.object({
+  id: z.guid().optional(),
+  method: z.enum(["bank_transfer", "telebirr", "cash"]),
+  currency: z.enum(CURRENCY_CODES).or(z.literal("")).optional(),
+  label: z.string().trim().min(2, "Enter a short name, e.g. 'UK bank account (GBP)'").max(80),
+  details: z.string().trim().min(3, "Enter the payment details").max(1000),
+  notes: z.string().trim().max(500).optional(),
+  active: z.boolean(),
+  sortOrder: z.coerce.number().int().min(0).max(999).default(0),
+});
+
+export async function savePaymentAccount(input: z.input<typeof paymentAccountSchema>): Promise<AdminResult> {
+  try {
+    await admin();
+    const p = paymentAccountSchema.parse(input);
+    const supabase = await createClient();
+    const row = {
+      method: p.method,
+      currency: p.currency ? p.currency : null,
+      label: p.label,
+      details: p.details,
+      notes: p.notes || null,
+      active: p.active,
+      sort_order: p.sortOrder,
+    };
+    const { error } = p.id
+      ? await supabase.from("payment_accounts").update(row).eq("id", p.id)
+      : await supabase.from("payment_accounts").insert(row);
+    if (error) throw error;
+    revalidatePath("/admin/payment-details");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}

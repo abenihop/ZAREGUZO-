@@ -114,7 +114,7 @@ Rules:
 ## 7. How the manual flow works today
 
 1. The sender opens the booking, picks bank transfer, telebirr or cash and sees a reference like `ZG-1A2B3C4D`.
-2. Zareguzo staff send account details by email (not yet shown on the site).
+2. The booking page shows the matching active details from **Admin → Payment details** (`payment_accounts` table, same currency or "any currency"), and the sender gets a "How to pay" email with the amount, reference and details. If none are set up for that method, the page says the team will email them within 1 working hour.
 3. An admin opens the booking, clicks **Mark as paid**, chooses the method and enters the bank or telebirr transaction id.
 4. After collection plus 72 hours, the admin clicks **Release to traveller** on the booking and pays the traveller outside the system. A refund works the same way, with a required reason.
 

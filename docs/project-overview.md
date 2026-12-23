@@ -86,6 +86,8 @@ The rules live **in the database** (functions, triggers and row-level security),
 
 No gateway is integrated, by design. `ManualPaymentProvider` is the working default:
 
+- **Where senders pay:** admins enter bank, telebirr and cash-hub details under **Admin → Payment details**. The booking page and the "How to pay" email show the active ones for the booking's currency. Every change is in the audit log.
+
 1. The sender picks a method (bank transfer, telebirr or cash today) and gets a reference like `ZG-1A2B3C4D`.
 2. Staff email the account details (they aren't on the site yet).
 3. An admin clicks **Mark as paid** on the booking and enters the transaction reference. The payment becomes `held_in_escrow`.

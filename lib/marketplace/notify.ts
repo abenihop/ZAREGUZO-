@@ -3,6 +3,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email";
 import { publicEnv } from "@/lib/env";
 import { formatDate, formatKg, formatMoney } from "@/lib/format";
+import { isLocale } from "@/lib/i18n/config";
+import { getMessages } from "@/lib/i18n/dictionaries";
+import { createTranslator } from "@/lib/i18n/translate";
 
 type Party = { id: string; email: string; full_name: string; preferred_language: string };
 
@@ -74,5 +77,44 @@ export async function notifyBooking(matchId: string, event: BookingEvent, extra:
     );
   } catch (err) {
     console.error("[notifyBooking]", event, err);
+  }
+}
+
+export type PayToAccount = { label: string; details: string; notes: string | null };
+
+/** Emails the sender how to pay: amount, reference and the matching payment details. */
+export async function sendPaymentInstructions(input: {
+  matchId: string;
+  method: "bank_transfer" | "telebirr" | "cash";
+  reference: string;
+  amount: string;
+  accounts: PayToAccount[];
+}) {
+  try {
+    const ctx = await loadContext(input.matchId);
+    if (!ctx || input.accounts.length === 0) return;
+    const p = ctx.sender;
+    const locale = isLocale(p.preferred_language) ? p.preferred_language : "en";
+    const t = createTranslator(getMessages(locale));
+    const details = input.accounts
+      .map((a) => [a.label, a.details, a.notes].filter(Boolean).join("\n"))
+      .join("\n\n");
+    await sendEmail({
+      template: "payment_instructions",
+      to: p.email,
+      userId: p.id,
+      locale,
+      data: {
+        name: p.full_name.split(" ")[0] || p.full_name,
+        route: ctx.route,
+        amount: input.amount,
+        method: t(`match.payment.methods.${input.method}`),
+        reference: input.reference,
+        details,
+        matchUrl: ctx.matchUrl,
+      },
+    });
+  } catch (err) {
+    console.error("[sendPaymentInstructions]", err);
   }
 }

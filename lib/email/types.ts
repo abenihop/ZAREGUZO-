@@ -8,6 +8,7 @@ export type EmailTemplateData = {
   kyc_approved: { name: string; dashboardUrl: string };
   kyc_rejected: { name: string; reason: string; kycUrl: string };
   match_created: { name: string; route: string; weightKg: string; price: string; matchUrl: string };
+  payment_instructions: { name: string; route: string; amount: string; method: string; reference: string; details: string; matchUrl: string };
   match_paid_escrow: { name: string; route: string; amount: string; matchUrl: string };
   handover_required: { name: string; route: string; handoverType: string; matchUrl: string };
   delivery_confirmed: { name: string; route: string; releaseDate: string; matchUrl: string };
@@ -28,6 +29,7 @@ export const EMAIL_TEMPLATES = [
   "kyc_approved",
   "kyc_rejected",
   "match_created",
+  "payment_instructions",
   "match_paid_escrow",
   "handover_required",
   "delivery_confirmed",

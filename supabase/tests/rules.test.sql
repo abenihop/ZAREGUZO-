@@ -268,4 +268,19 @@ select test.ok((select status = 'pending_payment' and agreed_price = 12 from pub
 -- Either party can cancel before payment; capacity comes back.
 update public.matches set status = 'cancelled' where id = (select id from m_offer);
 select test.ok((select remaining_kg from public.trips where id = '10000000-0000-0000-0000-0000000000f1') = 4, 'declined offer returns capacity');
+-- ── Payment details: admins edit, members only read active ones ─────
+set role authenticated;
+select test.act_as(:S);
+select test.expect_error($$insert into public.payment_accounts (method, label, details) values ('bank_transfer', 'Fake', 'Sort 00-00-00')$$, 'row-level security');
+select test.act_as(:A);
+insert into public.payment_accounts (method, currency, label, details, active) values
+  ('bank_transfer', 'GBP', 'UK bank', 'Sort code 00-00-00', true),
+  ('telebirr', null, 'Old telebirr', '0911 000000', false);
+update public.payment_accounts set details = 'Sort code 11-11-11' where label = 'UK bank';
+select test.ok((select count(*) from public.audit_log where entity_type = 'payment_account') >= 3, 'payment detail changes are audited');
+select test.act_as(:S);
+select test.ok((select count(*) from public.payment_accounts) = 1, 'members see only active payment details');
+update public.payment_accounts set details = 'Hacked' where label = 'UK bank';
+select test.ok((select details from public.payment_accounts where label = 'UK bank') = 'Sort code 11-11-11', 'members cannot change payment details');
 reset role;
+

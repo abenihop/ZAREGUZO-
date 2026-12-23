@@ -25,7 +25,7 @@ export type PaymentStatus = "pending" | "held_in_escrow" | "released" | "refunde
 export type DisputeStatus = "open" | "under_review" | "resolved_traveler" | "resolved_sender" | "resolved_split" | "closed";
 export type HubType = "partner_shop" | "owned_hub";
 export type HubStatus = "active" | "inactive";
-export type AuditEntityType = "user" | "trip" | "item" | "match" | "payment" | "dispute" | "handover" | "kyc_document" | "hub";
+export type AuditEntityType = "user" | "trip" | "item" | "match" | "payment" | "dispute" | "handover" | "kyc_document" | "hub" | "payment_account";
 export type EmailStatus = "sent" | "failed";
 
 export type UserRow = {
@@ -165,6 +165,19 @@ export type DisputeRow = {
   resolved_at: string | null;
 };
 
+export type PaymentAccountRow = {
+  id: string;
+  method: "bank_transfer" | "telebirr" | "cash";
+  currency: CurrencyCode | null;
+  label: string;
+  details: string;
+  notes: string | null;
+  active: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
 export type HubRow = {
   id: string;
   name: string;
@@ -257,6 +270,7 @@ export type Database = {
       messages: Table<MessageRow, Insertable<MessageRow, "match_id" | "sender_id" | "body">>;
       audit_log: Table<AuditLogRow, Insertable<AuditLogRow, "entity_type" | "entity_id" | "action">>;
       email_logs: Table<EmailLogRow, Insertable<EmailLogRow, "to_email" | "template" | "status">>;
+      payment_accounts: Table<PaymentAccountRow, Insertable<PaymentAccountRow, "method" | "label" | "details">>;
       reviews: Table<ReviewRow, Insertable<ReviewRow, "match_id" | "reviewer_id" | "reviewee_id" | "rating">>;
     };
     Views: {

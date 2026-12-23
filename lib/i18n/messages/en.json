@@ -694,7 +694,9 @@
         "telebirr": "Pay by telebirr to the Zareguzo merchant account. We'll email you the merchant number within 1 working hour.",
         "cash": "Pay in cash at any Zareguzo hub and keep your receipt.",
         "quote": "Quote reference {ref} with your payment so we can match it."
-      }
+      },
+      "emailed": "We've also emailed these details to you.",
+      "neverDirect": "Never pay a traveller directly. Zareguzo only ever asks you to pay the accounts shown here."
     },
     "codes": {
       "title": "Your handover codes",

@@ -28,7 +28,7 @@ export function renderEmail<T extends EmailTemplate>(
         .map((p) => fill(p, values))
         .filter((p) => p.trim().length > 0)
         .map((p, i) => (
-          <Text key={i} style={{ fontSize: 16, color: "#000000", margin: "0 0 14px" }}>
+          <Text key={i} style={{ fontSize: 16, color: "#000000", margin: "0 0 14px", whiteSpace: "pre-line" }}>
             {p}
           </Text>
         ))}

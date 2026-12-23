@@ -195,6 +195,34 @@ export const emailCopy: CopyBook = {
       cta: { label: "ግጥሚያውን ይመልከቱ", url: "matchUrl" },
     },
   },
+  payment_instructions: {
+    en: {
+      subject: "How to pay for your Zareguzo booking ({reference})",
+      preview: "Payment details for {route}.",
+      heading: "How to pay, {name}",
+      paragraphs: [
+        "Here's how to pay for your booking {route}.",
+        "Amount: {amount}\nMethod: {method}\nReference: {reference}",
+        "{details}",
+        "Always include the reference {reference} with your payment so we can match it. Your money is held safely in escrow and only released to the traveller after your parcel is collected.",
+        "Zareguzo will never ask you to pay a traveller directly. If anyone sends you different payment details, don't pay and contact us.",
+      ],
+      cta: { label: "View my booking", url: "matchUrl" },
+    },
+    am: {
+      subject: "ለዛሬጉዞ ቦታ ማስያዣዎ እንዴት እንደሚከፍሉ ({reference})",
+      preview: "ለ{route} የክፍያ ዝርዝሮች።",
+      heading: "እንዴት እንደሚከፍሉ፣ {name}",
+      paragraphs: [
+        "ለ{route} ቦታ ማስያዣዎ እንዴት እንደሚከፍሉ እነሆ።",
+        "መጠን፦ {amount}\nዘዴ፦ {method}\nማጣቀሻ፦ {reference}",
+        "{details}",
+        "ክፍያዎን እንድናገናኘው ማጣቀሻውን {reference} ሁልጊዜ ከክፍያዎ ጋር ያካትቱ። ገንዘብዎ በኤስክሮ ውስጥ በደህና ይቀመጣል፤ ለተጓዡ የሚለቀቀው ጥቅልዎ ከተሰበሰበ በኋላ ብቻ ነው።",
+        "ዛሬጉዞ በቀጥታ ለተጓዥ እንዲከፍሉ በፍጹም አይጠይቅዎትም። ማንም ሰው የተለየ የክፍያ ዝርዝር ከላከልዎ አይክፈሉ፣ ያግኙን።",
+      ],
+      cta: { label: "ቦታ ማስያዣዬን ይመልከቱ", url: "matchUrl" },
+    },
+  },
   match_paid_escrow: {
     en: {
       subject: "Payment held in escrow — {route}",

@@ -56,6 +56,7 @@ function sampleData<T extends EmailTemplate>(template: T, name: string): EmailTe
     kyc_submitted: { name },
     kyc_approved: { name, dashboardUrl: `${app}/dashboard` },
     kyc_rejected: { name, reason: "The photo was blurred (sample)", kycUrl: `${app}/dashboard/kyc` },
+    payment_instructions: { name, route, amount: "£24.00", method: "Bank transfer", reference: "ZG-3F2A9C1B", details: "UK bank account (GBP)\nAccount name: Zareguzo Ltd\nSort code: 00-00-00 (sample)\nAccount number: 00000000 (sample)", matchUrl },
     match_created: { name, route, weightKg: "3", price: "£24.00", matchUrl },
     match_paid_escrow: { name, route, amount: "£24.00", matchUrl },
     handover_required: { name, route, handoverType: "drop-off", matchUrl },

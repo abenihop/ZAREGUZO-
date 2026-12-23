@@ -5,7 +5,8 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getPaymentProvider, ManualPaymentProvider, type PaymentMethod } from "@/lib/payments";
-import { notifyBooking } from "./notify";
+import { notifyBooking, sendPaymentInstructions, type PayToAccount } from "./notify";
+import { formatMoney } from "@/lib/format";
 import type { MessageRow } from "@/types/database";
 
 /**
@@ -58,7 +59,7 @@ export async function cancelBooking(matchId: string): Promise<ActionResult> {
 const ENABLED_METHODS: PaymentMethod[] = ["bank_transfer", "telebirr", "cash"];
 
 export async function choosePaymentMethod(input: { matchId: string; method: PaymentMethod }): Promise<
-  ActionResult<{ reference: string; instructions: string[] }>
+  ActionResult<{ reference: string; instructions: string[]; accounts: PayToAccount[]; emailed: boolean }>
 > {
   if (!uuid.safeParse(input.matchId).success || !ENABLED_METHODS.includes(input.method)) return fail("invalid");
   const user = await activeUser();
@@ -84,9 +85,34 @@ export async function choosePaymentMethod(input: { matchId: string; method: Paym
     payer: { id: user.id, email: user.profile.email, fullName: user.profile.full_name, phone: user.profile.phone },
     returnUrl: `/dashboard/matches/${input.matchId}`,
   });
-  refresh(input.matchId);
   if (result.kind !== "manual_instructions") return fail("generic");
-  return { ok: true, data: { reference: result.reference, instructions: result.instructions } };
+
+  // Where to pay: active details for this method in the booking's currency (or any currency).
+  const method = input.method as "bank_transfer" | "telebirr" | "cash";
+  const { data: rows } = await supabase
+    .from("payment_accounts")
+    .select("label, details, notes, currency, sort_order")
+    .eq("method", method)
+    .eq("active", true)
+    .order("sort_order")
+    .order("label");
+  const exact = (rows ?? []).filter((r) => r.currency === payment.currency);
+  const accounts: PayToAccount[] = (exact.length ? exact : (rows ?? []).filter((r) => r.currency === null)).map((r) => ({
+    label: r.label,
+    details: r.details,
+    notes: r.notes,
+  }));
+  if (accounts.length) {
+    await sendPaymentInstructions({
+      matchId: input.matchId,
+      method,
+      reference: result.reference,
+      amount: formatMoney(payment.amount, payment.currency),
+      accounts,
+    });
+  }
+  refresh(input.matchId);
+  return { ok: true, data: { reference: result.reference, instructions: result.instructions, accounts, emailed: accounts.length > 0 } };
 }
 
 // ── Admin / test: confirm a manual payment arrived → held in escrow ──

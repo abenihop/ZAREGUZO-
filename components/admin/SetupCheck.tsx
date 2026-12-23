@@ -36,11 +36,13 @@ export async function SetupCheck() {
   }
 
   const weekAgo = new Date(nowMs() - 7 * 864e5).toISOString();
-  const [{ data: lastEmail }, { count: failedEmails }, { count: overdueKyc }] = await Promise.all([
+  const [{ data: lastEmail }, { count: failedEmails }, { count: overdueKyc }, { data: payTo }] = await Promise.all([
     supabase.from("email_logs").select("status, created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("email_logs").select("id", { head: true, count: "exact" }).eq("status", "failed").gte("created_at", weekAgo),
     supabase.from("kyc_documents").select("id", { head: true, count: "exact" }).is("deleted_at", null).lt("delete_after", today),
+    supabase.from("payment_accounts").select("method").eq("active", true),
   ]);
+  const payMethods = [...new Set((payTo ?? []).map((r) => r.method))];
 
   const sender = env.EMAIL_FROM ?? "Zareguzo <noreply@zareguzo.site>";
   const checks: Check[] = [
@@ -68,6 +70,13 @@ export async function SetupCheck() {
       label: "Overdue ID files",
       ok: !overdueKyc,
       detail: overdueKyc ? `${overdueKyc} ID file(s) past their deletion date: check the cron job in Vercel` : "None",
+    },
+    {
+      label: "Payment details",
+      ok: payMethods.includes("bank_transfer") || payMethods.includes("telebirr"),
+      detail: payMethods.length
+        ? `Shown to senders for: ${payMethods.join(", ").replace("bank_transfer", "bank transfer")}`
+        : "None yet: add your bank or telebirr details under Payment details, or staff must email them by hand",
     },
     {
       label: "Payments",

@@ -28,6 +28,7 @@ export function PaymentChooser({ matchId, current, reference }: { matchId: strin
   const [method, setMethod] = useState<PaymentMethod | null>(current && ENABLED.includes(current) ? current : null);
   // Payments default to bank transfer in the database, so always let the sender choose first.
   const [showing, setShowing] = useState<PaymentMethod | null>(null);
+  const [accounts, setAccounts] = useState<{ label: string; details: string; notes: string | null }[]>([]);
 
   if (showing) {
     return (
@@ -40,10 +41,27 @@ export function PaymentChooser({ matchId, current, reference }: { matchId: strin
           <p className="font-bold">
             {t("match.payment.instructions")} · {t(`match.payment.methods.${showing}`)}
           </p>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
-            <li>{t(`match.payment.howTo.${showing as "bank_transfer" | "telebirr" | "cash"}`)}</li>
-            <li>{t("match.payment.howTo.quote", { ref: reference })}</li>
-          </ul>
+          {accounts.length > 0 ? (
+            <div className="mt-2 space-y-2">
+              {accounts.map((a) => (
+                <div key={a.label + a.details} className="rounded-lg border border-line bg-white p-4">
+                  <p className="font-semibold">{a.label}</p>
+                  <p className="mt-1 whitespace-pre-line break-words font-mono text-sm">{a.details}</p>
+                  {a.notes && <p className="mt-2 text-sm text-ink-muted">{a.notes}</p>}
+                </div>
+              ))}
+              <ul className="list-disc space-y-1 pl-5 text-sm">
+                <li className="font-semibold">{t("match.payment.howTo.quote", { ref: reference })}</li>
+                <li>{t("match.payment.emailed")}</li>
+                <li>{t("match.payment.neverDirect")}</li>
+              </ul>
+            </div>
+          ) : (
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
+              <li>{t(`match.payment.howTo.${showing as "bank_transfer" | "telebirr" | "cash"}`)}</li>
+              <li>{t("match.payment.howTo.quote", { ref: reference })}</li>
+            </ul>
+          )}
         </div>
         <p className="text-sm text-ink-muted">{t("match.payment.waiting")}</p>
         <button type="button" onClick={() => setShowing(null)} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
@@ -58,7 +76,14 @@ export function PaymentChooser({ matchId, current, reference }: { matchId: strin
       className="space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
-        if (method) run(() => choosePaymentMethod({ matchId, method }), () => setShowing(method));
+        if (method)
+          run(
+            () => choosePaymentMethod({ matchId, method }),
+            (r) => {
+              setAccounts(r.ok ? (r.data?.accounts ?? []) : []);
+              setShowing(method);
+            },
+          );
       }}
     >
       {error && <FormAlert tone="error">{error}</FormAlert>}
