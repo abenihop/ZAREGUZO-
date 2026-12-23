@@ -281,6 +281,7 @@ select test.ok((select count(*) from public.audit_log where entity_type = 'payme
 select test.act_as(:S);
 select test.ok((select count(*) from public.payment_accounts where label in ('UK bank', 'Old telebirr')) = 1, 'members see only active payment details');
 select test.ok((select count(*) from public.payment_accounts where label like 'Zareguzo%') = 4, 'members see only the 4 active launch accounts');
+select test.ok((select count(*) from public.payment_accounts where method = 'cash') = 2, 'UK and Addis cash options active, US hidden');
 update public.payment_accounts set details = 'Hacked' where label = 'UK bank';
 select test.ok((select details from public.payment_accounts where label = 'UK bank') = 'Sort code 11-11-11', 'members cannot change payment details');
 reset role;
