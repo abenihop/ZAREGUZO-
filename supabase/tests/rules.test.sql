@@ -279,7 +279,8 @@ insert into public.payment_accounts (method, currency, label, details, active) v
 update public.payment_accounts set details = 'Sort code 11-11-11' where label = 'UK bank';
 select test.ok((select count(*) from public.audit_log where entity_type = 'payment_account') >= 3, 'payment detail changes are audited');
 select test.act_as(:S);
-select test.ok((select count(*) from public.payment_accounts) = 1, 'members see only active payment details');
+select test.ok((select count(*) from public.payment_accounts where label in ('UK bank', 'Old telebirr')) = 1, 'members see only active payment details');
+select test.ok((select count(*) from public.payment_accounts where label like 'Zareguzo%') = 4, 'members see only the 4 active launch accounts');
 update public.payment_accounts set details = 'Hacked' where label = 'UK bank';
 select test.ok((select details from public.payment_accounts where label = 'UK bank') = 'Sort code 11-11-11', 'members cannot change payment details');
 reset role;

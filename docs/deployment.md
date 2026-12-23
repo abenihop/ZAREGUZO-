@@ -115,6 +115,7 @@ The **Database** workflow (Actions → Database → Run workflow) has four modes
 - [ ] One full booking on production with two test accounts: post trip → ID approved → book → mark paid → handover codes → release. Then delete the test accounts.
 - [ ] `TODO_PLACEHOLDER` company details replaced (`grep -rn TODO_PLACEHOLDER app components lib`).
 - [ ] Legal pages reviewed by a solicitor; ICO registration done.
+- [ ] Payment details are real: replace the TODO_PLACEHOLDER bank, telebirr and Chapa details in Admin → Payment details (seeded by migration 20261223001000).
 - [ ] £20 welcome credit stays switched off (`welcomeCreditActive` in `lib/site.ts`) until you actually apply it.
 - [ ] Example testimonials replaced by real reviews (`SITE.testimonialsAreExamples = false`).
 - [ ] Route prices, journey times and direct-flight flags confirmed (`lib/routes-data.ts`).
