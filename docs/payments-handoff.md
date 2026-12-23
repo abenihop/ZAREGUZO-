@@ -116,7 +116,7 @@ Rules:
 1. The sender opens the booking, picks bank transfer, telebirr or cash and sees a reference like `ZG-1A2B3C4D`.
 2. The booking page shows the matching active details from **Admin → Payment details** (`payment_accounts` table, same currency or "any currency"), and the sender gets a "How to pay" email with the amount, reference and details. If none are set up for that method, the page says the team will email them within 1 working hour.
 3. An admin opens the booking, clicks **Mark as paid**, chooses the method and enters the bank or telebirr transaction id.
-4. After collection plus 24 hours, the admin clicks **Release to traveller** on the booking and pays the traveller outside the system. A refund works the same way, with a required reason.
+4. After collection plus 24 hours with no open dispute, the **Release escrow** job (hourly GitHub workflow → `/api/cron/release-escrow` → `release_due_payments()`) releases the payment automatically, emails the traveller (`payment_released`) and emails admins a list of payouts to send (`payouts_due`). Staff then pay the traveller outside the system. Admins can still click **Release to traveller** by hand. With a gateway, trigger the payout in `lib/payments/auto-release.ts` (TODO). A refund works the same way, with a required reason.
 
 Keep the manual provider working after integration: it is the fallback for bank transfers and cash.
 

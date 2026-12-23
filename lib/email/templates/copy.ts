@@ -245,6 +245,54 @@ export const emailCopy: CopyBook = {
       cta: { label: "ርክክቡን ያመቻቹ", url: "matchUrl" },
     },
   },
+  payment_released: {
+    en: {
+      subject: "Your earnings are released 💸 — {route}",
+      preview: "{amount} for {reference} is on its way to you.",
+      heading: "Your earnings are released, {name}",
+      paragraphs: [
+        "The parcel for {route} ({reference}) was collected more than 24 hours ago with no problems reported, so your earnings of {amount} have been released from escrow.",
+        "Our team is now sending the money to you. If we don't have your payout details yet, we'll contact you.",
+        "Thank you for travelling with Zareguzo. Post your next trip whenever you're ready.",
+      ],
+      cta: { label: "View the booking", url: "matchUrl" },
+    },
+    am: {
+      subject: "ገቢዎ ተለቋል 💸 — {route}",
+      preview: "ለ{reference} የሚገባዎት {amount} ወደ እርስዎ እየመጣ ነው።",
+      heading: "ገቢዎ ተለቋል፣ {name}",
+      paragraphs: [
+        "ለ{route} ({reference}) የተላከው ጥቅል ከ24 ሰዓት በፊት ተረክቧል፣ ምንም ችግር አልተገለጸም፤ ስለዚህ {amount} ገቢዎ ከአደራ (እስክሮው) ተለቋል።",
+        "ቡድናችን ገንዘቡን አሁን እየላከልዎ ነው። የክፍያ መቀበያ ዝርዝሮችዎ ገና ከሌሉን እናገኝዎታለን።",
+        "ከዛሬጉዞ ጋር ስለተጓዙ እናመሰግናለን። ቀጣዩን ጉዞዎን በፈለጉ ጊዜ ይለጥፉ።",
+      ],
+      cta: { label: "ቦታ ማስያዣውን ይመልከቱ", url: "matchUrl" },
+    },
+  },
+  payouts_due: {
+    en: {
+      subject: "{count} traveller payout(s) to send",
+      preview: "Escrow was released automatically.",
+      heading: "Payouts to send",
+      paragraphs: [
+        "Hi {name}, escrow was released automatically for {count} booking(s) after the 24-hour window passed with no dispute. Please pay these travellers:",
+        "{list}",
+        "Each traveller has been emailed that their earnings are on the way.",
+      ],
+      cta: { label: "Open bookings", url: "adminUrl" },
+    },
+    am: {
+      subject: "{count} ለተጓዦች የሚላክ ክፍያ",
+      preview: "እስክሮው በራስ-ሰር ተለቋል።",
+      heading: "የሚላኩ ክፍያዎች",
+      paragraphs: [
+        "ሰላም {name}፣ የ24 ሰዓቱ ጊዜ ያለ ቅሬታ ስላለፈ ለ{count} ቦታ ማስያዣ(ዎች) እስክሮው በራስ-ሰር ተለቋል። እባክዎ ለእነዚህ ተጓዦች ይክፈሉ፦",
+        "{list}",
+        "እያንዳንዱ ተጓዥ ገቢው እየመጣ መሆኑን በኢሜይል ተነግሮታል።",
+      ],
+      cta: { label: "ቦታ ማስያዣዎችን ይክፈቱ", url: "adminUrl" },
+    },
+  },
   handover_required: {
     en: {
       subject: "Action needed: {handoverType} for {route}",

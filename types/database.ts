@@ -148,9 +148,12 @@ export type PaymentRow = {
   external_reference: string | null;
   held_at: string | null;
   released_at: string | null;
+  release_notified_at: string | null;
   created_at: string;
   updated_at: string;
 };
+
+export type CronTokenRow = { token_hash: string; expires_at: string };
 
 export type DisputeRow = {
   id: string;
@@ -271,6 +274,7 @@ export type Database = {
       audit_log: Table<AuditLogRow, Insertable<AuditLogRow, "entity_type" | "entity_id" | "action">>;
       email_logs: Table<EmailLogRow, Insertable<EmailLogRow, "to_email" | "template" | "status">>;
       payment_accounts: Table<PaymentAccountRow, Insertable<PaymentAccountRow, "method" | "label" | "details">>;
+      cron_tokens: Table<CronTokenRow, Insertable<CronTokenRow, "token_hash">>;
       reviews: Table<ReviewRow, Insertable<ReviewRow, "match_id" | "reviewer_id" | "reviewee_id" | "rating">>;
     };
     Views: {
@@ -291,6 +295,7 @@ export type Database = {
       resolve_dispute: { Args: { p_dispute_id: string; p_outcome: DisputeStatus; p_notes: string }; Returns: DisputeRow };
       admin_mark_payment_held: { Args: { p_payment_id: string; p_method: PaymentMethod; p_external_reference?: string | null }; Returns: PaymentRow };
       admin_release_payment: { Args: { p_payment_id: string }; Returns: PaymentRow };
+      release_due_payments: { Args: { p_limit?: number }; Returns: { payment_id: string; payment_match_id: string }[] };
       admin_refund_payment: { Args: { p_payment_id: string; p_reason: string }; Returns: PaymentRow };
       admin_review_kyc: { Args: { p_user_id: string; p_decision: KycStatus; p_reason?: string | null }; Returns: UserRow };
       admin_set_account_status: { Args: { p_user_id: string; p_status: AccountStatus; p_reason: string }; Returns: UserRow };

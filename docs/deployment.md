@@ -95,6 +95,8 @@ The **Database** workflow (Actions → Database → Run workflow) has four modes
 
 ## 8. Scheduled job
 
+**Escrow release:** the GitHub workflow **Release escrow** runs every hour at :07. It uses the existing `SUPABASE_DB_URL` secret to write a one-time token, then calls `/api/cron/release-escrow`, which releases due payments and sends the emails. `vercel.json` also calls it daily (06:41 UTC) with `CRON_SECRET` as a fallback. Run it on demand from GitHub → Actions → Release escrow → Run workflow.
+
 `vercel.json` runs `GET /api/cron/kyc-purge` daily at 03:17 UTC. Vercel sends `Authorization: Bearer $CRON_SECRET` automatically. It deletes ID files 30 days after upload and dispute evidence 90 days after a dispute is resolved. Check it in Vercel → Settings → Cron Jobs (you can also run it once from there), and in the admin **Setup check** ("Overdue ID files" should say None).
 
 ## 9. First admin

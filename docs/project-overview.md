@@ -28,6 +28,7 @@ app/
   auth/confirm/route.ts         Where every email link lands
   api/emails/test               Admin-only email test
   api/cron/kyc-purge            Daily deletion of ID files and old dispute evidence
+  api/cron/release-escrow       Hourly automatic escrow release (GitHub workflow; Vercel daily fallback)
   api/webhooks/{chapa,telebirr,paypal,stripe}   Payment webhook stubs (do nothing yet)
 components/                     UI by area: layout, home, content, journeys, post, match, kyc, hub, admin, auth, i18n
 lib/
@@ -91,7 +92,7 @@ No gateway is integrated, by design. `ManualPaymentProvider` is the working defa
 1. The sender picks a method (bank transfer, telebirr or cash today) and gets a reference like `ZG-1A2B3C4D`.
 2. Staff email the account details (they aren't on the site yet).
 3. An admin clicks **Mark as paid** on the booking and enters the transaction reference. The payment becomes `held_in_escrow`.
-4. After collection + 24 hours, the admin clicks **Release** (or **Refund** with a reason).
+4. After collection + 24 hours with no open dispute, the hourly **Release escrow** workflow releases the payment, emails the traveller and sends admins a list of payouts to make. Admins can also click **Release** (or **Refund** with a reason) by hand.
 
 **Where the payments developer plugs in:** implement the stubs in `lib/payments/` (`chapa.ts`, `telebirr.ts`, `paypal.ts`, `stripe.ts`), route methods to them in `lib/payments/index.ts`, and finish signature checks in `lib/payments/webhook.ts`. The webhook endpoints at `/api/webhooks/*` refuse everything until then. Full guide: [payments-handoff.md](payments-handoff.md).
 

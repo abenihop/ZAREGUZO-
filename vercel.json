@@ -3,5 +3,8 @@
   "framework": "nextjs",
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
-  "crons": [{ "path": "/api/cron/kyc-purge", "schedule": "17 3 * * *" }]
+  "crons": [
+    { "path": "/api/cron/kyc-purge", "schedule": "17 3 * * *" },
+    { "path": "/api/cron/release-escrow", "schedule": "41 6 * * *" }
+  ]
 }

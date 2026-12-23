@@ -59,6 +59,8 @@ function sampleData<T extends EmailTemplate>(template: T, name: string): EmailTe
     payment_instructions: { name, route, amount: "£24.00", method: "Bank transfer", reference: "ZG-3F2A9C1B", details: "UK bank account (GBP)\nAccount name: Zareguzo Ltd\nSort code: 00-00-00 (sample)\nAccount number: 00000000 (sample)", matchUrl },
     match_created: { name, route, weightKg: "3", price: "£24.00", matchUrl },
     match_paid_escrow: { name, route, amount: "£24.00", matchUrl },
+    payment_released: { name, route, amount: "£21.60", reference: "ZG-3F2A9C1B", matchUrl },
+    payouts_due: { name, count: "1", list: "ZG-3F2A9C1B · Abebe K. · £21.60 · London → Addis Ababa (sample)", adminUrl: `${app}/admin/matches?status=delivered` },
     handover_required: { name, route, handoverType: "drop-off", matchUrl },
     delivery_confirmed: { name, route, releaseDate: "19 Dec 2026, 14:00", matchUrl },
     dispute_opened: { name, route, matchUrl },

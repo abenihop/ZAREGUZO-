@@ -1,0 +1,48 @@
+# Releases escrow every hour: payments collected 24+ hours ago with no open
+# dispute. The database re-checks every release, so nothing is paid out early.
+#
+# Uses the SUPABASE_DB_URL secret the Database workflow already has: it writes
+# a one-time token (only its hash is stored, valid 10 minutes) and calls the
+# website's release endpoint with it. No extra secret to set up.
+name: Release escrow
+
+on:
+  schedule:
+    - cron: "7 * * * *" # every hour at :07
+  workflow_dispatch:
+
+concurrency:
+  group: release-escrow
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SITE_URL: https://www.zareguzo.site
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Release payments that are due
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_DB_URL}" ]; then
+            echo "::warning::SUPABASE_DB_URL is not set, so nothing was released."
+            exit 0
+          fi
+          sudo apt-get install -y -qq postgresql-client >/dev/null 2>&1 || true
+          TOKEN=$(openssl rand -hex 32)
+          HASH=$(printf '%s' "$TOKEN" | sha256sum | cut -d' ' -f1)
+          psql "$SUPABASE_DB_URL" -X -q -v ON_ERROR_STOP=1 \
+            -c "insert into public.cron_tokens (token_hash) values ('$HASH')"
+          for i in 1 2 3; do
+            CODE=$(curl -sS -o result.json -w '%{http_code}' -X POST \
+              -H "Authorization: Bearer $TOKEN" "$SITE_URL/api/cron/release-escrow" || echo 000)
+            [ "$CODE" != "000" ] && [ "$CODE" -lt 500 ] && break
+            sleep $((i * 10))
+          done
+          echo "HTTP $CODE"; cat result.json; echo
+          [ "$CODE" = "200" ]

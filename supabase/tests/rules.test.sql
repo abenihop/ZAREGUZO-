@@ -190,12 +190,19 @@ select test.ok((select status from public.matches where id = (select id from m1)
 select test.act_as(:A);
 select test.expect_error($$select public.admin_release_payment((select id from public.payments where match_id = (select id from m1)))$$, '24-hour');
 reset role;
+select test.ok((select count(*) from public.release_due_payments()) = 0, 'job does not release within 24h of collection');
 update public.handovers set handover_at = now() - interval '25 hours' where match_id = (select id from m1) and handover_type = 'collection';
 set role authenticated;
 select test.act_as(:S);
 select test.expect_error($$select public.open_dispute((select id from m1), 'Item arrived damaged and wet')$$, 'window has closed');
 select test.act_as(:A);
-select public.admin_release_payment((select id from public.payments where match_id = (select id from m1)));
+reset role;
+select test.ok((select count(*) from public.release_due_payments() where payment_match_id = (select id from m1)) = 1, 'job releases a payment 24h after collection');
+select test.ok((select count(*) from public.release_due_payments()) = 0, 'job is idempotent');
+select test.ok((select count(*) >= 1 from public.audit_log where action = 'auto_released'), 'automatic release is audited');
+set role authenticated;
+select test.act_as(:A);
+select test.expect_error($$select public.release_due_payments()$$, 'permission denied');
 select test.ok((select status = 'released' and released_at is not null from public.payments where match_id = (select id from m1)), 'escrow released');
 
 -- Reviews after delivery

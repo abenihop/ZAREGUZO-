@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getActiveUserWithRole } from "@/lib/auth/session";
 import { sendEmail } from "@/lib/email";
 import { publicEnv } from "@/lib/env";
+import { notifyReleasedPayments } from "@/lib/payments/auto-release";
 import { ManualPaymentProvider } from "@/lib/payments/manual-provider";
 import { CURRENCY_CODES, type DisputeStatus, type HubStatus, type HubType, type UserRole } from "@/types/database";
 
@@ -65,6 +66,7 @@ export async function releasePayment(paymentId: string): Promise<AdminResult> {
   try {
     await admin();
     const row = await new ManualPaymentProvider(await createClient()).release({ paymentId: uuid.parse(paymentId) });
+    await notifyReleasedPayments({ notifyAdmins: false }).catch(() => undefined); // email the traveller
     revalidatePath(`/dashboard/matches/${row.match_id}`);
     revalidatePath("/admin/matches");
     return { ok: true };
