@@ -45,6 +45,10 @@ select schemaname, tablename from pg_publication_tables where pubname = 'supabas
 \echo '== Live chat subscriptions right now (no ids)'
 select entity::text, claims ->> 'role' as role, count(*) from realtime.subscription group by 1, 2;
 
+\echo '== Blog articles'
+select slug, status, published_at, published_at <= now() as visible_now, title_am is not null as has_amharic, updated_at
+  from public.blog_posts order by updated_at desc limit 20;
+
 \echo '== Payment details (labels only)'
 select sort_order, coalesce(currency::text, 'ANY') as currency, method, active, label from public.payment_accounts order by sort_order;
 
