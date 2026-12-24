@@ -49,6 +49,11 @@ select entity::text, claims ->> 'role' as role, count(*) from realtime.subscript
 select slug, status, published_at, published_at <= now() as visible_now, title_am is not null as has_amharic, updated_at
   from public.blog_posts order by updated_at desc limit 20;
 
+\echo '== Blog changes in the audit log'
+select action, created_at from public.audit_log where entity_type = 'blog_post' order by created_at desc limit 10;
+\echo '== Blog image uploads'
+select count(*) as images, max(created_at) as latest from storage.objects where bucket_id = 'blog-images';
+
 \echo '== Payment details (labels only)'
 select sort_order, coalesce(currency::text, 'ANY') as currency, method, active, label from public.payment_accounts order by sort_order;
 
