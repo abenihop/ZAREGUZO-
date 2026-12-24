@@ -78,6 +78,7 @@ function BodyField({ lang, label, value, onChange, required }: { lang: "en" | "a
             lang={lang}
             required={required}
             rows={16}
+            minLength={required ? 20 : undefined}
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={lang === "en" ? HELP : "ጽሑፉን በአማርኛ እዚህ ይጻፉ…"}
@@ -135,7 +136,14 @@ export function BlogForm({ post }: { post?: BlogPostRow }) {
   const published = post?.status === "published";
 
   function submit(form: HTMLFormElement, publish: boolean) {
-    if (!form.reportValidity()) return;
+    if (!bodyEn.trim()) {
+      setMsg({ tone: "error", text: "Write the English article first (switch to the Write tab)." });
+      return;
+    }
+    if (!form.reportValidity()) {
+      setMsg({ tone: "error", text: "Some fields need attention: check the highlighted field above." });
+      return;
+    }
     const f = new FormData(form);
     const v = (k: string) => String(f.get(k) ?? "");
     if (published && !publish && !window.confirm("Unpublish this article? It will disappear from the blog until you publish it again.")) return;
@@ -154,7 +162,7 @@ export function BlogForm({ post }: { post?: BlogPostRow }) {
         coverAlt: v("coverAlt"),
         publish,
       });
-      if (!r.ok) return setMsg({ tone: "error", text: r.error });
+      if (!r.ok) return setMsg({ tone: "error", text: `Not saved: ${r.error}` });
       setMsg({ tone: "success", text: publish ? "Published. It's live on the blog now." : "Saved as a draft. Only admins can see it." });
       if (!post) router.replace(`/admin/blog/${r.id}`);
       else router.refresh();
@@ -163,7 +171,6 @@ export function BlogForm({ post }: { post?: BlogPostRow }) {
 
   return (
     <form className="mt-6 space-y-8" onSubmit={(e) => e.preventDefault()}>
-      {msg && <FormAlert tone={msg.tone}>{msg.text}</FormAlert>}
 
       <fieldset className="card space-y-4 p-4 sm:p-6">
         <legend className="px-1 text-lg font-bold">English (required)</legend>
@@ -262,6 +269,7 @@ export function BlogForm({ post }: { post?: BlogPostRow }) {
         </div>
       </fieldset>
 
+      <div aria-live="polite">{msg && <FormAlert tone={msg.tone}>{msg.text}</FormAlert>}</div>
       <div className="-mx-4 flex flex-col sm:sticky sm:bottom-0 gap-3 border-t border-line bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:flex-row sm:flex-wrap sm:items-center sm:rounded-card sm:border">
         <button type="button" disabled={pending} className="btn-primary w-full sm:w-auto" onClick={(e) => submit(e.currentTarget.form!, true)}>
           {pending ? "Saving…" : published ? "Update published article" : "Publish"}
