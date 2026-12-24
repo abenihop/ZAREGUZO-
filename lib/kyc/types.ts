@@ -17,3 +17,4 @@ export const expiryRequired = (t: KycDocumentType) => t !== "fayda" && t !== "na
 
 export const KYC_MAX_BYTES = 10 * 1024 * 1024;
 export const KYC_MIME = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/pdf"];
+export const SELFIE_MIME = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];

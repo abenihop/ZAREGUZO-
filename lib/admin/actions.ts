@@ -33,34 +33,6 @@ function fail(e: unknown): AdminResult {
   return { ok: false, error: "Something went wrong" };
 }
 
-// ── KYC review ──────────────────────────────────────────────────────
-export async function reviewKyc(input: { userId: string; decision: "approved" | "rejected"; reason?: string; nameMatches?: boolean }): Promise<AdminResult> {
-  try {
-    await admin();
-    const userId = uuid.parse(input.userId);
-    if (input.decision === "approved" && !input.nameMatches) {
-      return { ok: false, error: "Confirm the name on the document matches the account before approving." };
-    }
-    const why = input.decision === "rejected" ? reason.parse(input.reason) : null;
-    const supabase = await createClient();
-    const { data: user, error } = await supabase.rpc("admin_review_kyc", { p_user_id: userId, p_decision: input.decision, p_reason: why });
-    if (error) throw error;
-
-    const app = publicEnv.appUrl();
-    const name = user.full_name || user.email;
-    if (input.decision === "approved") {
-      await sendEmail({ template: "kyc_approved", to: user.email, userId, data: { name, dashboardUrl: `${app}/dashboard` } });
-    } else {
-      await sendEmail({ template: "kyc_rejected", to: user.email, userId, data: { name, reason: why!, kycUrl: `${app}/dashboard/kyc` } });
-    }
-    revalidatePath("/admin/kyc");
-    revalidatePath("/admin");
-    return { ok: true };
-  } catch (e) {
-    return fail(e);
-  }
-}
-
 // ── Escrow ──────────────────────────────────────────────────────────
 export async function releasePayment(paymentId: string): Promise<AdminResult> {
   try {

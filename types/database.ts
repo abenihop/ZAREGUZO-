@@ -64,7 +64,17 @@ export type KycDocumentRow = {
   reviewed_at: string | null;
   delete_after: string;
   deleted_at: string | null;
+  selfie_file_url: string | null;
+  selfie_uploaded_at: string | null;
+  selfie_delete_after: string | null;
+  selfie_deleted_at: string | null;
+  name_match_confirmed: boolean;
+  expiry_checked: boolean;
+  face_match_confirmed: boolean;
+  review_notes: string | null;
 };
+
+export type KycCheck = "name_match_confirmed" | "expiry_checked" | "face_match_confirmed";
 
 export type TripRow = {
   id: string;
@@ -345,6 +355,9 @@ export type Database = {
       analytics_summary: { Args: { p_days?: number }; Returns: Json };
       release_due_payments: { Args: { p_limit?: number }; Returns: { payment_id: string; payment_match_id: string }[] };
       admin_refund_payment: { Args: { p_payment_id: string; p_reason: string }; Returns: PaymentRow };
+      kyc_set_check: { Args: { p_document_id: string; p_check: KycCheck; p_value: boolean }; Returns: KycDocumentRow };
+      kyc_set_review_notes: { Args: { p_document_id: string; p_notes: string }; Returns: undefined };
+      kyc_review_queue: { Args: { p_status: KycStatus; p_limit?: number }; Returns: Json };
       admin_review_kyc: { Args: { p_user_id: string; p_decision: KycStatus; p_reason?: string | null }; Returns: UserRow };
       admin_set_account_status: { Args: { p_user_id: string; p_status: AccountStatus; p_reason: string }; Returns: UserRow };
       log_admin_action: {

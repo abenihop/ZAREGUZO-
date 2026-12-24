@@ -17,6 +17,7 @@ const schema = z
     documentNumber: z.string().trim().min(4, "Enter the document number").max(40),
     expiryDate: z.iso.date().optional().or(z.literal("")),
     filePath: z.string().min(10).max(300),
+    selfiePath: z.string().min(10).max(300),
   })
   .superRefine((d, ctx) => {
     if (d.documentType === "fayda" && !/^\d{12}$/.test(d.documentNumber.replace(/[\s-]/g, ""))) {
@@ -32,8 +33,8 @@ const schema = z
 
 /**
  * Saves an ID document the user has already uploaded to their own folder of
- * the private kyc-documents bucket. The database sets user_id, uploaded_at
- * and delete_after (upload date + 30 days), and moves kyc_status to pending.
+ * the kyc-documents bucket, plus their selfie in kyc-selfies. The database
+ * sets user_id, the upload and retention dates, and moves kyc_status to pending.
  */
 export async function submitKycDocument(input: z.input<typeof schema>): Promise<KycResult> {
   const user = await getCurrentUser();
@@ -48,6 +49,9 @@ export async function submitKycDocument(input: z.input<typeof schema>): Promise<
   if (!d.filePath.startsWith(`${user.id}/`) || d.filePath.includes("..")) {
     return { ok: false, error: "invalid", fieldErrors: { file: ["Upload the document again"] } };
   }
+  if (!d.selfiePath.startsWith(`${user.id}/`) || d.selfiePath.includes("..")) {
+    return { ok: false, error: "invalid", fieldErrors: { selfie: ["Take your selfie again"] } };
+  }
   if (user.profile.kyc_status === "approved") return { ok: false, error: "Your ID is already verified." };
 
   const supabase = await createClient();
@@ -57,6 +61,7 @@ export async function submitKycDocument(input: z.input<typeof schema>): Promise<
     document_number: d.documentNumber,
     expiry_date: d.documentType === "fayda" || !d.expiryDate ? null : d.expiryDate,
     file_url: d.filePath,
+    selfie_file_url: d.selfiePath,
   });
   if (error) return { ok: false, error: error.message };
 

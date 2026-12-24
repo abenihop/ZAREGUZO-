@@ -24,7 +24,7 @@ export const SITE = {
   /** TODO_PLACEHOLDER: confirm governing law with your solicitor. */
   governingLaw: "England and Wales",
   /** Date shown as "Last updated" on the legal pages. Change it whenever their text changes. */
-  legalUpdated: "22 December 2026",
+  legalUpdated: "24 December 2026",
   /** TODO(content): add social profile URLs once the accounts exist. Empty = shown as "coming soon". */
   social: {
     instagram: "",

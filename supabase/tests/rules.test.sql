@@ -97,26 +97,39 @@ values ('20000000-0000-0000-0000-000000000001', auth.uid(), 'Gifts for family', 
        ('20000000-0000-0000-0000-000000000002', auth.uid(), 'Documents for embassy', 1, true),
        ('20000000-0000-0000-0000-000000000003', auth.uid(), 'Too heavy box', 12, true);
 
--- ── KYC: Fayda format ───────────────────────────────────────────────
+-- ── KYC: ID + selfie, Fayda format ─────────────────────────────────
 select test.act_as(:T);
-select test.expect_error($$insert into public.kyc_documents (user_id, document_type, document_number) values (auth.uid(), 'fayda', '1234')$$, 'kyc_fayda_format');
-insert into public.kyc_documents (user_id, document_type, document_number, file_url, expiry_date)
-values (auth.uid(), 'fayda', '0123 4567 8901', 'x/y.jpg', current_date + 400);
+select test.expect_error($$insert into public.kyc_documents (user_id, document_type, document_number, file_url) values (auth.uid(), 'passport', 'P1234567', auth.uid() || '/id.jpg')$$, 'selfie is required');
+select test.expect_error($$insert into public.kyc_documents (user_id, document_type, document_number, file_url, selfie_file_url) values (auth.uid(), 'passport', 'P1234567', 'someone-else/id.jpg', auth.uid() || '/me.jpg')$$, 'Upload your ID');
+select test.expect_error($$insert into public.kyc_documents (user_id, document_type, document_number, file_url, selfie_file_url) values (auth.uid(), 'fayda', '1234', auth.uid() || '/id.jpg', auth.uid() || '/me.jpg')$$, 'kyc_fayda_format');
+insert into public.kyc_documents (user_id, document_type, document_number, file_url, selfie_file_url, expiry_date, name_match_confirmed)
+values (auth.uid(), 'fayda', '0123 4567 8901', auth.uid() || '/id.jpg', auth.uid() || '/me.jpg', current_date + 400, true);
 select test.ok((select document_number = '012345678901' and expiry_date is null and delete_after = (uploaded_at at time zone 'utc')::date + 30
-                from public.kyc_documents limit 1), 'fayda stored as 12-digit text, blank expiry, 30-day delete_after');
+                       and selfie_delete_after = (selfie_uploaded_at at time zone 'utc')::date + 30 and not name_match_confirmed
+                from public.kyc_documents limit 1), 'fayda stored as 12-digit text, blank expiry, 30-day delete dates for ID and selfie, checks reset');
 select test.ok((select kyc_status from public.users where id = auth.uid()) = 'pending', 'kyc pending after upload');
+select test.expect_error($$select public.kyc_set_check((select id from public.kyc_documents limit 1), 'face_match_confirmed', true)$$, 'Reviewers only');
 
 -- ── Matching blocked until KYC approved ─────────────────────────────
 select test.act_as(:S);
 select test.expect_error($$select public.create_match('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001')$$, 'ID verification');
+select test.ok((select count(*) from public.kyc_documents) = 0, 'members cannot see other people''s ID checks');
+select test.expect_error($$select public.kyc_review_queue('pending')$$, 'Reviewers only');
 
--- Hub staff cannot review KYC; admin can.
+-- Hub staff and admins review; approval needs the checks (expiry skipped for Fayda).
 select test.act_as(:H);
-select test.expect_error($$select public.admin_review_kyc('00000000-0000-0000-0000-0000000000a1', 'approved')$$, 'Admins only');
-select test.ok((select count(*) from public.kyc_documents) = 0, 'hub staff cannot see KYC documents');
+select test.ok((select count(*) from public.kyc_documents) = 1, 'hub staff can see ID checks to review');
+select test.ok(jsonb_array_length(public.kyc_review_queue('pending')) >= 1 and public.kyc_review_queue('pending') -> 0 ->> 'email' is null, 'review queue for hub staff, without email addresses');
+select test.expect_error($$select public.admin_review_kyc('00000000-0000-0000-0000-0000000000a1', 'approved')$$, 'Tick all the checks');
+select public.kyc_set_check((select id from public.kyc_documents where user_id = :T), 'name_match_confirmed', true);
+select test.expect_error($$select public.admin_review_kyc('00000000-0000-0000-0000-0000000000a1', 'approved')$$, 'Tick all the checks');
+select public.kyc_set_check((select id from public.kyc_documents where user_id = :T), 'face_match_confirmed', true);
+select test.expect_error($$update public.kyc_documents set review_notes = 'x'$$, 'permission denied');
 select test.act_as(:A);
+select test.ok(public.kyc_review_queue('pending') -> 0 ->> 'email' is not null, 'admins see email addresses in the queue');
 select test.expect_error($$select public.admin_review_kyc('00000000-0000-0000-0000-0000000000a1', 'rejected')$$, 'rejection reason');
 select public.admin_review_kyc(:T, 'approved');
+select test.ok((select count(*) from public.audit_log where action in ('kyc_check_ticked', 'kyc_approved')) >= 3, 'ticks and decision are audited');
 
 -- ── Matching rules ──────────────────────────────────────────────────
 select test.act_as(:S);

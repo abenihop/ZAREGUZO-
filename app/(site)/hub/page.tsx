@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireRole } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -42,6 +43,9 @@ export default async function HubPage({ searchParams }: PageProps<"/hub">) {
     <section className="container-page max-w-2xl py-10 lg:py-14">
       <h1 className="text-3xl font-extrabold sm:text-4xl">{t("hub.title")}</h1>
       <p className="mt-2 text-ink-muted">{t("hub.subtitle")}</p>
+      <Link href="/hub/kyc" className="btn-secondary mt-4 w-full sm:w-auto">
+        🪪 ID checks to review →
+      </Link>
 
       {(hubs ?? []).length === 0 ? (
         <p className="mt-6 rounded-card border border-warning/30 bg-warning-bg p-4">{t("hub.noHubs")}</p>

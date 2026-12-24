@@ -20,7 +20,7 @@ export default async function KycPage() {
   const supabase = await createClient();
   const { data: docs } = await supabase
     .from("kyc_documents")
-    .select("id, document_type, uploaded_at, reviewed_at, delete_after, deleted_at")
+    .select("id, document_type, uploaded_at, reviewed_at")
     .eq("user_id", p.id)
     .order("uploaded_at", { ascending: false })
     .limit(10);
@@ -67,12 +67,7 @@ export default async function KycPage() {
             {docs.map((d) => (
               <li key={d.id} className="card p-4 text-sm">
                 <p className="font-bold">{t(`kycPage.types.${d.document_type}`)}</p>
-                <p className="mt-1 text-ink-muted">
-                  {t("kycPage.uploadedOn", { date: formatDate(d.uploaded_at.slice(0, 10), locale, false) })} ·{" "}
-                  {d.deleted_at
-                    ? t("kycPage.fileDeleted")
-                    : t("kycPage.deletesOn", { date: formatDate(d.delete_after, locale, false) })}
-                </p>
+                <p className="mt-1 text-ink-muted">{t("kycPage.uploadedOn", { date: formatDate(d.uploaded_at.slice(0, 10), locale, false) })}</p>
               </li>
             ))}
           </ul>

@@ -101,9 +101,10 @@ No gateway is integrated, by design. `ManualPaymentProvider` is the working defa
 
 - **Who needs it:** travellers before anyone can book them, and senders before they can post an item or book (database policy on `items` plus a check on every new booking). Unverified senders see a "Verify your ID first" card instead of the item form.
 - Users upload at `/dashboard/kyc`, by file or phone camera. Document types depend on country: UK → passport, driving licence, ARC, Home Office travel document; Ethiopia → Fayda (12-digit number stored as text, no expiry), passport, national ID; everyone else → passport, national ID.
-- Files go to the private `kyc-documents` bucket under the user's own folder. Only admins can open them, through links that expire in minutes. Hub staff never see them.
-- Admins review at `/admin/kyc` (image, name, number, expiry) and approve or reject with a reason. Both outcomes are emailed.
-- Each document gets `delete_after` = upload date + 30 days. The daily job `/api/cron/kyc-purge` (03:17 UTC, `vercel.json`) deletes the file and sets `deleted_at`; the type, number and decision stay as a record. Dispute evidence is deleted 90 days after resolution.
+- Every submission needs **an ID photo and a selfie** (front camera or gallery), enforced by the database. The user sees both side by side before submitting.
+- The ID goes to the private `kyc-documents` bucket and the selfie to the private `kyc-selfies` bucket, each under the user's own folder. Only the owner, admins and hub staff can open them, through signed links that expire in 10 minutes. No face-recognition service is used.
+- Admins review at `/admin/kyc`, hub staff at `/hub/kyc`: ID and selfie side by side (tap to zoom), the account's full name, document type, number and expiry. **Approve** is only possible after three ticks: name matches, ID not expired (skipped for Fayda), face matches. Reject needs a reason from a list or a custom one. Each tick, note, approval and rejection is written to the audit log; both outcomes are emailed.
+- Each document gets `delete_after` and `selfie_delete_after` = upload date + 30 days. The daily job `/api/cron/kyc-purge` (03:17 UTC, `vercel.json`) deletes the ID file and the selfie and sets `deleted_at` / `selfie_deleted_at`; the type, number and decision stay as a record. Dispute evidence is deleted 90 days after resolution. The user-facing pages deliberately don't mention the deletion; the Privacy Policy does, as the law requires.
 - The admin **Setup check** warns if any ID file is past its deletion date.
 
 ## 6. Seeding

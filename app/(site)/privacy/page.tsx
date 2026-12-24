@@ -42,7 +42,7 @@ export default function PrivacyPage() {
           body: (
             <ul>
               <li><strong>Account details:</strong> your name, email address, phone number (optional), country, preferred language and whether you use Zareguzo as a sender, traveller or hub staff member.</li>
-              <li><strong>Identity checks:</strong> the type and number of your ID document, its expiry date, and a photo or scan of it. For Fayda, we store the 12-digit number. We also record whether you confirmed your visa and travel documents.</li>
+              <li><strong>Identity checks:</strong> the type and number of your ID document, its expiry date, a photo or scan of it, and a selfie (a photo of your face) that a reviewer compares with the ID photo. For Fayda, we store the 12-digit number. We also record whether you confirmed your visa and travel documents.</li>
               <li><strong>Trips and items:</strong> routes, dates, airline (optional), available weight and price; item descriptions, weights, photos and declared values.</li>
               <li><strong>Bookings and payments:</strong> agreed weight and price, payment method, payment references and status. We do not store card numbers.</li>
               <li><strong>Payout details (travellers):</strong> the account holder&apos;s name and the bank account or telebirr number you give us for your earnings. Only you and our payments team can see them, and every change is recorded.</li>
@@ -74,7 +74,7 @@ export default function PrivacyPage() {
               </table>
               <p>
                 Where the Proclamation or another law requires your consent, we ask for it, and you can withdraw it at any time. We do not use your data for advertising,
-                we do not sell it, and we do not use automated facial recognition: a person on our team reviews ID documents.
+                we do not sell it, and we do not use automated facial recognition: a trained person on our team compares your selfie with your ID photo by eye. We do not create face templates or other biometric data from your photos.
               </p>
             </>
           ),
@@ -85,7 +85,7 @@ export default function PrivacyPage() {
           body: (
             <ul>
               <li><strong>The other person in a booking:</strong> your display name (first name and initial), rating and booking details. Your phone and email are shared only after payment is in escrow and you both agree.</li>
-              <li><strong>Hub staff:</strong> the booking details and names needed to confirm a handover. Hub staff never see ID documents.</li>
+              <li><strong>Hub staff:</strong> the booking details and names needed to confirm a handover. Hub staff who are trained as ID reviewers can also see the ID documents and selfies waiting for review, through links that expire after a few minutes.</li>
               <li><strong>Our service providers,</strong> who process data only on our instructions: Supabase (database, login and file storage), Vercel (website hosting) and Resend (email delivery). When card and mobile-money payments are added, the payment provider will receive the data needed to process your payment.</li>
               <li><strong>Authorities,</strong> such as the police, customs or regulators, when the law requires it or to protect someone’s safety.</li>
             </ul>
@@ -108,7 +108,7 @@ export default function PrivacyPage() {
           title: "How long we keep it",
           body: (
             <ul>
-              <li><strong>ID document images:</strong> deleted automatically 30 days after upload. We keep the document type, number and result of the check while your account is open.</li>
+              <li><strong>ID document images and selfies:</strong> deleted automatically 30 days after upload. We keep the document type, number and result of the check while your account is open.</li>
               <li><strong>Dispute evidence:</strong> deleted 90 days after the dispute is resolved.</li>
               <li><strong>Bookings, payments and the audit log:</strong> kept while needed for the booking and any dispute, and for up to six years where we must keep financial and legal records.</li>
               <li><strong>Your account:</strong> kept until you ask us to close it. We then delete or anonymise your data, except records we must keep by law.</li>
@@ -141,8 +141,8 @@ export default function PrivacyPage() {
           title: "How we protect your data",
           body: (
             <p>
-              Data is encrypted in transit. Access rules in our database mean members can only see their own data and the details of their own bookings. ID documents and
-              dispute evidence are stored privately and only administrators can open them, through links that expire after a few minutes. Important actions, such as
+              Data is encrypted in transit. Access rules in our database mean members can only see their own data and the details of their own bookings. ID documents, selfies and
+              dispute evidence are stored privately; only Zareguzo reviewers (and, for dispute evidence, administrators) can open them, through links that expire after a few minutes. Important actions, such as
               account suspensions and payment releases, are recorded in an audit log.
             </p>
           ),

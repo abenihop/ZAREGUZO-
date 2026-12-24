@@ -2,10 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { Camera, FileUp } from "lucide-react";
+import { Camera, FileText, FileUp, ImageUp, RotateCcw } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { submitKycDocument } from "@/lib/kyc/actions";
-import { expiryRequired, KYC_MAX_BYTES, KYC_MIME } from "@/lib/kyc/types";
+import { expiryRequired, KYC_MAX_BYTES, KYC_MIME, SELFIE_MIME } from "@/lib/kyc/types";
+import { ZoomImage } from "./ZoomImage";
 import { useT } from "@/components/i18n/LanguageProvider";
 import { FormAlert } from "@/components/auth/AuthShell";
 import { errorMessage, FieldError, invalidProps, type FieldErrors } from "@/components/post/shared";
@@ -18,12 +19,17 @@ export function KycForm({ userId, types }: { userId: string; types: KycDocumentT
   const router = useRouter();
   const [type, setType] = useState<KycDocumentType>(types[0]);
   const [file, setFile] = useState<File | null>(null);
+  const [fileUrl, setFileUrl] = useState<string>();
+  const [selfie, setSelfie] = useState<File | null>(null);
+  const [selfieUrl, setSelfieUrl] = useState<string>();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [error, setError] = useState<string>();
   const [done, setDone] = useState(false);
   const [status, setStatus] = useState<"idle" | "uploading" | "saving">("idle");
   const fileInput = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
+  const selfieCamera = useRef<HTMLInputElement>(null);
+  const selfieGallery = useRef<HTMLInputElement>(null);
   const isFayda = type === "fayda";
   const needsExpiry = expiryRequired(type);
 
@@ -44,22 +50,52 @@ export function KycForm({ userId, types }: { userId: string; types: KycDocumentT
     if (f.size > KYC_MAX_BYTES) return setErrors({ file: [t("kycPage.errors.fileSize")] });
     setErrors({});
     setFile(f);
+    setFileUrl((old) => {
+      if (old) URL.revokeObjectURL(old);
+      return mime.startsWith("image/") ? URL.createObjectURL(f) : undefined;
+    });
+  }
+
+  async function pickSelfie(e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = e.target.files?.[0];
+    e.target.value = "";
+    if (!picked) return;
+    setError(undefined);
+    const pickedMime = fileMime(picked);
+    if (pickedMime && !SELFIE_MIME.includes(pickedMime)) return setErrors({ selfie: [t("kycPage.errors.fileType")] });
+    setPreparing(true);
+    const { file: f, mime } = await prepareImage(picked, 1600, 0.85).catch(() => ({ file: picked, mime: fileMime(picked) }));
+    setPreparing(false);
+    if (!SELFIE_MIME.includes(mime)) return setErrors({ selfie: [t("kycPage.errors.fileType")] });
+    if (f.size > KYC_MAX_BYTES) return setErrors({ selfie: [t("kycPage.errors.fileSize")] });
+    setErrors({});
+    setSelfie(f);
+    setSelfieUrl((old) => {
+      if (old) URL.revokeObjectURL(old);
+      return URL.createObjectURL(f);
+    });
   }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(undefined);
     const f = new FormData(e.currentTarget);
-    if (!file) return setErrors({ file: [t("kycPage.errors.fileMissing")] });
+    if (!file || !selfie) return setError(t("kyc.selfie.missing_error"));
 
     setStatus("uploading");
     let path: string;
+    let selfiePath: string;
     try {
+      const supabase = createClient();
       const mime = fileMime(file);
       const ext = mime === "application/pdf" ? "pdf" : mime.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
       path = `${userId}/${crypto.randomUUID()}.${ext}`;
-      const { error: upErr } = await createClient().storage.from("kyc-documents").upload(path, file, { contentType: mime, upsert: false });
+      const { error: upErr } = await supabase.storage.from("kyc-documents").upload(path, file, { contentType: mime, upsert: false });
       if (upErr) throw upErr;
+      const sMime = fileMime(selfie) || "image/jpeg";
+      selfiePath = `${userId}/${crypto.randomUUID()}.${sMime.split("/")[1]?.replace("jpeg", "jpg") || "jpg"}`;
+      const { error: sErr } = await supabase.storage.from("kyc-selfies").upload(selfiePath, selfie, { contentType: sMime, upsert: false });
+      if (sErr) throw sErr;
     } catch (err) {
       setStatus("idle");
       // Show the reason too, so a screenshot tells us exactly what went wrong.
@@ -73,6 +109,7 @@ export function KycForm({ userId, types }: { userId: string; types: KycDocumentT
       documentNumber: String(f.get("documentNumber") ?? ""),
       expiryDate: isFayda ? "" : String(f.get("expiryDate") ?? ""),
       filePath: path,
+      selfiePath,
     });
     setStatus("idle");
     if (r.ok) {
@@ -134,7 +171,7 @@ export function KycForm({ userId, types }: { userId: string; types: KycDocumentT
       )}
 
       <div>
-        <span className="field-label">{t("kycPage.file")}</span>
+        <span className="field-label">{t("kyc.idTitle")}</span>
         <p className="field-hint">{t("kycPage.fileHint")}</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           <button type="button" onClick={() => cameraInput.current?.click()} className="btn-secondary w-full">
@@ -151,11 +188,62 @@ export function KycForm({ userId, types }: { userId: string; types: KycDocumentT
         <FieldError errors={errors} name="file" />
       </div>
 
-      <p className="rounded-card bg-surface p-3 text-sm text-ink-muted">🛡️ {t("kycPage.privacy")}</p>
+      <section aria-labelledby="selfie-title" className="rounded-card border border-line bg-surface p-4 sm:p-5">
+        <h3 id="selfie-title" className="text-lg font-extrabold">📸 {t("kyc.selfie.title")}</h3>
+        <p className="mt-1 text-sm text-ink-muted">{t("kyc.selfie.subtitle")}</p>
+        <ul className="mt-3 space-y-1.5 text-sm">
+          {(["instruction_1", "instruction_2", "instruction_3"] as const).map((k) => (
+            <li key={k} className="flex gap-2">
+              <span aria-hidden className="font-bold text-success">✓</span>
+              <span>{t(`kyc.selfie.${k}`)}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 grid gap-2 sm:grid-cols-2">
+          <button type="button" onClick={() => selfieCamera.current?.click()} className="btn-primary w-full">
+            {selfie ? <RotateCcw aria-hidden className="h-5 w-5" /> : <Camera aria-hidden className="h-5 w-5" />}
+            {selfie ? t("kyc.selfie.button_retake") : t("kyc.selfie.button_camera")}
+          </button>
+          <button type="button" onClick={() => selfieGallery.current?.click()} className="btn-secondary w-full">
+            <ImageUp aria-hidden className="h-5 w-5" /> {t("kyc.selfie.button_upload")}
+          </button>
+        </div>
+        <input ref={selfieCamera} type="file" accept="image/*" capture="user" className="sr-only" tabIndex={-1} onChange={pickSelfie} aria-label={t("kyc.selfie.button_camera")} />
+        <input ref={selfieGallery} type="file" accept={SELFIE_MIME.join(",")} className="sr-only" tabIndex={-1} onChange={pickSelfie} aria-label={t("kyc.selfie.button_upload")} />
+        <FieldError errors={errors} name="selfie" />
+      </section>
 
-      <button type="submit" disabled={status !== "idle" || preparing} className="btn-primary w-full sm:w-auto">
+      {(file || selfie) && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {fileUrl ? (
+            <ZoomImage src={fileUrl} alt={t("kyc.selfie.preview_id")} label={t("kyc.selfie.preview_id")} zoomLabel={t("kyc.selfie.zoom")} closeLabel={t("kyc.selfie.close")} fit="contain" />
+          ) : (
+            <PreviewPlaceholder label={t("kyc.selfie.preview_id")} text={file ? t("kyc.selfie.pdf") : t("kyc.selfie.empty")} pdf={!!file} />
+          )}
+          {selfieUrl ? (
+            <ZoomImage src={selfieUrl} alt={t("kyc.selfie.preview_selfie")} label={t("kyc.selfie.preview_selfie")} zoomLabel={t("kyc.selfie.zoom")} closeLabel={t("kyc.selfie.close")} />
+          ) : (
+            <PreviewPlaceholder label={t("kyc.selfie.preview_selfie")} text={t("kyc.selfie.empty")} />
+          )}
+        </div>
+      )}
+
+      {(!file || !selfie) && <p className="text-sm font-medium text-ink-muted">{t("kyc.selfie.missing_error")}</p>}
+      <button type="submit" disabled={status !== "idle" || preparing || !file || !selfie} className="btn-primary w-full sm:w-auto">
         {status === "uploading" ? t("kycPage.uploading") : status === "saving" ? t("home.quickPost.submitting") : t("kycPage.submit")}
       </button>
     </form>
+  );
+}
+
+function PreviewPlaceholder({ label, text, pdf }: { label: string; text: string; pdf?: boolean }) {
+  return (
+    <figure className="min-w-0">
+      <figcaption className="mb-1.5 text-sm font-bold">{label}</figcaption>
+      <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-card border border-dashed border-line bg-white text-sm text-ink-muted">
+        {pdf ? <FileText aria-hidden className="h-8 w-8" /> : null}
+        {text}
+      </div>
+    </figure>
   );
 }
