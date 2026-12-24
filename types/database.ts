@@ -166,6 +166,24 @@ export type PayoutDetailsRow = {
   updated_at: string;
 };
 
+export type BlogPostRow = {
+  id: string;
+  slug: string;
+  title_en: string;
+  title_am: string | null;
+  excerpt_en: string;
+  excerpt_am: string | null;
+  body_en: string;
+  body_am: string | null;
+  cover_url: string | null;
+  cover_alt: string | null;
+  status: "draft" | "published";
+  published_at: string | null;
+  author_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type AnalyticsEventRow = {
   id: number;
   created_at: string;
@@ -300,6 +318,7 @@ export type Database = {
       email_logs: Table<EmailLogRow, Insertable<EmailLogRow, "to_email" | "template" | "status">>;
       payment_accounts: Table<PaymentAccountRow, Insertable<PaymentAccountRow, "method" | "label" | "details">>;
       payout_details: Table<PayoutDetailsRow, Insertable<PayoutDetailsRow, "user_id" | "method" | "currency" | "account_name" | "details">>;
+      blog_posts: Table<BlogPostRow, Insertable<BlogPostRow, "slug" | "title_en" | "excerpt_en" | "body_en">>;
       analytics_events: Table<AnalyticsEventRow, Insertable<AnalyticsEventRow, "kind" | "name">>;
       cron_tokens: Table<CronTokenRow, Insertable<CronTokenRow, "token_hash">>;
       reviews: Table<ReviewRow, Insertable<ReviewRow, "match_id" | "reviewer_id" | "reviewee_id" | "rating">>;

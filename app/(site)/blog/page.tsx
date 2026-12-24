@@ -1,26 +1,65 @@
 import type { Metadata } from "next";
-import { CardGrid, EnglishOnlyNotice, PageHero, Section } from "@/components/content/Page";
+import Image from "next/image";
+import Link from "next/link";
+import { CardGrid, PageHero, Section } from "@/components/content/Page";
+import { getTranslations } from "@/lib/i18n/server";
+import { formatPostDate, listPublishedPosts } from "@/lib/blog/data";
 
 export const metadata: Metadata = {
   title: "Blog",
   description: "Guides and stories about sending parcels to Ethiopia and travelling with Zareguzo.",
 };
 
-/** TODO(content): replace with real articles (or a CMS) before promoting the blog. */
+/** Shown only until the first article is published. */
 const COMING = [
   { emoji: "📦", title: "What can I send to Ethiopia?", body: "A plain-English guide to customs rules and what travellers can carry." },
   { emoji: "✈️", title: "Earning from your spare kilos", body: "How travellers set a fair price and stay safe on every trip." },
   { emoji: "🛡️", title: "How escrow protects you", body: "Where your money is between booking and collection, step by step." },
 ];
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const { t, locale } = await getTranslations();
+  const posts = await listPublishedPosts(locale);
+
   return (
     <>
-      <EnglishOnlyNotice />
-      <PageHero pill="📝 BLOG" title="Stories and guides" intro="Our first articles are on the way. Here’s what we’re writing." tint="bg-tint-cyan" />
-      <Section title="Coming soon">
-        <CardGrid items={COMING} />
-      </Section>
+      <PageHero pill={t("blogPage.pill")} title={t("blogPage.title")} intro={t("blogPage.intro")} tint="bg-tint-cyan" />
+      {posts.length === 0 ? (
+        <Section title={t("blogPage.comingTitle")} intro={t("blogPage.comingIntro")}>
+          <CardGrid items={COMING} />
+        </Section>
+      ) : (
+        <Section title={t("blogPage.latest")}>
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {posts.map((p, i) => (
+              <li key={p.slug} className="card flex flex-col overflow-hidden transition-shadow hover:shadow-md">
+                <Link href={`/blog/${p.slug}`} className="flex flex-1 flex-col">
+                  {p.coverUrl ? (
+                    <div className="relative aspect-[16/9] bg-surface">
+                      <Image
+                        src={p.coverUrl}
+                        alt={p.coverAlt}
+                        fill
+                        sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                        className="object-cover"
+                        priority={i === 0}
+                      />
+                    </div>
+                  ) : (
+                    <div aria-hidden className="flex aspect-[16/9] items-center justify-center bg-tint-blue text-5xl">📝</div>
+                  )}
+                  <div className="flex flex-1 flex-col p-5">
+                    <p className="text-sm text-ink-muted">{formatPostDate(p.publishedAt, locale)}</p>
+                    <h2 className="mt-1 text-xl font-bold">{p.title}</h2>
+                    <p className="mt-2 flex-1 text-ink-muted">{p.excerpt}</p>
+                    <span className="mt-4 inline-flex min-h-11 items-center font-semibold text-brand-600">{t("blogPage.readMore")}</span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
     </>
   );
 }

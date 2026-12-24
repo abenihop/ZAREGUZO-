@@ -335,3 +335,22 @@ select test.expect_error($$insert into public.analytics_events (kind, name) valu
 select test.act_as(:A);
 select test.ok((select (public.analytics_summary(30) ->> 'visitors')::int = 2 and (public.analytics_summary(30) -> 'funnel' ->> 'signups')::int = 1), 'admin summary counts visitors and sign-ups');
 reset role;
+
+-- ── Blog ────────────────────────────────────────────────────────────
+set role authenticated;
+select test.act_as(:S);
+select test.expect_error($$insert into public.blog_posts (slug, title_en, excerpt_en, body_en) values ('x-post', 'Title', 'An excerpt here', 'A body that is long enough')$$, 'row-level security');
+select test.act_as(:A);
+insert into public.blog_posts (slug, title_en, excerpt_en, body_en) values ('draft-post', 'Draft', 'An excerpt here', 'A body that is long enough');
+insert into public.blog_posts (slug, title_en, excerpt_en, body_en, status, published_at) values ('live-post', 'Live', 'An excerpt here', 'A body that is long enough', 'published', now() - interval '1 minute');
+select test.expect_error($$insert into public.blog_posts (slug, title_en, excerpt_en, body_en) values ('Bad Slug', 'Title', 'An excerpt here', 'A body that is long enough')$$, 'check constraint');
+select test.act_as(:S);
+select test.ok((select string_agg(slug, ',') from public.blog_posts) = 'live-post', 'members see only published posts');
+update public.blog_posts set title_en = 'Hacked';
+reset role;
+select test.ok(not exists (select 1 from public.blog_posts where title_en = 'Hacked'), 'members cannot edit posts');
+set role authenticated;
+set role anon;
+select test.ok((select count(*) from public.blog_posts) = 1, 'visitors see published posts');
+reset role;
+select test.ok(exists (select 1 from public.audit_log where entity_type = 'blog_post'), 'blog changes are audited');

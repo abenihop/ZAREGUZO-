@@ -1122,5 +1122,20 @@
     "confirmChange": "Change where your earnings are sent? Only do this if you asked for it yourself.",
     "emailHave": "Our team is now sending it to your {method} account ({currency}). You can check those details below.",
     "emailMissing": "You haven't told us where to send it yet. Please add your payout details now so we can pay you."
+  },
+  "blogPage": {
+    "pill": "📝 BLOG",
+    "title": "Stories and guides",
+    "intro": "Practical guides on sending parcels to Ethiopia, travelling with spare luggage space, and staying safe.",
+    "latest": "Latest articles",
+    "comingTitle": "Coming soon",
+    "comingIntro": "Our first articles are on the way. Here’s what we’re writing.",
+    "readMore": "Read article →",
+    "minRead": "{n} min read",
+    "back": "← All articles",
+    "englishOnly": "This article is only available in English for now.",
+    "ctaTitle": "Ready to send or earn?",
+    "ctaBody": "Find a verified traveller already flying your route, or post your trip and earn from your spare kilos.",
+    "ctaButton": "Get started"
   }
 }

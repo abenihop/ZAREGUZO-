@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/hub", label: "Handovers" },
   { href: "/admin/payment-details", label: "Payment details" },
   { href: "/admin/hubs", label: "Hubs" },
+  { href: "/admin/blog", label: "Blog" },
   { href: "/admin/audit", label: "Audit log" },
   { href: "/admin/emails", label: "Emails" },
 ];
