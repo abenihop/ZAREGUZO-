@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Send, ShieldAlert } from "lucide-react";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { fetchMessages, sendMessage } from "@/lib/marketplace/match-actions";
@@ -9,7 +10,7 @@ import type { MessageRow } from "@/types/database";
 
 /** Polling is only a safety net: fast while the live connection is down, slow once it's up. */
 const POLL_OFFLINE_MS = 5000;
-const POLL_LIVE_MS = 60000;
+const POLL_LIVE_MS = 15000;
 
 const merge = (list: MessageRow[], add: MessageRow[]) => {
   const byId = new Map(list.map((m) => [m.id, m]));
@@ -46,6 +47,7 @@ export function Chat({
   const list = useRef<HTMLOListElement>(null);
 
   const [live, setLive] = useState(false);
+  const channelRef = useRef<RealtimeChannel | null>(null);
 
   const refresh = useCallback(async () => {
     const r = await fetchMessages(matchId);
@@ -60,12 +62,19 @@ export function Chat({
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `match_id=eq.${matchId}` }, (payload) => {
         setMessages((m) => merge(m, [payload.new as MessageRow]));
       })
-      .subscribe((status) => {
+      // A content-free "new message" ping from the other person's browser: fetch through the secure path.
+      .on("broadcast", { event: "new-message" }, () => {
+        refresh();
+      })
+      .subscribe((status, err) => {
+        if (err) console.warn("[chat] live connection:", status, err.message);
         const up = status === "SUBSCRIBED";
         setLive(up);
         if (up) refresh(); // catch anything sent while connecting
       });
+    channelRef.current = channel;
     return () => {
+      channelRef.current = null;
       supabase.removeChannel(channel);
     };
   }, [matchId, refresh]);
@@ -95,6 +104,7 @@ export function Chat({
     if (r.ok && r.data) {
       setMessages((m) => merge(m, [r.data!]));
       setBody("");
+      channelRef.current?.send({ type: "broadcast", event: "new-message", payload: {} }).catch(() => undefined);
     } else setError(t("auth.errors.generic"));
   }
 

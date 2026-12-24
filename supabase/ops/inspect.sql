@@ -42,6 +42,9 @@ from auth.users;
 \echo '== Realtime tables'
 select schemaname, tablename from pg_publication_tables where pubname = 'supabase_realtime' order by 1, 2;
 
+\echo '== Live chat subscriptions right now (no ids)'
+select entity::text, claims ->> 'role' as role, count(*) from realtime.subscription group by 1, 2;
+
 \echo '== Payment details (labels only)'
 select sort_order, coalesce(currency::text, 'ANY') as currency, method, active, label from public.payment_accounts order by sort_order;
 
