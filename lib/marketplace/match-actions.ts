@@ -1,5 +1,6 @@
 "use server";
 
+import { trackEvent } from "@/lib/analytics/track";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -40,6 +41,7 @@ export async function offerToCarry(input: { tripId: string; itemId: string }): P
   const { data, error } = await supabase.rpc("create_match", { p_trip_id: input.tripId, p_item_id: input.itemId });
   if (error || !data) return fail(error);
   await notifyBooking(data, "created");
+  await trackEvent("booking_created");
   revalidatePath("/dashboard");
   return { ok: true, data };
 }

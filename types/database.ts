@@ -166,6 +166,18 @@ export type PayoutDetailsRow = {
   updated_at: string;
 };
 
+export type AnalyticsEventRow = {
+  id: number;
+  created_at: string;
+  kind: "pageview" | "event";
+  name: string;
+  referrer_host: string | null;
+  visitor: string | null;
+  device: "mobile" | "tablet" | "desktop" | null;
+  country: string | null;
+  locale: "en" | "am" | null;
+};
+
 export type CronTokenRow = { token_hash: string; expires_at: string };
 
 export type DisputeRow = {
@@ -288,6 +300,7 @@ export type Database = {
       email_logs: Table<EmailLogRow, Insertable<EmailLogRow, "to_email" | "template" | "status">>;
       payment_accounts: Table<PaymentAccountRow, Insertable<PaymentAccountRow, "method" | "label" | "details">>;
       payout_details: Table<PayoutDetailsRow, Insertable<PayoutDetailsRow, "user_id" | "method" | "currency" | "account_name" | "details">>;
+      analytics_events: Table<AnalyticsEventRow, Insertable<AnalyticsEventRow, "kind" | "name">>;
       cron_tokens: Table<CronTokenRow, Insertable<CronTokenRow, "token_hash">>;
       reviews: Table<ReviewRow, Insertable<ReviewRow, "match_id" | "reviewer_id" | "reviewee_id" | "rating">>;
     };
@@ -310,6 +323,7 @@ export type Database = {
       admin_mark_payment_held: { Args: { p_payment_id: string; p_method: PaymentMethod; p_external_reference?: string | null }; Returns: PaymentRow };
       admin_release_payment: { Args: { p_payment_id: string }; Returns: PaymentRow };
       report_payment_sent: { Args: { p_match_id: string; p_note?: string | null }; Returns: string };
+      analytics_summary: { Args: { p_days?: number }; Returns: Json };
       release_due_payments: { Args: { p_limit?: number }; Returns: { payment_id: string; payment_match_id: string }[] };
       admin_refund_payment: { Args: { p_payment_id: string; p_reason: string }; Returns: PaymentRow };
       admin_review_kyc: { Args: { p_user_id: string; p_decision: KycStatus; p_reason?: string | null }; Returns: UserRow };

@@ -50,6 +50,7 @@ export default function PrivacyPage() {
               <li><strong>Handovers:</strong> the time and place of each drop-off and collection, a photo of the parcel, a signature and any notes.</li>
               <li><strong>Disputes and reviews:</strong> what you report, the evidence you upload, our decision, and ratings you give or receive.</li>
               <li><strong>Technical data:</strong> the cookies described in our <Link href="/cookies">Cookie Policy</Link>, and server logs such as IP address and browser type, kept for security.</li>
+              <li><strong>Visitor statistics:</strong> cookieless counts of the pages viewed, the referring website, device type, country and site language, using a daily-changing code instead of your IP address (see our <Link href="/cookies#analytics">Cookie Policy</Link>). Kept for 13 months; not collected if your browser sends Do Not Track or Global Privacy Control.</li>
             </ul>
           ),
         },

@@ -78,5 +78,10 @@ export async function GET(request: NextRequest) {
     else result.evidenceCleared += 1;
   }
 
+  // ── Analytics: keep 13 months ──
+  const analyticsCutoff = new Date(Date.now() - 395 * 864e5).toISOString();
+  const { error: aErr } = await admin.from("analytics_events").delete().lt("created_at", analyticsCutoff);
+  if (aErr) result.errors.push(aErr.message);
+
   return NextResponse.json(result, { status: result.errors.length ? 500 : 200 });
 }

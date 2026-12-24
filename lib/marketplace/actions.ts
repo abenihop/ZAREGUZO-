@@ -1,5 +1,6 @@
 "use server";
 
+import { trackEvent } from "@/lib/analytics/track";
 import { CURRENCY_CODES } from "@/types/database";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -67,6 +68,7 @@ export async function createItem(input: z.input<typeof itemSchema>): Promise<Pos
     .single();
   if (error || !data) return { ok: false, error: error?.message ?? "generic" };
 
+  await trackEvent("item_posted");
   revalidatePath("/dashboard");
   return { ok: true, id: data.id };
 }
@@ -124,6 +126,7 @@ export async function createTrip(input: z.input<typeof tripSchema>): Promise<Pos
     .single();
   if (error || !data) return { ok: false, error: error?.message ?? "generic" };
 
+  await trackEvent("trip_posted");
   revalidatePath("/dashboard");
   revalidatePath("/live-journeys");
   return { ok: true, id: data.id };
@@ -158,6 +161,7 @@ export async function requestBooking(input: { tripId: string; itemId: string }):
   if (error || !data) return { ok: false, error: error?.message ?? "generic" };
 
   await notifyBooking(data, "created");
+  await trackEvent("booking_created");
   revalidatePath("/dashboard");
   revalidatePath("/live-journeys");
   return { ok: true, id: data };

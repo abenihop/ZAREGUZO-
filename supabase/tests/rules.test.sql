@@ -322,3 +322,16 @@ update public.payout_details set details = 'Admin edit';
 select test.ok((select details from public.payout_details where user_id = :T) = 'Sort code 22-22-22, account 12345678', 'even admins cannot change them');
 reset role;
 select test.ok((select count(*) >= 1 from public.audit_log where entity_type = 'payout_details'), 'payout details are audited');
+
+-- ── Analytics ───────────────────────────────────────────────────────
+insert into public.analytics_events (kind, name, visitor, device, locale) values
+  ('pageview', '/', 'v1', 'mobile', 'en'), ('pageview', '/signup', 'v1', 'mobile', 'en'),
+  ('pageview', '/routes/london-to-addis-ababa', 'v2', 'desktop', 'am'), ('event', 'signup_completed', null, null, null);
+set role authenticated;
+select test.act_as(:S);
+select test.ok((select count(*) from public.analytics_events) = 0, 'members cannot read analytics');
+select test.expect_error($$select public.analytics_summary(30)$$, 'Admins only');
+select test.expect_error($$insert into public.analytics_events (kind, name) values ('pageview', '/x')$$, 'row-level security|permission denied');
+select test.act_as(:A);
+select test.ok((select (public.analytics_summary(30) ->> 'visitors')::int = 2 and (public.analytics_summary(30) -> 'funnel' ->> 'signups')::int = 1), 'admin summary counts visitors and sign-ups');
+reset role;

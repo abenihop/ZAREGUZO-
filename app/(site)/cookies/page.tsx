@@ -35,7 +35,19 @@ export default function CookiesPage() {
           body: (
             <p>
               These cookies are strictly necessary for the service you asked for, so UK law (the Privacy and Electronic Communications Regulations) does not require
-              consent. If we ever add analytics or other optional cookies, we will ask for your permission first and update this page.
+              consent. If we ever add optional cookies, we will ask for your permission first and update this page.
+            </p>
+          ),
+        },
+        {
+          id: "analytics",
+          title: "Visitor statistics without cookies",
+          body: (
+            <p>
+              We count visits to improve the site without using cookies or storing anything on your device. For each page you open we record the page, the
+              website that sent you, your device type, your country and the site language. To count unique visitors we use a code made from your IP address and
+              browser that changes every day, so we can&apos;t recognise you from one day to the next, and we never store your IP address. If your browser sends
+              a Do Not Track or Global Privacy Control signal, we don&apos;t count your visits at all. These statistics are kept for 13 months.
             </p>
           ),
         },

@@ -1,4 +1,5 @@
 import "server-only";
+import { trackEvent } from "@/lib/analytics/track";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { publicEnv } from "@/lib/env";
 import { sendEmail } from "@/lib/email";
@@ -67,6 +68,7 @@ export async function createAccountAndSendConfirmation(a: NewAccount): Promise<"
     locale: a.preferredLanguage,
     data: { name: a.fullName, confirmUrl: confirmUrl(data.properties.hashed_token, "signup", a.next) },
   });
+  if (result.ok) await trackEvent("signup_completed");
   return result.ok ? "sent" : "error";
 }
 

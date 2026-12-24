@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Ethiopic } from "next/font/google";
 import { SITE } from "@/lib/site";
 import { LanguageProvider } from "@/components/i18n/LanguageProvider";
+import { PageTracker } from "@/components/analytics/PageTracker";
 import { getTranslations } from "@/lib/i18n/server";
 import { publicEnv } from "@/lib/env";
 import "./globals.css";
@@ -49,6 +50,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <LanguageProvider locale={locale} messages={clientMessages as typeof messages}>
           {children}
         </LanguageProvider>
+        <PageTracker />
       </body>
     </html>
   );

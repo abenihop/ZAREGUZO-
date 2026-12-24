@@ -1,5 +1,6 @@
 "use server";
 
+import { trackEvent } from "@/lib/analytics/track";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -59,6 +60,7 @@ export async function submitKycDocument(input: z.input<typeof schema>): Promise<
   });
   if (error) return { ok: false, error: error.message };
 
+  await trackEvent("kyc_submitted");
   await sendEmail({
     template: "kyc_submitted",
     to: user.profile.email,
