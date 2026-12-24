@@ -4,14 +4,24 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Send, ShieldAlert } from "lucide-react";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { fetchMessages, sendMessage } from "@/lib/marketplace/match-actions";
+import { createClient } from "@/lib/supabase/client";
 import type { MessageRow } from "@/types/database";
 
-const POLL_MS = 5000;
+/** Polling is only a safety net: fast while the live connection is down, slow once it's up. */
+const POLL_OFFLINE_MS = 5000;
+const POLL_LIVE_MS = 60000;
+
+const merge = (list: MessageRow[], add: MessageRow[]) => {
+  const byId = new Map(list.map((m) => [m.id, m]));
+  for (const m of add) byId.set(m.id, m);
+  return [...byId.values()].sort((a, b) => a.sent_at.localeCompare(b.sent_at));
+};
 
 /**
- * In-platform chat for one booking. New messages are fetched every few
- * seconds while the tab is visible. The database masks phone numbers and
- * emails until contact details are revealed.
+ * In-platform chat for one booking. New messages arrive instantly through
+ * Supabase Realtime (row level security still decides who receives what);
+ * if the live connection drops, it falls back to fetching every few seconds.
+ * The database masks phone numbers and emails until contact details are revealed.
  */
 export function Chat({
   matchId,
@@ -35,15 +45,41 @@ export function Chat({
   const [error, setError] = useState<string>();
   const list = useRef<HTMLOListElement>(null);
 
+  const [live, setLive] = useState(false);
+
   const refresh = useCallback(async () => {
     const r = await fetchMessages(matchId);
-    if (r.ok && r.data) setMessages(r.data);
+    if (r.ok && r.data) setMessages((m) => merge(m, r.data!));
   }, [matchId]);
 
+  // Live updates: each new message for this booking arrives as soon as it's saved.
   useEffect(() => {
-    const id = window.setInterval(() => document.visibilityState === "visible" && refresh(), POLL_MS);
-    return () => window.clearInterval(id);
-  }, [refresh]);
+    const supabase = createClient();
+    const channel = supabase
+      .channel(`match-chat-${matchId}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `match_id=eq.${matchId}` }, (payload) => {
+        setMessages((m) => merge(m, [payload.new as MessageRow]));
+      })
+      .subscribe((status) => {
+        const up = status === "SUBSCRIBED";
+        setLive(up);
+        if (up) refresh(); // catch anything sent while connecting
+      });
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [matchId, refresh]);
+
+  // Safety net, and catch-up when the tab comes back into view.
+  useEffect(() => {
+    const id = window.setInterval(() => document.visibilityState === "visible" && refresh(), live ? POLL_LIVE_MS : POLL_OFFLINE_MS);
+    const onVisible = () => document.visibilityState === "visible" && refresh();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [refresh, live]);
 
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });
@@ -57,7 +93,7 @@ export function Chat({
     const r = await sendMessage({ matchId, body });
     setSending(false);
     if (r.ok && r.data) {
-      setMessages((m) => [...m, r.data!]);
+      setMessages((m) => merge(m, [r.data!]));
       setBody("");
     } else setError(t("auth.errors.generic"));
   }
@@ -73,6 +109,10 @@ export function Chat({
           {t("match.chat.maskedNote")}
         </p>
       )}
+      <p className="mb-2 flex items-center gap-2 text-xs text-ink-muted" aria-live="polite">
+        <span aria-hidden className={`h-2 w-2 rounded-full ${live ? "bg-success" : "bg-ink-muted/50"}`} />
+        {live ? t("match.chat.live") : t("match.chat.connecting")}
+      </p>
       <ol ref={list} aria-live="polite" className="max-h-96 min-h-40 space-y-3 overflow-y-auto rounded-lg border border-line bg-surface p-3">
         {messages.length === 0 && <li className="py-8 text-center text-sm text-ink-muted">{t("match.chat.empty")}</li>}
         {messages.map((m) => {

@@ -753,7 +753,9 @@
       "maskedNote": "Phone numbers and emails are hidden until contact details are shared.",
       "masked": "Contact details hidden",
       "closed": "This conversation is closed.",
-      "you": "You"
+      "you": "You",
+      "live": "Live: new messages appear instantly",
+      "connecting": "Connecting… messages still update every few seconds"
     },
     "dispute": {
       "title": "Something wrong?",
