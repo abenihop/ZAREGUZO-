@@ -132,7 +132,12 @@ export default function PrivacyPage() {
                 <li>withdraw consent you have given.</li>
               </ul>
               <p>
-                Email {mail}. We reply within one month. If you are unhappy with our answer, you can complain to the UK Information Commissioner’s Office
+                You can download a copy of your data and delete your account yourself at any time from your dashboard, under{" "}
+                <a href="/dashboard/account">Account and privacy</a>. When you delete your account we remove your profile, ID documents, route alerts,
+                payout details and open posts, and block logging in; we keep records of past bookings and payments for up to 6 years with your name removed.
+              </p>
+              <p>
+                For anything else, email {mail}. We reply within one month. If you are unhappy with our answer, you can complain to the UK Information Commissioner’s Office
                 (<a href="https://ico.org.uk" rel="noreferrer">ico.org.uk</a>) or, in Ethiopia, to the Ethiopian Communications Authority, which supervises the Proclamation.
               </p>
             </>

@@ -51,6 +51,7 @@ export type UserRow = {
   last_login_at: string | null;
   created_at: string;
   updated_at: string;
+  deleted_at?: string | null;
 };
 
 export type KycDocumentRow = {
@@ -388,6 +389,8 @@ export type Database = {
       apply_referral: { Args: { p_user: string; p_code: string }; Returns: boolean };
       traveller_profile: { Args: { p_id: string }; Returns: Json };
       admin_set_review_hidden: { Args: { p_review: string; p_hidden: boolean; p_reason?: string | null }; Returns: undefined };
+      delete_account: { Args: { p_user: string }; Returns: Json };
+      my_account_deletion_blockers: { Args: Record<string, never>; Returns: Json };
       claim_unread_chat_emails: { Args: { p_minutes?: number; p_throttle_minutes?: number }; Returns: Json };
       claim_route_alert_hits: { Args: { p_trip?: string | null }; Returns: Json };
       run_housekeeping: { Args: { p_payment_hours?: number }; Returns: Json };

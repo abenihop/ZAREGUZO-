@@ -516,3 +516,32 @@ update public.messages set read_at = now() where id = '80000000-0000-0000-0000-0
 set role authenticated;
 select test.expect_error($$select public.claim_unread_chat_emails()$$, 'permission denied');
 reset role;
+
+-- ── Account deletion ────────────────────────────────────────────────
+reset role;
+select test.act_as(null);
+select test.ok((public.account_deletion_blockers(:S) ->> 'active_bookings')::int > 0, 'a sender with bookings in progress is blocked');
+select test.expect_error($$select public.delete_account('00000000-0000-0000-0000-0000000000b1')$$, 'Finish your bookings');
+select test.expect_error($$select public.delete_account('00000000-0000-0000-0000-00000000000a')$$, 'Staff accounts');
+-- A fresh member with an open item, an alert and payout details can delete.
+insert into auth.users (id, email) values ('90000000-0000-0000-0000-000000000001', 'leaving@example.com');
+update public.users set full_name = 'Leaving Person', phone = '+447700900999', role = 'traveler' where id = '90000000-0000-0000-0000-000000000001';
+insert into public.items (id, sender_id, description, weight_kg, prohibited_items_ack, photo_urls)
+values ('90000000-0000-0000-0000-0000000000a1', '90000000-0000-0000-0000-000000000001', 'Spare shoes', 2, true, '{items/x.jpg}');
+insert into public.route_alerts (user_id, departure_city) values ('90000000-0000-0000-0000-000000000001', 'London');
+insert into public.payout_details (user_id, method, currency, account_name, details) values ('90000000-0000-0000-0000-000000000001', 'bank_transfer', 'GBP', 'L Person', 'Sort 00-00-00 Acc 12345678');
+set role authenticated;
+select test.act_as('90000000-0000-0000-0000-000000000001');
+select test.ok((public.my_account_deletion_blockers() ->> 'active_bookings')::int = 0, 'members can check their own blockers');
+select test.expect_error($$select public.delete_account(auth.uid())$$, 'permission denied');
+reset role;
+select test.act_as(null);
+select test.ok((public.delete_account('90000000-0000-0000-0000-000000000001') -> 'items') = '["items/x.jpg"]'::jsonb, 'files to remove are returned');
+select test.ok((select full_name = 'Deleted member' and phone is null and email like 'deleted+%' and account_status = 'suspended' and deleted_at is not null
+                  from public.users where id = '90000000-0000-0000-0000-000000000001'), 'member anonymised and blocked');
+select test.ok(not exists (select 1 from public.route_alerts where user_id = '90000000-0000-0000-0000-000000000001')
+               and not exists (select 1 from public.payout_details where user_id = '90000000-0000-0000-0000-000000000001')
+               and (select status = 'cancelled' and photo_urls = '{}' from public.items where id = '90000000-0000-0000-0000-0000000000a1'),
+               'alerts and payout details removed, open item cancelled');
+select test.ok(exists (select 1 from public.audit_log where entity_id = '90000000-0000-0000-0000-000000000001' and action = 'account_deleted'), 'deletion is audited');
+select test.expect_error($$select public.delete_account('90000000-0000-0000-0000-000000000001')$$, 'already deleted');

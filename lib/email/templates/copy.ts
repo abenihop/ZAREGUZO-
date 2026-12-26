@@ -561,6 +561,28 @@ export const emailCopy: CopyBook = {
       cta: { label: "ዝርዝሩን ይመልከቱ", url: "matchUrl" },
     },
   },
+  account_deleted: {
+    en: {
+      subject: "Your Zareguzo account has been deleted",
+      preview: "Sorry to see you go.",
+      heading: "Your account has been deleted",
+      paragraphs: [
+        "Hi {name}, as you asked, we've deleted your Zareguzo account. You can no longer log in, and your profile, ID documents, route alerts and payout details have been removed.",
+        "By law we keep records of past bookings and payments for up to 6 years, with your name removed, for accounting and in case of claims.",
+        "If you didn't ask for this, reply to this email straight away. You're always welcome to join again with a new account.",
+      ],
+    },
+    am: {
+      subject: "የዛሬጉዞ መለያዎ ተሰርዟል",
+      preview: "በመሄድዎ አዝነናል።",
+      heading: "መለያዎ ተሰርዟል",
+      paragraphs: [
+        "ሰላም {name}፣ በጠየቁት መሠረት የዛሬጉዞ መለያዎን ሰርዘናል። ከእንግዲህ መግባት አይችሉም፤ መገለጫዎ፣ የመታወቂያ ሰነዶችዎ፣ የመንገድ ማንቂያዎችዎና የክፍያ መቀበያ ዝርዝሮችዎ ተወግደዋል።",
+        "በሕግ መሠረት ያለፉ ማስያዣዎችና ክፍያዎች መዝገቦችን ስምዎ ተወግዶ እስከ 6 ዓመት ድረስ ለሂሳብና ለይገባኛል ጥያቄዎች እናቆያለን።",
+        "ይህን ካልጠየቁ ወዲያውኑ ለዚህ ኢሜይል ይመልሱ። በአዲስ መለያ እንደገና መቀላቀል ሁልጊዜ ይችላሉ።",
+      ],
+    },
+  },
   account_suspended: {
     en: {
       subject: "Your Zareguzo account has been suspended",
