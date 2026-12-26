@@ -45,6 +45,12 @@ select schemaname, tablename from pg_publication_tables where pubname = 'supabas
 \echo '== Live chat subscriptions right now (no ids)'
 select entity::text, claims ->> 'role' as role, count(*) from realtime.subscription group by 1, 2;
 
+\echo '== Travellers with open trips (id prefix, role, checks, public profile)'
+select left(u.id::text, 8) as id, u.role, u.kyc_status, u.account_status,
+       public.traveller_profile(u.id) is not null as profile_ok
+  from public.users u
+ where u.id in (select traveler_id from public.trips where status = 'open' and flight_date >= current_date);
+
 \echo '== Blog articles'
 select slug, status, published_at, published_at <= now() as visible_now, title_am is not null as has_amharic, updated_at
   from public.blog_posts order by updated_at desc limit 20;
