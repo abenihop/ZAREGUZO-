@@ -454,3 +454,9 @@ select test.ok(not ((public.traveller_profile(:T) -> 'reviews') @> '[{"comment":
 select test.ok(not exists (select 1 from public.reviews r join tp_match t on t.id = r.match_id where r.reviewer_id = :S), 'the public can''t read a hidden review');
 reset role;
 select test.ok(exists (select 1 from public.audit_log where entity_id = :T and action = 'review_hidden'), 'hiding a review is audited');
+-- A member who switched to sender after posting a trip keeps a profile.
+reset role;
+select test.act_as(null);
+update public.users set role = 'sender' where id = :T;
+select test.ok(public.traveller_profile(:T) is not null, 'member who posted trips keeps a profile after switching to sender');
+update public.users set role = 'traveler' where id = :T;

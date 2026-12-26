@@ -72,7 +72,7 @@ export default async function UserDetail({ params }: PageProps<"/admin/users/[id
 
           <section>
             <h2 className="text-lg font-extrabold">Reviews received</h2>
-            {u.role === "traveler" && u.kyc_status === "approved" && (
+            {u.kyc_status === "approved" && (u.role === "traveler" || u.role === "sender") && (
               <Link href={`/travellers/${id}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600">Public profile →</Link>
             )}
             <ul className="mt-2 space-y-2 text-sm">
