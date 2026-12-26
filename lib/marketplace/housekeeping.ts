@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/format";
 import { ManualPaymentProvider } from "@/lib/payments/manual-provider";
 import { loadContext } from "./notify";
 import { notifyRouteAlerts } from "@/lib/route-alerts/notify";
+import { notifyUnreadChats } from "./chat-emails";
 
 /** Unpaid bookings are cancelled this many hours after they're made; the reminder goes at half time. */
 export const PAYMENT_WINDOW_HOURS = 24;
@@ -55,9 +56,12 @@ export async function runHousekeeping() {
 
   // Route alerts: catch any matching trip not yet emailed (e.g. if the email right after posting failed).
   const { alertEmails } = await notifyRouteAlerts();
+  // Backup for the 15-minute chat email job.
+  const { chatEmails } = await notifyUnreadChats();
 
   return {
     alertEmails,
+    chatEmails,
     tripsCompleted: r.trips_completed,
     cancelled: r.cancelled.length,
     paymentReminders: r.payment_reminders.length,

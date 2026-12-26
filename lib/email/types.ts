@@ -13,6 +13,7 @@ export type EmailTemplateData = {
   payment_reported: { name: string; reference: string; route: string; amount: string; method: string; sender: string; note: string; matchUrl: string };
   payment_released: { name: string; route: string; amount: string; reference: string; payoutLine: string; payoutUrl: string };
   payouts_due: { name: string; count: string; list: string; adminUrl: string };
+  chat_unread: { name: string; from: string; count: string; route: string; reference: string; matchUrl: string };
   route_alert: { name: string; count: string; route: string; list: string; searchUrl: string; manageUrl: string };
   payment_reminder: { name: string; route: string; amount: string; reference: string; hoursLeft: string; matchUrl: string };
   booking_cancelled_sender: { name: string; route: string; reference: string; hours: string; searchUrl: string };
@@ -45,6 +46,7 @@ export const EMAIL_TEMPLATES = [
   "payouts_due",
   "payment_reminder",
   "route_alert",
+  "chat_unread",
   "booking_cancelled_sender",
   "booking_cancelled_traveller",
   "dropoff_reminder_sender",

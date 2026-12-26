@@ -339,7 +339,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
 
           {/* Chat */}
           {(isSender || isTraveller || isAdmin) && (
-            <Panel title={t("match.chat.title")}>
+            <Panel id="chat" title={t("match.chat.title")}>
               <Chat
                 matchId={m.id}
                 me={user.id}

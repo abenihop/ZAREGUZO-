@@ -293,6 +293,28 @@ export const emailCopy: CopyBook = {
       cta: { label: "የክፍያ መቀበያ ዝርዝሮቼን ይመልከቱ", url: "payoutUrl" },
     },
   },
+  chat_unread: {
+    en: {
+      subject: "💬 {from} sent you {count} message(s) on Zareguzo",
+      preview: "Reply in your booking chat for {route}.",
+      heading: "You have a new message",
+      paragraphs: [
+        "Hi {name}, {from} sent you {count} message(s) about booking {reference} ({route}) that you haven't read yet.",
+        "Replying quickly helps arrange the handover. For your safety, keep all messages in the Zareguzo chat.",
+      ],
+      cta: { label: "Read and reply", url: "matchUrl" },
+    },
+    am: {
+      subject: "💬 {from} በዛሬጉዞ {count} መልዕክት(ቶች) ልኮልዎታል",
+      preview: "ለ{route} ማስያዣዎ በቻት ይመልሱ።",
+      heading: "አዲስ መልዕክት አለዎት",
+      paragraphs: [
+        "ሰላም {name}፣ {from} ስለ ማስያዣ {reference} ({route}) ያላነበቡት {count} መልዕክት(ቶች) ልኮልዎታል።",
+        "ፈጥነው መመለስ ርክክቡን ለማዘጋጀት ይረዳል። ለደህንነትዎ ሁሉንም መልዕክቶች በዛሬጉዞ ቻት ውስጥ ያቆዩ።",
+      ],
+      cta: { label: "ያንብቡና ይመልሱ", url: "matchUrl" },
+    },
+  },
   route_alert: {
     en: {
       subject: "✈️ {count} new trip(s): {route}",

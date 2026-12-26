@@ -494,3 +494,25 @@ update public.route_alerts set active = false where id = '70000000-0000-0000-000
 insert into public.trips (id, traveler_id, departure_city, flight_date, available_kg, price_per_kg, currency)
 values ('70000000-0000-0000-0000-0000000000f5', :T, 'London', current_date + 6, 10, 8, 'GBP');
 select test.ok(jsonb_array_length(public.claim_route_alert_hits(null)) = 0, 'paused alerts are not notified');
+
+-- ── Unread chat emails ──────────────────────────────────────────────
+reset role;
+select test.act_as(null);
+insert into public.messages (id, match_id, sender_id, body, sent_at) values
+  ('80000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000003', :T, 'Where shall we meet?', now() - interval '20 minutes'),
+  ('80000000-0000-0000-0000-000000000002', '50000000-0000-0000-0000-000000000003', :T, 'I am at the hub', now() - interval '18 minutes'),
+  ('80000000-0000-0000-0000-000000000003', '50000000-0000-0000-0000-000000000003', :S, 'Just sent', now() - interval '2 minutes');
+select test.ok((select count(*) from jsonb_array_elements(public.claim_unread_chat_emails()) e
+                 where e->>'recipient_id' = '00000000-0000-0000-0000-0000000000b1' and (e->>'count')::int = 2
+                   and e->>'match_id' = '50000000-0000-0000-0000-000000000003') = 1,
+               'one email for 2 messages unread over 15 minutes');
+select test.ok(not exists (select 1 from jsonb_array_elements(public.claim_unread_chat_emails()) e where e->>'match_id' = '50000000-0000-0000-0000-000000000003'),
+               'no repeat email for the same messages, and messages under 15 minutes wait');
+insert into public.messages (match_id, sender_id, body, sent_at) values
+  ('50000000-0000-0000-0000-000000000003', :T, 'Hello again', now() - interval '16 minutes');
+select test.ok(not exists (select 1 from jsonb_array_elements(public.claim_unread_chat_emails()) e where e->>'match_id' = '50000000-0000-0000-0000-000000000003' and e->>'recipient_id' = '00000000-0000-0000-0000-0000000000b1'),
+               'at most one email per conversation per hour');
+update public.messages set read_at = now() where id = '80000000-0000-0000-0000-000000000003';
+set role authenticated;
+select test.expect_error($$select public.claim_unread_chat_emails()$$, 'permission denied');
+reset role;

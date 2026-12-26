@@ -276,6 +276,7 @@ export type MessageRow = {
   contains_contact_info: boolean;
   sent_at: string;
   read_at: string | null;
+  notified_at?: string | null;
 };
 
 export type AuditLogRow = {
@@ -387,6 +388,7 @@ export type Database = {
       apply_referral: { Args: { p_user: string; p_code: string }; Returns: boolean };
       traveller_profile: { Args: { p_id: string }; Returns: Json };
       admin_set_review_hidden: { Args: { p_review: string; p_hidden: boolean; p_reason?: string | null }; Returns: undefined };
+      claim_unread_chat_emails: { Args: { p_minutes?: number; p_throttle_minutes?: number }; Returns: Json };
       claim_route_alert_hits: { Args: { p_trip?: string | null }; Returns: Json };
       run_housekeeping: { Args: { p_payment_hours?: number }; Returns: Json };
       kyc_set_check: { Args: { p_document_id: string; p_check: KycCheck; p_value: boolean }; Returns: KycDocumentRow };
