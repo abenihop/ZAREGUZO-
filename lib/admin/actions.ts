@@ -236,3 +236,22 @@ export async function savePaymentAccount(input: z.input<typeof paymentAccountSch
     return fail(e);
   }
 }
+
+// ── Reviews ─────────────────────────────────────────────────────────
+export async function setReviewHidden(input: { reviewId: string; hidden: boolean; reason?: string; userId: string }): Promise<AdminResult> {
+  try {
+    await admin();
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("admin_set_review_hidden", {
+      p_review: uuid.parse(input.reviewId),
+      p_hidden: input.hidden,
+      p_reason: input.reason?.trim() || null,
+    });
+    if (error) throw new Error(error.message);
+    revalidatePath(`/admin/users/${uuid.parse(input.userId)}`);
+    revalidatePath(`/travellers/${input.userId}`);
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}

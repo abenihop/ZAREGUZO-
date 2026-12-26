@@ -61,6 +61,9 @@ export default async function JourneyPage({ params, searchParams }: PageProps<"/
               <Rating t={t} avg={j.traveller.avg_rating} count={j.traveller.review_count} />
               <span className="text-sm text-ink-muted">{t("journeys.detail.memberSince", { date: memberSince })}</span>
             </div>
+            <Link href={`/travellers/${j.traveler_id}`} className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+              {t("traveller.viewProfile")} →
+            </Link>
           </div>
 
           <div className="card bg-white p-6 hover:shadow-none">

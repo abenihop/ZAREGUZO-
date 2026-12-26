@@ -31,7 +31,9 @@ export function JourneyCard({ j, t, locale, query = "" }: { j: Journey; t: Trans
     <li className="card flex flex-col bg-white p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-lg font-extrabold">{j.traveller.display_name}</p>
+          <Link href={`/travellers/${j.traveler_id}`} className="block truncate text-lg font-extrabold hover:text-brand-600 hover:underline">
+            {j.traveller.display_name}
+          </Link>
           <div className="mt-1">
             <Rating t={t} avg={j.traveller.avg_rating} count={j.traveller.review_count} />
           </div>

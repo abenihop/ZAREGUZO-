@@ -293,6 +293,9 @@ export type ReviewRow = {
   rating: number;
   comment: string | null;
   created_at: string;
+  hidden_at: string | null;
+  hidden_by: string | null;
+  hidden_reason: string | null;
 };
 
 export type PublicProfileRow = {
@@ -367,6 +370,8 @@ export type Database = {
       my_referral_stats: { Args: Record<string, never>; Returns: Json };
       referral_inviter: { Args: { p_code: string }; Returns: string | null };
       apply_referral: { Args: { p_user: string; p_code: string }; Returns: boolean };
+      traveller_profile: { Args: { p_id: string }; Returns: Json };
+      admin_set_review_hidden: { Args: { p_review: string; p_hidden: boolean; p_reason?: string | null }; Returns: undefined };
       run_housekeeping: { Args: { p_payment_hours?: number }; Returns: Json };
       kyc_set_check: { Args: { p_document_id: string; p_check: KycCheck; p_value: boolean }; Returns: KycDocumentRow };
       kyc_set_review_notes: { Args: { p_document_id: string; p_notes: string }; Returns: undefined };

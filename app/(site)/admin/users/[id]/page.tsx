@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/format";
 import { PageTitle, StatusBadge } from "@/components/admin/ui";
 import { UserActions } from "@/components/admin/UserActions";
+import { ReviewModeration } from "@/components/admin/ReviewModeration";
 
 export const metadata: Metadata = { title: "User" };
 
@@ -16,10 +17,11 @@ export default async function UserDetail({ params }: PageProps<"/admin/users/[id
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const me = await requireRole("admin");
   const supabase = await createClient();
-  const [{ data: u }, { data: audit }, { data: matches }] = await Promise.all([
+  const [{ data: u }, { data: audit }, { data: matches }, { data: reviews }] = await Promise.all([
     supabase.from("users").select("*").eq("id", id).maybeSingle(),
     supabase.from("audit_log").select("*").eq("entity_id", id).order("created_at", { ascending: false }).limit(15),
     supabase.from("matches").select("id, status, agreed_price, currency, created_at, sender_id").or(`sender_id.eq.${id},traveler_id.eq.${id}`).order("created_at", { ascending: false }).limit(10),
+    supabase.from("reviews").select("id, rating, comment, created_at, hidden_at, hidden_reason").eq("reviewee_id", id).order("created_at", { ascending: false }).limit(30),
   ]);
   if (!u) notFound();
 
@@ -63,6 +65,29 @@ export default async function UserDetail({ params }: PageProps<"/admin/users/[id
                     <span>{m.sender_id === id ? "as sender" : "as traveller"}</span>
                     <span className="text-ink-muted">· {m.currency} {m.agreed_price} · {formatDate(m.created_at.slice(0, 10), "en", false)}</span>
                   </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-extrabold">Reviews received</h2>
+            {u.role === "traveler" && u.kyc_status === "approved" && (
+              <Link href={`/travellers/${id}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600">Public profile →</Link>
+            )}
+            <ul className="mt-2 space-y-2 text-sm">
+              {(reviews ?? []).length === 0 && <li className="text-ink-muted">None.</li>}
+              {(reviews ?? []).map((r) => (
+                <li key={r.id} className={`rounded-lg border border-line p-3 ${r.hidden_at ? "bg-danger-bg" : "bg-white"}`}>
+                  <p className="font-semibold">
+                    {"★".repeat(r.rating)}
+                    <span className="text-line">{"★".repeat(5 - r.rating)}</span>
+                    <span className="ml-2 font-normal text-ink-muted">{formatDate(r.created_at.slice(0, 10), "en", false)}</span>
+                    {r.hidden_at && <span className="badge-danger ml-2">hidden</span>}
+                  </p>
+                  {r.comment && <p className="mt-1 whitespace-pre-line break-words">{r.comment}</p>}
+                  {r.hidden_at && <p className="mt-1 text-ink-muted">Hidden: {r.hidden_reason}</p>}
+                  <ReviewModeration reviewId={r.id} userId={id} hidden={Boolean(r.hidden_at)} />
                 </li>
               ))}
             </ul>

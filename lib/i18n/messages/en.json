@@ -786,7 +786,8 @@
       "comment": "Comment (optional)",
       "submit": "Send review",
       "thanks": "Thanks for your review.",
-      "star": "{n} stars"
+      "star": "{n} stars",
+      "public": "Your rating and comment appear on the traveller's public profile with your first name and initial."
     },
     "admin": {
       "title": "Admin: confirm a manual payment",
@@ -1218,5 +1219,20 @@
       "verified": "ID-verified",
       "booked": "Booked"
     }
+  },
+  "traveller": {
+    "viewProfile": "View profile and reviews",
+    "back": "← Live Journeys",
+    "rating": "Rating",
+    "outOf5": "{n} out of 5 stars",
+    "deliveries": "Deliveries completed",
+    "trips": "Trips completed",
+    "reviewsTitle": "What senders say",
+    "breakdown": "Ratings by number of stars",
+    "noReviews": "No reviews yet. Reviews appear here after a sender's parcel is collected.",
+    "reviewsNote": "Only senders whose parcel this traveller delivered can leave a review.",
+    "upcoming": "Upcoming trips",
+    "noUpcoming": "No upcoming trips right now.",
+    "oneStar": "1 star"
   }
 }

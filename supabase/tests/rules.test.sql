@@ -425,3 +425,32 @@ select test.ok((select count(*) from public.referrals) = 0 and (select count(*) 
 select test.act_as(:A);
 select test.ok((select count(*) from public.referrals) = 1, 'admins see referrals');
 reset role;
+
+-- ── Traveller profiles and review moderation ────────────────────────
+reset role;
+update public.users set kyc_status = 'approved', role = 'traveler' where id = :T;
+create temp table tp_match as
+  select m.id from public.matches m where m.traveler_id = :T and m.sender_id = :S and m.status = 'delivered' limit 1;
+grant select on tp_match to authenticated, anon;
+select test.ok((select count(*) from tp_match) = 1, 'a delivered booking exists for the profile test');
+insert into public.reviews (match_id, reviewer_id, reviewee_id, rating, comment)
+select id, :S, :T, 4, 'Friendly and on time' from tp_match
+on conflict (match_id, reviewer_id) do update set rating = 4, comment = 'Friendly and on time', hidden_at = null;
+set role anon;
+select test.ok((public.traveller_profile(:T) ->> 'deliveries_completed')::int >= 1, 'anyone can see a verified traveller''s deliveries');
+select test.ok((public.traveller_profile(:T) -> 'reviews') @> '[{"comment": "Friendly and on time"}]'::jsonb, 'profile shows review comments');
+select test.ok(public.traveller_profile(:S) is null, 'senders have no public traveller profile');
+reset role;
+set role authenticated;
+select test.act_as(:S);
+select test.expect_error($$select public.admin_set_review_hidden((select r.id from public.reviews r join tp_match t on t.id = r.match_id where r.reviewer_id = '00000000-0000-0000-0000-0000000000b1'), true, 'x')$$, 'Only admins');
+select test.act_as(:A);
+select test.expect_error($$select public.admin_set_review_hidden((select r.id from public.reviews r join tp_match t on t.id = r.match_id where r.reviewer_id = '00000000-0000-0000-0000-0000000000b1'), true, ' ')$$, 'Give a reason');
+select public.admin_set_review_hidden((select r.id from public.reviews r join tp_match t on t.id = r.match_id where r.reviewer_id = :S), true, 'Contains a phone number');
+reset role;
+select test.act_as(null);
+set role anon;
+select test.ok(not ((public.traveller_profile(:T) -> 'reviews') @> '[{"comment": "Friendly and on time"}]'::jsonb), 'hidden review leaves the profile');
+select test.ok(not exists (select 1 from public.reviews r join tp_match t on t.id = r.match_id where r.reviewer_id = :S), 'the public can''t read a hidden review');
+reset role;
+select test.ok(exists (select 1 from public.audit_log where entity_id = :T and action = 'review_hidden'), 'hiding a review is audited');

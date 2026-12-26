@@ -294,7 +294,7 @@ export function DisputeForm({ matchId, userId }: { matchId: string; userId: stri
   );
 }
 
-export function ReviewForm({ matchId, name }: { matchId: string; name: string }) {
+export function ReviewForm({ matchId, name, publicNote = false }: { matchId: string; name: string; publicNote?: boolean }) {
   const { t } = useLanguage();
   const { run, error, pending } = useAction();
   const [rating, setRating] = useState(5);
@@ -328,7 +328,8 @@ export function ReviewForm({ matchId, name }: { matchId: string; name: string })
         <label htmlFor="comment" className="field-label">
           {t("match.review.comment")}
         </label>
-        <textarea id="comment" name="comment" maxLength={1000} rows={2} className="field-input py-3" />
+        <textarea id="comment" name="comment" maxLength={1000} rows={2} className="field-input py-3" aria-describedby={publicNote ? "comment-public" : undefined} />
+        {publicNote && <p id="comment-public" className="mt-1 text-xs text-ink-muted">{t("match.review.public")}</p>}
       </div>
       <button type="submit" disabled={pending} className="btn-primary">
         {t("match.review.submit")}

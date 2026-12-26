@@ -250,7 +250,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
           {/* Review */}
           {m.status === "delivered" && (isSender || isTraveller) && (
             <Panel title={t("match.steps.delivered")}>
-              {reviewed ? <p className="text-success">{t("match.review.thanks")}</p> : <ReviewForm matchId={m.id} name={otherName} />}
+              {reviewed ? <p className="text-success">{t("match.review.thanks")}</p> : <ReviewForm matchId={m.id} name={otherName} publicNote={isSender} />}
             </Panel>
           )}
 
