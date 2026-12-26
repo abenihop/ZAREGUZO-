@@ -6,6 +6,8 @@ import { Markdown } from "@/components/blog/Markdown";
 import { getLocale, getTranslations } from "@/lib/i18n/server";
 import { formatPostDate, getPublishedPost, readingMinutes } from "@/lib/blog/data";
 import { publicEnv } from "@/lib/env";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbLd, siteUrl } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -20,8 +22,9 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
       title: post.title,
       description: post.excerpt,
       url: `${publicEnv.appUrl()}/blog/${post.slug}`,
+      siteName: "Zareguzo",
       publishedTime: post.publishedAt,
-      images: post.coverUrl ? [{ url: post.coverUrl, alt: post.coverAlt }] : undefined,
+      modifiedTime: post.updatedAt || undefined,
     },
   };
 }
@@ -32,8 +35,25 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
   const post = await getPublishedPost(slug, locale);
   if (!post) notFound();
 
+  const url = `${siteUrl()}/blog/${post.slug}`;
+  const articleLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title.slice(0, 110),
+    description: post.excerpt,
+    url,
+    mainEntityOfPage: url,
+    inLanguage: locale === "am" && !post.englishOnly ? "am" : "en",
+    datePublished: post.publishedAt,
+    dateModified: post.updatedAt || post.publishedAt,
+    image: [post.coverUrl ?? `${url}/opengraph-image`],
+    author: { "@type": "Organization", name: "Zareguzo", url: siteUrl() },
+    publisher: { "@id": `${siteUrl()}/#organization` },
+  };
+
   return (
     <article>
+      <JsonLd data={[articleLd, breadcrumbLd([{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }, { name: post.title, path: `/blog/${post.slug}` }])]} />
       <header className="border-b border-line bg-tint-cyan">
         <div className="container-page max-w-3xl py-10 lg:py-14">
           <Link href="/blog" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600">

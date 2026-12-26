@@ -6,6 +6,8 @@ import { PageTracker } from "@/components/analytics/PageTracker";
 import { getTranslations } from "@/lib/i18n/server";
 import { publicEnv } from "@/lib/env";
 import "./globals.css";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { organizationLd, websiteLd } from "@/lib/seo";
 
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
 const notoEthiopic = Noto_Sans_Ethiopic({
@@ -23,6 +25,8 @@ export const metadata: Metadata = {
   description:
     "Peer-to-peer parcel delivery to Addis Ababa from the UK, US, Canada, Europe, the Gulf and South Africa. Connect with ID-verified travellers already flying your route. Payment protected by escrow.",
   applicationName: "Zareguzo",
+  openGraph: { type: "website", siteName: "Zareguzo", locale: "en_GB", alternateLocale: ["am_ET"] },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
@@ -47,6 +51,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang={locale} className={`${inter.variable} ${notoEthiopic.variable}`}>
       <body>
+        <JsonLd data={[organizationLd(), websiteLd()]} />
         <LanguageProvider locale={locale} messages={clientMessages as typeof messages}>
           {children}
         </LanguageProvider>

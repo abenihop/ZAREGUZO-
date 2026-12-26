@@ -3,6 +3,8 @@ import { Clock, Languages, Mail, Phone } from "lucide-react";
 import { getTranslations } from "@/lib/i18n/server";
 import { SITE } from "@/lib/site";
 import { Faq, PageHero, Section } from "@/components/content/Page";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { faqLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Help & Contact",
@@ -46,6 +48,7 @@ export default async function HelpPage() {
       </div>
       <Section id="faq" title={t("pages.help.faqTitle")}>
         <Faq items={t.items<{ q: string; a: string }>("pages.help.faq")} />
+        <JsonLd data={faqLd(t.items<{ q: string; a: string }>("pages.help.faq"))} />
       </Section>
       <Section title={t("support.title")} intro={t("support.body")} className="bg-surface">
         <a href={mailto} className="btn-primary w-full sm:w-auto">

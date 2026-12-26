@@ -8,6 +8,8 @@ import { formatMoney } from "@/lib/format";
 import type { CurrencyCode } from "@/types/database";
 import { searchJourneys } from "@/lib/journeys";
 import { JourneyCard, cityName } from "@/components/journeys/JourneyCard";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbLd, siteUrl } from "@/lib/seo";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -18,10 +20,12 @@ export async function generateMetadata({ params }: PageProps<"/routes/[slug]">):
   const r = routeBySlug((await params).slug);
   if (!r) return {};
   const title = `${r.from} to ${r.to} Delivery`;
+  const description = `Send parcels from ${r.from} to ${r.to} with an ID-verified traveller. Escrow-protected payment, from ${formatMoney(r.priceFrom.amount, r.priceFrom.currency)}.`;
   return {
     title,
-    description: `Send parcels from ${r.from} to ${r.to} with an ID-verified traveller. Escrow-protected payment, from ${formatMoney(r.priceFrom.amount, r.priceFrom.currency)}.`,
+    description,
     alternates: { canonical: routeHref(r) },
+    openGraph: { type: "website", siteName: "Zareguzo", locale: "en_GB", title: `${title} · Zareguzo`, description, url: routeHref(r) },
   };
 }
 
@@ -51,8 +55,33 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
   const related = route.related.map(routeBySlug).filter((r) => r !== undefined);
   const isFeeder = route.kind === "feeder";
 
+  const serviceLd = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: `${route.from} to ${route.to} parcel delivery`,
+    serviceType: "Peer-to-peer parcel delivery",
+    url: `${siteUrl()}${routeHref(route)}`,
+    provider: { "@id": `${siteUrl()}/#organization` },
+    areaServed: [{ "@type": "City", name: route.from }, { "@type": "City", name: route.to }],
+    offers: {
+      "@type": "Offer",
+      priceCurrency: route.priceFrom.currency,
+      priceSpecification: { "@type": "PriceSpecification", minPrice: route.priceFrom.amount, priceCurrency: route.priceFrom.currency },
+    },
+  };
+
   return (
     <>
+      <JsonLd
+        data={[
+          serviceLd,
+          breadcrumbLd([
+            { name: "Home", path: "/" },
+            { name: "Routes", path: "/routes" },
+            { name: `${route.from} to ${route.to}`, path: routeHref(route) },
+          ]),
+        ]}
+      />
       {/* Hero */}
       <section className="border-b border-line bg-tint-orange">
         <div className="container-page py-12 lg:py-16">

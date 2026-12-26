@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   // Most pages read the session or language cookie, so we render per request
   // rather than opting into Cache Components for now.
   poweredByHeader: false,
+  // Share images (next/og) read these fonts at request time.
+  outputFileTracingIncludes: { "/**": ["./assets/fonts/*.woff"] },
   // Basic security headers for every page. (Vercel adds HSTS on its domains.)
   async headers() {
     return [
