@@ -35,6 +35,7 @@ export default async function LiveJourneysPage({ searchParams }: PageProps<"/liv
   // Keep the chosen item when opening a journey, so booking can preselect it.
   const cardQuery = item ? `?item=${item}` : "";
   const weightValue = kg ? String(WEIGHTS.find((w) => w.kg && Number(w.kg) >= kg)?.kg ?? kg) : "";
+  const alertHref = `/dashboard/alerts?${new URLSearchParams({ ...(from && { from }), ...(to && { to }), ...(date && { date }), ...(weightValue && { kg: weightValue }) })}`;
   const postItemHref = `/post/item?${new URLSearchParams({ ...(from && { from }), ...(to && { to }), ...(kg && { kg: String(kg) }) })}`;
 
   return (
@@ -127,6 +128,16 @@ export default async function LiveJourneysPage({ searchParams }: PageProps<"/liv
             </div>
           </div>
         )}
+
+        <div className="mt-8 flex flex-col gap-4 rounded-card border border-brand-500/30 bg-tint-blue p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-extrabold">🔔 {t("alerts.cta.title")}</h2>
+            <p className="mt-1 max-w-xl text-ink-muted">{t("alerts.cta.body")}</p>
+          </div>
+          <Link href={alertHref} className="btn-primary w-full shrink-0 sm:w-auto">
+            {t("alerts.cta.button")}
+          </Link>
+        </div>
       </section>
     </>
   );

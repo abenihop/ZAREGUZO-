@@ -3,6 +3,8 @@
 import { trackEvent } from "@/lib/analytics/track";
 import { CURRENCY_CODES } from "@/types/database";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { notifyRouteAlerts } from "@/lib/route-alerts/notify";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -127,6 +129,9 @@ export async function createTrip(input: z.input<typeof tripSchema>): Promise<Pos
   if (error || !data) return { ok: false, error: error?.message ?? "generic" };
 
   await trackEvent("trip_posted");
+  // Email members whose route alerts match, after the response is sent.
+  const tripId = data.id;
+  after(() => notifyRouteAlerts(tripId));
   revalidatePath("/dashboard");
   revalidatePath("/live-journeys");
   return { ok: true, id: data.id };

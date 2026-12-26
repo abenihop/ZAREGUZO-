@@ -460,3 +460,37 @@ select test.act_as(null);
 update public.users set role = 'sender' where id = :T;
 select test.ok(public.traveller_profile(:T) is not null, 'member who posted trips keeps a profile after switching to sender');
 update public.users set role = 'traveler' where id = :T;
+
+-- ── Route alerts ────────────────────────────────────────────────────
+reset role;
+select test.act_as(null);
+update public.users set kyc_status = 'approved', visa_status_confirmed = true, route_document_valid_confirmed = true where id = :T;
+select test.act_as(:S);
+set role authenticated;
+insert into public.route_alerts (id, user_id, departure_city, date_from, date_to, min_kg)
+values ('70000000-0000-0000-0000-000000000001', auth.uid(), 'london', current_date, current_date + 30, 3);
+select test.expect_error($$insert into public.route_alerts (user_id, departure_city) values ('00000000-0000-0000-0000-0000000000a1', 'London')$$, 'row-level security');
+select test.expect_error($$insert into public.route_alerts (user_id, departure_city, date_from, date_to) values (auth.uid(), 'London', current_date - 9, current_date - 2)$$, 'already passed');
+update public.route_alerts set notified_count = 99 where id = '70000000-0000-0000-0000-000000000001';
+select test.ok((select notified_count from public.route_alerts where id = '70000000-0000-0000-0000-000000000001') = 0, 'members cannot change alert counters');
+select test.expect_error($$select public.claim_route_alert_hits(null)$$, 'permission denied');
+reset role;
+select test.act_as(:T);
+set role authenticated;
+select test.ok((select count(*) from public.route_alerts) = 0, 'other members cannot see someone''s alerts');
+reset role;
+select test.act_as(null);
+insert into public.trips (id, traveler_id, departure_city, flight_date, available_kg, price_per_kg, currency)
+values ('70000000-0000-0000-0000-0000000000f1', :T, 'London', current_date + 5, 10, 8, 'GBP'),
+       ('70000000-0000-0000-0000-0000000000f2', :T, 'London', current_date + 60, 10, 8, 'GBP'),
+       ('70000000-0000-0000-0000-0000000000f3', :T, 'Manchester', current_date + 5, 10, 8, 'GBP'),
+       ('70000000-0000-0000-0000-0000000000f4', :T, 'London', current_date + 5, 2, 8, 'GBP');
+select test.ok((select count(*) from jsonb_array_elements(public.claim_route_alert_hits('70000000-0000-0000-0000-0000000000f1')) e
+                 where e->>'user_id' = '00000000-0000-0000-0000-0000000000b1' and e->>'trip_id' = '70000000-0000-0000-0000-0000000000f1') = 1,
+               'a matching new trip is found for the alert');
+select test.ok(jsonb_array_length(public.claim_route_alert_hits(null)) = 0, 'each trip is sent once; wrong city, date or weight do not match');
+select test.ok((select notified_count from public.route_alerts where id = '70000000-0000-0000-0000-000000000001') = 1, 'alert counter updated');
+update public.route_alerts set active = false where id = '70000000-0000-0000-0000-000000000001';
+insert into public.trips (id, traveler_id, departure_city, flight_date, available_kg, price_per_kg, currency)
+values ('70000000-0000-0000-0000-0000000000f5', :T, 'London', current_date + 6, 10, 8, 'GBP');
+select test.ok(jsonb_array_length(public.claim_route_alert_hits(null)) = 0, 'paused alerts are not notified');

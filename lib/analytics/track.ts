@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export type AnalyticsEvent = "signup_completed" | "kyc_submitted" | "item_posted" | "trip_posted" | "booking_created" | "referral_signup";
+export type AnalyticsEvent = "signup_completed" | "kyc_submitted" | "item_posted" | "trip_posted" | "booking_created" | "referral_signup" | "route_alert_created";
 
 /** Records a product event (no personal data). Never throws. */
 export async function trackEvent(name: AnalyticsEvent) {

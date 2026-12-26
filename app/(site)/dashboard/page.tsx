@@ -333,6 +333,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         )}
       </div>
 
+      <p className="mt-8 flex flex-col gap-1 rounded-card border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+        <span>{t("alerts.dashboardLine")}</span>
+        <Link href="/dashboard/alerts" className="inline-flex min-h-11 items-center font-semibold text-brand-600">{t("alerts.dashboardLink")} →</Link>
+      </p>
+
       {refCode && (
         <InviteCard
           link={`${publicEnv.appUrl()}/join/${refCode}`}

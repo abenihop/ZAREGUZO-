@@ -5,6 +5,7 @@ import { publicEnv } from "@/lib/env";
 import { formatDate } from "@/lib/format";
 import { ManualPaymentProvider } from "@/lib/payments/manual-provider";
 import { loadContext } from "./notify";
+import { notifyRouteAlerts } from "@/lib/route-alerts/notify";
 
 /** Unpaid bookings are cancelled this many hours after they're made; the reminder goes at half time. */
 export const PAYMENT_WINDOW_HOURS = 24;
@@ -52,7 +53,11 @@ export async function runHousekeeping() {
     sendEmail({ template: "dropoff_reminder_traveller", to: ctx.traveller.email, userId: ctx.traveller.id, data: { name: first(ctx.traveller.full_name), route: ctx.route, reference, flightDate: formatDate(ctx.flightDate, ctx.traveller.preferred_language === "am" ? "am" : "en"), matchUrl: ctx.matchUrl } }),
   ]);
 
+  // Route alerts: catch any matching trip not yet emailed (e.g. if the email right after posting failed).
+  const { alertEmails } = await notifyRouteAlerts();
+
   return {
+    alertEmails,
     tripsCompleted: r.trips_completed,
     cancelled: r.cancelled.length,
     paymentReminders: r.payment_reminders.length,

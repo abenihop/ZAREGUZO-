@@ -1234,5 +1234,47 @@
     "upcoming": "Upcoming trips",
     "noUpcoming": "No upcoming trips right now.",
     "oneStar": "1 star"
+  },
+  "alerts": {
+    "back": "Dashboard",
+    "title": "Route alerts",
+    "subtitle": "Tell us the route you need. We'll email you as soon as an ID-verified traveller posts a matching trip.",
+    "newTitle": "Create an alert",
+    "dateFrom": "Flying from (optional)",
+    "dateTo": "Flying by (optional)",
+    "formHint": "Leave the dates empty to hear about any upcoming trip on this route.",
+    "create": "Create alert",
+    "saved": "Alert created. We'll email you when a matching trip is posted.",
+    "yourAlerts": "Your alerts",
+    "none": "You have no route alerts yet.",
+    "between": "Flying {from} – {to}",
+    "fromDate": "Any flight from {from}",
+    "minKg": "at least {kg} kg free",
+    "sent": "Matching trips emailed so far: {n}",
+    "seeNow": "See trips on this route now",
+    "pause": "Pause",
+    "resume": "Turn back on",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this route alert?",
+    "status": {
+      "active": "On",
+      "paused": "Paused",
+      "expired": "Ended"
+    },
+    "errors": {
+      "limit": "You can have up to 10 active route alerts. Pause or delete one first.",
+      "past": "Those dates have already passed.",
+      "dates": "The 'flying by' date must be after the 'flying from' date.",
+      "invalid": "Please choose two different cities.",
+      "signed_out": "Please log in again.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "cta": {
+      "title": "Get an email when a traveller posts this route",
+      "body": "Save this search as a route alert. We'll email you the moment a verified traveller posts a matching trip.",
+      "button": "Create route alert"
+    },
+    "dashboardLine": "🔔 Route alerts: get an email when a traveller posts your route.",
+    "dashboardLink": "Manage alerts"
   }
 }

@@ -179,6 +179,20 @@ export type PayoutDetailsRow = {
   updated_at: string;
 };
 
+export type RouteAlertRow = {
+  id: string;
+  user_id: string;
+  departure_city: string;
+  destination_city: string;
+  date_from: string;
+  date_to: string | null;
+  min_kg: number | null;
+  active: boolean;
+  notified_count: number;
+  last_notified_at: string | null;
+  created_at: string;
+};
+
 export type ReferralCodeRow = { user_id: string; code: string; created_at: string };
 export type ReferralRow = { referred_id: string; referrer_id: string; code: string; rewarded_at: string | null; created_at: string };
 
@@ -337,6 +351,7 @@ export type Database = {
       email_logs: Table<EmailLogRow, Insertable<EmailLogRow, "to_email" | "template" | "status">>;
       payment_accounts: Table<PaymentAccountRow, Insertable<PaymentAccountRow, "method" | "label" | "details">>;
       payout_details: Table<PayoutDetailsRow, Insertable<PayoutDetailsRow, "user_id" | "method" | "currency" | "account_name" | "details">>;
+      route_alerts: Table<RouteAlertRow, Insertable<RouteAlertRow, "user_id" | "departure_city">>;
       referral_codes: Table<ReferralCodeRow, Insertable<ReferralCodeRow, "user_id" | "code">>;
       referrals: Table<ReferralRow, Insertable<ReferralRow, "referred_id" | "referrer_id" | "code">>;
       blog_posts: Table<BlogPostRow, Insertable<BlogPostRow, "slug" | "title_en" | "excerpt_en" | "body_en">>;
@@ -372,6 +387,7 @@ export type Database = {
       apply_referral: { Args: { p_user: string; p_code: string }; Returns: boolean };
       traveller_profile: { Args: { p_id: string }; Returns: Json };
       admin_set_review_hidden: { Args: { p_review: string; p_hidden: boolean; p_reason?: string | null }; Returns: undefined };
+      claim_route_alert_hits: { Args: { p_trip?: string | null }; Returns: Json };
       run_housekeeping: { Args: { p_payment_hours?: number }; Returns: Json };
       kyc_set_check: { Args: { p_document_id: string; p_check: KycCheck; p_value: boolean }; Returns: KycDocumentRow };
       kyc_set_review_notes: { Args: { p_document_id: string; p_notes: string }; Returns: undefined };

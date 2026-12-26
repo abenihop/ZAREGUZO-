@@ -293,6 +293,32 @@ export const emailCopy: CopyBook = {
       cta: { label: "የክፍያ መቀበያ ዝርዝሮቼን ይመልከቱ", url: "payoutUrl" },
     },
   },
+  route_alert: {
+    en: {
+      subject: "✈️ {count} new trip(s): {route}",
+      preview: "A verified traveller just posted a trip that matches your route alert.",
+      heading: "A traveller is flying your route",
+      paragraphs: [
+        "Hi {name}, {count} new trip(s) from ID-verified travellers match your route alert:",
+        "{list}",
+        "Space goes to whoever books first, so take a look soon. Payment is held in escrow until your parcel is collected.",
+        "Don't need these emails any more? Pause or delete the alert here: {manageUrl}",
+      ],
+      cta: { label: "See the trips", url: "searchUrl" },
+    },
+    am: {
+      subject: "✈️ {count} አዲስ ጉዞ(ዎች)፦ {route}",
+      preview: "ማንነቱ የተረጋገጠ ተጓዥ ከመንገድ ማንቂያዎ ጋር የሚመሳሰል ጉዞ ለጥፏል።",
+      heading: "ተጓዥ በእርስዎ መንገድ እየበረረ ነው",
+      paragraphs: [
+        "ሰላም {name}፣ ማንነታቸው ከተረጋገጡ ተጓዦች {count} አዲስ ጉዞ(ዎች) ከመንገድ ማንቂያዎ ጋር ይመሳሰላሉ፦",
+        "{list}",
+        "ቦታው መጀመሪያ ላስያዘ ይሰጣል፤ ስለዚህ ቶሎ ይመልከቱ። ጥቅልዎ እስኪሰበሰብ ድረስ ክፍያው በእስክሮው ይቆያል።",
+        "እነዚህን ኢሜይሎች ከእንግዲህ አያስፈልጉዎትም? ማንቂያውን እዚህ ያቁሙ ወይም ይሰርዙ፦ {manageUrl}",
+      ],
+      cta: { label: "ጉዞዎቹን ይመልከቱ", url: "searchUrl" },
+    },
+  },
   payment_reminder: {
     en: {
       subject: "Reminder: pay for your booking {reference} within {hoursLeft} hours",

@@ -66,6 +66,7 @@ function sampleData<T extends EmailTemplate>(template: T, name: string): EmailTe
     booking_cancelled_traveller: { name, route, reference: "ZG-3F2A9C1B", hours: "24", matchUrl: `${app}/dashboard` },
     dropoff_reminder_sender: { name, route, reference: "ZG-3F2A9C1B", flightDate: "Mon 28 Dec", matchUrl: `${app}/dashboard` },
     dropoff_reminder_traveller: { name, route, reference: "ZG-3F2A9C1B", flightDate: "Mon 28 Dec", matchUrl: `${app}/dashboard` },
+    route_alert: { name, count: "1", route: "London → Addis Ababa", list: "Sat 3 Jan · London → Addis Ababa · 12 kg free · £8/kg · Abebe K. (sample)", searchUrl: `${app}/live-journeys`, manageUrl: `${app}/dashboard/alerts` },
     payouts_due: { name, count: "1", list: "ZG-3F2A9C1B · Abebe K. · £21.60 · London → Addis Ababa (sample)", adminUrl: `${app}/admin/matches?status=delivered` },
     handover_required: { name, route, handoverType: "drop-off", matchUrl },
     delivery_confirmed: { name, route, releaseDate: "19 Dec 2026, 14:00", matchUrl },
