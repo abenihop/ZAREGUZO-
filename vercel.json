@@ -5,6 +5,7 @@
   "buildCommand": "npm run build",
   "crons": [
     { "path": "/api/cron/kyc-purge", "schedule": "17 3 * * *" },
-    { "path": "/api/cron/release-escrow", "schedule": "41 6 * * *" }
+    { "path": "/api/cron/release-escrow", "schedule": "41 6 * * *" },
+    { "path": "/api/cron/housekeeping", "schedule": "53 7 * * *" }
   ]
 }

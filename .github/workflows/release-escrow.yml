@@ -1,5 +1,7 @@
-# Releases escrow every hour: payments collected 24+ hours ago with no open
-# dispute. The database re-checks every release, so nothing is paid out early.
+# Every hour: releases escrow (payments collected 24+ hours ago with no open
+# dispute; the database re-checks every release, so nothing is paid out early),
+# then runs housekeeping: closes past trips, cancels bookings unpaid after 48
+# hours, and sends payment and drop-off reminders.
 #
 # Uses the SUPABASE_DB_URL secret the Database workflow already has: it writes
 # a one-time token (only its hash is stored, valid 10 minutes) and calls the
@@ -41,6 +43,27 @@ jobs:
           for i in 1 2 3; do
             CODE=$(curl -sS -o result.json -w '%{http_code}' -X POST \
               -H "Authorization: Bearer $TOKEN" "$SITE_URL/api/cron/release-escrow" || echo 000)
+            [ "$CODE" != "000" ] && [ "$CODE" -lt 500 ] && break
+            sleep $((i * 10))
+          done
+          echo "HTTP $CODE"; cat result.json; echo
+          [ "$CODE" = "200" ]
+
+      - name: Housekeeping (past trips, unpaid bookings, reminders)
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_DB_URL}" ]; then
+            echo "::warning::SUPABASE_DB_URL is not set, so housekeeping didn't run."
+            exit 0
+          fi
+          TOKEN=$(openssl rand -hex 32)
+          HASH=$(printf '%s' "$TOKEN" | sha256sum | cut -d' ' -f1)
+          psql "$SUPABASE_DB_URL" -X -q -v ON_ERROR_STOP=1 \
+            -c "insert into public.cron_tokens (token_hash) values ('$HASH')"
+          for i in 1 2 3; do
+            CODE=$(curl -sS -o result.json -w '%{http_code}' -X POST \
+              -H "Authorization: Bearer $TOKEN" "$SITE_URL/api/cron/housekeeping" || echo 000)
             [ "$CODE" != "000" ] && [ "$CODE" -lt 500 ] && break
             sleep $((i * 10))
           done

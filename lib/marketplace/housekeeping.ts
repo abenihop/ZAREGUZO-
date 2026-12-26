@@ -1,0 +1,62 @@
+import "server-only";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { sendEmail } from "@/lib/email";
+import { publicEnv } from "@/lib/env";
+import { formatDate } from "@/lib/format";
+import { ManualPaymentProvider } from "@/lib/payments/manual-provider";
+import { loadContext } from "./notify";
+
+/** Unpaid bookings are cancelled this many hours after they're made; the reminder goes at half time. */
+export const PAYMENT_WINDOW_HOURS = 48;
+
+type Result = { trips_completed: number; cancelled: string[]; payment_reminders: string[]; dropoff_reminders: string[]; payment_hours: number };
+
+const first = (name: string) => name.split(" ")[0] || name;
+
+/**
+ * Closes past trips, cancels unpaid bookings and sends reminders. The
+ * database picks each booking once; emails are sent here and never throw.
+ */
+export async function runHousekeeping() {
+  const { data, error } = await createAdminClient().rpc("run_housekeeping", { p_payment_hours: PAYMENT_WINDOW_HOURS });
+  if (error) throw new Error(error.message);
+  const r = data as unknown as Result;
+  const app = publicEnv.appUrl();
+  let emails = 0;
+
+  const each = async (ids: string[], fn: (ctx: NonNullable<Awaited<ReturnType<typeof loadContext>>>, reference: string) => Promise<unknown>[]) => {
+    for (const id of ids) {
+      try {
+        const ctx = await loadContext(id);
+        if (!ctx) continue;
+        const sent = await Promise.all(fn(ctx, ManualPaymentProvider.referenceFor(id)));
+        emails += sent.length;
+      } catch (e) {
+        console.error("[housekeeping] email failed", id, e);
+      }
+    }
+  };
+
+  const hours = String(r.payment_hours);
+  const left = String(Math.round(r.payment_hours / 2));
+
+  await each(r.payment_reminders, (ctx, reference) => [
+    sendEmail({ template: "payment_reminder", to: ctx.sender.email, userId: ctx.sender.id, data: { name: first(ctx.sender.full_name), route: ctx.route, amount: ctx.price, reference, hoursLeft: left, matchUrl: ctx.matchUrl } }),
+  ]);
+  await each(r.cancelled, (ctx, reference) => [
+    sendEmail({ template: "booking_cancelled_sender", to: ctx.sender.email, userId: ctx.sender.id, data: { name: first(ctx.sender.full_name), route: ctx.route, reference, hours, searchUrl: `${app}/live-journeys` } }),
+    sendEmail({ template: "booking_cancelled_traveller", to: ctx.traveller.email, userId: ctx.traveller.id, data: { name: first(ctx.traveller.full_name), route: ctx.route, reference, hours, matchUrl: ctx.matchUrl } }),
+  ]);
+  await each(r.dropoff_reminders, (ctx, reference) => [
+    sendEmail({ template: "dropoff_reminder_sender", to: ctx.sender.email, userId: ctx.sender.id, data: { name: first(ctx.sender.full_name), route: ctx.route, reference, flightDate: formatDate(ctx.flightDate, ctx.sender.preferred_language === "am" ? "am" : "en"), matchUrl: ctx.matchUrl } }),
+    sendEmail({ template: "dropoff_reminder_traveller", to: ctx.traveller.email, userId: ctx.traveller.id, data: { name: first(ctx.traveller.full_name), route: ctx.route, reference, flightDate: formatDate(ctx.flightDate, ctx.traveller.preferred_language === "am" ? "am" : "en"), matchUrl: ctx.matchUrl } }),
+  ]);
+
+  return {
+    tripsCompleted: r.trips_completed,
+    cancelled: r.cancelled.length,
+    paymentReminders: r.payment_reminders.length,
+    dropoffReminders: r.dropoff_reminders.length,
+    emails,
+  };
+}

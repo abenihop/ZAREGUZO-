@@ -95,6 +95,11 @@ No gateway is integrated, by design. `ManualPaymentProvider` is the working defa
 3. An admin clicks **Mark as paid** on the booking and enters the transaction reference. The payment becomes `held_in_escrow`.
 4. After collection + 24 hours with no open dispute, the hourly **Release escrow** workflow releases the payment, emails the traveller and sends admins a list of payouts to make. Admins can also click **Release** (or **Refund** with a reason) by hand.
 
+**Hourly housekeeping** (same workflow, `/api/cron/housekeeping`, database function `run_housekeeping`):
+- Trips whose flight date has passed and that have no active booking are marked **completed**. Live Journeys, route pages and the homepage counts already hide past trips.
+- Bookings still **unpaid 48 hours** after they were made (or whose flight has gone) are cancelled automatically, unless the sender tapped "I've paid". The space goes back to the trip and the item reopens. Both people are emailed. Change the window in `PAYMENT_WINDOW_HOURS` (`lib/marketplace/housekeeping.ts`).
+- Reminders, each sent once: the sender gets "pay within 24 hours" halfway through the window; both people get "the flight is tomorrow, drop-off still pending" when a paid booking's parcel hasn't been handed over the day before the flight.
+
 **Where the payments developer plugs in:** implement the stubs in `lib/payments/` (`chapa.ts`, `telebirr.ts`, `paypal.ts`, `stripe.ts`), route methods to them in `lib/payments/index.ts`, and finish signature checks in `lib/payments/webhook.ts`. The webhook endpoints at `/api/webhooks/*` refuse everything until then. Full guide: [payments-handoff.md](payments-handoff.md).
 
 ## 5. ID checks (KYC) and the 30-day deletion

@@ -7,7 +7,8 @@ import { getTranslations } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getMatch, releaseDate } from "@/lib/matches";
 import { ManualPaymentProvider } from "@/lib/payments";
-import { formatDate, formatKg, formatMoney, nowMs } from "@/lib/format";
+import { formatDate, formatDateTime, formatKg, formatMoney, nowMs } from "@/lib/format";
+import { PAYMENT_WINDOW_HOURS } from "@/lib/marketplace/housekeeping";
 import { cityName } from "@/components/journeys/JourneyCard";
 import { Timeline } from "@/components/match/Timeline";
 import { Chat } from "@/components/match/Chat";
@@ -63,6 +64,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
   const ref = ManualPaymentProvider.referenceFor(m.id);
   const money = (n: number) => formatMoney(n, m.currency, locale);
   const closed = m.status === "cancelled" || m.status === "refunded";
+  const payDeadline = formatDateTime(new Date(new Date(m.created_at).getTime() + PAYMENT_WINDOW_HOURS * 3600e3).toISOString(), locale);
   const paid = p?.status === "held_in_escrow" || p?.status === "released";
   const dropOff = handovers.find((h) => h.handover_type === "drop_off");
   const collection = handovers.find((h) => h.handover_type === "collection");
@@ -149,7 +151,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
           {/* Payment */}
           <Panel title={t("match.payment.title")} id="payment">
             {m.status === "cancelled" ? (
-              <p className="text-ink-muted">{t("match.payment.cancelled")}</p>
+              <p className="text-ink-muted">{m.auto_cancelled_at ? t("match.payment.autoCancelled") : t("match.payment.cancelled")}</p>
             ) : p?.status === "refunded" ? (
               <p className="badge-danger">{t("match.payment.refunded")}</p>
             ) : p?.status === "released" ? (
@@ -164,6 +166,11 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
               <PaymentChooser matchId={m.id} current={p.method} reference={ref} available={payMethods} currency={m.currency} />
             ) : (
               <p className="text-ink-muted">{p?.sender_reported_paid_at ? t("match.payment.report.travellerChecking") : t("match.payment.travellerWaiting")}</p>
+            )}
+            {m.status === "pending_payment" && (isSender || isTraveller) && !p?.sender_reported_paid_at && (
+              <p className="mt-4 rounded-lg border border-warning/30 bg-warning-bg p-3 text-sm font-medium">
+                ⏳ {t(isSender ? "match.payment.deadline" : "match.payment.deadlineTraveller", { time: payDeadline })}
+              </p>
             )}
             {m.status === "pending_payment" && (isSender || isTraveller) && (
               <div className="mt-4 border-t border-line pt-4">

@@ -12,6 +12,7 @@ type Party = { id: string; email: string; full_name: string; preferred_language:
 const DROP_OFF_LABEL: Record<string, string> = { en: "drop-off", am: "ማስረከብ" };
 export type MatchContext = {
   matchId: string;
+  flightDate: string;
   route: string;
   weightKg: string;
   price: string;
@@ -21,12 +22,12 @@ export type MatchContext = {
 };
 
 /** Loads what the booking emails need, with the service role (server only). */
-async function loadContext(matchId: string): Promise<MatchContext | null> {
+export async function loadContext(matchId: string): Promise<MatchContext | null> {
   const admin = createAdminClient();
   const { data: m } = await admin.from("matches").select("*").eq("id", matchId).maybeSingle();
   if (!m) return null;
   const [{ data: trip }, { data: users }] = await Promise.all([
-    admin.from("trips").select("departure_city, destination_city").eq("id", m.trip_id).maybeSingle(),
+    admin.from("trips").select("departure_city, destination_city, flight_date").eq("id", m.trip_id).maybeSingle(),
     admin.from("users").select("id, email, full_name, preferred_language").in("id", [m.sender_id, m.traveler_id]),
   ]);
   const sender = users?.find((u) => u.id === m.sender_id);
@@ -34,6 +35,7 @@ async function loadContext(matchId: string): Promise<MatchContext | null> {
   if (!trip || !sender || !traveller) return null;
   return {
     matchId,
+    flightDate: trip.flight_date,
     route: `${trip.departure_city} → ${trip.destination_city}`,
     weightKg: formatKg(m.agreed_weight_kg),
     price: formatMoney(m.agreed_price, m.currency),

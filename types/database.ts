@@ -120,6 +120,9 @@ export type MatchRow = {
   sender_contact_consent_at: string | null;
   traveler_contact_consent_at: string | null;
   contact_revealed_at: string | null;
+  payment_reminder_sent_at: string | null;
+  dropoff_reminder_sent_at: string | null;
+  auto_cancelled_at: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -355,6 +358,7 @@ export type Database = {
       analytics_summary: { Args: { p_days?: number }; Returns: Json };
       release_due_payments: { Args: { p_limit?: number }; Returns: { payment_id: string; payment_match_id: string }[] };
       admin_refund_payment: { Args: { p_payment_id: string; p_reason: string }; Returns: PaymentRow };
+      run_housekeeping: { Args: { p_payment_hours?: number }; Returns: Json };
       kyc_set_check: { Args: { p_document_id: string; p_check: KycCheck; p_value: boolean }; Returns: KycDocumentRow };
       kyc_set_review_notes: { Args: { p_document_id: string; p_notes: string }; Returns: undefined };
       kyc_review_queue: { Args: { p_status: KycStatus; p_limit?: number }; Returns: Json };

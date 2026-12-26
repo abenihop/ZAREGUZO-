@@ -713,7 +713,10 @@
         "yourNote": "Your note: {note}",
         "detailsInEmail": "The payment details are in the \"How to pay\" email we sent you.",
         "travellerChecking": "The sender says they've paid. We're checking the payment and will email you once it's held in escrow."
-      }
+      },
+      "autoCancelled": "This booking was cancelled automatically because payment wasn't received within 48 hours. The item is open again and can be booked.",
+      "deadline": "Pay by {time}, or this booking is cancelled automatically and the space is offered to other senders.",
+      "deadlineTraveller": "The sender has until {time} to pay. If they don't, the booking is cancelled automatically and the space returns to your trip."
     },
     "codes": {
       "title": "Your handover codes",

@@ -37,3 +37,16 @@ export const formatKg = (kg: number) => String(Number(kg));
 
 /** Current time in ms. A plain helper so server components can read the clock per request. */
 export const nowMs = () => Date.now();
+
+/** Date and time with the time zone, e.g. "Mon 28 Dec, 14:30 UTC". */
+export function formatDateTime(iso: string, locale: Locale = "en") {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "UTC",
+    timeZoneName: "short",
+  }).format(new Date(iso));
+}

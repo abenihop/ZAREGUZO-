@@ -293,6 +293,120 @@ export const emailCopy: CopyBook = {
       cta: { label: "የክፍያ መቀበያ ዝርዝሮቼን ይመልከቱ", url: "payoutUrl" },
     },
   },
+  payment_reminder: {
+    en: {
+      subject: "Reminder: pay for your booking {reference} within {hoursLeft} hours",
+      preview: "Your booking for {route} is waiting for payment.",
+      heading: "Your booking is waiting for payment",
+      paragraphs: [
+        "Hi {name}, your booking for {route} ({reference}, {amount}) hasn't been paid yet.",
+        "Please pay within {hoursLeft} hours. After that the booking is cancelled automatically and the traveller's space is offered to other senders.",
+        "Already paid? Open the booking and tap \"I've paid\" so our team can check it, and the booking won't be cancelled.",
+      ],
+      cta: { label: "Pay now", url: "matchUrl" },
+    },
+    am: {
+      subject: "ማስታወሻ፦ ለማስያዣዎ {reference} በ{hoursLeft} ሰዓት ውስጥ ይክፈሉ",
+      preview: "ለ{route} ያስያዙት ክፍያ እየጠበቀ ነው።",
+      heading: "ማስያዣዎ ክፍያ እየጠበቀ ነው",
+      paragraphs: [
+        "ሰላም {name}፣ ለ{route} ያስያዙት ({reference}፣ {amount}) ገና አልተከፈለም።",
+        "እባክዎ በ{hoursLeft} ሰዓት ውስጥ ይክፈሉ። ከዚያ በኋላ ማስያዣው በራሱ ይሰረዛል፣ የተጓዡ ቦታም ለሌሎች ላኪዎች ይቀርባል።",
+        "ከፍለዋል? ማስያዣውን ከፍተው «ከፍያለሁ» የሚለውን ይንኩ፤ ቡድናችን ያረጋግጣል፣ ማስያዣውም አይሰረዝም።",
+      ],
+      cta: { label: "አሁን ይክፈሉ", url: "matchUrl" },
+    },
+  },
+  booking_cancelled_sender: {
+    en: {
+      subject: "Booking {reference} was cancelled: no payment received",
+      preview: "You can book a traveller again at any time.",
+      heading: "Your booking was cancelled",
+      paragraphs: [
+        "Hi {name}, we didn't receive payment for your booking for {route} ({reference}) within {hours} hours, so it has been cancelled automatically.",
+        "Your item is open again. You can book the same or another traveller whenever you're ready.",
+        "If you did pay, reply to this email with your payment details and we'll sort it out straight away.",
+      ],
+      cta: { label: "Find a traveller", url: "searchUrl" },
+    },
+    am: {
+      subject: "ማስያዣ {reference} ተሰርዟል፦ ክፍያ አልደረሰም",
+      preview: "በማንኛውም ጊዜ እንደገና ተጓዥ ማስያዝ ይችላሉ።",
+      heading: "ማስያዣዎ ተሰርዟል",
+      paragraphs: [
+        "ሰላም {name}፣ ለ{route} ያስያዙት ({reference}) ክፍያ በ{hours} ሰዓት ውስጥ ስላልደረሰን ማስያዣው በራሱ ተሰርዟል።",
+        "ዕቃዎ እንደገና ክፍት ነው። ሲዘጋጁ ተመሳሳዩን ወይም ሌላ ተጓዥ ማስያዝ ይችላሉ።",
+        "ከፍለው ከሆነ፣ የክፍያ ዝርዝሩን ይዘው ለዚህ ኢሜይል ይመልሱ፤ ወዲያውኑ እናስተካክለዋለን።",
+      ],
+      cta: { label: "ተጓዥ ያግኙ", url: "searchUrl" },
+    },
+  },
+  booking_cancelled_traveller: {
+    en: {
+      subject: "Booking {reference} was cancelled: the sender didn't pay",
+      preview: "The space is available on your trip again.",
+      heading: "A booking on your trip was cancelled",
+      paragraphs: [
+        "Hi {name}, the sender didn't pay for booking {reference} ({route}) within {hours} hours, so it was cancelled automatically.",
+        "The space has been returned to your trip, so other senders can book it.",
+      ],
+      cta: { label: "View the booking", url: "matchUrl" },
+    },
+    am: {
+      subject: "ማስያዣ {reference} ተሰርዟል፦ ላኪው አልከፈለም",
+      preview: "በጉዞዎ ላይ ያለው ቦታ እንደገና ክፍት ነው።",
+      heading: "በጉዞዎ ላይ የነበረ ማስያዣ ተሰርዟል",
+      paragraphs: [
+        "ሰላም {name}፣ ላኪው ለማስያዣ {reference} ({route}) በ{hours} ሰዓት ውስጥ ስላልከፈለ ማስያዣው በራሱ ተሰርዟል።",
+        "ቦታው ወደ ጉዞዎ ተመልሷል፤ ሌሎች ላኪዎች ሊያስይዙት ይችላሉ።",
+      ],
+      cta: { label: "ማስያዣውን ይመልከቱ", url: "matchUrl" },
+    },
+  },
+  dropoff_reminder_sender: {
+    en: {
+      subject: "The flight is on {flightDate}: drop-off for {reference} is still pending",
+      preview: "Hand over your parcel before the traveller flies.",
+      heading: "Time to hand over your parcel",
+      paragraphs: [
+        "Hi {name}, the traveller for {route} ({reference}) flies on {flightDate}, and your parcel hasn't been handed over yet.",
+        "Please drop it off today. Open the booking for your drop-off code and use the chat to agree the place and time with the traveller.",
+      ],
+      cta: { label: "Open the booking", url: "matchUrl" },
+    },
+    am: {
+      subject: "በረራው {flightDate} ነው፦ የ{reference} ማስረከብ ገና አልተደረገም",
+      preview: "ተጓዡ ከመብረሩ በፊት ጥቅልዎን ያስረክቡ።",
+      heading: "ጥቅልዎን የሚያስረክቡበት ጊዜ ደርሷል",
+      paragraphs: [
+        "ሰላም {name}፣ የ{route} ({reference}) ተጓዥ {flightDate} ይበራል፣ ጥቅልዎ ግን ገና አልተረከበም።",
+        "እባክዎ ዛሬ ያስረክቡ። የማስረከቢያ ኮድዎን ለማግኘት ማስያዣውን ይክፈቱ፣ ቦታውንና ሰዓቱን በቻት ከተጓዡ ጋር ይስማሙ።",
+      ],
+      cta: { label: "ማስያዣውን ይክፈቱ", url: "matchUrl" },
+    },
+  },
+  dropoff_reminder_traveller: {
+    en: {
+      subject: "You fly on {flightDate}: you haven't received the parcel for {reference} yet",
+      preview: "Arrange the handover before your flight.",
+      heading: "Collect the parcel before your flight",
+      paragraphs: [
+        "Hi {name}, you fly {route} on {flightDate}, and the parcel for booking {reference} hasn't been handed to you yet.",
+        "Please agree a place and time with the sender in the chat. When you receive it, confirm the handover with the sender's drop-off code.",
+      ],
+      cta: { label: "Open the booking", url: "matchUrl" },
+    },
+    am: {
+      subject: "{flightDate} ይበራሉ፦ የ{reference} ጥቅል ገና አልደረሰዎትም",
+      preview: "ከበረራዎ በፊት ርክክቡን ያመቻቹ።",
+      heading: "ከበረራዎ በፊት ጥቅሉን ይረከቡ",
+      paragraphs: [
+        "ሰላም {name}፣ {flightDate} {route} ይበራሉ፣ የማስያዣ {reference} ጥቅል ግን ገና አልተሰጠዎትም።",
+        "እባክዎ ቦታና ሰዓት በቻት ከላኪው ጋር ይስማሙ። ሲረከቡ ርክክቡን በላኪው የማስረከቢያ ኮድ ያረጋግጡ።",
+      ],
+      cta: { label: "ማስያዣውን ይክፈቱ", url: "matchUrl" },
+    },
+  },
   payouts_due: {
     en: {
       subject: "{count} traveller payout(s) to send",
