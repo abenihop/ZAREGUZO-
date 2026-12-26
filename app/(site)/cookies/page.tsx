@@ -25,6 +25,7 @@ export default function CookiesPage() {
               <tbody>
                 <tr><td><code>sb-…-auth-token</code></td><td>Keeps you securely logged in (set by our login provider, Supabase).</td><td>Until you log out, renewed while you use the site</td></tr>
                 <tr><td><code>zg_lang</code></td><td>Remembers whether you chose English or Amharic.</td><td>1 year</td></tr>
+                <tr><td><code>zg-install-dismissed</code> (stored in your browser, not a cookie)</td><td>Remembers that you tapped &ldquo;Not now&rdquo; on the &ldquo;Get the Zareguzo app&rdquo; message, so we don&apos;t show it again for 30 days.</td><td>Until you clear your browser data</td></tr>
               </tbody>
             </table>
           ),

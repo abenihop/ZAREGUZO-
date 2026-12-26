@@ -1276,5 +1276,16 @@
     },
     "dashboardLine": "🔔 Route alerts: get an email when a traveller posts your route.",
     "dashboardLink": "Manage alerts"
+  },
+  "install": {
+    "title": "Get the Zareguzo app",
+    "body": "Add Zareguzo to your home screen to check bookings and chat in one tap. No app store needed.",
+    "button": "Install",
+    "later": "Not now",
+    "iosBefore": "Tap",
+    "iosAfter": "Share, then “Add to Home Screen”. Zareguzo then opens like an app.",
+    "share": "Share",
+    "gotIt": "Got it",
+    "close": "Close"
   }
 }

@@ -3,6 +3,7 @@ import { Inter, Noto_Sans_Ethiopic } from "next/font/google";
 import { SITE } from "@/lib/site";
 import { LanguageProvider } from "@/components/i18n/LanguageProvider";
 import { PageTracker } from "@/components/analytics/PageTracker";
+import { InstallPrompt } from "@/components/app/InstallPrompt";
 import { getTranslations } from "@/lib/i18n/server";
 import { publicEnv } from "@/lib/env";
 import "./globals.css";
@@ -27,6 +28,8 @@ export const metadata: Metadata = {
   applicationName: "Zareguzo",
   openGraph: { type: "website", siteName: "Zareguzo", locale: "en_GB", alternateLocale: ["am_ET"] },
   twitter: { card: "summary_large_image" },
+  appleWebApp: { capable: true, title: "Zareguzo", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
@@ -54,6 +57,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <JsonLd data={[organizationLd(), websiteLd()]} />
         <LanguageProvider locale={locale} messages={clientMessages as typeof messages}>
           {children}
+          <InstallPrompt />
         </LanguageProvider>
         <PageTracker />
       </body>
