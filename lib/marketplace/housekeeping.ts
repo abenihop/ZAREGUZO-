@@ -7,7 +7,7 @@ import { ManualPaymentProvider } from "@/lib/payments/manual-provider";
 import { loadContext } from "./notify";
 
 /** Unpaid bookings are cancelled this many hours after they're made; the reminder goes at half time. */
-export const PAYMENT_WINDOW_HOURS = 48;
+export const PAYMENT_WINDOW_HOURS = 24;
 
 type Result = { trips_completed: number; cancelled: string[]; payment_reminders: string[]; dropoff_reminders: string[]; payment_hours: number };
 

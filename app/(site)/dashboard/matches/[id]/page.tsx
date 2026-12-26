@@ -151,7 +151,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
           {/* Payment */}
           <Panel title={t("match.payment.title")} id="payment">
             {m.status === "cancelled" ? (
-              <p className="text-ink-muted">{m.auto_cancelled_at ? t("match.payment.autoCancelled") : t("match.payment.cancelled")}</p>
+              <p className="text-ink-muted">{m.auto_cancelled_at ? t("match.payment.autoCancelled", { hours: PAYMENT_WINDOW_HOURS }) : t("match.payment.cancelled")}</p>
             ) : p?.status === "refunded" ? (
               <p className="badge-danger">{t("match.payment.refunded")}</p>
             ) : p?.status === "released" ? (

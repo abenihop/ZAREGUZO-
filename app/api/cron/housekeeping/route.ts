@@ -3,7 +3,7 @@ import { cronAuthorised } from "@/lib/cron/auth";
 import { runHousekeeping } from "@/lib/marketplace/housekeeping";
 
 /**
- * Hourly housekeeping: closes past trips, cancels bookings unpaid after 48
+ * Hourly housekeeping: closes past trips, cancels bookings unpaid after 24
  * hours, and sends payment and drop-off reminders. Called by the "Release
  * escrow" GitHub workflow every hour, and by Vercel Cron daily as a fallback.
  */

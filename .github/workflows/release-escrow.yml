@@ -1,6 +1,6 @@
 # Every hour: releases escrow (payments collected 24+ hours ago with no open
 # dispute; the database re-checks every release, so nothing is paid out early),
-# then runs housekeeping: closes past trips, cancels bookings unpaid after 48
+# then runs housekeeping: closes past trips, cancels bookings unpaid after 24
 # hours, and sends payment and drop-off reminders.
 #
 # Uses the SUPABASE_DB_URL secret the Database workflow already has: it writes

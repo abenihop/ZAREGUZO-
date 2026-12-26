@@ -379,22 +379,22 @@ insert into public.items (id, sender_id, description, weight_kg, prohibited_item
   ('40000000-0000-0000-0000-000000000003', :S, 'Paid, flying tomorrow', 2, true, 'matched'),
   ('40000000-0000-0000-0000-000000000004', :S, 'Says paid', 2, true, 'matched');
 insert into public.matches (id, trip_id, item_id, traveler_id, sender_id, agreed_weight_kg, agreed_price, currency, status, created_at) values
-  ('50000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000001', :T, :S, 2, 10, 'GBP', 'pending_payment', now() - interval '49 hours'),
-  ('50000000-0000-0000-0000-000000000002', '30000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000002', :T, :S, 2, 10, 'GBP', 'pending_payment', now() - interval '25 hours'),
+  ('50000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000001', :T, :S, 2, 10, 'GBP', 'pending_payment', now() - interval '25 hours'),
+  ('50000000-0000-0000-0000-000000000002', '30000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000002', :T, :S, 2, 10, 'GBP', 'pending_payment', now() - interval '13 hours'),
   ('50000000-0000-0000-0000-000000000003', '30000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000003', :T, :S, 2, 10, 'GBP', 'paid_escrow', now() - interval '3 days'),
   ('50000000-0000-0000-0000-000000000004', '30000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000004', :T, :S, 2, 10, 'GBP', 'pending_payment', now() - interval '60 hours');
 insert into public.payments (match_id, payer_id, payee_id, amount, currency, method, sender_reported_paid_at)
 values ('50000000-0000-0000-0000-000000000004', :S, :T, 10, 'GBP', 'bank_transfer', now() - interval '50 hours');
-create temp table hk as select public.run_housekeeping() as r;
-select test.ok((select r -> 'cancelled' = '["50000000-0000-0000-0000-000000000001"]'::jsonb from hk), 'unpaid booking cancelled after 48 hours (not the one reported paid)');
+create temp table hk as select public.run_housekeeping(24) as r;
+select test.ok((select r -> 'cancelled' = '["50000000-0000-0000-0000-000000000001"]'::jsonb from hk), 'unpaid booking cancelled after 24 hours (not the one reported paid)');
 select test.ok((select status = 'cancelled' and auto_cancelled_at is not null from public.matches where id = '50000000-0000-0000-0000-000000000001')
            and (select status = 'open' from public.items where id = '40000000-0000-0000-0000-000000000001')
            and (select remaining_kg = 16 from public.trips where id = '30000000-0000-0000-0000-000000000001'), 'cancelling reopens the item and returns the space');
-select test.ok((select r -> 'payment_reminders' = '["50000000-0000-0000-0000-000000000002"]'::jsonb from hk), 'payment reminder after 24 hours');
+select test.ok((select r -> 'payment_reminders' = '["50000000-0000-0000-0000-000000000002"]'::jsonb from hk), 'payment reminder after 12 hours');
 select test.ok((select r -> 'dropoff_reminders' = '["50000000-0000-0000-0000-000000000003"]'::jsonb from hk), 'drop-off reminder the day before the flight');
 select test.ok((select status = 'completed' from public.trips where id = '30000000-0000-0000-0000-000000000002'), 'past trip with no bookings is completed');
 select test.ok((select status from public.matches where id = '50000000-0000-0000-0000-000000000004') = 'pending_payment', 'booking the sender reported as paid is kept');
-select test.ok((select r -> 'payment_reminders' = '[]'::jsonb and r -> 'dropoff_reminders' = '[]'::jsonb and r -> 'cancelled' = '[]'::jsonb from (select public.run_housekeeping() as r) x), 'reminders are sent once');
+select test.ok((select r -> 'payment_reminders' = '[]'::jsonb and r -> 'dropoff_reminders' = '[]'::jsonb and r -> 'cancelled' = '[]'::jsonb from (select public.run_housekeeping(24) as r) x), 'reminders are sent once');
 set role authenticated;
 select test.act_as(:A);
 select test.expect_error($$select public.run_housekeeping()$$, 'permission denied');

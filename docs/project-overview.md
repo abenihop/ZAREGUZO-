@@ -97,8 +97,8 @@ No gateway is integrated, by design. `ManualPaymentProvider` is the working defa
 
 **Hourly housekeeping** (same workflow, `/api/cron/housekeeping`, database function `run_housekeeping`):
 - Trips whose flight date has passed and that have no active booking are marked **completed**. Live Journeys, route pages and the homepage counts already hide past trips.
-- Bookings still **unpaid 48 hours** after they were made (or whose flight has gone) are cancelled automatically, unless the sender tapped "I've paid". The space goes back to the trip and the item reopens. Both people are emailed. Change the window in `PAYMENT_WINDOW_HOURS` (`lib/marketplace/housekeeping.ts`).
-- Reminders, each sent once: the sender gets "pay within 24 hours" halfway through the window; both people get "the flight is tomorrow, drop-off still pending" when a paid booking's parcel hasn't been handed over the day before the flight.
+- Bookings still **unpaid 24 hours** after they were made (or whose flight has gone) are cancelled automatically, unless the sender tapped "I've paid". The space goes back to the trip and the item reopens. Both people are emailed. Change the window in `PAYMENT_WINDOW_HOURS` (`lib/marketplace/housekeeping.ts`).
+- Reminders, each sent once: the sender gets "pay within 12 hours" halfway through the window (after 12 hours); both people get "the flight is tomorrow, drop-off still pending" when a paid booking's parcel hasn't been handed over the day before the flight.
 
 **Where the payments developer plugs in:** implement the stubs in `lib/payments/` (`chapa.ts`, `telebirr.ts`, `paypal.ts`, `stripe.ts`), route methods to them in `lib/payments/index.ts`, and finish signature checks in `lib/payments/webhook.ts`. The webhook endpoints at `/api/webhooks/*` refuse everything until then. Full guide: [payments-handoff.md](payments-handoff.md).
 
