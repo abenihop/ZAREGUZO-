@@ -9,7 +9,7 @@ import { FormAlert } from "./AuthShell";
 type Role = "sender" | "traveler";
 const COUNTRIES = ["United Kingdom", "United States", "United Arab Emirates", "Ethiopia", "Other"];
 
-export function SignupForm({ initialRole, next }: { initialRole: Role; next?: string }) {
+export function SignupForm({ initialRole, next, referralCode, inviter }: { initialRole: Role; next?: string; referralCode?: string; inviter?: string }) {
   const { t, locale } = useLanguage();
   const [role, setRole] = useState<Role>(initialRole);
   const [error, setError] = useState<string>();
@@ -33,6 +33,7 @@ export function SignupForm({ initialRole, next }: { initialRole: Role; next?: st
         role,
         preferredLanguage: locale,
         next,
+        referralCode,
       });
       if (result.ok) setSentTo(email);
       else {
@@ -64,6 +65,11 @@ export function SignupForm({ initialRole, next }: { initialRole: Role; next?: st
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
+      {inviter && (
+        <p className="rounded-lg border border-success/30 bg-success-bg px-4 py-3 text-sm font-semibold text-success">
+          🎉 {t("referral.invitedBy", { name: inviter })}
+        </p>
+      )}
       {error && <FormAlert tone="error">{error}</FormAlert>}
 
       <fieldset>

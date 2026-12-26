@@ -95,6 +95,8 @@ No gateway is integrated, by design. `ManualPaymentProvider` is the working defa
 3. An admin clicks **Mark as paid** on the booking and enters the transaction reference. The payment becomes `held_in_escrow`.
 4. After collection + 24 hours with no open dispute, the hourly **Release escrow** workflow releases the payment, emails the traveller and sends admins a list of payouts to make. Admins can also click **Release** (or **Refund** with a reason) by hand.
 
+**Referrals:** every sender and traveller gets a personal invite link (`/join/<8-letter code>`, shown on their dashboard with copy and WhatsApp buttons). Signing up from it records who invited them in `referrals` (via `apply_referral`, service role only); members see counts only, admins see everything at `/admin/referrals`. No reward is given yet: `referrals.rewarded_at` is there for when one launches.
+
 **Accounting exports** (`/admin/exports`, admins only): CSV downloads for any date range (UTC, both days included): a per-currency summary, bookings (by booking date), payments received (by the day they were marked received), and traveller payouts (by release date, with payout account details). Files open in Excel with Amharic names intact, text that could run as a spreadsheet formula is neutralised, and every download is recorded in the audit log as `export_downloaded`.
 
 **Hourly housekeeping** (same workflow, `/api/cron/housekeeping`, database function `run_housekeeping`):

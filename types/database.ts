@@ -179,6 +179,9 @@ export type PayoutDetailsRow = {
   updated_at: string;
 };
 
+export type ReferralCodeRow = { user_id: string; code: string; created_at: string };
+export type ReferralRow = { referred_id: string; referrer_id: string; code: string; rewarded_at: string | null; created_at: string };
+
 export type BlogPostRow = {
   id: string;
   slug: string;
@@ -331,6 +334,8 @@ export type Database = {
       email_logs: Table<EmailLogRow, Insertable<EmailLogRow, "to_email" | "template" | "status">>;
       payment_accounts: Table<PaymentAccountRow, Insertable<PaymentAccountRow, "method" | "label" | "details">>;
       payout_details: Table<PayoutDetailsRow, Insertable<PayoutDetailsRow, "user_id" | "method" | "currency" | "account_name" | "details">>;
+      referral_codes: Table<ReferralCodeRow, Insertable<ReferralCodeRow, "user_id" | "code">>;
+      referrals: Table<ReferralRow, Insertable<ReferralRow, "referred_id" | "referrer_id" | "code">>;
       blog_posts: Table<BlogPostRow, Insertable<BlogPostRow, "slug" | "title_en" | "excerpt_en" | "body_en">>;
       analytics_events: Table<AnalyticsEventRow, Insertable<AnalyticsEventRow, "kind" | "name">>;
       cron_tokens: Table<CronTokenRow, Insertable<CronTokenRow, "token_hash">>;
@@ -358,6 +363,10 @@ export type Database = {
       analytics_summary: { Args: { p_days?: number }; Returns: Json };
       release_due_payments: { Args: { p_limit?: number }; Returns: { payment_id: string; payment_match_id: string }[] };
       admin_refund_payment: { Args: { p_payment_id: string; p_reason: string }; Returns: PaymentRow };
+      my_referral_code: { Args: Record<string, never>; Returns: string };
+      my_referral_stats: { Args: Record<string, never>; Returns: Json };
+      referral_inviter: { Args: { p_code: string }; Returns: string | null };
+      apply_referral: { Args: { p_user: string; p_code: string }; Returns: boolean };
       run_housekeeping: { Args: { p_payment_hours?: number }; Returns: Json };
       kyc_set_check: { Args: { p_document_id: string; p_check: KycCheck; p_value: boolean }; Returns: KycDocumentRow };
       kyc_set_review_notes: { Args: { p_document_id: string; p_notes: string }; Returns: undefined };

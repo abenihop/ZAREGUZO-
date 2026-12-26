@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { safeNextPath } from "@/lib/auth/redirects";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { SignupForm } from "@/components/auth/SignupForm";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Create your account" };
 
@@ -18,9 +19,17 @@ export default async function SignupPage({ searchParams }: PageProps<"/signup">)
   const role = sp.role === "traveler" || next?.startsWith("/post/trip") ? "traveler" : "sender";
   const { t } = await getTranslations();
 
+  // Invite links (/join/<code>) arrive here with ?ref=<code>.
+  const ref = typeof sp.ref === "string" ? sp.ref.trim().toUpperCase() : "";
+  let inviter: string | undefined;
+  if (/^[A-HJ-NP-Z2-9]{8}$/.test(ref)) {
+    const { data } = await (await createClient()).rpc("referral_inviter", { p_code: ref });
+    inviter = data || undefined;
+  }
+
   return (
     <AuthShell title={t("auth.signup.title")} subtitle={t("auth.signup.subtitle")}>
-      <SignupForm initialRole={role} next={next} />
+      <SignupForm initialRole={role} next={next} referralCode={inviter ? ref : undefined} inviter={inviter} />
     </AuthShell>
   );
 }

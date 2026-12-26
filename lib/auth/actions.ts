@@ -25,6 +25,7 @@ const signUpSchema = z.object({
     .or(z.literal("")),
   preferredLanguage: z.enum(["en", "am"]).default("en"),
   next: z.string().optional(),
+  referralCode: z.string().trim().toUpperCase().regex(/^[A-HJ-NP-Z2-9]{8}$/).optional().or(z.literal("")),
 });
 
 /** Email + password sign-up. The confirmation email is sent through Resend (lib/auth/confirmation.ts). */
@@ -33,7 +34,7 @@ export async function signUp(input: z.input<typeof signUpSchema>): Promise<Actio
   if (!parsed.success) {
     return { ok: false, error: "Please check the form", fieldErrors: z.flattenError(parsed.error).fieldErrors };
   }
-  const { email, password, fullName, role, country, phone, preferredLanguage, next } = parsed.data;
+  const { email, password, fullName, role, country, phone, preferredLanguage, next, referralCode } = parsed.data;
 
   const outcome = await createAccountAndSendConfirmation({
     email,
@@ -44,6 +45,7 @@ export async function signUp(input: z.input<typeof signUpSchema>): Promise<Actio
     phone: phone || undefined,
     preferredLanguage,
     next,
+    referralCode: referralCode || undefined,
   });
   if (outcome === "error") return { ok: false, error: "We couldn't send your confirmation email. Please try again in a minute." };
   // "exists" (already confirmed) gets the same answer, so the form never reveals who has an account.

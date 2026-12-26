@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/admin/kyc", label: "KYC review" },
   { href: "/admin/users", label: "Users" },
   { href: "/admin/matches", label: "Bookings" },
+  { href: "/admin/referrals", label: "Referrals" },
   { href: "/admin/disputes", label: "Disputes" },
   { href: "/hub", label: "Handovers" },
   { href: "/admin/payment-details", label: "Payment details" },

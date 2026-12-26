@@ -28,6 +28,8 @@ export type NewAccount = {
   phone?: string;
   preferredLanguage: Locale;
   next?: string;
+  /** Invite code from a /join/<code> link. */
+  referralCode?: string;
 };
 
 /**
@@ -69,6 +71,11 @@ export async function createAccountAndSendConfirmation(a: NewAccount): Promise<"
     data: { name: a.fullName, confirmUrl: confirmUrl(data.properties.hashed_token, "signup", a.next) },
   });
   if (result.ok) await trackEvent("signup_completed");
+  if (a.referralCode) {
+    const { data: applied, error: refError } = await admin.rpc("apply_referral", { p_user: data.user.id, p_code: a.referralCode });
+    if (refError) console.error("[auth] referral:", refError.message);
+    else if (applied) await trackEvent("referral_signup");
+  }
   return result.ok ? "sent" : "error";
 }
 

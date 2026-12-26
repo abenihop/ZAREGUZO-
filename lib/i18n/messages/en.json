@@ -1190,5 +1190,33 @@
       "fayda_skip": "Not needed for Fayda",
       "saved": "Saved"
     }
+  },
+  "referral": {
+    "invitedBy": "{name} invited you to Zareguzo.",
+    "join": {
+      "title": "You're invited to Zareguzo",
+      "titleNamed": "{name} invited you to Zareguzo",
+      "body": "Send parcels home to Ethiopia with ID-verified travellers already flying your route, or earn from your spare luggage space.",
+      "point1": "Most deliveries £30–£120",
+      "point2": "Travellers already flying your route",
+      "point3": "Payment held in escrow until collection",
+      "cta": "Create your free account",
+      "how": "How it works",
+      "alreadyMember": "You already have a Zareguzo account.",
+      "invalid": "This invite link isn't valid any more, but you can still join."
+    },
+    "card": {
+      "title": "Invite friends and family",
+      "body": "Share your personal link. When someone joins with it, we'll know you invited them.",
+      "yourLink": "Your invite link",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "whatsapp": "Share on WhatsApp",
+      "share": "Share",
+      "shareText": "I use Zareguzo to send parcels to Ethiopia with verified travellers. Join here: {link}",
+      "joined": "Joined",
+      "verified": "ID-verified",
+      "booked": "Booked"
+    }
   }
 }

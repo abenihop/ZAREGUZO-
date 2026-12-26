@@ -12,6 +12,8 @@ import type { Translator } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/config";
 import type { CurrencyCode, ItemRow, TripRow } from "@/types/database";
 import { cityName } from "@/components/journeys/JourneyCard";
+import { InviteCard } from "@/components/referrals/InviteCard";
+import { publicEnv } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false } };
 
@@ -101,6 +103,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
     getMatches({ limit: 100 }),
     isTraveler ? supabase.from("payout_details").select("method, currency").eq("user_id", p.id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  const isMember = isTraveler || p.role === "sender";
+  const [{ data: refCode }, { data: refStats }] = isMember
+    ? await Promise.all([supabase.rpc("my_referral_code"), supabase.rpc("my_referral_stats")])
+    : [{ data: null }, { data: null }];
+  const rs = (refStats ?? {}) as { joined?: number; verified?: number; booked?: number };
   // Admins can read every booking; the dashboard shows only their own.
   const mine = allMatches.filter((m) => m.sender_id === p.id || m.traveler_id === p.id);
   const asTraveller = mine.filter((m) => m.traveler_id === p.id);
@@ -325,6 +332,13 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           </Section>
         )}
       </div>
+
+      {refCode && (
+        <InviteCard
+          link={`${publicEnv.appUrl()}/join/${refCode}`}
+          stats={{ joined: Number(rs.joined ?? 0), verified: Number(rs.verified ?? 0), booked: Number(rs.booked ?? 0) }}
+        />
+      )}
     </section>
   );
 }
