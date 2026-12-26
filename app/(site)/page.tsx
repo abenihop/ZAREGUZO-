@@ -14,10 +14,11 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      {/* Post straight after the headline, then the compact steps strip. */}
+      <QuickPost />
       <TrustBar />
       <Comparison />
       <Story />
-      <QuickPost />
       <HowItWorks />
       <RailCorridors />
       <ActiveCorridors />

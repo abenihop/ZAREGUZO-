@@ -9,7 +9,7 @@ export async function TrustBar() {
   const bullets = t.list("home.trust.bullets");
 
   return (
-    <section aria-label={t("howItWorks.title")} className="border-b border-line bg-white">
+    <section aria-label={t("howItWorks.title")} className="border-y border-line bg-white">
       <div className="container-page flex flex-col gap-5 py-6 lg:flex-row lg:items-center lg:justify-between">
         <ol className="flex flex-wrap items-center gap-x-1 gap-y-2 text-sm font-bold">
           {STEPS.map((step, i) => (
