@@ -10,7 +10,7 @@ import { CardGrid, CtaBand, PageHero, Section } from "@/components/content/Page"
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Free to join, no subscription. Travellers set their price per kg; most deliveries to Addis Ababa cost £30–£120.",
+  description: "Free to join, no subscription. Travellers set their price per kg; our deliveries are affordable price.",
 };
 
 export default async function PricingPage() {

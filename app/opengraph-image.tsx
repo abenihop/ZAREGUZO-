@@ -8,6 +8,6 @@ export default function Image() {
   return ogCard({
     eyebrow: "Send it with today's journey",
     title: "Send parcels home to Ethiopia with a verified traveller",
-    subtitle: "Most deliveries £30–£120. You agree the price, and your payment is held in escrow until collection.",
+    subtitle: "Our deliveries are affordable price. You agree the price, and your payment is held in escrow until collection.",
   });
 }

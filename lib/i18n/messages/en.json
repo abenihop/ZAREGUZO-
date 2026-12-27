@@ -263,7 +263,7 @@
         "Call-centre support only"
       ],
       "zareguzo": [
-        "Most deliveries £30–£120",
+        "Our deliveries are affordable price",
         "Same day or next day",
         "You agree the price",
         "Hand-carried by an ID-verified traveller",
@@ -1018,7 +1018,7 @@
         {
           "emoji": "⚖️",
           "title": "Priced by weight",
-          "body": "You pay the traveller's price per kg for the weight you agree. Most deliveries cost £30–£120."
+          "body": "You pay the traveller's price per kg for the weight you agree. Our deliveries are affordable price."
         },
         {
           "emoji": "🛡️",
@@ -1223,7 +1223,7 @@
       "title": "You're invited to Zareguzo",
       "titleNamed": "{name} invited you to Zareguzo",
       "body": "Send parcels home to Ethiopia with ID-verified travellers already flying your route, or earn from your spare luggage space.",
-      "point1": "Most deliveries £30–£120",
+      "point1": "Our deliveries are affordable price",
       "point2": "Travellers already flying your route",
       "point3": "Payment held in escrow until collection",
       "cta": "Create your free account",
