@@ -591,3 +591,25 @@ update public.users set email_chat_reminders = false where id = :O;
 reset role;
 select test.ok((select email_news_consent_at is null from public.users where id = :S), 'withdrawing news consent clears the time');
 select test.ok((select email_chat_reminders from public.users where id = :O), 'members cannot change other members'' settings');
+
+-- ── Business enquiries ──────────────────────────────────────────────
+reset role;
+select test.act_as(null);
+insert into public.business_enquiries (id, company, contact_name, email, frequency)
+values ('91000000-0000-0000-0000-000000000001', 'Acme Pharma', 'Liya T', 'liya@acme.example', 'weekly');
+set role anon;
+select test.expect_error($$select * from public.business_enquiries$$, 'permission denied');
+reset role;
+select test.act_as(:S);
+set role authenticated;
+select test.ok((select count(*) from public.business_enquiries) = 0, 'members cannot see enquiries');
+select test.expect_error($$insert into public.business_enquiries (company, contact_name, email) values ('Spam Ltd', 'Spam', 'x@y.zz')$$, 'permission denied');
+reset role;
+select test.act_as(:A);
+set role authenticated;
+select test.ok((select count(*) from public.business_enquiries) = 1, 'admins see enquiries');
+update public.business_enquiries set status = 'contacted', admin_notes = 'Called Liya' where id = '91000000-0000-0000-0000-000000000001';
+select test.expect_error($$update public.business_enquiries set email = 'other@acme.example' where id = '91000000-0000-0000-0000-000000000001'$$, 'cannot be edited');
+reset role;
+select test.ok((select status = 'contacted' and handled_by = :A and handled_at is not null from public.business_enquiries where id = '91000000-0000-0000-0000-000000000001'), 'handling is stamped with who and when');
+select test.ok(exists (select 1 from public.audit_log where entity_id = '91000000-0000-0000-0000-000000000001' and action = 'enquiry_updated'), 'enquiry changes are audited');

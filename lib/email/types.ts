@@ -26,6 +26,8 @@ export type EmailTemplateData = {
   dispute_resolved: { name: string; route: string; outcome: string; notes: string; matchUrl: string };
   account_suspended: { name: string; reason: string };
   account_deleted: { name: string };
+  business_enquiry: { company: string; contactName: string; email: string; phone: string; country: string; routes: string; frequency: string; items: string; message: string; adminUrl: string };
+  enquiry_received: { name: string; company: string; liveUrl: string };
   recipient_tracking: { name: string; senderName: string; route: string; code: string; trackUrl: string };
   admin_email_changed: { name: string; oldEmail: string; newEmail: string; reason: string };
 };
@@ -60,6 +62,8 @@ export const EMAIL_TEMPLATES = [
   "account_suspended",
   "account_deleted",
   "recipient_tracking",
+  "business_enquiry",
+  "enquiry_received",
   "admin_email_changed",
 ] as const satisfies readonly EmailTemplate[];
 

@@ -561,6 +561,66 @@ export const emailCopy: CopyBook = {
       cta: { label: "ዝርዝሩን ይመልከቱ", url: "matchUrl" },
     },
   },
+  business_enquiry: {
+    en: {
+      "subject": "New business enquiry: {company}",
+      "preview": "{contactName} · {email}",
+      "heading": "New business enquiry 🏢",
+      "paragraphs": [
+            "{company}\nContact: {contactName}\nEmail: {email}\nPhone: {phone}\nCountry: {country}",
+            "Routes: {routes}\nHow often: {frequency}\nWhat they send: {items}",
+            "Message:\n{message}",
+            "Reply to them directly at {email}, then mark the enquiry as contacted in the admin area."
+      ],
+      "cta": {
+            "label": "Open in admin",
+            "url": "adminUrl"
+      }
+},
+    am: {
+      "subject": "New business enquiry: {company}",
+      "preview": "{contactName} · {email}",
+      "heading": "New business enquiry 🏢",
+      "paragraphs": [
+            "{company}\nContact: {contactName}\nEmail: {email}\nPhone: {phone}\nCountry: {country}",
+            "Routes: {routes}\nHow often: {frequency}\nWhat they send: {items}",
+            "Message:\n{message}",
+            "Reply to them directly at {email}, then mark the enquiry as contacted in the admin area."
+      ],
+      "cta": {
+            "label": "Open in admin",
+            "url": "adminUrl"
+      }
+},
+  },
+  enquiry_received: {
+    en: {
+      "subject": "We've received your enquiry",
+      "preview": "Our business team will reply within 1 working day.",
+      "heading": "Thanks, {name}",
+      "paragraphs": [
+            "We've received the enquiry from {company}. Someone from our business team will reply within 1 working day.",
+            "In the meantime you can see routes and travellers on Live Journeys. If anything is urgent, reply to this email."
+      ],
+      "cta": {
+            "label": "See Live Journeys",
+            "url": "liveUrl"
+      }
+},
+    am: {
+      "subject": "ጥያቄዎ ደርሶናል",
+      "preview": "የንግድ ቡድናችን በ1 የሥራ ቀን ውስጥ ይመልሳል።",
+      "heading": "እናመሰግናለን፣ {name}",
+      "paragraphs": [
+            "ከ{company} የተላከውን ጥያቄ ተቀብለናል። ከንግድ ቡድናችን አንድ ሰው በ1 የሥራ ቀን ውስጥ ይመልስልዎታል።",
+            "እስከዚያው በቀጥታ ጉዞዎች ገጽ ላይ መንገዶችንና ተጓዦችን ማየት ይችላሉ። አስቸኳይ ከሆነ ለዚህ ኢሜይል ይመልሱ።"
+      ],
+      "cta": {
+            "label": "ቀጥታ ጉዞዎችን ይመልከቱ",
+            "url": "liveUrl"
+      }
+},
+  },
   recipient_tracking: {
     en: {
       subject: "{senderName} is sending you a parcel — {route}",
