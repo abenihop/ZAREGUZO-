@@ -77,7 +77,7 @@ export async function submitEnquiry(input: Record<string, string>): Promise<Enqu
           adminUrl: `${publicEnv.appUrl()}/admin/enquiries#${row.id}`,
         },
       }),
-      sendEmail({ template: "enquiry_received", to: d.email, locale: "en", data: { name: d.contactName.split(" ")[0], company: d.company, liveUrl: `${publicEnv.appUrl()}/live-journeys` } }),
+      sendEmail({ template: "enquiry_received", to: d.email, locale: input.locale === "am" ? "am" : "en", data: { name: d.contactName.split(" ")[0], company: d.company, liveUrl: `${publicEnv.appUrl()}/live-journeys` } }),
     ]).catch((e) => console.error("[enquiry] email failed", e));
   });
   return { ok: true };

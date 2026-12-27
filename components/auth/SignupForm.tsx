@@ -7,7 +7,22 @@ import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { FormAlert } from "./AuthShell";
 
 type Role = "sender" | "traveler";
-const COUNTRIES = ["United Kingdom", "United States", "United Arab Emirates", "Ethiopia", "Other"];
+// Stored in English; shown in the visitor's language.
+const COUNTRIES: [string, string][] = [
+  ["United Kingdom", "ዩናይትድ ኪንግደም"],
+  ["United States", "አሜሪካ"],
+  ["Canada", "ካናዳ"],
+  ["Germany", "ጀርመን"],
+  ["Sweden", "ስዊድን"],
+  ["Poland", "ፖላንድ"],
+  ["United Arab Emirates", "የተባበሩት አረብ ኤምሬቶች"],
+  ["Saudi Arabia", "ሳዑዲ አረቢያ"],
+  ["South Africa", "ደቡብ አፍሪካ"],
+  ["China", "ቻይና"],
+  ["Thailand", "ታይላንድ"],
+  ["Ethiopia", "ኢትዮጵያ"],
+  ["Other", "ሌላ"],
+];
 
 export function SignupForm({ initialRole, next, referralCode, inviter }: { initialRole: Role; next?: string; referralCode?: string; inviter?: string }) {
   const { t, locale } = useLanguage();
@@ -127,8 +142,10 @@ export function SignupForm({ initialRole, next, referralCode, inviter }: { initi
           {t("auth.signup.country")}
         </label>
         <select id="country" name="country" className="field-input" defaultValue="United Kingdom">
-          {COUNTRIES.map((c) => (
-            <option key={c}>{c}</option>
+          {COUNTRIES.map(([en, am]) => (
+            <option key={en} value={en}>
+              {locale === "am" ? am : en}
+            </option>
           ))}
         </select>
       </div>

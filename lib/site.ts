@@ -52,6 +52,21 @@ export function companyLine() {
   ].join("");
 }
 
+/** The same company line in Amharic (registered details stay as registered). */
+export function companyLineAm() {
+  return [
+    `${SITE.legalName}፣ በእንግሊዝና ዌልስ የተመዘገበ ኩባንያ`,
+    SITE.companyNumber ? ` (የኩባንያ ቁጥር ${SITE.companyNumber})` : "",
+    SITE.registeredOffice ? `፣ የተመዘገበ ቢሮ፦ ${SITE.registeredOffice}` : "",
+  ].join("");
+}
+
+/** Last-updated date of the legal pages, in Amharic (Gregorian calendar). */
+export const legalUpdatedAm = () => {
+  const d = new Date(`${SITE.legalUpdated} UTC`);
+  return Number.isNaN(d.getTime()) ? SITE.legalUpdated : new Intl.DateTimeFormat("am-ET", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+};
+
 export type NavItem = { href: string; label: MessageKey };
 
 /** Main navigation, in the order shown in the navbar and mobile drawer. */

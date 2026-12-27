@@ -200,7 +200,10 @@
   "common": {
     "comingSoon": "በቅርቡ ይመጣል",
     "addisAbaba": "አዲስ አበባ",
-    "englishOnly": "ይህ ገጽ በአሁኑ ጊዜ በእንግሊዝኛ ብቻ ይገኛል።"
+    "englishOnly": "ይህ ገጽ በአሁኑ ጊዜ በእንግሊዝኛ ብቻ ይገኛል።",
+    "legalTranslation": "ይህ የአማርኛ ትርጉም ለመረዳት እንዲያግዝዎ የቀረበ ነው። በሁለቱ ቅጂዎች መካከል ልዩነት ቢኖር የእንግሊዝኛው ቅጂ ተፈጻሚ ይሆናል።",
+    "lastUpdated": "መጨረሻ የተሻሻለው፦ {date}",
+    "contents": "ማውጫ"
   },
   "cities": {
     "london": "ለንደን",

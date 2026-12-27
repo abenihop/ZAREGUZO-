@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/content/Page";
+import { getTranslations } from "@/lib/i18n/server";
+import { cookiesAm } from "@/components/content/am/short-legal";
+import { legalUpdatedAm } from "@/lib/site";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -7,7 +10,9 @@ export const metadata: Metadata = {
   description: "Zareguzo uses only the cookies needed to keep you logged in and remember your language.",
 };
 
-export default function CookiesPage() {
+export default async function CookiesPage() {
+  const { locale } = await getTranslations();
+  if (locale === "am") return <LegalPage updated={legalUpdatedAm()} {...cookiesAm()} />;
   return (
     <LegalPage
       title="Cookie Policy"

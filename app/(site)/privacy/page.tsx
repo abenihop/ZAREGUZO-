@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/content/Page";
-import { SITE, companyLine } from "@/lib/site";
+import { SITE, companyLine, legalUpdatedAm } from "@/lib/site";
+import { getTranslations } from "@/lib/i18n/server";
+import { privacyAm } from "@/components/content/am/privacy";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -10,7 +12,9 @@ export const metadata: Metadata = {
 
 const mail = <a href={`mailto:${SITE.email}`}>{SITE.email}</a>;
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { locale } = await getTranslations();
+  if (locale === "am") return <LegalPage updated={legalUpdatedAm()} {...privacyAm()} />;
   return (
     <LegalPage
       title="Privacy Policy"
@@ -102,7 +106,7 @@ export default function PrivacyPage() {
           title: "International transfers",
           body: (
             <p>
-              Zareguzo connects people in the UK, the United States, the United Arab Emirates and Ethiopia, so data travels between these countries, and some of our providers
+              Zareguzo connects people in the UK, North America, Europe, the Gulf, Africa, Asia and Ethiopia, so data travels between these countries, and some of our providers
               process data in the United States or the European Economic Area. When data leaves the UK we use safeguards recognised by UK GDPR, such as adequacy regulations
               or the International Data Transfer Agreement. When data about people in Ethiopia is transferred abroad, we do so only as the Proclamation allows, with
               appropriate safeguards. Ask us at {mail} for details.

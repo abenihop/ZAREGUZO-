@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Payout details", robots: { index: fa
 
 const COUNTRY_CURRENCY: Record<string, CurrencyCode> = {
   "United Kingdom": "GBP", "United States": "USD", Canada: "CAD", Germany: "EUR", Sweden: "SEK", Poland: "PLN",
-  "United Arab Emirates": "AED", "Saudi Arabia": "SAR", "South Africa": "ZAR", Ethiopia: "ETB",
+  "United Arab Emirates": "AED", "Saudi Arabia": "SAR", "South Africa": "ZAR", China: "CNY", Thailand: "THB", Ethiopia: "ETB",
 };
 
 export default async function PayoutPage() {

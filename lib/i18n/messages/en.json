@@ -200,7 +200,10 @@
   "common": {
     "comingSoon": "Coming soon",
     "addisAbaba": "Addis Ababa",
-    "englishOnly": "This page is currently available in English only."
+    "englishOnly": "This page is currently available in English only.",
+    "legalTranslation": "This Amharic translation is provided to help you understand. If the two versions differ, the English version applies.",
+    "lastUpdated": "Last updated: {date}",
+    "contents": "Contents"
   },
   "cities": {
     "london": "London",

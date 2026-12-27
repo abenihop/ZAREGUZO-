@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/content/Page";
+import { getTranslations } from "@/lib/i18n/server";
+import { carrierAm } from "@/components/content/am/short-legal";
+import { legalUpdatedAm } from "@/lib/site";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -8,7 +11,9 @@ export const metadata: Metadata = {
   description: "The additional terms for travellers who carry items with Zareguzo.",
 };
 
-export default function CarrierAgreementPage() {
+export default async function CarrierAgreementPage() {
+  const { locale } = await getTranslations();
+  if (locale === "am") return <LegalPage updated={legalUpdatedAm()} {...carrierAm()} />;
   return (
     <LegalPage
       title="Carrier Agreement"

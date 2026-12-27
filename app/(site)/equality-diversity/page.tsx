@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/content/Page";
+import { getTranslations } from "@/lib/i18n/server";
+import { equalityAm } from "@/components/content/am/short-legal";
+import { legalUpdatedAm } from "@/lib/site";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -9,7 +12,9 @@ export const metadata: Metadata = {
 
 const mail = <a href={`mailto:${SITE.email}`}>{SITE.email}</a>;
 
-export default function EqualityPage() {
+export default async function EqualityPage() {
+  const { locale } = await getTranslations();
+  if (locale === "am") return <LegalPage updated={legalUpdatedAm()} {...equalityAm()} />;
   return (
     <LegalPage
       title="Equality & Diversity Policy"

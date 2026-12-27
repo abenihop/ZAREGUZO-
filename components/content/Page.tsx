@@ -112,15 +112,20 @@ export type LegalSection = { id: string; title: string; body: React.ReactNode };
 
 /** Legal page: title, last-updated date, contents list and numbered sections. */
 export async function LegalPage({ title, updated, intro, sections }: { title: string; updated: string; intro: React.ReactNode; sections: LegalSection[] }) {
+  const { t, locale } = await getTranslations();
   return (
     <>
-      <EnglishOnlyNotice />
+      {locale === "am" && (
+        <div className="container-page pt-6">
+          <p className="rounded-card border border-info/20 bg-info-bg px-4 py-3 text-sm font-medium text-info">{t("common.legalTranslation")}</p>
+        </div>
+      )}
       <article className="container-page py-10 lg:py-14">
         <h1 className="text-3xl font-extrabold sm:text-4xl lg:text-5xl">{title}</h1>
-        <p className="mt-2 text-sm text-ink-muted">Last updated: {updated}</p>
+        <p className="mt-2 text-sm text-ink-muted">{t("common.lastUpdated", { date: updated })}</p>
         <div className="mt-8 grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
-          <nav aria-label="Contents" className="lg:sticky lg:top-24 lg:self-start">
-            <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">Contents</p>
+          <nav aria-label={t("common.contents")} className="lg:sticky lg:top-24 lg:self-start">
+            <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">{t("common.contents")}</p>
             <ol className="mt-2 space-y-0.5 text-sm">
               {sections.map((s, i) => (
                 <li key={s.id}>

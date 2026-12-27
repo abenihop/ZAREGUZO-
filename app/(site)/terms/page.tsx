@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/content/Page";
-import { SITE, companyLine } from "@/lib/site";
+import { SITE, companyLine, legalUpdatedAm } from "@/lib/site";
+import { getTranslations } from "@/lib/i18n/server";
+import { termsAm } from "@/components/content/am/terms";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -26,7 +28,9 @@ function Contact() {
   );
 }
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { locale } = await getTranslations();
+  if (locale === "am") return <LegalPage updated={legalUpdatedAm()} {...termsAm()} />;
   return (
     <LegalPage
       title="Terms of Service"
@@ -141,7 +145,7 @@ export default function TermsPage() {
           body: (
             <p>
               We may suspend or close an account that breaks these terms, puts others at risk or is used fraudulently. We will tell you why by email. You can close your
-              account at any time by emailing {mail}; any open bookings must be completed or cancelled first.
+              account at any time from your dashboard or by emailing {mail}; any open bookings must be completed or cancelled first.
             </p>
           ),
         },
