@@ -294,17 +294,32 @@ export function DisputeForm({ matchId, userId }: { matchId: string; userId: stri
   );
 }
 
-export function ReviewForm({ matchId, name, publicNote = false }: { matchId: string; name: string; publicNote?: boolean }) {
+export function ReviewForm({
+  matchId,
+  name,
+  publicNote = false,
+  tags = [],
+  membersNote = false,
+}: {
+  matchId: string;
+  name: string;
+  publicNote?: boolean;
+  /** Quick tags to offer (who is being reviewed decides which). */
+  tags?: readonly string[];
+  /** The review shows on the sender's profile to signed-in members. */
+  membersNote?: boolean;
+}) {
   const { t } = useLanguage();
   const { run, error, pending } = useAction();
   const [rating, setRating] = useState(5);
+  const [picked, setPicked] = useState<string[]>([]);
   return (
     <form
       className="space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
         const comment = String(new FormData(e.currentTarget).get("comment") ?? "");
-        run(() => leaveReview({ matchId, rating, comment }));
+        run(() => leaveReview({ matchId, rating, comment, tags: picked }));
       }}
     >
       <h3 className="font-bold">{t("match.review.title", { name })}</h3>
@@ -324,12 +339,36 @@ export function ReviewForm({ matchId, name, publicNote = false }: { matchId: str
           </button>
         ))}
       </div>
+      {tags.length > 0 && (
+        <fieldset>
+          <legend className="field-label">{t("match.review.tagsLabel")}</legend>
+          <div className="flex flex-wrap gap-2">
+            {tags.map((tag) => {
+              const on = picked.includes(tag);
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setPicked(on ? picked.filter((x) => x !== tag) : [...picked, tag])}
+                  className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold ${on ? "border-brand-600 bg-brand-50 text-brand-700" : "border-line bg-white"}`}
+                >
+                  {on ? "✓ " : ""}
+                  {t(`reviewTags.${tag}` as Parameters<typeof t>[0])}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
       <div>
         <label htmlFor="comment" className="field-label">
           {t("match.review.comment")}
         </label>
-        <textarea id="comment" name="comment" maxLength={1000} rows={2} className="field-input py-3" aria-describedby={publicNote ? "comment-public" : undefined} />
-        {publicNote && <p id="comment-public" className="mt-1 text-xs text-ink-muted">{t("match.review.public")}</p>}
+        <textarea id="comment" name="comment" maxLength={1000} rows={2} className="field-input py-3" aria-describedby={publicNote || membersNote ? "comment-public" : undefined} />
+        {(publicNote || membersNote) && (
+          <p id="comment-public" className="mt-1 text-xs text-ink-muted">{publicNote ? t("match.review.public") : t("match.review.membersOnly")}</p>
+        )}
       </div>
       <button type="submit" disabled={pending} className="btn-primary">
         {t("match.review.submit")}

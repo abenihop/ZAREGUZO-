@@ -613,3 +613,22 @@ select test.expect_error($$update public.business_enquiries set email = 'other@a
 reset role;
 select test.ok((select status = 'contacted' and handled_by = :A and handled_at is not null from public.business_enquiries where id = '91000000-0000-0000-0000-000000000001'), 'handling is stamped with who and when');
 select test.ok(exists (select 1 from public.audit_log where entity_id = '91000000-0000-0000-0000-000000000001' and action = 'enquiry_updated'), 'enquiry changes are audited');
+
+-- ── Sender ratings ──────────────────────────────────────────────────
+reset role;
+select test.act_as(null);
+delete from public.reviews r using tp_match t where r.match_id = t.id and r.reviewer_id = :T;
+set role authenticated;
+select test.act_as(:T);
+insert into public.reviews (match_id, reviewer_id, reviewee_id, rating, comment, tags)
+select id, auth.uid(), auth.uid(), 5, 'Packed perfectly', '{packed_well,on_time}' from tp_match;
+select test.expect_error($$insert into public.reviews (match_id, reviewer_id, reviewee_id, rating, tags) select id, auth.uid(), auth.uid(), 4, '{rude}' from tp_match$$, 'reviews_tags_allowed');
+select test.ok((select sender_avg_rating = 5 and sender_review_count >= 1 from public.public_profiles where id = :S), 'sender rating comes from bookings they sent');
+select test.ok((public.sender_profile(:S) -> 'tag_counts' ->> 'packed_well')::int >= 1, 'sender profile counts quick tags');
+select test.ok((public.sender_profile(:S) -> 'reviews') @> '[{"comment": "Packed perfectly"}]'::jsonb, 'sender profile shows comments');
+select test.ok(not ((public.traveller_profile(:T) -> 'reviews') @> '[{"comment": "Packed perfectly"}]'::jsonb), 'a sender review is not counted on the traveller profile');
+reset role;
+select test.act_as(null);
+set role anon;
+select test.expect_error($$select public.sender_profile('00000000-0000-0000-0000-0000000000b1')$$, 'permission denied');
+reset role;

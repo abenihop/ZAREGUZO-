@@ -1,3 +1,4 @@
+import { SenderStars } from "@/components/reviews/SenderRating";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -78,6 +79,11 @@ function MatchRowCard({ m, t, locale, role }: { m: MatchView; t: Translator; loc
             {m.item?.description} · {formatKg(m.agreed_weight_kg)} kg · {formatMoney(m.agreed_price, m.currency, locale)} · {who}
             {m.trip ? ` · ${formatDate(m.trip.flight_date, locale, false)}` : ""}
           </p>
+          {role === "traveler" && (
+            <p className="mt-1 text-sm">
+              <SenderStars t={t} avg={m.senderRating.avg} count={m.senderRating.count} />
+            </p>
+          )}
         </div>
         {needsPay ? (
           <span className="btn-primary shrink-0 px-4 text-sm">{t("dashboard.payNow")}</span>

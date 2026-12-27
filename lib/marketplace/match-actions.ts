@@ -1,5 +1,6 @@
 "use server";
 
+import { REVIEW_TAGS } from "@/lib/reviews";
 import { trackEvent } from "@/lib/analytics/track";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -295,9 +296,14 @@ export async function openDispute(input: { matchId: string; reason: string; evid
   return { ok: true };
 }
 
-export async function leaveReview(input: { matchId: string; rating: number; comment?: string }): Promise<ActionResult> {
+export async function leaveReview(input: { matchId: string; rating: number; comment?: string; tags?: string[] }): Promise<ActionResult> {
   const parsed = z
-    .object({ matchId: uuid, rating: z.coerce.number().int().min(1).max(5), comment: z.string().trim().max(1000).optional() })
+    .object({
+      matchId: uuid,
+      rating: z.coerce.number().int().min(1).max(5),
+      comment: z.string().trim().max(1000).optional(),
+      tags: z.array(z.enum(REVIEW_TAGS)).max(6).optional(),
+    })
     .safeParse(input);
   if (!parsed.success) return fail("invalid");
   const user = await activeUser();
@@ -310,6 +316,7 @@ export async function leaveReview(input: { matchId: string; rating: number; comm
     reviewee_id: user.id,
     rating: parsed.data.rating,
     comment: parsed.data.comment || null,
+    tags: [...new Set(parsed.data.tags ?? [])],
   });
   if (error) return fail(error.code === "23505" ? "already_reviewed" : error);
   refresh(parsed.data.matchId);

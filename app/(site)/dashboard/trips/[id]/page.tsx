@@ -1,3 +1,4 @@
+import { SenderStars } from "@/components/reviews/SenderRating";
 import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -51,9 +52,11 @@ export default async function TripParcelsPage({ params }: PageProps<"/dashboard/
               )}
               <p className="line-clamp-3 font-bold">{p.description}</p>
               <p className="mt-2 text-sm text-ink-muted">
-                {formatKg(p.weight_kg)} kg · {t("tripParcels.from", { name: p.sender_name })}
+                {formatKg(p.weight_kg)} kg ·{" "}
+                <Link href={`/senders/${p.sender_id}`} className="font-semibold text-brand-600 hover:underline">{t("tripParcels.from", { name: p.sender_name })}</Link>
                 {p.preferred_date ? ` · ${t("tripParcels.neededBy", { date: formatDate(p.preferred_date, locale, false) })}` : ""}
               </p>
+              <p className="mt-1 text-sm"><SenderStars t={t} avg={p.sender_avg_rating === null ? null : Number(p.sender_avg_rating)} count={Number(p.sender_review_count)} /></p>
               <div className="mt-auto pt-4">
                 {verified && (
                   <OfferButton

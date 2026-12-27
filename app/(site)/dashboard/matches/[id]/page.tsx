@@ -13,6 +13,8 @@ import { cityName } from "@/components/journeys/JourneyCard";
 import { Timeline } from "@/components/match/Timeline";
 import { Chat } from "@/components/match/Chat";
 import { RecipientPanel } from "@/components/match/RecipientPanel";
+import { SenderRating } from "@/components/reviews/SenderRating";
+import { SENDER_TAGS, TRAVELLER_TAGS } from "@/lib/reviews";
 import { publicEnv } from "@/lib/env";
 import { EscrowActions } from "@/components/admin/EscrowActions";
 import {
@@ -139,10 +141,10 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
               {[
                 [t("match.summary.weight"), `${formatKg(m.agreed_weight_kg)} kg`],
                 [t("match.summary.price"), money(m.agreed_price)],
-                [t("match.summary.sender"), m.senderName],
+                [t("match.summary.sender"), isTraveller ? <SenderRating key="s" t={t} id={m.sender_id} name={m.senderName} avg={m.senderRating.avg} count={m.senderRating.count} /> : m.senderName],
                 [t("match.summary.traveller"), m.travellerName],
               ].map(([k, v]) => (
-                <div key={k} className="rounded-lg border border-line bg-surface p-3">
+                <div key={String(k)} className="rounded-lg border border-line bg-surface p-3">
                   <dt className="text-ink-muted">{k}</dt>
                   <dd className="font-bold">{v}</dd>
                 </div>
@@ -281,7 +283,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
           {/* Review */}
           {m.status === "delivered" && (isSender || isTraveller) && (
             <Panel title={t("match.steps.delivered")}>
-              {reviewed ? <p className="text-success">{t("match.review.thanks")}</p> : <ReviewForm matchId={m.id} name={otherName} publicNote={isSender} />}
+              {reviewed ? <p className="text-success">{t("match.review.thanks")}</p> : <ReviewForm matchId={m.id} name={otherName} publicNote={isSender} membersNote={isTraveller} tags={isSender ? TRAVELLER_TAGS : SENDER_TAGS} />}
             </Panel>
           )}
 

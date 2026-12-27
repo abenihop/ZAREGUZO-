@@ -1,3 +1,4 @@
+import type { MessageKey } from "@/lib/i18n/translate";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,7 +9,7 @@ import { formatDate, formatKg, formatMoney } from "@/lib/format";
 import { cityName } from "@/components/journeys/JourneyCard";
 import type { CurrencyCode } from "@/types/database";
 
-type Review = { id: string; rating: number; comment: string | null; created_at: string; reviewer: string; from: string; to: string };
+type Review = { id: string; rating: number; comment: string | null; created_at: string; reviewer: string; from: string; to: string; tags?: string[] };
 type Upcoming = { id: string; from: string; to: string; flight_date: string; remaining_kg: number; price_per_kg: number; currency: CurrencyCode };
 type Profile = {
   id: string; display_name: string; country: string | null; member_since: string;
@@ -131,6 +132,13 @@ export default async function TravellerPage({ params }: PageProps<"/travellers/[
                   <p className="mt-1 text-xs text-ink-muted">
                     {cityName(t, r.from)} → {cityName(t, r.to)}
                   </p>
+                  {(r.tags?.length ?? 0) > 0 && (
+                    <p className="mt-2 flex flex-wrap gap-1">
+                      {r.tags!.map((k) => (
+                        <span key={k} className="badge-info">{t(`reviewTags.${k}` as MessageKey)}</span>
+                      ))}
+                    </p>
+                  )}
                   {r.comment && <p className="mt-2 whitespace-pre-line break-words">{r.comment}</p>}
                 </li>
               ))}

@@ -787,7 +787,9 @@
       "submit": "Send review",
       "thanks": "Thanks for your review.",
       "star": "{n} stars",
-      "public": "Your rating and comment appear on the traveller's public profile with your first name and initial."
+      "public": "Your rating and comment appear on the traveller's public profile with your first name and initial.",
+      "tagsLabel": "What went well? (optional)",
+      "membersOnly": "Your rating, tags and comment appear on the sender's profile for signed-in Zareguzo members, with your first name and initial."
     },
     "admin": {
       "title": "Admin: confirm a manual payment",
@@ -1411,5 +1413,27 @@
     },
     "dashboardLine": "📧 Email settings: choose which optional emails you get.",
     "dashboardLink": "Open"
+  },
+  "reviewTags": {
+    "packed_well": "Packed well",
+    "on_time": "On time for handover",
+    "easy_to_reach": "Easy to reach",
+    "as_described": "Item as described",
+    "friendly": "Friendly",
+    "careful": "Careful with the parcel",
+    "good_updates": "Kept me updated"
+  },
+  "senderProfile": {
+    "kicker": "Sender profile",
+    "newSender": "New sender",
+    "oneReview": "1 traveller review",
+    "reviews": "{count} traveller reviews",
+    "memberSince": "Member since {date}",
+    "rating": "Rating from travellers",
+    "delivered": "Parcels delivered",
+    "travellersSay": "Travellers say",
+    "reviewsTitle": "Reviews from travellers",
+    "noReviews": "No reviews yet. This sender hasn't completed a delivery that a traveller has rated.",
+    "note": "Only signed-in Zareguzo members can see sender profiles."
   }
 }

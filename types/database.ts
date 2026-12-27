@@ -345,6 +345,7 @@ export type ReviewRow = {
   hidden_at: string | null;
   hidden_by: string | null;
   hidden_reason: string | null;
+  tags: string[];
 };
 
 export type PublicProfileRow = {
@@ -356,6 +357,8 @@ export type PublicProfileRow = {
   avg_rating: number | null;
   review_count: number;
   member_since: string;
+  sender_avg_rating: number | null;
+  sender_review_count: number;
 };
 
 /** Columns with database defaults become optional on insert. */
@@ -429,6 +432,7 @@ export type Database = {
       get_match_recipient: { Args: { p_match: string }; Returns: Json };
       recipient_tracking: { Args: { p_token: string }; Returns: Json };
       purge_old_recipients: { Args: Record<string, never>; Returns: number };
+      sender_profile: { Args: { p_id: string }; Returns: Json };
       purge_old_enquiries: { Args: Record<string, never>; Returns: number };
       my_account_deletion_blockers: { Args: Record<string, never>; Returns: Json };
       claim_unread_chat_emails: { Args: { p_minutes?: number; p_throttle_minutes?: number }; Returns: Json };
@@ -450,6 +454,7 @@ export type Database = {
         Returns: {
           item_id: string; description: string; weight_kg: number; photo_urls: string[];
           preferred_date: string | null; sender_name: string; created_at: string;
+          sender_id: string; sender_avg_rating: number | null; sender_review_count: number;
         }[];
       };
     };
