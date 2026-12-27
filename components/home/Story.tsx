@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "@/lib/i18n/server";
 import { SITE } from "@/lib/site";
+import { Photo } from "@/components/ui/Photo";
 
 export async function Story() {
   const { t } = await getTranslations();
@@ -18,6 +19,9 @@ export async function Story() {
               {p}
             </p>
           ))}
+          <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-card bg-tint-blue">
+            <Photo name="portraitMan" position="50% 40%" sizes="(min-width: 1024px) 55vw, 100vw" />
+          </div>
         </div>
 
         <div className="rounded-card border border-line bg-white p-6 shadow-card-hover sm:p-8">

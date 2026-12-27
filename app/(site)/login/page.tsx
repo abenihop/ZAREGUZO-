@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const notice = sp.updated ? "auth.login.passwordUpdated" : sp.notice === "confirmed" ? "auth.login.confirmed" : undefined;
 
   return (
-    <AuthShell title={t("auth.login.title")} subtitle={t("auth.login.subtitle")}>
+    <AuthShell title={t("auth.login.title")} subtitle={t("auth.login.subtitle")} photo="laptop" quote={t("brand.tagline")}>
       <LoginForm next={next} initialError={error} notice={notice} />
     </AuthShell>
   );

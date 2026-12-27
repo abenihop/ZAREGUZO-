@@ -1,12 +1,13 @@
 import { getTranslations } from "@/lib/i18n/server";
+import { Photo } from "@/components/ui/Photo";
 
 const CASES = [
-  { key: "diaspora", icon: "🌍" },
-  { key: "handCarry", icon: "🛫" },
-  { key: "legal", icon: "📄" },
-  { key: "medical", icon: "🧬" },
-  { key: "parts", icon: "⚙️" },
-  { key: "retail", icon: "🛍️" },
+  { key: "diaspora", icon: "🌍", photo: "suitcasePacking" },
+  { key: "handCarry", icon: "🛫", photo: "couple" },
+  { key: "legal", icon: "📄", photo: "documents" },
+  { key: "medical", icon: "🧬", photo: "medical" },
+  { key: "parts", icon: "⚙️", photo: "electronics" },
+  { key: "retail", icon: "🛍️", photo: "shopPacking" },
 ] as const;
 
 export async function UseCases() {
@@ -19,7 +20,11 @@ export async function UseCases() {
       </h2>
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {CASES.map((c) => (
-          <li key={c.key} className="card p-6">
+          <li key={c.key} className="card overflow-hidden">
+            <div className="relative aspect-[16/9] bg-tint-blue">
+              <Photo name={c.photo} />
+            </div>
+            <div className="p-6">
             <div className="flex items-start justify-between gap-3">
               <span aria-hidden className="text-3xl">
                 {c.icon}
@@ -28,6 +33,7 @@ export async function UseCases() {
             </div>
             <h3 className="mt-4 text-lg font-bold">{t(`home.useCases.items.${c.key}.title`)}</h3>
             <p className="mt-1 text-ink-muted">{t(`home.useCases.items.${c.key}.body`)}</p>
+            </div>
           </li>
         ))}
       </ul>

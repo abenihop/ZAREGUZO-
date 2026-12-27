@@ -64,7 +64,7 @@ export default async function AboutPage() {
   const c = COPY[locale === "am" ? "am" : "en"];
   return (
     <>
-      <PageHero pill={c.pill} title={c.title} intro={c.intro} />
+      <PageHero pill={c.pill} title={c.title} intro={c.intro} photo="portraitWoman" />
       <Section title={c.whyTitle}>
         <div className="max-w-3xl space-y-4 text-lg text-ink-muted">
           {c.why.map((p) => (

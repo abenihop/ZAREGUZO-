@@ -1,3 +1,4 @@
+import { Photo, type PhotoKey } from "@/components/ui/Photo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -34,12 +35,12 @@ const MONEY_EMOJI: Partial<Record<CurrencyCode, string>> = { GBP: "💷", USD: "
 
 const CAN_SEND = [
   { key: "clothes", emoji: "👕" },
-  { key: "medicine", emoji: "💊" },
+  { key: "medicine", emoji: "💊", photo: "medical" },
   { key: "gifts", emoji: "🎁" },
-  { key: "electronics", emoji: "📱" },
+  { key: "electronics", emoji: "📱", photo: "electronics" },
   { key: "food", emoji: "☕" },
-  { key: "documents", emoji: "📄" },
-] as const;
+  { key: "documents", emoji: "📄", photo: "documents" },
+] as { key: "clothes" | "medicine" | "gifts" | "electronics" | "food" | "documents"; emoji: string; photo?: PhotoKey }[];
 
 export default async function RoutePage({ params }: PageProps<"/routes/[slug]">) {
   const route = routeBySlug((await params).slug);
@@ -178,13 +179,20 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
           {t("routes.canSendTitle")}
         </h2>
         <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {CAN_SEND.map(({ key, emoji }) => (
-            <li key={key} className="card p-5">
+          {CAN_SEND.map(({ key, emoji, photo }) => (
+            <li key={key} className="card overflow-hidden">
+              {photo && (
+                <div className="relative aspect-[16/9] bg-tint-blue">
+                  <Photo name={photo} />
+                </div>
+              )}
+              <div className="p-5">
               <span aria-hidden className="text-3xl">
                 {emoji}
               </span>
               <h3 className="mt-3 font-bold">{t(`routes.canSend.${key}.title`)}</h3>
               <p className="mt-1 text-sm text-ink-muted">{t(`routes.canSend.${key}.body`)}</p>
+              </div>
             </li>
           ))}
         </ul>

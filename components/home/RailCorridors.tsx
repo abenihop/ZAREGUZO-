@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getTranslations } from "@/lib/i18n/server";
 import { cityLabelKey } from "@/lib/site";
+import { Photo } from "@/components/ui/Photo";
 
 const RAIL_CITIES = ["London", "Manchester", "Birmingham", "Glasgow"];
 
@@ -14,13 +15,19 @@ export async function RailCorridors() {
 
   return (
     <section className="container-page py-12 lg:py-16" aria-labelledby="rail-title">
-      <div className="card grid gap-6 p-6 hover:shadow-none sm:p-8 lg:grid-cols-2 lg:items-center">
+      <div className="card grid gap-6 overflow-hidden p-6 hover:shadow-none sm:p-8 lg:grid-cols-2 lg:items-center">
         <div>
+          <div className="relative -mx-6 -mt-6 mb-6 aspect-[16/7] bg-tint-blue sm:-mx-8 sm:-mt-8 lg:hidden">
+            <Photo name="motionTraveller" sizes="100vw" />
+          </div>
           <p className="text-sm font-bold uppercase tracking-wider text-accent-500">{t("home.rail.eyebrow")}</p>
           <h2 id="rail-title" className="mt-2 text-2xl font-extrabold sm:text-3xl">
             {t("home.rail.title")}
           </h2>
           <p className="mt-3 text-ink-muted">{t("home.rail.body")}</p>
+          <div className="relative mt-6 hidden aspect-[16/7] overflow-hidden rounded-card bg-tint-blue lg:block">
+            <Photo name="motionTraveller" sizes="45vw" />
+          </div>
         </div>
         <ul className="grid gap-2 sm:grid-cols-2">
           {RAIL_CITIES.map((c) => (

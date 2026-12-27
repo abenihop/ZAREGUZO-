@@ -76,7 +76,7 @@ export default async function BusinessPage() {
   const c = COPY[locale === "am" ? "am" : "en"];
   return (
     <>
-      <PageHero pill={c.pill} title={c.title} intro={c.intro} tint="bg-tint-purple">
+      <PageHero pill={c.pill} title={c.title} intro={c.intro} tint="bg-tint-purple" photo="shopPacking">
         <a href="#enquiry" className="btn-primary mt-6 w-full sm:w-auto">
           <Mail aria-hidden className="h-4 w-4" /> {c.talk}
         </a>

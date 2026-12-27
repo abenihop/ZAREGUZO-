@@ -1,3 +1,4 @@
+import { Photo } from "@/components/ui/Photo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "@/lib/i18n/server";
@@ -42,8 +43,15 @@ export default async function LiveJourneysPage({ searchParams }: PageProps<"/liv
     <>
       <section className="border-b border-line bg-surface">
         <div className="container-page py-10 lg:py-12">
-          <h1 className="text-3xl font-extrabold sm:text-4xl lg:text-5xl">{t("journeys.title")}</h1>
-          <p className="mt-2 max-w-2xl text-lg text-ink-muted">{t("journeys.subtitle")}</p>
+          <div className="lg:grid lg:grid-cols-[1fr_360px] lg:items-center lg:gap-10">
+            <div>
+              <h1 className="text-3xl font-extrabold sm:text-4xl lg:text-5xl">{t("journeys.title")}</h1>
+              <p className="mt-2 max-w-2xl text-lg text-ink-muted">{t("journeys.subtitle")}</p>
+            </div>
+            <div className="relative hidden aspect-[16/9] overflow-hidden rounded-[20px] bg-tint-blue lg:block">
+              <Photo name="airportTraveller" priority sizes="360px" position="35% 40%" />
+            </div>
+          </div>
 
           <form method="get" action="/live-journeys" className="mt-6 grid gap-3 rounded-card border border-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end">
             {item && <input type="hidden" name="item" value={item} />}

@@ -1,3 +1,4 @@
+import { Photo } from "@/components/ui/Photo";
 import type { Metadata } from "next";
 import { Ban, Mail } from "lucide-react";
 import { getTranslations } from "@/lib/i18n/server";
@@ -19,14 +20,24 @@ export default async function TrustSafetyPage() {
       </Section>
 
       <Section id="escrow" title={`🛡️ ${t("escrow.title")}`} intro={t("escrow.body")} className="bg-surface">
-        <ol className="max-w-3xl space-y-3">
-          {t.list("escrow.steps").map((s, i) => (
-            <li key={s} className="flex gap-3 rounded-card border border-line bg-white p-4">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-success text-sm font-bold text-white">{i + 1}</span>
-              <span>{s}</span>
-            </li>
-          ))}
-        </ol>
+        <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
+          <ol className="max-w-3xl space-y-3">
+            {t.list("escrow.steps").map((s, i) => (
+              <li key={s} className="flex gap-3 rounded-card border border-line bg-white p-4">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-success text-sm font-bold text-white">{i + 1}</span>
+                <span>{s}</span>
+              </li>
+            ))}
+          </ol>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-card bg-tint-blue">
+              <Photo name="handover" sizes="(min-width: 1024px) 30vw, 50vw" />
+            </div>
+            <div className="relative aspect-[16/10] overflow-hidden rounded-card bg-tint-blue">
+              <Photo name="deliverPhone" sizes="(min-width: 1024px) 30vw, 50vw" />
+            </div>
+          </div>
+        </div>
         <p className="mt-4 max-w-3xl text-ink-muted">{t("escrow.disputeNote")}</p>
       </Section>
 

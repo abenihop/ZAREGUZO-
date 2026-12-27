@@ -1,3 +1,4 @@
+import { Photo, type PhotoKey } from "@/components/ui/Photo";
 import Link from "next/link";
 import { getTranslations } from "@/lib/i18n/server";
 
@@ -8,17 +9,20 @@ export function PageHero({
   title,
   intro,
   tint = "bg-tint-blue",
+  photo,
   children,
 }: {
   pill?: string;
   title: string;
   intro?: string;
   tint?: string;
+  photo?: PhotoKey;
   children?: React.ReactNode;
 }) {
   return (
     <section className={`border-b border-line ${tint}`}>
-      <div className="container-page py-12 lg:py-16">
+      <div className={`container-page py-12 lg:py-16 ${photo ? "grid items-center gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-12" : ""}`}>
+        <div>
         {pill && (
           <p className="inline-flex rounded-full bg-white px-3 py-1.5 text-xs font-bold tracking-wide text-brand-700 ring-1 ring-brand-500/20">
             {pill}
@@ -27,6 +31,12 @@ export function PageHero({
         <h1 className="mt-4 max-w-3xl text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">{title}</h1>
         {intro && <p className="mt-4 max-w-2xl text-lg text-ink-muted">{intro}</p>}
         {children}
+        </div>
+        {photo && (
+          <div className="relative aspect-[16/10] overflow-hidden rounded-[20px] bg-tint-blue shadow-card-hover">
+            <Photo name={photo} priority sizes="(min-width: 1024px) 40vw, 100vw" />
+          </div>
+        )}
       </div>
     </section>
   );
