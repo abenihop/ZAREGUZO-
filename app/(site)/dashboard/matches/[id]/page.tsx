@@ -13,6 +13,7 @@ import { cityName } from "@/components/journeys/JourneyCard";
 import { Timeline } from "@/components/match/Timeline";
 import { Chat } from "@/components/match/Chat";
 import { RecipientPanel } from "@/components/match/RecipientPanel";
+import { FollowButton } from "@/components/follow/FollowButton";
 import { SenderRating } from "@/components/reviews/SenderRating";
 import { SENDER_TAGS, TRAVELLER_TAGS } from "@/lib/reviews";
 import { publicEnv } from "@/lib/env";
@@ -87,11 +88,14 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
   const recipientPromise = isSender || isTraveller || isAdmin
     ? supabase.rpc("get_match_recipient", { p_match: m.id }).then((r) => r.data as { full_name: string; phone: string | null; email?: string | null; track_token?: string; notified_at?: string | null } | null)
     : Promise.resolve(null);
+  const followPromise = isSender
+    ? supabase.from("traveller_follows").select("traveller_id").eq("traveller_id", m.traveler_id).maybeSingle().then((r) => Boolean(r.data))
+    : Promise.resolve(false);
   const savedPromise =
     isSender && !closedStatus(m.status)
       ? supabase.from("saved_recipients").select("id, full_name, phone, email").order("last_used_at", { ascending: false }).limit(20).then((r) => r.data ?? [])
       : Promise.resolve([]);
-  const [codes, contacts, messages, payMethods, travellerPayout, recipient, savedRecipients] = await Promise.all([
+  const [codes, contacts, messages, payMethods, travellerPayout, recipient, savedRecipients, following] = await Promise.all([
     isSender && paid ? supabase.rpc("get_match_codes", { p_match_id: m.id }).then((r) => r.data?.[0] ?? null) : null,
     m.contact_revealed_at ? supabase.rpc("get_match_contacts", { p_match_id: m.id }).then((r) => r.data ?? []) : [],
     supabase.from("messages").select("*").eq("match_id", m.id).order("sent_at").limit(500).then((r) => (r.data ?? []) as MessageRow[]),
@@ -106,6 +110,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
     payoutPromise,
     recipientPromise,
     savedPromise,
+    followPromise,
   ]);
   const trackUrl = recipient?.track_token ? `${publicEnv.appUrl()}/track/${recipient.track_token}` : null;
   const myConsent = isSender ? m.sender_contact_consent_at : isTraveller ? m.traveler_contact_consent_at : null;
@@ -149,7 +154,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
                 [t("match.summary.weight"), `${formatKg(m.agreed_weight_kg)} kg`],
                 [t("match.summary.price"), money(m.agreed_price)],
                 [t("match.summary.sender"), isTraveller ? <SenderRating key="s" t={t} id={m.sender_id} name={m.senderName} avg={m.senderRating.avg} count={m.senderRating.count} /> : m.senderName],
-                [t("match.summary.traveller"), m.travellerName],
+                [t("match.summary.traveller"), isSender ? <Link key="t" href={`/travellers/${m.traveler_id}`} className="text-brand-600 hover:underline">{m.travellerName}</Link> : m.travellerName],
               ].map(([k, v]) => (
                 <div key={String(k)} className="rounded-lg border border-line bg-surface p-3">
                   <dt className="text-ink-muted">{k}</dt>
@@ -157,6 +162,11 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
                 </div>
               ))}
             </dl>
+            {isSender && (
+              <div className="mt-4">
+                <FollowButton travellerId={m.traveler_id} following={following} loggedIn name={m.travellerName} />
+              </div>
+            )}
             {isTraveller && p && (
               <p className="mt-3 text-sm text-ink-muted">
                 {t("match.summary.earnings", { amount: money(Number(p.amount) - Number(p.platform_fee)), fee: money(Number(p.platform_fee)) })}

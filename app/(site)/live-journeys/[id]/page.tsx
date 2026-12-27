@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatKg, formatMoney } from "@/lib/format";
 import { cityName, Rating } from "@/components/journeys/JourneyCard";
 import { BookingForm } from "@/components/journeys/BookingForm";
+import { FollowButton } from "@/components/follow/FollowButton";
 
 export const metadata: Metadata = { title: "Journey details" };
 
@@ -22,6 +23,11 @@ export default async function JourneyPage({ params, searchParams }: PageProps<"/
   const preselect = typeof sp.item === "string" ? sp.item : undefined;
   const here = `/live-journeys/${j.id}${preselect ? `?item=${preselect}` : ""}`;
   const profile = user?.profile;
+  let following = false;
+  if (profile && user.id !== j.traveler_id) {
+    const sb = await createClient();
+    following = Boolean((await sb.from("traveller_follows").select("traveller_id").eq("traveller_id", j.traveler_id).maybeSingle()).data);
+  }
 
   let items: { id: string; description: string; weight_kg: number }[] = [];
   if (profile?.role === "sender") {
@@ -64,6 +70,11 @@ export default async function JourneyPage({ params, searchParams }: PageProps<"/
             <Link href={`/travellers/${j.traveler_id}`} className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
               {t("traveller.viewProfile")} →
             </Link>
+            {user?.id !== j.traveler_id && (
+              <div className="mt-3">
+                <FollowButton travellerId={j.traveler_id} following={following} loggedIn={Boolean(profile)} name={j.traveller.display_name} />
+              </div>
+            )}
           </div>
 
           <div className="card bg-white p-6 hover:shadow-none">
