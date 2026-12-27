@@ -11,7 +11,7 @@ const OPTIONAL = [
   ["email_news", "news"],
 ] as const;
 
-export function EmailSettingsForm({ initial }: { initial: EmailSettings }) {
+export function EmailSettingsForm({ initial, isAdmin = false }: { initial: EmailSettings; isAdmin?: boolean }) {
   const t = useT();
   const [s, setS] = useState(initial);
   const [msg, setMsg] = useState<"saved" | "error">();
@@ -24,6 +24,23 @@ export function EmailSettingsForm({ initial }: { initial: EmailSettings }) {
 
   return (
     <div className="space-y-3">
+      {isAdmin && (
+        <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-card border border-line bg-white p-4">
+          <input
+            type="checkbox"
+            checked={s.email_admin_summary ?? true}
+            onChange={(e) => {
+              setS({ ...s, email_admin_summary: e.target.checked });
+              setMsg(undefined);
+            }}
+            className="mt-1 h-5 w-5 shrink-0 accent-brand-600"
+          />
+          <span>
+            <span className="block font-semibold">Admin daily summary</span>
+            <span className="block text-sm text-ink-muted">Each morning: the last 24 hours&apos; activity and what&apos;s waiting for the team (ID checks, payments to check, disputes, enquiries).</span>
+          </span>
+        </label>
+      )}
       {OPTIONAL.map(([key, kind]) => (
         <label key={key} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-card border border-line bg-white p-4">
           <input

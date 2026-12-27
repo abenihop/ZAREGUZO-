@@ -593,6 +593,38 @@ export const emailCopy: CopyBook = {
       }
 },
   },
+  admin_daily_summary: {
+    en: {
+      "subject": "Zareguzo daily summary · {date}",
+      "preview": "Yesterday's activity and what's waiting.",
+      "heading": "Good morning, {name}",
+      "paragraphs": [
+            "{urgent}",
+            "Last 24 hours:\n{yesterday}",
+            "Waiting for the team:\n{waiting}",
+            "You can turn this email off in your email settings."
+      ],
+      "cta": {
+            "label": "Open the admin area",
+            "url": "adminUrl"
+      }
+},
+    am: {
+      "subject": "Zareguzo daily summary · {date}",
+      "preview": "Yesterday's activity and what's waiting.",
+      "heading": "Good morning, {name}",
+      "paragraphs": [
+            "{urgent}",
+            "Last 24 hours:\n{yesterday}",
+            "Waiting for the team:\n{waiting}",
+            "You can turn this email off in your email settings."
+      ],
+      "cta": {
+            "label": "Open the admin area",
+            "url": "adminUrl"
+      }
+},
+  },
   enquiry_received: {
     en: {
       "subject": "We've received your enquiry",

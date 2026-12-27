@@ -632,3 +632,7 @@ select test.act_as(null);
 set role anon;
 select test.expect_error($$select public.sender_profile('00000000-0000-0000-0000-0000000000b1')$$, 'permission denied');
 reset role;
+
+-- ── Admin daily summary setting ─────────────────────────────────────
+reset role;
+select test.ok((select email_admin_summary from public.users where id = :A), 'admins get the daily summary by default');

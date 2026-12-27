@@ -23,7 +23,13 @@ export default async function EmailSettingsPage() {
         <h2 className="text-lg font-extrabold">{t("emailSettings.optionalTitle")}</h2>
         <div className="mt-3">
           <EmailSettingsForm
-            initial={{ email_route_alerts: p.email_route_alerts ?? true, email_chat_reminders: p.email_chat_reminders ?? true, email_news: p.email_news ?? false }}
+            initial={{
+              email_route_alerts: p.email_route_alerts ?? true,
+              email_chat_reminders: p.email_chat_reminders ?? true,
+              email_news: p.email_news ?? false,
+              email_admin_summary: p.email_admin_summary ?? true,
+            }}
+            isAdmin={p.role === "admin"}
           />
         </div>
       </section>

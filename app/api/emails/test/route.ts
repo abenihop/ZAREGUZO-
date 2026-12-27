@@ -74,6 +74,7 @@ function sampleData<T extends EmailTemplate>(template: T, name: string): EmailTe
     dispute_opened: { name, route, matchUrl },
     dispute_resolved: { name, route, outcome: "Resolved in favour of the sender", notes: "Refund issued (sample).", matchUrl },
     business_enquiry: { company: "Acme Pharma", contactName: "Liya T", email: "liya@acme.example", phone: "+44 20 0000 0000", country: "United Kingdom", routes: "London → Addis Ababa", frequency: "Every week", items: "Medical samples", message: "We need weekly deliveries.", adminUrl: `${app}/admin/enquiries` },
+    admin_daily_summary: { name, date: "Sun 27 Dec", urgent: "⚠️ Needs attention today:\n• 2 payments reported by senders and waiting to be checked", yesterday: "• New members: 4\n• Bookings made: 3", waiting: "• ID checks to review: 2\n• Payments to check: 2", adminUrl: `${app}/admin` },
     enquiry_received: { name, company: "Acme Pharma", liveUrl: `${app}/live-journeys` },
     recipient_tracking: { name, senderName: "Abebe", route: "London → Addis Ababa", code: "482913", trackUrl: `${app}/track/sample` },
     account_deleted: { name },

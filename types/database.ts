@@ -56,6 +56,7 @@ export type UserRow = {
   email_chat_reminders: boolean;
   email_news: boolean;
   email_news_consent_at: string | null;
+  email_admin_summary: boolean;
 };
 
 export type KycDocumentRow = {
