@@ -1374,5 +1374,42 @@
     "codeWarning": "Never share this code by phone or message before collection. Zareguzo staff will never ask you for it.",
     "help": "Questions?",
     "helpLink": "Help and contact"
+  },
+  "emailSettings": {
+    "title": "Email settings",
+    "subtitle": "Choose which emails we send to {email}.",
+    "optionalTitle": "Optional emails",
+    "kinds": {
+      "route_alerts": {
+        "title": "Route alerts",
+        "body": "New trips on the routes you've saved. Your alerts stay saved even if you turn these off."
+      },
+      "chat_reminders": {
+        "title": "Unread message reminders",
+        "body": "An email when a booking message has been waiting unread for 15 minutes."
+      },
+      "news": {
+        "title": "News and offers",
+        "body": "Occasional news about new routes and offers from Zareguzo. Off unless you turn it on."
+      }
+    },
+    "save": "Save settings",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "error": "Couldn't save. Please try again.",
+    "alwaysTitle": "Emails we always send",
+    "alwaysBody": "So your bookings and money stay safe, we always email you about your account and sign-in, ID checks, bookings, payments, handovers, disputes and payouts.",
+    "unsub": {
+      "title": "Stop {kind} emails?",
+      "body": "You can turn them back on any time in your email settings.",
+      "button": "Unsubscribe",
+      "doneTitle": "You're unsubscribed",
+      "doneBody": "We won't send you {kind} emails any more.",
+      "errorTitle": "This link isn't valid",
+      "errorBody": "It may be incomplete. Log in to change your email settings.",
+      "manage": "Email settings"
+    },
+    "dashboardLine": "📧 Email settings: choose which optional emails you get.",
+    "dashboardLink": "Open"
   }
 }

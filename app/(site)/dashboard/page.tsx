@@ -341,6 +341,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         <span>{t("account.dashboardLine")}</span>
         <Link href="/dashboard/account" className="inline-flex min-h-11 items-center font-semibold text-brand-600">{t("account.dashboardLink")} →</Link>
       </p>
+      <p className="mt-3 flex flex-col gap-1 rounded-card border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+        <span>{t("emailSettings.dashboardLine")}</span>
+        <Link href="/dashboard/emails" className="inline-flex min-h-11 items-center font-semibold text-brand-600">{t("emailSettings.dashboardLink")} →</Link>
+      </p>
 
       {refCode && (
         <InviteCard

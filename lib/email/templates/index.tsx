@@ -14,13 +14,14 @@ export function renderEmail<T extends EmailTemplate>(
   template: T,
   data: EmailTemplateData[T],
   locale: Locale,
+  optOut: { unsubscribeUrl: string; manageUrl: string } | null = null,
 ): { subject: string; react: ReactElement } {
   const copy = emailCopy[template][locale];
   const values = data as unknown as Record<string, string>;
   const ctaUrl = copy.cta ? values[copy.cta.url] : undefined;
 
   const react = (
-    <EmailLayout locale={locale} preview={fill(copy.preview, values)}>
+    <EmailLayout locale={locale} preview={fill(copy.preview, values)} optOut={optOut}>
       <Heading as="h1" style={{ fontSize: 22, fontWeight: 800, color: "#000000", margin: "0 0 16px" }}>
         {fill(copy.heading, values)}
       </Heading>

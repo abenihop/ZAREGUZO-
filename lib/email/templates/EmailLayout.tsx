@@ -8,7 +8,17 @@ const fontStack = (locale: Locale) =>
     : "Inter, 'Segoe UI', Helvetica, Arial, sans-serif";
 
 /** Shared shell for every Zareguzo email: logo, content card, footer. */
-export function EmailLayout({ locale, preview, children }: { locale: Locale; preview: string; children: ReactNode }) {
+export function EmailLayout({
+  locale,
+  preview,
+  children,
+  optOut = null,
+}: {
+  locale: Locale;
+  preview: string;
+  children: ReactNode;
+  optOut?: { unsubscribeUrl: string; manageUrl: string } | null;
+}) {
   return (
     <Html lang={locale}>
       <Head />
@@ -39,6 +49,18 @@ export function EmailLayout({ locale, preview, children }: { locale: Locale; pre
               info@zareguzo.site
             </Link>
           </Text>
+          {optOut && (
+            <Text style={{ fontSize: 12, color: "#4B5563", margin: "8px 0 0" }}>
+              {locale === "am" ? "እነዚህን ኢሜይሎች ማግኘት አይፈልጉም? " : "Don't want these emails? "}
+              <Link href={optOut.unsubscribeUrl} style={{ color: "#2563EB" }}>
+                {locale === "am" ? "ከዚህ ዓይነት ኢሜይል ይውጡ" : "Unsubscribe"}
+              </Link>
+              {" · "}
+              <Link href={optOut.manageUrl} style={{ color: "#2563EB" }}>
+                {locale === "am" ? "የኢሜይል ቅንብሮች" : "Email settings"}
+              </Link>
+            </Text>
+          )}
         </Container>
       </Body>
     </Html>

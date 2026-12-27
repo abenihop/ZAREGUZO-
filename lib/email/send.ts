@@ -6,6 +6,7 @@ import { serverEnv } from "@/lib/env";
 import { getResend } from "./client";
 import { renderEmail } from "./templates";
 import type { EmailTemplate, EmailTemplateData } from "./types";
+import { EMAIL_CATEGORIES, categoryOf, manageEmailsUrl, unsubscribeUrl } from "./preferences";
 
 export type SendEmailInput<T extends EmailTemplate> = {
   template: T;
@@ -27,14 +28,23 @@ export async function sendEmail<T extends EmailTemplate>(input: SendEmailInput<T
   const admin = safeAdmin();
   let locale: Locale = input.locale ?? "en";
 
-  if (!input.locale && input.userId && admin) {
-    const { data } = await admin.from("users").select("preferred_language").eq("id", input.userId).maybeSingle();
-    if (data && isLocale(data.preferred_language)) locale = data.preferred_language;
+  const category = categoryOf(input.template);
+  if (input.userId && admin && (!input.locale || category)) {
+    const { data } = await admin.from("users").select("*").eq("id", input.userId).maybeSingle();
+    if (!input.locale && data && isLocale(data.preferred_language)) locale = data.preferred_language;
+    // Optional emails respect the member's email settings.
+    if (category && data && (data as Record<string, unknown>)[EMAIL_CATEGORIES[category]] === false) {
+      return { ok: false, error: "opted_out" };
+    }
   }
+  const optOut =
+    category && input.userId
+      ? { unsubscribeUrl: unsubscribeUrl(input.userId, category), manageUrl: manageEmailsUrl(), oneClick: unsubscribeUrl(input.userId, category, true) }
+      : null;
 
   let result: SendEmailResult;
   try {
-    const { subject, react } = renderEmail(input.template, input.data, locale);
+    const { subject, react } = renderEmail(input.template, input.data, locale, optOut);
     const { data, error } = await getResend().emails.send({
       from: serverEnv.emailFrom(),
       to: [input.to],
@@ -42,6 +52,7 @@ export async function sendEmail<T extends EmailTemplate>(input: SendEmailInput<T
       subject,
       react,
       tags: [{ name: "template", value: input.template }],
+      ...(optOut ? { headers: { "List-Unsubscribe": `<${optOut.oneClick}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } } : {}),
     });
     result = error ? { ok: false, error: `${error.name}: ${error.message}` } : { ok: true, id: data?.id ?? null };
   } catch (err) {

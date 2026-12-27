@@ -576,3 +576,18 @@ select test.ok((with tok as (select track_token from public.match_recipients whe
 set role anon;
 select test.ok(public.recipient_tracking(repeat('0', 64)) is null, 'a wrong token shows nothing');
 reset role;
+
+-- ── Email settings ──────────────────────────────────────────────────
+reset role;
+select test.act_as(:S);
+set role authenticated;
+update public.users set email_route_alerts = false, email_news = true where id = auth.uid();
+reset role;
+select test.ok((select not email_route_alerts and email_news and email_news_consent_at is not null from public.users where id = :S), 'members change their own email settings; news consent time recorded');
+select test.act_as(:S);
+set role authenticated;
+update public.users set email_news = false where id = auth.uid();
+update public.users set email_chat_reminders = false where id = :O;
+reset role;
+select test.ok((select email_news_consent_at is null from public.users where id = :S), 'withdrawing news consent clears the time');
+select test.ok((select email_chat_reminders from public.users where id = :O), 'members cannot change other members'' settings');

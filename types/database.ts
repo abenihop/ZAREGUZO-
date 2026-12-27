@@ -52,6 +52,10 @@ export type UserRow = {
   created_at: string;
   updated_at: string;
   deleted_at?: string | null;
+  email_route_alerts: boolean;
+  email_chat_reminders: boolean;
+  email_news: boolean;
+  email_news_consent_at: string | null;
 };
 
 export type KycDocumentRow = {
