@@ -651,3 +651,19 @@ select test.act_as(null);
 set role anon;
 select test.expect_error($$select public.route_price_stats('Testville', 'Addis Ababa', 'SEK')$$, 'permission denied');
 reset role;
+
+-- ── Saved recipients and favourite travellers ───────────────────────
+reset role;
+select test.ok((select count(*) from public.saved_recipients where user_id = :S and full_name = 'Selam Bekele') = 1, 'naming a recipient saves them for next time');
+set role authenticated;
+select test.act_as(:S);
+select test.ok((select count(*) from public.saved_recipients) >= 1, 'senders see their saved recipients');
+insert into public.traveller_follows (follower_id, traveller_id) values (auth.uid(), :T);
+select test.expect_error($$insert into public.traveller_follows (follower_id, traveller_id) values ('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-0000000000a1')$$, 'row-level security');
+select test.expect_error($$insert into public.saved_recipients (user_id, full_name, phone) values (auth.uid(), 'Someone', '+251911000000')$$, 'permission denied');
+reset role;
+select test.act_as(:O);
+set role authenticated;
+select test.ok((select count(*) from public.saved_recipients) = 0 and (select count(*) from public.traveller_follows) = 0, 'members see only their own saved recipients and follows');
+reset role;
+select test.ok((select count(*) from public.traveller_follows where follower_id = :S and traveller_id = :T) = 1, 'follow saved');

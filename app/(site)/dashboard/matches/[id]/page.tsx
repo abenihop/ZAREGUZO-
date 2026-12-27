@@ -28,7 +28,9 @@ import {
   ReviewForm,
   ShareContactButton,
 } from "@/components/match/Panels";
-import type { MessageRow } from "@/types/database";
+import type { MatchStatus, MessageRow } from "@/types/database";
+
+const closedStatus = (s: MatchStatus) => s === "delivered" || s === "cancelled" || s === "refunded";
 
 export const metadata: Metadata = { title: "Booking", robots: { index: false } };
 
@@ -85,7 +87,11 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
   const recipientPromise = isSender || isTraveller || isAdmin
     ? supabase.rpc("get_match_recipient", { p_match: m.id }).then((r) => r.data as { full_name: string; phone: string | null; email?: string | null; track_token?: string; notified_at?: string | null } | null)
     : Promise.resolve(null);
-  const [codes, contacts, messages, payMethods, travellerPayout, recipient] = await Promise.all([
+  const savedPromise =
+    isSender && !closedStatus(m.status)
+      ? supabase.from("saved_recipients").select("id, full_name, phone, email").order("last_used_at", { ascending: false }).limit(20).then((r) => r.data ?? [])
+      : Promise.resolve([]);
+  const [codes, contacts, messages, payMethods, travellerPayout, recipient, savedRecipients] = await Promise.all([
     isSender && paid ? supabase.rpc("get_match_codes", { p_match_id: m.id }).then((r) => r.data?.[0] ?? null) : null,
     m.contact_revealed_at ? supabase.rpc("get_match_contacts", { p_match_id: m.id }).then((r) => r.data ?? []) : [],
     supabase.from("messages").select("*").eq("match_id", m.id).order("sent_at").limit(500).then((r) => (r.data ?? []) as MessageRow[]),
@@ -99,6 +105,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
       : [],
     payoutPromise,
     recipientPromise,
+    savedPromise,
   ]);
   const trackUrl = recipient?.track_token ? `${publicEnv.appUrl()}/track/${recipient.track_token}` : null;
   const myConsent = isSender ? m.sender_contact_consent_at : isTraveller ? m.traveler_contact_consent_at : null;
@@ -219,6 +226,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
                 trackUrl={trackUrl}
                 editable={isSender && m.status !== "delivered"}
                 paid={paid}
+                saved={savedRecipients}
               />
             </Panel>
           )}

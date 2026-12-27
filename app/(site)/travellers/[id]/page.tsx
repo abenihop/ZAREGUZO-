@@ -7,6 +7,8 @@ import { getTranslations } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatKg, formatMoney } from "@/lib/format";
 import { cityName } from "@/components/journeys/JourneyCard";
+import { FollowButton } from "@/components/follow/FollowButton";
+import { getCurrentUser } from "@/lib/auth/session";
 import type { CurrencyCode } from "@/types/database";
 
 type Review = { id: string; rating: number; comment: string | null; created_at: string; reviewer: string; from: string; to: string; tags?: string[] };
@@ -49,6 +51,13 @@ export default async function TravellerPage({ params }: PageProps<"/travellers/[
   const p = await load(id);
   if (!p) notFound();
   const { t, locale } = await getTranslations();
+  const viewer = await getCurrentUser();
+  let following = false;
+  if (viewer?.profile && viewer.id !== id) {
+    const supabase = await createClient();
+    const { data: f } = await supabase.from("traveller_follows").select("traveller_id").eq("traveller_id", id).maybeSingle();
+    following = Boolean(f);
+  }
   const intl = locale === "am" ? "am-ET" : "en-GB";
   const memberSince = new Intl.DateTimeFormat(intl, { month: "long", year: "numeric" }).format(new Date(p.member_since));
   const month = (iso: string) => new Intl.DateTimeFormat(intl, { month: "long", year: "numeric" }).format(new Date(iso));
@@ -73,6 +82,11 @@ export default async function TravellerPage({ params }: PageProps<"/travellers/[
           {t("journeys.detail.memberSince", { date: memberSince })}
           {p.country ? ` · ${p.country}` : ""}
         </p>
+        {viewer?.id !== id && (
+          <div className="mt-4">
+            <FollowButton travellerId={id} following={following} loggedIn={Boolean(viewer?.profile)} name={p.display_name} />
+          </div>
+        )}
 
         <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-lg border border-line bg-surface p-4">

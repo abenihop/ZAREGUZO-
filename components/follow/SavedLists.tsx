@@ -1,0 +1,75 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import { useT } from "@/components/i18n/LanguageProvider";
+import { deleteSavedRecipient, setFollow } from "@/lib/marketplace/follow-actions";
+
+type Saved = { id: string; full_name: string; phone: string; email: string | null };
+type Followed = { id: string; name: string };
+
+export function SavedLists({ recipients, followed }: { recipients: Saved[]; followed: Followed[] }) {
+  const t = useT();
+  const [rs, setRs] = useState(recipients);
+  const [fs, setFs] = useState(followed);
+  const [pending, start] = useTransition();
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <section className="card bg-white p-5 hover:shadow-none">
+        <h2 className="text-xl font-bold">{t("saved.recipientsTitle")}</h2>
+        <p className="mt-1 text-sm text-ink-muted">{t("saved.recipientsHint")}</p>
+        {rs.length === 0 ? (
+          <p className="mt-4 text-ink-muted">{t("saved.recipientsEmpty")}</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-line">
+            {rs.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <div className="min-w-0">
+                  <p className="font-semibold">{r.full_name}</p>
+                  <p className="break-all text-sm text-ink-muted">
+                    {r.phone}
+                    {r.email ? ` · ${r.email}` : ""}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => start(async () => { if ((await deleteSavedRecipient(r.id)).ok) setRs(rs.filter((x) => x.id !== r.id)); })}
+                  className="inline-flex min-h-11 items-center font-semibold text-danger"
+                  aria-label={t("saved.removeLabel", { name: r.full_name })}
+                >
+                  {t("saved.remove")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className="card bg-white p-5 hover:shadow-none">
+        <h2 className="text-xl font-bold">{t("saved.followedTitle")}</h2>
+        <p className="mt-1 text-sm text-ink-muted">{t("saved.followedHint")}</p>
+        {fs.length === 0 ? (
+          <p className="mt-4 text-ink-muted">{t("saved.followedEmpty")}</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-line">
+            {fs.map((f) => (
+              <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <Link href={`/travellers/${f.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">{f.name}</Link>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => start(async () => { if ((await setFollow(f.id, false)).ok) setFs(fs.filter((x) => x.id !== f.id)); })}
+                  className="inline-flex min-h-11 items-center font-semibold text-danger"
+                  aria-label={t("saved.unfollowLabel", { name: f.name })}
+                >
+                  {t("saved.unfollow")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -593,6 +593,38 @@ export const emailCopy: CopyBook = {
       }
 },
   },
+  followed_trip: {
+    en: {
+      "subject": "✈️ {traveller} posted a new trip: {route}",
+      "preview": "A traveller you follow is flying again.",
+      "heading": "{traveller} is flying again",
+      "paragraphs": [
+            "Hi {name}, {traveller}, a traveller you follow on Zareguzo, just posted a new trip:",
+            "{route}\n{details}",
+            "Space goes to whoever books first, so take a look soon. Payment is held in escrow until your parcel is collected.",
+            "Stop following or manage your saved travellers here: {manageUrl}"
+      ],
+      "cta": {
+            "label": "See the trip",
+            "url": "tripUrl"
+      }
+},
+    am: {
+      "subject": "✈️ {traveller} አዲስ ጉዞ ለጥፏል፦ {route}",
+      "preview": "የሚከተሉት ተጓዥ እንደገና እየበረረ ነው።",
+      "heading": "{traveller} እንደገና እየበረረ ነው",
+      "paragraphs": [
+            "ሰላም {name}፣ በZareguzo የሚከተሉት ተጓዥ {traveller} አዲስ ጉዞ ለጥፏል፦",
+            "{route}\n{details}",
+            "ቦታው መጀመሪያ ላስያዘ ይሰጣል፤ ስለዚህ ቶሎ ይመልከቱ። ጥቅልዎ እስኪሰበሰብ ድረስ ክፍያው በእስክሮው ይቆያል።",
+            "መከተል ለማቆም ወይም የተቀመጡ ተጓዦችን ለማስተዳደር፦ {manageUrl}"
+      ],
+      "cta": {
+            "label": "ጉዞውን ይመልከቱ",
+            "url": "tripUrl"
+      }
+},
+  },
   admin_daily_summary: {
     en: {
       "subject": "Zareguzo daily summary · {date}",

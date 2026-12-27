@@ -1365,7 +1365,8 @@
       "invalid": "Please check the name (at least 2 letters), phone number and email.",
       "locked": "This booking can no longer be changed.",
       "generic": "Something went wrong. Please try again."
-    }
+    },
+    "savedTitle": "Saved recipients: tap one to fill in the details"
   },
   "track": {
     "title": "A parcel for {name}",
@@ -1391,7 +1392,7 @@
     "kinds": {
       "route_alerts": {
         "title": "Route alerts",
-        "body": "New trips on the routes you've saved. Your alerts stay saved even if you turn these off."
+        "body": "New trips on the routes you've saved and from travellers you follow. Your alerts and follows stay saved even if you turn these off."
       },
       "chat_reminders": {
         "title": "Unread message reminders",
@@ -1442,5 +1443,34 @@
     "reviewsTitle": "Reviews from travellers",
     "noReviews": "No reviews yet. This sender hasn't completed a delivery that a traveller has rated.",
     "note": "Only signed-in Zareguzo members can see sender profiles."
+  },
+  "follow": {
+    "follow": "Follow",
+    "following": "Following",
+    "offHint": "Follow to get an email when {name} posts a new trip.",
+    "onHint": "We'll email you when {name} posts a new trip.",
+    "errors": {
+      "login": "Please log in to follow travellers.",
+      "self": "You can't follow yourself.",
+      "limit": "You can follow up to 50 travellers.",
+      "invalid": "Something went wrong. Please try again.",
+      "failed": "Something went wrong. Please try again."
+    }
+  },
+  "saved": {
+    "dashboardLink": "💾 Saved recipients and travellers",
+    "back": "Dashboard",
+    "title": "Saved recipients and travellers",
+    "intro": "People you've named to collect parcels, and travellers you follow.",
+    "recipientsTitle": "Saved recipients",
+    "recipientsHint": "Saved when you name who collects a parcel, so you can pick them next time.",
+    "recipientsEmpty": "No saved recipients yet. When you name who collects a parcel on a booking, they're saved here.",
+    "remove": "Remove",
+    "removeLabel": "Remove {name}",
+    "followedTitle": "Travellers you follow",
+    "followedHint": "We email you when they post a new trip. Turn these emails off in Email settings (route alerts).",
+    "followedEmpty": "You're not following anyone yet. Tap ♥ Follow on a traveller's profile.",
+    "unfollow": "Unfollow",
+    "unfollowLabel": "Unfollow {name}"
   }
 }

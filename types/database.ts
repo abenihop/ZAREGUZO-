@@ -28,6 +28,9 @@ export type HubStatus = "active" | "inactive";
 export type AuditEntityType = "user" | "trip" | "item" | "match" | "payment" | "dispute" | "handover" | "kyc_document" | "hub" | "payment_account" | "payout_details";
 export type EmailStatus = "sent" | "failed";
 
+export type SavedRecipientRow = { id: string; user_id: string; full_name: string; phone: string; email: string | null; last_used_at: string; created_at: string };
+export type TravellerFollowRow = { follower_id: string; traveller_id: string; created_at: string };
+
 export type UserRow = {
   id: string;
   email: string;
@@ -393,6 +396,8 @@ export type Database = {
       payment_accounts: Table<PaymentAccountRow, Insertable<PaymentAccountRow, "method" | "label" | "details">>;
       payout_details: Table<PayoutDetailsRow, Insertable<PayoutDetailsRow, "user_id" | "method" | "currency" | "account_name" | "details">>;
       route_alerts: Table<RouteAlertRow, Insertable<RouteAlertRow, "user_id" | "departure_city">>;
+      saved_recipients: Table<SavedRecipientRow, Insertable<SavedRecipientRow, "user_id" | "full_name" | "phone">>;
+      traveller_follows: Table<TravellerFollowRow, Insertable<TravellerFollowRow, "follower_id" | "traveller_id">>;
       referral_codes: Table<ReferralCodeRow, Insertable<ReferralCodeRow, "user_id" | "code">>;
       referrals: Table<ReferralRow, Insertable<ReferralRow, "referred_id" | "referrer_id" | "code">>;
       blog_posts: Table<BlogPostRow, Insertable<BlogPostRow, "slug" | "title_en" | "excerpt_en" | "body_en">>;

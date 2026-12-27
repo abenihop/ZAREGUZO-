@@ -13,6 +13,7 @@ export type EmailCategory = keyof typeof EMAIL_CATEGORIES;
 
 const OPTIONAL: Partial<Record<EmailTemplate, EmailCategory>> = {
   route_alert: "route_alerts",
+  followed_trip: "route_alerts",
   chat_unread: "chat_reminders",
 };
 
