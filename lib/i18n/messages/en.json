@@ -26,15 +26,15 @@
     "logout": "Log out"
   },
   "hero": {
-    "title": "Sending home shouldn't cost £300 and take a week.",
+    "title": "Sending home shouldn't cost a fortune and take a week.",
     "subtitle": "Connect with a verified traveller already flying your route.",
     "line": "Same day. You set the price. Payment protected.",
     "whatCanISend": "What can I send? →",
     "sendItem": "📦 Send an Item →",
     "earn": "✈️ Earn While Travelling",
-    "promo": "🎁 New members receive £20 delivery credit · Most deliveries £30–£120",
+    "promo": "🎁 New members receive £20 delivery credit · Our deliveries are affordable price",
     "businessLink": "Using Zareguzo for business? Explore Business Portal →",
-    "promoNoCredit": "✅ Free to join · No subscription · Most deliveries £30–£120"
+    "promoNoCredit": "✅ Free to join · No subscription · Our deliveries are affordable price"
   },
   "cta": {
     "getStarted": "Get Started",
