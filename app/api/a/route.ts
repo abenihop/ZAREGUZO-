@@ -18,6 +18,7 @@ function cleanPath(raw: unknown) {
   if (typeof raw !== "string" || !raw.startsWith("/")) return null;
   const path = raw.split(/[?#]/)[0]
     .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, ":id")
+    .replace(/^\/track\/[^/]+/, "/track/:token")
     .replace(/\/+$/, "") || "/";
   return path.length <= 200 && !SKIP.test(path) ? path : null;
 }

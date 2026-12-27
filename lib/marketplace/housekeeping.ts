@@ -23,6 +23,7 @@ export async function runHousekeeping() {
   const { data, error } = await createAdminClient().rpc("run_housekeeping", { p_payment_hours: PAYMENT_WINDOW_HOURS });
   if (error) throw new Error(error.message);
   const r = data as unknown as Result;
+  await createAdminClient().rpc("purge_old_recipients").then(() => undefined, (e) => console.error("[housekeeping] recipient purge failed", e));
   const app = publicEnv.appUrl();
   let emails = 0;
 

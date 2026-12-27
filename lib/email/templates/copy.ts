@@ -561,6 +561,30 @@ export const emailCopy: CopyBook = {
       cta: { label: "ዝርዝሩን ይመልከቱ", url: "matchUrl" },
     },
   },
+  recipient_tracking: {
+    en: {
+      subject: "{senderName} is sending you a parcel — {route}",
+      preview: "Your collection code and tracking link.",
+      heading: "A parcel is on its way to you 📦",
+      paragraphs: [
+        "Hi {name}, {senderName} is sending you a parcel with a verified Zareguzo traveller ({route}).",
+        "Your collection code is {code}. Give it to the traveller or the Zareguzo hub only when you have the parcel in your hands, and bring your ID.",
+        "Never share this code by phone or message before collection. Zareguzo staff will never ask you for it.",
+      ],
+      cta: { label: "Track the parcel", url: "trackUrl" },
+    },
+    am: {
+      subject: "{senderName} ጥቅል እየላከልዎ ነው — {route}",
+      preview: "የመረከቢያ ኮድዎና የመከታተያ አገናኝዎ።",
+      heading: "ጥቅል ወደ እርስዎ እየመጣ ነው 📦",
+      paragraphs: [
+        "ሰላም {name}፣ {senderName} በተረጋገጠ የዛሬጉዞ ተጓዥ በኩል ጥቅል እየላከልዎ ነው ({route})።",
+        "የመረከቢያ ኮድዎ {code} ነው። ጥቅሉን በእጅዎ ሲይዙ ብቻ ለተጓዡ ወይም ለዛሬጉዞ ማዕከል ይስጡ፤ መታወቂያዎን ይዘው ይምጡ።",
+        "ከመረከብዎ በፊት ይህን ኮድ በስልክ ወይም በመልዕክት ለማንም አያጋሩ። የዛሬጉዞ ሰራተኞች በፍጹም አይጠይቁዎትም።",
+      ],
+      cta: { label: "ጥቅሉን ይከታተሉ", url: "trackUrl" },
+    },
+  },
   account_deleted: {
     en: {
       subject: "Your Zareguzo account has been deleted",

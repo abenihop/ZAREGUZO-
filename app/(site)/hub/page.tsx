@@ -37,6 +37,9 @@ export default async function HubPage({ searchParams }: PageProps<"/hub">) {
     many = (data?.length ?? 0) > 1;
     if (data?.length === 1) [found] = await getMatches({ ids: [data[0].id], limit: 1 });
   }
+  const recipient = found
+    ? ((await supabase.rpc("get_match_recipient", { p_match: found.id })).data as { full_name: string } | null)
+    : null;
   const type = found?.status === "paid_escrow" ? "drop_off" : found && ["handed_to_traveler", "in_transit"].includes(found.status) ? "collection" : null;
 
   return (
@@ -74,12 +77,19 @@ export default async function HubPage({ searchParams }: PageProps<"/hub">) {
                 <div><dt className="text-ink-muted">{t("hub.flight")}</dt><dd>{found.trip ? formatDate(found.trip.flight_date, locale, false) : "—"}</dd></div>
                 <div><dt className="text-ink-muted">{t("hub.sender")}</dt><dd>{found.senderName}</dd></div>
                 <div><dt className="text-ink-muted">{t("hub.traveller")}</dt><dd>{found.travellerName}</dd></div>
+                <div className="sm:col-span-2">
+                  <dt className="text-ink-muted">{t("hub.recipient")}</dt>
+                  <dd className="font-semibold">{recipient?.full_name ?? t("hub.recipientNone")}</dd>
+                </div>
               </dl>
               <p className="mt-3"><span className="badge-info">{t(`match.status.${found.status}`)}</span></p>
               <div className="mt-5 border-t border-line pt-5">
                 {type ? (
                   <>
                     <h3 className="mb-3 text-lg font-extrabold">{type === "drop_off" ? t("hub.dropOffTitle") : t("hub.collectionTitle")}</h3>
+                    {type === "collection" && recipient && (
+                      <p className="mb-3 rounded-lg bg-warning-bg px-3 py-2 font-medium text-warning">{t("hub.checkRecipientId", { name: recipient.full_name })}</p>
+                    )}
                     <HubHandoverForm key={found.id + type} matchId={found.id} type={type} hubs={(hubs ?? []).map((h) => ({ id: h.id, name: `${h.name} · ${h.city}` }))} />
                   </>
                 ) : (

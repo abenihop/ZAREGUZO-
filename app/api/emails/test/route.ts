@@ -73,6 +73,7 @@ function sampleData<T extends EmailTemplate>(template: T, name: string): EmailTe
     delivery_confirmed: { name, route, releaseDate: "19 Dec 2026, 14:00", matchUrl },
     dispute_opened: { name, route, matchUrl },
     dispute_resolved: { name, route, outcome: "Resolved in favour of the sender", notes: "Refund issued (sample).", matchUrl },
+    recipient_tracking: { name, senderName: "Abebe", route: "London → Addis Ababa", code: "482913", trackUrl: `${app}/track/sample` },
     account_deleted: { name },
     account_suspended: { name, reason: "Sample reason for testing" },
     admin_email_changed: { name, oldEmail: "old@example.com", newEmail: "new@example.com", reason: "Sample reason" },

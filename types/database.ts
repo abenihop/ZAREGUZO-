@@ -128,6 +128,17 @@ export type MatchRow = {
   updated_at: string;
 };
 
+export type MatchRecipientRow = {
+  match_id: string;
+  full_name: string;
+  phone: string;
+  email: string | null;
+  track_token: string;
+  notified_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type MatchCodesRow = {
   match_id: string;
   drop_off_code: string;
@@ -343,6 +354,7 @@ export type Database = {
       trips: Table<TripRow, Insertable<TripRow, "traveler_id" | "departure_city" | "flight_date" | "available_kg" | "price_per_kg">>;
       items: Table<ItemRow, Insertable<ItemRow, "sender_id" | "description" | "weight_kg" | "prohibited_items_ack">>;
       matches: Table<MatchRow, Insertable<MatchRow, "trip_id" | "item_id" | "traveler_id" | "sender_id" | "agreed_weight_kg" | "agreed_price" | "currency">>;
+      match_recipients: Table<MatchRecipientRow, Insertable<MatchRecipientRow, "match_id" | "full_name" | "phone">>;
       match_codes: Table<MatchCodesRow, Insertable<MatchCodesRow, "match_id" | "drop_off_code" | "collection_code">>;
       handovers: Table<HandoverRow, Insertable<HandoverRow, "match_id" | "handover_type" | "confirmed_by_user_id">>;
       payments: Table<PaymentRow, Insertable<PaymentRow, "match_id" | "payer_id" | "payee_id" | "amount" | "currency">>;
@@ -390,6 +402,10 @@ export type Database = {
       traveller_profile: { Args: { p_id: string }; Returns: Json };
       admin_set_review_hidden: { Args: { p_review: string; p_hidden: boolean; p_reason?: string | null }; Returns: undefined };
       delete_account: { Args: { p_user: string }; Returns: Json };
+      set_match_recipient: { Args: { p_match: string; p_name: string; p_phone: string; p_email?: string | null }; Returns: Json };
+      get_match_recipient: { Args: { p_match: string }; Returns: Json };
+      recipient_tracking: { Args: { p_token: string }; Returns: Json };
+      purge_old_recipients: { Args: Record<string, never>; Returns: number };
       my_account_deletion_blockers: { Args: Record<string, never>; Returns: Json };
       claim_unread_chat_emails: { Args: { p_minutes?: number; p_throttle_minutes?: number }; Returns: Json };
       claim_route_alert_hits: { Args: { p_trip?: string | null }; Returns: Json };

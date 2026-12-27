@@ -12,6 +12,8 @@ import { PAYMENT_WINDOW_HOURS } from "@/lib/marketplace/housekeeping";
 import { cityName } from "@/components/journeys/JourneyCard";
 import { Timeline } from "@/components/match/Timeline";
 import { Chat } from "@/components/match/Chat";
+import { RecipientPanel } from "@/components/match/RecipientPanel";
+import { publicEnv } from "@/lib/env";
 import { EscrowActions } from "@/components/admin/EscrowActions";
 import {
   AdminMarkPaid,
@@ -78,7 +80,10 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
     isAdmin && (p?.status === "held_in_escrow" || p?.status === "released")
       ? supabase.from("payout_details").select("method, currency, account_name, details").eq("user_id", m.traveler_id).maybeSingle().then((r) => r.data)
       : Promise.resolve(null);
-  const [codes, contacts, messages, payMethods, travellerPayout] = await Promise.all([
+  const recipientPromise = isSender || isTraveller || isAdmin
+    ? supabase.rpc("get_match_recipient", { p_match: m.id }).then((r) => r.data as { full_name: string; phone: string | null; email?: string | null; track_token?: string; notified_at?: string | null } | null)
+    : Promise.resolve(null);
+  const [codes, contacts, messages, payMethods, travellerPayout, recipient] = await Promise.all([
     isSender && paid ? supabase.rpc("get_match_codes", { p_match_id: m.id }).then((r) => r.data?.[0] ?? null) : null,
     m.contact_revealed_at ? supabase.rpc("get_match_contacts", { p_match_id: m.id }).then((r) => r.data ?? []) : [],
     supabase.from("messages").select("*").eq("match_id", m.id).order("sent_at").limit(500).then((r) => (r.data ?? []) as MessageRow[]),
@@ -91,7 +96,9 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
           .then((r) => [...new Set((r.data ?? []).filter((a) => a.currency === null || a.currency === p.currency).map((a) => a.method))])
       : [],
     payoutPromise,
+    recipientPromise,
   ]);
+  const trackUrl = recipient?.track_token ? `${publicEnv.appUrl()}/track/${recipient.track_token}` : null;
   const myConsent = isSender ? m.sender_contact_consent_at : isTraveller ? m.traveler_contact_consent_at : null;
   const canDispute =
     (isSender || isTraveller) &&
@@ -198,6 +205,30 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
               ) : (
                 <p className="text-ink-muted">{t("match.codes.hidden")}</p>
               )}
+            </Panel>
+          )}
+
+          {/* Recipient at the destination */}
+          {(isSender || isAdmin) && !closed && (
+            <Panel title={t("recipient.title", { city: destination })}>
+              <RecipientPanel
+                matchId={m.id}
+                recipient={recipient && recipient.track_token ? { full_name: recipient.full_name, phone: recipient.phone ?? "", email: recipient.email ?? null, track_token: recipient.track_token, notified_at: recipient.notified_at ?? null } : null}
+                trackUrl={trackUrl}
+                editable={isSender && m.status !== "delivered"}
+                paid={paid}
+              />
+            </Panel>
+          )}
+          {isTraveller && !closed && recipient && (
+            <Panel title={t("recipient.title", { city: destination })}>
+              <p className="font-semibold">{recipient.full_name}</p>
+              {recipient.phone ? (
+                <a href={`tel:${recipient.phone}`} className="flex min-h-11 items-center font-semibold text-brand-600">{recipient.phone}</a>
+              ) : (
+                <p className="mt-1 text-sm text-ink-muted">{t("recipient.travellerPhoneLater")}</p>
+              )}
+              <p className="mt-2 text-sm text-ink-muted">{t("recipient.travellerHint")}</p>
             </Panel>
           )}
 

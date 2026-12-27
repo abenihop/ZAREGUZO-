@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email";
+import { notifyRecipient } from "./recipient-notify";
 import { publicEnv } from "@/lib/env";
 import { formatDate, formatKg, formatMoney } from "@/lib/format";
 import { isLocale } from "@/lib/i18n/config";
@@ -67,6 +68,7 @@ export async function notifyBooking(matchId: string, event: BookingEvent, extra:
             return [
               sendEmail({ ...common, template: "match_paid_escrow", data: { ...base, name, amount: ctx.price } }),
               sendEmail({ ...common, template: "handover_required", data: { ...base, name, handoverType: DROP_OFF_LABEL[p.preferred_language] ?? DROP_OFF_LABEL.en } }),
+              ...(p.id === ctx.sender.id ? [notifyRecipient(matchId)] : []),
             ];
           case "delivered": {
             const releaseDate = formatDate((extra.releaseAt ?? new Date(Date.now() + 24 * 3600e3)).toISOString());

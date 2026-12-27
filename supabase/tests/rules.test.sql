@@ -545,3 +545,34 @@ select test.ok(not exists (select 1 from public.route_alerts where user_id = '90
                'alerts and payout details removed, open item cancelled');
 select test.ok(exists (select 1 from public.audit_log where entity_id = '90000000-0000-0000-0000-000000000001' and action = 'account_deleted'), 'deletion is audited');
 select test.expect_error($$select public.delete_account('90000000-0000-0000-0000-000000000001')$$, 'already deleted');
+
+-- ── Recipient details ───────────────────────────────────────────────
+reset role;
+select test.act_as(null);
+update public.matches set contact_revealed_at = null where id = '50000000-0000-0000-0000-000000000003';
+set role authenticated;
+select test.act_as(:S);
+select test.ok((public.set_match_recipient('50000000-0000-0000-0000-000000000003', 'Selam Bekele', '+251 911 000 111', 'Selam@Example.com') ->> 'email') = 'selam@example.com', 'sender names the recipient');
+select test.expect_error($$select public.set_match_recipient('50000000-0000-0000-0000-000000000003', 'X', '+251 911 000 111')$$, 'check');
+select test.ok(length(public.get_match_recipient('50000000-0000-0000-0000-000000000003') ->> 'track_token') = 64, 'sender sees the tracking token');
+select test.expect_error($$select * from public.match_recipients$$, 'permission denied');
+reset role;
+select test.act_as(:T);
+set role authenticated;
+select test.ok((select r ->> 'full_name' = 'Selam Bekele' and r ->> 'phone' is null and r ->> 'track_token' is null
+                  from (select public.get_match_recipient('50000000-0000-0000-0000-000000000003') r) x), 'traveller sees the name but not yet the phone');
+select test.expect_error($$select public.set_match_recipient('50000000-0000-0000-0000-000000000003', 'Someone Else', '+251 911 000 222')$$, 'Only the sender');
+reset role;
+select test.act_as(:O);
+set role authenticated;
+select test.ok(public.get_match_recipient('50000000-0000-0000-0000-000000000003') is null, 'other members see nothing');
+reset role;
+select test.act_as(null);
+set role anon;
+select test.ok(has_function_privilege('anon', 'public.recipient_tracking(text)', 'execute'), 'anyone with the link can open tracking');
+reset role;
+select test.ok((with tok as (select track_token from public.match_recipients where match_id = '50000000-0000-0000-0000-000000000003')
+                select (public.recipient_tracking((select track_token from tok)) ->> 'recipient') = 'Selam'), 'tracking returns the booking for the token');
+set role anon;
+select test.ok(public.recipient_tracking(repeat('0', 64)) is null, 'a wrong token shows nothing');
+reset role;

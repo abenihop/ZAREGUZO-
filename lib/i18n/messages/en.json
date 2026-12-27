@@ -899,7 +899,10 @@
       "photo": "Take a photo of the parcel first.",
       "signature": "Ask for a signature first.",
       "upload": "The photo didn't upload. Check the connection and try again."
-    }
+    },
+    "recipient": "Recipient",
+    "recipientNone": "Not named by the sender",
+    "checkRecipientId": "Check ID: hand the parcel only to {name}."
   },
   "pages": {
     "how": {
@@ -1324,5 +1327,52 @@
     },
     "dashboardLine": "🛡️ Account and privacy: download your data or delete your account.",
     "dashboardLink": "Open"
+  },
+  "recipient": {
+    "title": "Who collects in {city}",
+    "intro": "Name the person who will collect the parcel, for example a family member. They don't need a Zareguzo account. We'll give them a tracking link and, once you've paid, the collection code.",
+    "name": "Recipient's full name",
+    "nameHint": "As shown on their ID. They'll be asked to show it at collection.",
+    "phone": "Recipient's phone number",
+    "email": "Recipient's email (optional)",
+    "emailHint": "If you add one, we'll email them the tracking link and collection code once the booking is paid.",
+    "save": "Save recipient",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "change": "Change recipient",
+    "none": "No recipient named yet.",
+    "emailed": "We've emailed them the tracking link and collection code.",
+    "emailSending": "We're emailing them the tracking link and collection code.",
+    "emailAfterPayment": "We'll email them the tracking link and collection code once the booking is paid.",
+    "shareTitle": "Share their tracking link",
+    "shareHint": "They can follow the parcel and, once it's paid, see the collection code. Only share it with the recipient.",
+    "shareWhatsapp": "Send on WhatsApp",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "whatsapp": "Hi {name}, I'm sending you a parcel with Zareguzo. Track it and get your collection code here: {url}",
+    "travellerPhoneLater": "Their phone number appears once contact details are shared or the parcel is with you.",
+    "travellerHint": "Hand the parcel only to this person, after checking their ID and getting the collection code from them.",
+    "errors": {
+      "invalid": "Please check the name (at least 2 letters), phone number and email.",
+      "locked": "This booking can no longer be changed.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "track": {
+    "title": "A parcel for {name}",
+    "subtitle": "Sent by {sender}, carried by {traveller}, a verified Zareguzo traveller.",
+    "steps": {
+      "booked": "Booked",
+      "paid": "Payment held securely by Zareguzo",
+      "withTraveller": "Handed to the traveller",
+      "flight": "Flight on {date}",
+      "collected": "Collected"
+    },
+    "cancelled": "This booking was cancelled. Please contact the sender.",
+    "codeLabel": "Your collection code",
+    "codeHint": "Give this code to the traveller or the Zareguzo hub only when the parcel is in your hands. Bring your ID.",
+    "codeWarning": "Never share this code by phone or message before collection. Zareguzo staff will never ask you for it.",
+    "help": "Questions?",
+    "helpLink": "Help and contact"
   }
 }
