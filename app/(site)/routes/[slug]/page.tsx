@@ -154,7 +154,13 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
           </h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              ...(isFeeder ? [] : [route.directFlight ? t("routes.whyDirect", { from }) : t("routes.whyConnecting", { from })]),
+              ...(isFeeder ? [] : [
+                    route.directFlight
+                      ? t("routes.whyDirect", { from })
+                      : route.connectsVia
+                        ? t("routes.whyVia", { from, via: cityName(t, route.connectsVia) })
+                        : t("routes.whyConnecting", { from }),
+                  ]),
               ...t.list("routes.why"),
             ].map((w) => (
               <li key={w} className="flex items-start gap-3 rounded-card border border-line bg-white p-4">

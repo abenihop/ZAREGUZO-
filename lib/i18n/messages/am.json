@@ -228,7 +228,10 @@
     "guangzhou": "ጓንግዡ",
     "shanghai": "ሻንግሃይ",
     "beijing": "ቤጂንግ",
-    "shenzhen": "ሼንዤን"
+    "shenzhen": "ሼንዤን",
+    "bangkok": "ባንኮክ",
+    "phuket": "ፑኬት",
+    "chiangMai": "ቺያንግ ማይ"
   },
   "home": {
     "trust": {
@@ -595,9 +598,11 @@
         "middleEast": "የባሕረ ሰላጤው አገሮች",
         "africa": "አፍሪካ",
         "ukRail": "በዩኬ ባቡር ወደ ሂትሮው",
-        "asia": "ቻይና"
+        "asia": "ቻይና",
+        "thailand": "ታይላንድ"
       }
-    }
+    },
+    "whyVia": "በ{via} በኩል የሚያገናኙ የኢትዮጵያ አየር መንገድ በረራዎች — ተጓዥዎ በ{from} ተሳፍሮ አዲስ አበባ ማዕከል ይደርሳል።"
   },
   "dashboard": {
     "title": "ሰላም {name}",

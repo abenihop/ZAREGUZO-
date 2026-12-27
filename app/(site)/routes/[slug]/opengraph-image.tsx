@@ -16,7 +16,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const price = formatMoney(r.priceFrom.amount, r.priceFrom.currency);
   return ogCard({
     accent: "amber",
-    eyebrow: r.kind === "feeder" ? "Same-day UK corridor" : r.directFlight ? "Direct flights · Peer-to-peer delivery" : "Peer-to-peer delivery",
+    eyebrow: r.kind === "feeder" ? "Same-day UK corridor" : r.directFlight ? "Direct flights · Peer-to-peer delivery" : r.connectsVia ? `Via ${r.connectsVia} · Peer-to-peer delivery` : "Peer-to-peer delivery",
     title: `${r.from} to ${r.to}`,
     subtitle: `From ${price}. A verified traveller already flying the route carries your parcel. Journey about ${r.hours} hours.`,
   });

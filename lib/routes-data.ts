@@ -6,7 +6,7 @@ import type { CurrencyCode } from "@/types/database";
  * until real pricing is agreed.
  */
 export type RouteKind = "international" | "feeder";
-export type RouteRegion = "uk" | "northAmerica" | "europe" | "middleEast" | "africa" | "asia" | "ukRail";
+export type RouteRegion = "uk" | "northAmerica" | "europe" | "middleEast" | "africa" | "asia" | "thailand" | "ukRail";
 
 export type RouteInfo = {
   slug: string;
@@ -23,6 +23,8 @@ export type RouteInfo = {
    * before switching a route on or off.
    */
   directFlight: boolean;
+  /** For cities without a direct flight: the hub travellers connect through (e.g. Bangkok). */
+  connectsVia?: string;
   related: string[];
 };
 
@@ -39,6 +41,7 @@ type Def = {
   hours: number;
   price: [number, CurrencyCode];
   direct?: boolean;
+  via?: string;
   /** Departure cities of related routes to Addis Ababa, or [from, to] pairs. */
   related: (string | [string, string])[];
 };
@@ -54,6 +57,7 @@ function route(d: Def): RouteInfo {
     hours: d.hours,
     priceFrom: { amount: d.price[0], currency: d.price[1] },
     directFlight: d.direct ?? false,
+    ...(d.via ? { connectsVia: d.via } : {}),
     related: d.related.map((r) => (typeof r === "string" ? slugOf(r, ADDIS) : slugOf(r[0], r[1]))),
   };
 }
@@ -88,17 +92,21 @@ export const ROUTES: RouteInfo[] = [
   // Africa
   route({ from: "Johannesburg", region: "africa", hours: 5.5, price: [1500, "ZAR"], direct: true, related: ["Dubai", "Riyadh", "Jeddah", "London"] }),
   // China (Shenzhen travellers usually fly from Guangzhou, about an hour away)
-  route({ from: "Guangzhou", region: "asia", hours: 12, price: [800, "CNY"], direct: true, related: ["Shanghai", "Beijing", "Shenzhen", "Dubai", "London"] }),
-  route({ from: "Shanghai", region: "asia", hours: 11, price: [800, "CNY"], direct: true, related: ["Guangzhou", "Beijing", "Shenzhen", "Dubai", "London"] }),
+  route({ from: "Guangzhou", region: "asia", hours: 12, price: [800, "CNY"], direct: true, related: ["Shanghai", "Beijing", "Shenzhen", "Bangkok", "Dubai", "London"] }),
+  route({ from: "Shanghai", region: "asia", hours: 11, price: [800, "CNY"], direct: true, related: ["Guangzhou", "Beijing", "Shenzhen", "Bangkok", "Dubai", "London"] }),
   route({ from: "Beijing", region: "asia", hours: 12, price: [800, "CNY"], direct: true, related: ["Guangzhou", "Shanghai", "Shenzhen", "Dubai", "London"] }),
   route({ from: "Shenzhen", region: "asia", hours: 14, price: [800, "CNY"], related: ["Guangzhou", "Shanghai", "Beijing", "Dubai", "London"] }),
+  // Thailand (Phuket and Chiang Mai travellers connect in Bangkok)
+  route({ from: "Bangkok", region: "thailand", hours: 9, price: [2000, "THB"], direct: true, related: ["Phuket", "Chiang Mai", "Guangzhou", "Shanghai", "Dubai", "London"] }),
+  route({ from: "Phuket", region: "thailand", hours: 12, price: [2000, "THB"], via: "Bangkok", related: ["Bangkok", "Chiang Mai", "Guangzhou", "Dubai", "London"] }),
+  route({ from: "Chiang Mai", region: "thailand", hours: 12, price: [2000, "THB"], via: "Bangkok", related: ["Bangkok", "Phuket", "Shanghai", "Dubai", "London"] }),
   // UK rail feeders to Heathrow
   route({ from: "Manchester", to: LHR, region: "ukRail", hours: 2.5, price: [25, "GBP"], related: ["Manchester", ["Birmingham", LHR], ["Glasgow", LHR], "London"] }),
   route({ from: "Birmingham", to: LHR, region: "ukRail", hours: 1.5, price: [25, "GBP"], related: ["Birmingham", ["Manchester", LHR], ["Glasgow", LHR], "London"] }),
   route({ from: "Glasgow", to: LHR, region: "ukRail", hours: 5, price: [35, "GBP"], related: ["Glasgow", ["Manchester", LHR], ["Birmingham", LHR], "London"] }),
 ];
 
-export const ROUTE_REGIONS: RouteRegion[] = ["uk", "northAmerica", "europe", "middleEast", "africa", "asia", "ukRail"];
+export const ROUTE_REGIONS: RouteRegion[] = ["uk", "northAmerica", "europe", "middleEast", "africa", "asia", "thailand", "ukRail"];
 
 export const routeBySlug = (slug: string) => ROUTES.find((r) => r.slug === slug);
 export const routeHref = (r: Pick<RouteInfo, "slug">) => `/routes/${r.slug}`;

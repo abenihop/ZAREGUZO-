@@ -671,3 +671,4 @@ select test.ok((select count(*) from public.traveller_follows where follower_id 
 -- ── China corridor currency ─────────────────────────────────────────
 reset role;
 select test.ok('CNY' = any(enum_range(null::public.currency_code)::text[]), 'CNY is a supported currency');
+select test.ok('THB' = any(enum_range(null::public.currency_code)::text[]), 'THB is a supported currency');

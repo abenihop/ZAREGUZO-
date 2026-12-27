@@ -164,7 +164,7 @@ English by default; the "English / አማርኛ" toggle in the navbar and mobile
 - ID verification with 30-day deletion; full admin area with audit log, email tests and a setup check.
 - 13 bilingual transactional emails through Resend, logged in `email_logs`.
 - Manual escrow payments end to end; payment interface, gateway stubs and webhook stubs.
-- 26 cities, 24 route pages, 11 currencies (China corridor: Guangzhou, Shanghai and Beijing direct; Shenzhen connects via Guangzhou).
+- 29 cities, 27 route pages, 12 currencies (China: Guangzhou, Shanghai and Beijing direct, Shenzhen connecting; Thailand: Bangkok direct, Phuket and Chiang Mai via Bangkok — `connectsVia` in `lib/routes-data.ts`).
 - Automatic database migrations and pull-request checks on GitHub; deployment on Vercel.
 
 ### Left for the payments developer

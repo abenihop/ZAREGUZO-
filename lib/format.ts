@@ -4,7 +4,7 @@ import type { CurrencyCode } from "@/types/database";
 const intlLocale = (locale: Locale) => (locale === "am" ? "am-ET" : "en-GB");
 
 /** £, $ and € show as symbols; the rest as codes so they're never ambiguous ("CAD 120", not "$120"). */
-const SYMBOL_CURRENCIES = new Set<CurrencyCode>(["GBP", "USD", "EUR", "CNY"]);
+const SYMBOL_CURRENCIES = new Set<CurrencyCode>(["GBP", "USD", "EUR", "CNY", "THB"]);
 
 /** "£80", "$12.50", "€90", "CAD 120", "AED 40". Whole numbers drop the decimals. */
 export function formatMoney(amount: number, currency: CurrencyCode, locale: Locale = "en") {

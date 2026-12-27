@@ -228,7 +228,10 @@
     "guangzhou": "Guangzhou",
     "shanghai": "Shanghai",
     "beijing": "Beijing",
-    "shenzhen": "Shenzhen"
+    "shenzhen": "Shenzhen",
+    "bangkok": "Bangkok",
+    "phuket": "Phuket",
+    "chiangMai": "Chiang Mai"
   },
   "home": {
     "trust": {
@@ -595,9 +598,11 @@
         "middleEast": "Gulf",
         "africa": "Africa",
         "ukRail": "UK rail to Heathrow",
-        "asia": "China"
+        "asia": "China",
+        "thailand": "Thailand"
       }
-    }
+    },
+    "whyVia": "Connecting Ethiopian Airlines flights via {via} — your traveller boards in {from} and arrives at the Addis hub."
   },
   "dashboard": {
     "title": "Hi {name}",
