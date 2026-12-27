@@ -1,12 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { createTrip } from "@/lib/marketplace/actions";
-import { useT } from "@/components/i18n/LanguageProvider";
+import { useLanguage, useT } from "@/components/i18n/LanguageProvider";
 import { CITIES, citySuggestion, currencyForCity as currencyFor } from "@/lib/site";
 import { CURRENCY_CODES, type CurrencyCode } from "@/types/database";
 import { FormAlert } from "@/components/auth/AuthShell";
+import { getPriceSuggestion, type PriceSuggestion } from "@/lib/marketplace/price-actions";
+import { formatMoney } from "@/lib/format";
 import { errorMessage, FieldError, invalidProps, type FieldErrors } from "./shared";
 
 type Currency = CurrencyCode;
@@ -17,13 +19,34 @@ type Props = {
 
 export function TripForm({ defaults }: Props) {
   const t = useT();
+  const { locale } = useLanguage();
   const router = useRouter();
+  const [from, setFrom] = useState(defaults.from ?? "");
+  const [to, setTo] = useState(defaults.to || "Addis Ababa");
+  const [price, setPrice] = useState("");
+  const [suggestion, setSuggestion] = useState<PriceSuggestion>(null);
   const [currency, setCurrency] = useState<Currency>(currencyFor(defaults.from ?? ""));
   const [currencyTouched, setCurrencyTouched] = useState(false);
   const [error, setError] = useState<string>();
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [pending, startTransition] = useTransition();
   const today = new Date().toISOString().slice(0, 10);
+
+  // Look up what travellers charge on this route (debounced while typing).
+  useEffect(() => {
+    let live = true;
+    const id = setTimeout(() => {
+      getPriceSuggestion(from, to, currency).then((s) => live && setSuggestion(s), () => live && setSuggestion(null));
+    }, 400);
+    return () => {
+      live = false;
+      clearTimeout(id);
+    };
+  }, [from, to, currency]);
+  const money = (n: number) => formatMoney(n, currency, locale);
+  const entered = Number(price);
+  const unusual =
+    suggestion && entered > 0 ? (entered > suggestion.high * 2 ? "high" : entered < suggestion.low / 2 ? "low" : null) : null;
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -73,7 +96,10 @@ export function TripForm({ defaults }: Props) {
             required
             defaultValue={defaults.from}
             placeholder={t("postForm.fromPlaceholder")}
-            onChange={(e) => !currencyTouched && setCurrency(currencyFor(e.target.value))}
+            onChange={(e) => {
+              setFrom(e.target.value);
+              if (!currencyTouched) setCurrency(currencyFor(e.target.value));
+            }}
             className="field-input"
             {...invalidProps(fieldErrors, "departureCity")}
           />
@@ -83,7 +109,7 @@ export function TripForm({ defaults }: Props) {
           <label htmlFor="destinationCity" className="field-label">
             {t("post.trip.to")}
           </label>
-          <input id="destinationCity" name="destinationCity" list="trip-cities" required defaultValue={defaults.to || "Addis Ababa"} className="field-input" {...invalidProps(fieldErrors, "destinationCity")} />
+          <input id="destinationCity" name="destinationCity" list="trip-cities" required defaultValue={defaults.to || "Addis Ababa"} onChange={(e) => setTo(e.target.value)} className="field-input" {...invalidProps(fieldErrors, "destinationCity")} />
           <FieldError errors={fieldErrors} name="destinationCity" />
         </div>
         <div>
@@ -111,7 +137,20 @@ export function TripForm({ defaults }: Props) {
             <label htmlFor="pricePerKg" className="field-label">
               {t("post.trip.pricePerKg")}
             </label>
-            <input id="pricePerKg" name="pricePerKg" type="number" inputMode="decimal" min="0" step="0.5" required className="field-input" {...invalidProps(fieldErrors, "pricePerKg")} />
+            <input
+              id="pricePerKg"
+              name="pricePerKg"
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="0.5"
+              required
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              aria-describedby={suggestion ? "price-hint" : undefined}
+              className="field-input"
+              {...invalidProps(fieldErrors, "pricePerKg")}
+            />
             <FieldError errors={fieldErrors} name="pricePerKg" />
           </div>
           <div>
@@ -132,6 +171,22 @@ export function TripForm({ defaults }: Props) {
               ))}
             </select>
           </div>
+          {suggestion && (
+            <div id="price-hint" aria-live="polite" className="col-span-2 rounded-lg border border-info/30 bg-info-bg px-3 py-2 text-sm text-info">
+              <p>
+                💡{" "}
+                {suggestion.low === suggestion.high
+                  ? t(suggestion.scope === "route" ? "post.trip.priceHintOne" : "post.trip.priceHintOneAll", { price: money(suggestion.median) })
+                  : t(suggestion.scope === "route" ? "post.trip.priceHint" : "post.trip.priceHintAll", { low: money(suggestion.low), high: money(suggestion.high) })}
+              </p>
+              {!price && (
+                <button type="button" onClick={() => setPrice(String(suggestion.median))} className="mt-1 inline-flex min-h-11 items-center font-semibold underline">
+                  {t("post.trip.priceUse", { price: money(suggestion.median) })}
+                </button>
+              )}
+              {unusual && <p className="mt-1 font-semibold text-warning">{t(unusual === "high" ? "post.trip.priceHigh" : "post.trip.priceLow")}</p>}
+            </div>
+          )}
         </div>
       </div>
 

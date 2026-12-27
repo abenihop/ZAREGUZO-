@@ -636,3 +636,18 @@ reset role;
 -- ── Admin daily summary setting ─────────────────────────────────────
 reset role;
 select test.ok((select email_admin_summary from public.users where id = :A), 'admins get the daily summary by default');
+
+-- ── Price suggestions ───────────────────────────────────────────────
+reset role;
+select test.act_as(null);
+insert into public.trips (traveler_id, departure_city, destination_city, flight_date, available_kg, remaining_kg, price_per_kg, currency)
+select :T, 'Testville', 'Addis Ababa', current_date + 10, 10, 10, p, 'SEK' from unnest(array[100, 120, 140, 160]) p;
+set role authenticated;
+select test.act_as(:S);
+select test.ok((select r ->> 'scope' = 'route' and (r ->> 'count')::int = 4 and (r ->> 'median')::numeric = 130 from (select public.route_price_stats('testville', 'Addis Ababa', 'SEK') r) x), 'route price range from 3+ trips');
+select test.ok(public.route_price_stats('Testville', 'Addis Ababa', 'ZAR') is null, 'no suggestion without enough trips');
+reset role;
+select test.act_as(null);
+set role anon;
+select test.expect_error($$select public.route_price_stats('Testville', 'Addis Ababa', 'SEK')$$, 'permission denied');
+reset role;

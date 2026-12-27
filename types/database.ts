@@ -433,6 +433,7 @@ export type Database = {
       get_match_recipient: { Args: { p_match: string }; Returns: Json };
       recipient_tracking: { Args: { p_token: string }; Returns: Json };
       purge_old_recipients: { Args: Record<string, never>; Returns: number };
+      route_price_stats: { Args: { p_from: string; p_to: string; p_currency: CurrencyCode }; Returns: Json };
       sender_profile: { Args: { p_id: string }; Returns: Json };
       purge_old_enquiries: { Args: Record<string, never>; Returns: number };
       my_account_deletion_blockers: { Args: Record<string, never>; Returns: Json };

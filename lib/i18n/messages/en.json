@@ -416,7 +416,14 @@
       "docsHint": "Both are required. We may ask to see them.",
       "submit": "Post my trip →",
       "success": "Your trip is posted.",
-      "kycNote": "Your trip appears in Live Journeys once your ID is verified."
+      "kycNote": "Your trip appears in Live Journeys once your ID is verified.",
+      "priceHint": "Most travellers on this route charge {low}–{high} per kg.",
+      "priceHintAll": "Across all routes, most travellers charge {low}–{high} per kg.",
+      "priceHintOne": "Travellers on this route usually charge about {price} per kg.",
+      "priceHintOneAll": "Across all routes, travellers usually charge about {price} per kg.",
+      "priceUse": "Use {price}",
+      "priceHigh": "This is much higher than most travellers charge, so senders may choose someone else.",
+      "priceLow": "This is much lower than most travellers charge. Make sure it covers your time and effort."
     },
     "roleSwitch": {
       "travelerTitle": "Your account is set up for sending",
