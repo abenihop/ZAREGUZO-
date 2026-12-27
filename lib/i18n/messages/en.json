@@ -224,7 +224,11 @@
     "abuDhabi": "Abu Dhabi",
     "riyadh": "Riyadh",
     "jeddah": "Jeddah",
-    "johannesburg": "Johannesburg"
+    "johannesburg": "Johannesburg",
+    "guangzhou": "Guangzhou",
+    "shanghai": "Shanghai",
+    "beijing": "Beijing",
+    "shenzhen": "Shenzhen"
   },
   "home": {
     "trust": {
@@ -590,7 +594,8 @@
         "europe": "Europe",
         "middleEast": "Gulf",
         "africa": "Africa",
-        "ukRail": "UK rail to Heathrow"
+        "ukRail": "UK rail to Heathrow",
+        "asia": "China"
       }
     }
   },

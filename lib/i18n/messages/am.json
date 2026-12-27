@@ -224,7 +224,11 @@
     "abuDhabi": "አቡ ዳቢ",
     "riyadh": "ሪያድ",
     "jeddah": "ጅዳ",
-    "johannesburg": "ጆሃንስበርግ"
+    "johannesburg": "ጆሃንስበርግ",
+    "guangzhou": "ጓንግዡ",
+    "shanghai": "ሻንግሃይ",
+    "beijing": "ቤጂንግ",
+    "shenzhen": "ሼንዤን"
   },
   "home": {
     "trust": {
@@ -590,7 +594,8 @@
         "europe": "አውሮፓ",
         "middleEast": "የባሕረ ሰላጤው አገሮች",
         "africa": "አፍሪካ",
-        "ukRail": "በዩኬ ባቡር ወደ ሂትሮው"
+        "ukRail": "በዩኬ ባቡር ወደ ሂትሮው",
+        "asia": "ቻይና"
       }
     }
   },

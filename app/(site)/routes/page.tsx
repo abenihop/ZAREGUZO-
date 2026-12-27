@@ -20,6 +20,7 @@ const TINT: Record<RouteRegion, string> = {
   europe: "bg-tint-purple",
   middleEast: "bg-tint-yellow",
   africa: "bg-tint-orange",
+  asia: "bg-tint-purple",
   ukRail: "bg-tint-cyan",
 };
 

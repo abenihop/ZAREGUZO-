@@ -97,7 +97,7 @@ export const FOOTER_NAV: { title: MessageKey; items: NavItem[] }[] = [
   },
 ];
 
-export type CityRegion = "uk" | "northAmerica" | "europe" | "middleEast" | "africa" | "ethiopia";
+export type CityRegion = "uk" | "northAmerica" | "europe" | "middleEast" | "africa" | "asia" | "ethiopia";
 
 export type City = {
   value: string; // stored English name, as in trips.departure_city
@@ -137,6 +137,11 @@ export const CITIES: City[] = [
   { value: "Jeddah", label: "cities.jeddah", region: "middleEast", currency: "SAR" },
   // Africa
   { value: "Johannesburg", label: "cities.johannesburg", region: "africa", currency: "ZAR" },
+  // China
+  { value: "Guangzhou", label: "cities.guangzhou", region: "asia", currency: "CNY" },
+  { value: "Shanghai", label: "cities.shanghai", region: "asia", currency: "CNY" },
+  { value: "Beijing", label: "cities.beijing", region: "asia", currency: "CNY" },
+  { value: "Shenzhen", label: "cities.shenzhen", region: "asia", currency: "CNY" },
   // Destination
   { value: "Addis Ababa", label: "cities.addisAbaba", region: "ethiopia", currency: "ETB" },
 ];

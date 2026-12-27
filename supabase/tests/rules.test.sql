@@ -667,3 +667,7 @@ set role authenticated;
 select test.ok((select count(*) from public.saved_recipients) = 0 and (select count(*) from public.traveller_follows) = 0, 'members see only their own saved recipients and follows');
 reset role;
 select test.ok((select count(*) from public.traveller_follows where follower_id = :S and traveller_id = :T) = 1, 'follow saved');
+
+-- ── China corridor currency ─────────────────────────────────────────
+reset role;
+select test.ok('CNY' = any(enum_range(null::public.currency_code)::text[]), 'CNY is a supported currency');
