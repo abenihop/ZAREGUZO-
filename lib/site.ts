@@ -96,6 +96,7 @@ export const FOOTER_NAV: { title: MessageKey; items: NavItem[] }[] = [
     title: "footer.support",
     items: [
       { href: "/help", label: "footer.helpContact" },
+      { href: "/hubs", label: "footer.hubs" },
       { href: "/trust-safety", label: "nav.trustSafety" },
       { href: "/trust-safety#prohibited-items", label: "footer.prohibitedItems" },
     ],

@@ -230,7 +230,7 @@ export const emailCopy: CopyBook = {
       heading: "Payment held securely in escrow 🛡️",
       paragraphs: [
         "Hi {name}, {amount} for {route} is now held securely in escrow by Zareguzo.",
-        "You can now arrange the handover. The sender has the one-time drop-off code.",
+        "You can now see each other's contact details on the booking page. Arrange a direct handover with the other person. The sender has the one-time drop-off code.",
         "Print a parcel label and read our packing tips: {labelUrl}",
       ],
       cta: { label: "Arrange handover", url: "matchUrl" },
@@ -241,7 +241,7 @@ export const emailCopy: CopyBook = {
       heading: "ክፍያው በአደራ በደህንነት ተይዟል 🛡️",
       paragraphs: [
         "ሰላም {name}፣ ለ{route} የተከፈለው {amount} አሁን በዛሬጉዞ በአደራ (እስክሮው) በደህንነት ተይዟል።",
-        "አሁን ርክክቡን ማመቻቸት ይችላሉ። የአንድ ጊዜ ማስረከቢያ ኮዱ በላኪው እጅ ነው።",
+        "አሁን የእርስ በርስ የእውቂያ ዝርዝሮቻችሁን በቦታ ማስያዣ ገጹ ላይ ማየት ትችላላችሁ። ከሌላኛው ሰው ጋር ቀጥታ ርክክብ ያመቻቹ። የአንድ ጊዜ ማስረከቢያ ኮዱ በላኪው እጅ ነው።",
         "የጥቅል መለያ ያትሙና የማሸጊያ ምክሮቻችንን ያንብቡ፦ {labelUrl}",
       ],
       cta: { label: "ርክክቡን ያመቻቹ", url: "matchUrl" },
@@ -512,7 +512,7 @@ export const emailCopy: CopyBook = {
       heading: "Time for the {handoverType}",
       paragraphs: [
         "Hi {name}, the {handoverType} for {route} is due.",
-        "Meet in a public place or at a Zareguzo hub, check the item, and confirm with the one-time code. Never share codes in advance.",
+        "Contact details are on the booking page. Meet in person, ideally in a public place, check the item, and confirm with the one-time code. Never share codes in advance.",
       ],
       cta: { label: "Open handover", url: "matchUrl" },
     },
@@ -522,7 +522,7 @@ export const emailCopy: CopyBook = {
       heading: "የ{handoverType} ጊዜ ደርሷል",
       paragraphs: [
         "ሰላም {name}፣ የ{route} {handoverType} ጊዜው ደርሷል።",
-        "በሕዝብ ቦታ ወይም በዛሬጉዞ ማዕከል ይገናኙ፣ እቃውን ይፈትሹ፣ በአንድ ጊዜ ኮዱም ያረጋግጡ። ኮዶችን አስቀድመው በፍጹም አያጋሩ።",
+        "የእውቂያ ዝርዝሮች በቦታ ማስያዣ ገጹ ላይ አሉ። በአካል ይገናኙ፤ ቢቻል በሕዝብ ቦታ። እቃውን ይፈትሹ፣ በአንድ ጊዜ ኮዱም ያረጋግጡ። ኮዶችን አስቀድመው በፍጹም አያጋሩ።",
       ],
       cta: { label: "ርክክቡን ክፈት", url: "matchUrl" },
     },
@@ -718,7 +718,7 @@ export const emailCopy: CopyBook = {
       heading: "A parcel is on its way to you 📦",
       paragraphs: [
         "Hi {name}, {senderName} is sending you a parcel with a verified Zareguzo traveller ({route}).",
-        "Your collection code is {code}. Give it to the traveller or the Zareguzo hub only when you have the parcel in your hands, and bring your ID.",
+        "Your collection code is {code}. Give it to Zareguzo hub staff only when you have the parcel in your hands, and bring your ID or Fayda.",
         "Never share this code by phone or message before collection. Zareguzo staff will never ask you for it.",
       ],
       cta: { label: "Track the parcel", url: "trackUrl" },
@@ -729,7 +729,7 @@ export const emailCopy: CopyBook = {
       heading: "ጥቅል ወደ እርስዎ እየመጣ ነው 📦",
       paragraphs: [
         "ሰላም {name}፣ {senderName} በተረጋገጠ የዛሬጉዞ ተጓዥ በኩል ጥቅል እየላከልዎ ነው ({route})።",
-        "የመረከቢያ ኮድዎ {code} ነው። ጥቅሉን በእጅዎ ሲይዙ ብቻ ለተጓዡ ወይም ለዛሬጉዞ ማዕከል ይስጡ፤ መታወቂያዎን ይዘው ይምጡ።",
+        "የመረከቢያ ኮድዎ {code} ነው። ጥቅሉን በእጅዎ ሲይዙ ብቻ ለዛሬጉዞ ማዕከል ሠራተኞች ይስጡ፤ መታወቂያዎን ወይም ፋይዳዎን ይዘው ይምጡ።",
         "ከመረከብዎ በፊት ይህን ኮድ በስልክ ወይም በመልዕክት ለማንም አያጋሩ። የዛሬጉዞ ሰራተኞች በፍጹም አይጠይቁዎትም።",
       ],
       cta: { label: "ጥቅሉን ይከታተሉ", url: "trackUrl" },

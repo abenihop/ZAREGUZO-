@@ -178,16 +178,15 @@ select test.ok((select status from public.matches where id = (select id from m1)
 select test.expect_error($$select public.admin_release_payment((select id from public.payments where match_id = (select id from m1)))$$, 'requires a collection handover');
 select test.expect_error($$update public.matches set status = 'delivered' where id = (select id from m1)$$, 'collection handover');
 
--- ── Contact reveal needs escrow + both consents ─────────────────────
+-- ── Phase 1: contacts revealed as soon as payment is in escrow ───────
 select test.act_as(:S);
 select test.ok((select count(*) from public.get_match_codes((select id from m1))) = 1, 'sender sees codes after payment');
-select test.ok((select count(*) from public.get_match_contacts((select id from m1))) = 0, 'contacts hidden before consent');
-update public.matches set sender_contact_consent_at = now() where id = (select id from m1);
-select test.expect_error($$update public.matches set traveler_contact_consent_at = now() where id = (select id from m1)$$, 'Only the traveller');
+select test.ok((select count(*) from public.get_match_contacts((select id from m1))) = 2, 'contacts visible once paid');
+select test.act_as(:O);
+select test.ok((select count(*) from public.get_match_contacts((select id from m1))) = 0, 'others cannot see the contacts');
 select test.act_as(:T);
 select test.ok((select count(*) from public.get_match_codes((select id from m1))) = 0, 'traveller cannot see handover codes');
-update public.matches set traveler_contact_consent_at = now() where id = (select id from m1);
-select test.ok((select contact_revealed_at is not null from public.matches where id = (select id from m1)), 'contact revealed');
+select test.ok((select contact_revealed_at is not null from public.matches where id = (select id from m1)), 'contact revealed on payment');
 select test.ok((select count(*) from public.get_match_contacts((select id from m1))) = 2, 'contacts visible after reveal');
 insert into public.messages (match_id, sender_id, body) values ((select id from m1), auth.uid(), 'My number is +44 7700 900123');
 select test.ok((select body like '%900123' from public.messages order by sent_at desc limit 1), 'no masking after reveal');
@@ -198,14 +197,17 @@ create temp table codes as select * from public.match_codes where match_id = (se
 grant select on codes to authenticated;
 set role authenticated;
 select test.act_as(:O);
-select test.expect_error($$select public.confirm_handover((select id from m1), 'drop_off', '000000')$$, 'Only the traveller or hub staff');
+select test.expect_error($$select public.confirm_handover((select id from m1), 'drop_off', '000000')$$, 'Only the traveller or Zareguzo staff');
 select test.act_as(:T);
 select test.ok((select public.confirm_handover((select id from m1), 'drop_off', 'wrong1') ->> 'error') = 'invalid_code', 'wrong code rejected');
-select test.expect_error($$select public.confirm_handover((select id from m1), 'collection', (select collection_code from codes))$$, 'with the traveller first');
+select test.act_as(:H);
+select test.expect_error($$select public.confirm_handover((select id from m1), 'collection', (select collection_code from codes), (select id from public.hubs where city = 'Addis Ababa'))$$, 'with the traveller first');
+select test.act_as(:T);
 select test.ok((select (public.confirm_handover((select id from m1), 'drop_off', (select drop_off_code from codes), null, 'sig', null, 'Met at Heathrow') ->> 'ok')::boolean), 'drop-off confirmed');
 select test.ok((select status from public.matches where id = (select id from m1)) = 'handed_to_traveler', 'handed_to_traveler');
 update public.matches set status = 'in_transit' where id = (select id from m1);
 select test.ok((select status from public.items where id = '20000000-0000-0000-0000-000000000001') = 'in_transit', 'item in_transit');
+select test.expect_error($$select public.confirm_handover((select id from m1), 'collection', (select collection_code from codes))$$, 'recorded by Zareguzo hub staff');
 -- Collection at the Addis hub by hub staff
 select test.act_as(:H);
 select test.ok((select (public.confirm_handover((select id from m1), 'collection', (select collection_code from codes),
@@ -266,7 +268,7 @@ reset role;
 set role anon;
 select test.act_as(null);
 select test.ok((select count(*) from public.trips) = 1, 'anon sees open trips');
-select test.ok((select count(*) from public.hubs) = 7, 'anon sees hubs');
+select test.ok((select count(*) from public.hubs) = 1, 'anon sees only active hubs (Addis Ababa)');
 select test.expect_error($$select * from public.users$$, 'permission denied');
 select test.expect_error($$select * from public.payments$$, 'permission denied');
 
@@ -888,3 +890,21 @@ set role authenticated;
 select test.act_as(:S);
 select test.expect_error($$select public.request_cancellation('ca000000-0000-0000-0000-000000000003', 'plans_changed')$$, 'not_cancellable');
 reset role;
+
+-- ── Phase 1: traveller refuses the parcel ───────────────────────────
+reset role;
+update public.payments set status = 'refunded' where match_id = 'ca000000-0000-0000-0000-000000000003' and status <> 'refunded';
+delete from public.payouts where match_id = 'ca000000-0000-0000-0000-000000000003';
+delete from public.cancellation_requests where match_id = 'ca000000-0000-0000-0000-000000000003';
+set session_replication_role = replica;
+update public.matches set status = 'paid_escrow' where id = 'ca000000-0000-0000-0000-000000000003';
+update public.payments set status = 'held_in_escrow', refund_amount = null, refunded_at = null where id = 'ca000000-0000-0000-0000-000000000004';
+set session_replication_role = origin;
+set role authenticated;
+select test.act_as(:S);
+select test.expect_error($$select public.request_cancellation('ca000000-0000-0000-0000-000000000003', 'parcel_refused', 'Not what was described')$$, 'Only the traveller');
+select test.act_as(:T);
+select test.expect_error($$select public.request_cancellation('ca000000-0000-0000-0000-000000000003', 'parcel_refused', '')$$, 'details_required');
+select test.ok(public.request_cancellation('ca000000-0000-0000-0000-000000000003', 'parcel_refused', 'Contains a lithium power bank') is not null, 'traveller refuses the parcel with a reason');
+reset role;
+select test.ok(exists (select 1 from public.audit_log where entity_id = 'ca000000-0000-0000-0000-000000000003' and action = 'cancellation_requested' and metadata->>'reason' = 'parcel_refused'), 'refusal is audited');

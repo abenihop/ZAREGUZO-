@@ -14,7 +14,7 @@ import { getMessages } from "@/lib/i18n/dictionaries";
 import { formatDate, formatMoney } from "@/lib/format";
 import { ManualPaymentProvider } from "@/lib/payments/manual-provider";
 import { cityName } from "@/components/journeys/JourneyCard";
-import { CANCEL_REASONS } from "@/lib/cancellations/reasons";
+import { ALL_CANCEL_REASONS, needsDetails } from "@/lib/cancellations/reasons";
 
 /**
  * Cancellation requests for paid bookings. The database decides who may ask,
@@ -70,7 +70,7 @@ function route(locale: "en" | "am", trip: { departure_city: string; destination_
 
 const requestSchema = z.object({
   matchId: z.guid(),
-  reason: z.enum(CANCEL_REASONS),
+  reason: z.enum(ALL_CANCEL_REASONS),
   details: z.string().trim().max(1000, "too_long").optional().default(""),
 });
 
@@ -79,7 +79,7 @@ export async function requestCancellation(input: z.input<typeof requestSchema>):
     const user = await getCurrentUser();
     if (!user?.profile || user.profile.account_status !== "active") return { ok: false, error: "login" };
     const d = requestSchema.parse(input);
-    if (d.reason === "other" && d.details.length < 5) return { ok: false, error: "details_required" };
+    if (needsDetails(d.reason) && d.details.length < 5) return { ok: false, error: "details_required" };
     const supabase = await createClient();
     const { error } = await supabase.rpc("request_cancellation", { p_match: d.matchId, p_reason: d.reason, p_details: d.details || null });
     if (error) throw error;

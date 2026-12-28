@@ -30,7 +30,6 @@ import {
   PaymentChooser,
   PaymentReported,
   ReviewForm,
-  ShareContactButton,
 } from "@/components/match/Panels";
 import type { CancellationRequestRow, MatchStatus, MessageRow } from "@/types/database";
 
@@ -116,6 +115,10 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
     (isTraveller || isAdmin) && p?.status === "released"
       ? supabase.from("payouts").select("paid_on, method, reference, amount, note").eq("payment_id", p.id).maybeSingle().then((r) => r.data)
       : Promise.resolve(null);
+  // Phase 1: collection happens at the Zareguzo hub in the destination city, if there is one.
+  const destHubPromise = m.trip
+    ? supabase.from("hubs").select("name, address, opening_hours").eq("status", "active").ilike("city", m.trip.destination_city).limit(1).maybeSingle().then((r) => r.data)
+    : Promise.resolve(null);
   const cancelPromise = supabase
     .from("cancellation_requests")
     .select("*")
@@ -123,7 +126,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
     .order("created_at", { ascending: false })
     .limit(5)
     .then((r) => (r.data ?? []) as CancellationRequestRow[]);
-  const [codes, contacts, messages, payMethods, travellerPayout, recipient, savedRecipients, following, payoutRecord, cancelRequests] = await Promise.all([
+  const [codes, contacts, messages, payMethods, travellerPayout, recipient, savedRecipients, following, payoutRecord, cancelRequests, destHub] = await Promise.all([
     isSender && paid ? supabase.rpc("get_match_codes", { p_match_id: m.id }).then((r) => r.data?.[0] ?? null) : null,
     m.contact_revealed_at ? supabase.rpc("get_match_contacts", { p_match_id: m.id }).then((r) => r.data ?? []) : [],
     supabase.from("messages").select("*").eq("match_id", m.id).order("sent_at").limit(500).then((r) => (r.data ?? []) as MessageRow[]),
@@ -141,13 +144,13 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
     followPromise,
     payoutRecordPromise,
     cancelPromise,
+    destHubPromise,
   ]);
   const cancelPending = cancelRequests.find((c) => c.status === "pending");
   const cancelApproved = cancelRequests.find((c) => c.status === "approved");
   const cancelRefused = cancelRequests.find((c) => c.status === "refused");
   const cancelReason = (c: CancellationRequestRow) => t(`cancel.reasons.${c.reason}`) + (c.details ? ` · "${c.details}"` : "");
   const trackUrl = recipient?.track_token ? `${publicEnv.appUrl()}/track/${recipient.track_token}` : null;
-  const myConsent = isSender ? m.sender_contact_consent_at : isTraveller ? m.traveler_contact_consent_at : null;
   const canDispute =
     (isSender || isTraveller) &&
     !openDispute &&
@@ -196,6 +199,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
           openDispute={Boolean(openDispute)}
           reviewed={reviewed}
           recipientNamed={Boolean(recipient)}
+          hubCollection={Boolean(destHub)}
           cancelPending={Boolean(cancelPending)}
         />
       </div>
@@ -348,14 +352,31 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
               ) : !paid ? (
                 <p className="text-ink-muted">{t("match.handover.waitingPayment")}</p>
               ) : isTraveller && m.status === "paid_escrow" ? (
-                <HandoverCodeForm matchId={m.id} type="drop_off" />
+                <div className="space-y-4">
+                  <p className="rounded-lg bg-info-bg px-4 py-3 text-sm text-info" data-testid="direct-handover">{t("match.handover.direct", { name: otherName })}</p>
+                  <HandoverCodeForm matchId={m.id} type="drop_off" />
+                  <p className="text-sm text-ink-muted">
+                    {t("match.handover.refuseHint")}{" "}
+                    <a href="#cancel" className="font-semibold text-brand-600 hover:underline">{t("match.handover.refuseLink")}</a>
+                  </p>
+                </div>
               ) : isTraveller && (m.status === "handed_to_traveler" || m.status === "in_transit") ? (
                 <div className="space-y-4">
                   {m.status === "handed_to_traveler" && <InTransitButton matchId={m.id} />}
-                  <HandoverCodeForm matchId={m.id} type="collection" />
+                  {destHub ? (
+                    <HubCollectionNote t={t} city={destination} hub={destHub} traveller />
+                  ) : (
+                    <HandoverCodeForm matchId={m.id} type="collection" />
+                  )}
                 </div>
               ) : m.status === "paid_escrow" ? (
-                <p>{t("match.handover.senderWaitingDropOff")}</p>
+                <div className="space-y-3">
+                  <p className="rounded-lg bg-info-bg px-4 py-3 text-sm text-info" data-testid="direct-handover">{t("match.handover.direct", { name: otherName })}</p>
+                  <p>{t("match.handover.senderWaitingDropOff")}</p>
+                  {destHub && <HubCollectionNote t={t} city={destination} hub={destHub} />}
+                </div>
+              ) : destHub ? (
+                <HubCollectionNote t={t} city={destination} hub={destHub} />
               ) : (
                 <p>{t("match.handover.senderWithTraveller")}</p>
               )}
@@ -443,7 +464,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
                   {!isAdmin && (
                     <>
                       <p className="text-sm text-ink-muted">{t("cancel.intro", { other: otherName })}</p>
-                      <CancelRequestForm matchId={m.id} other={otherName} />
+                      <CancelRequestForm matchId={m.id} other={otherName} traveller={isTraveller} />
                     </>
                   )}
                 </div>
@@ -544,7 +565,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
         <div className="space-y-6 lg:sticky lg:top-24">
           {/* Contact details */}
           {(isSender || isTraveller) && !closed && (
-            <Panel title={t("match.contact.title")}>
+            <Panel title={t("match.contact.title")} id="contact">
               {m.contact_revealed_at ? (
                 <ul className="space-y-3">
                   {contacts
@@ -569,8 +590,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
                 </ul>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-sm text-ink-muted">{t("match.contact.locked")}</p>
-                  {myConsent ? <p className="badge-info">{t("match.contact.waiting")}</p> : paid && <ShareContactButton matchId={m.id} />}
+                  <p className="text-sm text-ink-muted" data-testid="contact-locked">{t("match.contact.locked")}</p>
                 </div>
               )}
             </Panel>
@@ -605,6 +625,32 @@ function PayoutBox({ payout, name }: { payout: { method: string; currency: strin
       <p className="font-bold">Payout details · {payout.method === "telebirr" ? "telebirr" : "Bank transfer"} · {payout.currency}</p>
       <p className="mt-1">Account name: {payout.account_name}</p>
       <p className="mt-1 whitespace-pre-line break-words font-mono">{payout.details}</p>
+    </div>
+  );
+}
+
+/** Phase 1: the recipient collects at the Zareguzo hub in the destination city. */
+function HubCollectionNote({
+  t,
+  city,
+  hub,
+  traveller = false,
+}: {
+  t: Awaited<ReturnType<typeof getTranslations>>["t"];
+  city: string;
+  hub: { name: string; address: string | null; opening_hours: string | null };
+  traveller?: boolean;
+}) {
+  return (
+    <div className="rounded-lg border border-line bg-surface p-4 text-sm" data-testid="hub-collection">
+      <p className="font-semibold">{t("match.handover.hubCollect", { city })}</p>
+      {traveller && <p className="mt-1 text-ink-muted">{t("match.handover.hubCollectTraveller", { city })}</p>}
+      <p className="mt-2 text-ink-muted">
+        {hub.name}
+        {hub.address ? ` · ${hub.address}` : ""}
+        {hub.opening_hours ? ` · ${hub.opening_hours}` : ""}
+      </p>
+      <a href="/hubs" className="mt-2 inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">{t("hubs.link")}</a>
     </div>
   );
 }

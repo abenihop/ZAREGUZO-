@@ -81,11 +81,11 @@
       },
       "handoff": {
         "title": "Handoff",
-        "body": "Pay into escrow, then hand over the parcel using a one-time code."
+        "body": "Pay into escrow, then hand the parcel directly to your traveller using a one-time code."
       },
       "deliver": {
         "title": "Deliver",
-        "body": "The recipient collects in Addis Ababa with their code. Payment is released after the 24-hour protection window."
+        "body": "The recipient collects at the Zareguzo Addis Ababa Hub with their ID and code. Payment is released after the 24-hour protection window."
       }
     },
     "forTravellers": {
@@ -122,8 +122,8 @@
     "body": "When you book, your payment is held securely in escrow by Zareguzo. It is not paid to the traveller until your parcel is collected.",
     "steps": [
       "You pay into escrow once the match is confirmed.",
-      "The traveller receives your parcel using your drop-off code.",
-      "The recipient collects in Addis Ababa with the collection code.",
+      "You hand the parcel directly to the traveller and give them your drop-off code.",
+      "The recipient collects at the Zareguzo Addis Ababa Hub with their ID and the collection code.",
       "Payment is released to the traveller 24 hours after collection, if no dispute is opened."
     ],
     "disputeNote": "Something wrong? Open a dispute within 24 hours of collection and the payment stays on hold while we review it.",
@@ -447,7 +447,8 @@
     "status": "All systems operational",
     "phoneSoon": "UK phone line coming soon",
     "social": "Follow Zareguzo",
-    "comingSoon": "coming soon"
+    "comingSoon": "coming soon",
+    "hubs": "Hubs"
   },
   "post": {
     "item": {
@@ -476,7 +477,7 @@
       "addPhotos": "Add photos",
       "removePhoto": "Remove photo {n}",
       "note": "Note for your traveller (optional)",
-      "notePlaceholder": "e.g. Fragile, keep upright. Please hand to hub staff."
+      "notePlaceholder": "e.g. Fragile, keep upright."
     },
     "trip": {
       "title": "Post your trip",
@@ -503,7 +504,7 @@
       "priceHigh": "This is much higher than most travellers charge, so senders may choose someone else.",
       "priceLow": "This is much lower than most travellers charge. Make sure it covers your time and effort.",
       "note": "Note for senders (optional)",
-      "notePlaceholder": "e.g. Documents only. Can collect at London hub before 3pm."
+      "notePlaceholder": "e.g. Documents only. Can meet in central London before 3pm."
     },
     "roleSwitch": {
       "travelerTitle": "Your account is set up for sending",
@@ -612,7 +613,7 @@
       },
       "three": {
         "title": "Hand over and track",
-        "body": "Meet the traveller with your drop-off code. The recipient collects with theirs."
+        "body": "Hand the parcel directly to your traveller with your drop-off code. The recipient collects at the Zareguzo hub in Addis Ababa with theirs."
       }
     },
     "whyTitle": "Why use Zareguzo",
@@ -768,7 +769,7 @@
         "paypal": "PayPal",
         "card": "Debit or credit card",
         "bank_transfer": "Bank transfer",
-        "cash": "Cash at a Zareguzo hub"
+        "cash": "Cash at the Zareguzo Addis Ababa Hub"
       },
       "comingSoon": "Coming soon",
       "continue": "Show payment details",
@@ -785,7 +786,7 @@
       "howTo": {
         "bank_transfer": "Pay by bank transfer to Zareguzo Ltd. We'll email you our account details within 1 working hour.",
         "telebirr": "Pay by telebirr to the Zareguzo merchant account. We'll email you the merchant number within 1 working hour.",
-        "cash": "Pay in cash at any Zareguzo hub and keep your receipt.",
+        "cash": "Pay in cash at the Zareguzo hub in Addis Ababa and keep your receipt.",
         "quote": "Quote reference {ref} with your payment so we can match it."
       },
       "emailed": "We've also emailed these details to you.",
@@ -816,7 +817,7 @@
       "dropOff": "Drop-off code",
       "dropOffHint": "Give this to the traveller only when you hand over your parcel.",
       "collection": "Collection code",
-      "collectionHint": "Send this to the person collecting in {city}. They give it to the traveller at collection.",
+      "collectionHint": "Send this to the person collecting in {city}. They give it at collection, once the parcel is in their hands.",
       "hidden": "Your codes appear here once payment is in escrow."
     },
     "handover": {
@@ -830,11 +831,16 @@
       "markInTransit": "I've departed: mark in transit",
       "senderWaitingDropOff": "Meet the traveller and give them your drop-off code when you hand over the parcel.",
       "senderWithTraveller": "Your parcel is with the traveller.",
-      "delivered": "Collected on {date}. Payment is released to the traveller after {release} if no dispute is opened."
+      "delivered": "Collected on {date}. Payment is released to the traveller after {release} if no dispute is opened.",
+      "direct": "Payment is held in escrow, so you can now see each other's contact details. Arrange a direct handover with {name}, ideally in a public place.",
+      "refuseHint": "Checked the parcel and can't carry it?",
+      "refuseLink": "Refuse it and ask to cancel",
+      "hubCollect": "The recipient collects at the Zareguzo {city} Hub with their ID or Fayda and the collection code.",
+      "hubCollectTraveller": "When you land, bring the parcel to the Zareguzo {city} Hub. Hub staff check the recipient's ID and code and record the collection."
     },
     "contact": {
       "title": "Contact details",
-      "locked": "Contact details stay hidden until payment is in escrow and you both agree to share them.",
+      "locked": "Contact details are shown once payment is confirmed and held in escrow.",
       "share": "Share my contact details",
       "waiting": "You've agreed. Waiting for the other person.",
       "phone": "Phone",
@@ -845,7 +851,7 @@
       "title": "Messages",
       "placeholder": "Write a message…",
       "send": "Send",
-      "empty": "No messages yet. Say hello and agree where to meet.",
+      "empty": "No messages yet. Say hello and agree where and when to meet for the handover.",
       "maskedNote": "Phone numbers and emails are hidden until contact details are shared.",
       "masked": "Contact details hidden",
       "closed": "This conversation is closed.",
@@ -915,9 +921,9 @@
       "paySender": "Pay {amount} by {deadline} to confirm the booking. Unpaid bookings are cancelled after that.",
       "payReported": "Thanks, you've told us you've paid. We're checking it and will email you when it's in escrow.",
       "payTraveller": "Waiting for {name} to pay. If they don't pay by {deadline}, the booking is cancelled and your space is freed.",
-      "dropSender": "Hand the parcel to {name} before the flight on {date}. Give them your drop-off code only once they have the parcel.",
-      "dropTraveller": "Get the parcel from {name} before your flight on {date}. Check it, then enter their drop-off code.",
-      "flySender": "Your parcel is with {name}. They fly on {date}.",
+      "dropSender": "Contact {name} and arrange a direct handover before the flight on {date}. Give your drop-off code only once they have the parcel.",
+      "dropTraveller": "Contact {name} and arrange a direct handover before your flight on {date}. Check the parcel, then enter their drop-off code.",
+      "flySender": "{name} has your parcel and flies to {city} on {date}.",
       "flyTraveller": "Fly on {date}, then tap \"I've departed\" so {name} knows the parcel is on its way.",
       "collectSender": "The recipient collects the parcel in {city} with the collection code. They should share it only when the parcel is in their hands.",
       "collectSenderNoRecipient": "Name who collects the parcel in {city}, so we can send them the collection code.",
@@ -938,11 +944,14 @@
         "dispute": "Open a dispute",
         "disputeView": "View the dispute",
         "review": "Leave a review",
-        "chat": "Message {name}"
+        "chat": "Message {name}",
+        "contact": "See contact details"
       },
       "flight": "Flight {date}",
       "releaseOn": "From {date}",
-      "onHold": "On hold"
+      "onHold": "On hold",
+      "collectSenderHub": "The recipient collects at the Zareguzo {city} Hub with their ID or Fayda and the collection code.",
+      "collectTravellerHub": "Bring the parcel to the Zareguzo {city} Hub. Hub staff hand it to the recipient after checking their ID and collection code."
     }
   },
   "tripParcels": {
@@ -1044,7 +1053,8 @@
     },
     "recipient": "Recipient",
     "recipientNone": "Not named by the sender",
-    "checkRecipientId": "Check ID: hand the parcel only to {name}."
+    "checkRecipientId": "Check ID: hand the parcel only to {name}.",
+    "directDropOff": "Direct handover: the sender gives the parcel to the traveller in person. Record it here only if you saw the handover."
   },
   "pages": {
     "how": {
@@ -1066,12 +1076,12 @@
           "body": "Your payment is held by Zareguzo. The traveller is not paid until your parcel is collected."
         },
         {
-          "title": "Hand over with a code",
-          "body": "Meet the traveller or use a Zareguzo hub. Give your 6-digit drop-off code only when you hand the parcel over."
+          "title": "Hand it directly to your traveller",
+          "body": "Once payment is in escrow you see each other's contact details. Meet the traveller in person, ideally in a public place, and give your 6-digit drop-off code only when you hand the parcel over."
         },
         {
           "title": "Collected in Addis Ababa",
-          "body": "Share the collection code with the person receiving it. They give it to the traveller when they collect."
+          "body": "The recipient collects at the Zareguzo Addis Ababa Hub with their ID or Fayda and the collection code."
         }
       ],
       "travellersTitle": "Travelling and earning",
@@ -1098,7 +1108,7 @@
         }
       ],
       "codesTitle": "Two codes keep every handover honest",
-      "codesBody": "Each booking has a drop-off code and a collection code. The traveller can only confirm a handover with the right code, so nobody can claim a parcel was handed over or delivered when it wasn't.",
+      "codesBody": "Each booking has a drop-off code and a collection code. The traveller confirms the direct handover with the sender's code, and Zareguzo hub staff confirm the collection with the recipient's code, so nobody can claim a parcel was handed over or delivered when it wasn't.",
       "faqTitle": "Common questions",
       "faq": [
         {
@@ -1173,7 +1183,7 @@
         },
         {
           "title": "Handover codes",
-          "body": "One-time codes for drop-off and collection prove who handed over what, and when."
+          "body": "One-time codes confirm the direct handover to the traveller and the collection at the Zareguzo Addis Ababa Hub."
         },
         {
           "title": "Private chat",
@@ -1501,7 +1511,7 @@
     "copied": "Link copied",
     "whatsapp": "Hi {name}, I'm sending you a parcel with Zareguzo. Track it and get your collection code here: {url}",
     "travellerPhoneLater": "Their phone number appears once contact details are shared or the parcel is with you.",
-    "travellerHint": "Hand the parcel only to this person, after checking their ID and getting the collection code from them.",
+    "travellerHint": "The parcel is handed only to this person, after their ID and collection code are checked.",
     "errors": {
       "invalid": "Please check the name (at least 2 letters), phone number and email.",
       "locked": "This booking can no longer be changed.",
@@ -1521,7 +1531,7 @@
     },
     "cancelled": "This booking was cancelled. Please contact the sender.",
     "codeLabel": "Your collection code",
-    "codeHint": "Give this code to the traveller or the Zareguzo hub only when the parcel is in your hands. Bring your ID.",
+    "codeHint": "Give this code to Zareguzo hub staff only when the parcel is in your hands. Bring your ID or Fayda.",
     "codeWarning": "Never share this code by phone or message before collection. Zareguzo staff will never ask you for it.",
     "help": "Questions?",
     "helpLink": "Help and contact",
@@ -1684,7 +1694,8 @@
       "flight_changed": "The flight was changed or cancelled",
       "item_not_ready": "The item isn't ready or can't be sent",
       "other_person": "I can't reach the other person or we can't agree",
-      "other": "Something else"
+      "other": "Something else",
+      "parcel_refused": "I checked the parcel and can't carry it"
     },
     "detailsLabel": "Anything else we should know? (optional)",
     "detailsRequired": "Please tell us a little more (at least 5 characters).",
@@ -1733,7 +1744,9 @@
       "weight": "Weight",
       "to": "Collected by",
       "from": "From",
-      "toBlank": "(name of the person collecting)"
+      "toBlank": "(name of the person collecting)",
+      "direct": "Handed directly to the verified traveller",
+      "hubCollect": "Recipient collects at the Zareguzo {city} Hub"
     },
     "tipsTitle": "Packing tips",
     "tips": [
@@ -1749,9 +1762,24 @@
     "prohibitedLink": "See prohibited items",
     "handoverTitle": "At the handover",
     "handover": [
-      "Bring the parcel open or easy to open, so the traveller can check it.",
+      "Meet your verified traveller in person, ideally in a public place. Bring the parcel open or easy to open, so they can check it.",
       "Give your drop-off code only once the traveller has the parcel.",
       "The recipient shares the collection code only when the parcel is in their hands."
     ]
+  },
+  "hubs": {
+    "link": "Hub address and opening hours",
+    "pill": "ZAREGUZO HUBS",
+    "title": "Where parcels are collected",
+    "intro": "Senders hand parcels directly to their verified traveller. When the parcel arrives, the recipient collects it at a Zareguzo hub with their ID and collection code.",
+    "collectTitle": "Collection hubs",
+    "collectIntro": "Bring your ID or Fayda and the 6-digit collection code. Hub staff check both before handing over the parcel.",
+    "none": "No hubs are open right now.",
+    "open": "Open for collection",
+    "map": "Open in Google Maps",
+    "bring": "Recipients: bring your ID or Fayda and the collection code.",
+    "originTitle": "Dropping off: hand it directly to your traveller",
+    "originBody": "Once your payment is held in escrow, you and your traveller see each other's contact details. Agree where to meet, ideally in a public place, let them check the parcel, and give your drop-off code only once they have it.",
+    "originSoon": "UK and US drop-off points: coming soon"
   }
 }

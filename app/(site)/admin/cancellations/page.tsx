@@ -15,6 +15,7 @@ const REASON: Record<CancellationRequestRow["reason"], string> = {
   item_not_ready: "Item not ready or can't be sent",
   other_person: "Can't reach the other person / can't agree",
   other: "Something else",
+  parcel_refused: "Traveller refused the parcel after checking it",
 };
 const STATUS: Record<CancellationRequestRow["status"], string> = {
   pending: "badge-warning",

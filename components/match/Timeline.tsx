@@ -29,6 +29,8 @@ export type TimelineProps = {
   openDispute: boolean;
   reviewed: boolean;
   recipientNamed: boolean;
+  /** Phase 1: a Zareguzo hub in the destination city handles collection. */
+  hubCollection?: boolean;
   cancelPending?: boolean;
 };
 
@@ -153,14 +155,16 @@ function nextStep(p: TimelineProps, current: number): Next | null {
       if (S) return { who: "you", text: t("match.next.paySender", { amount: p.amount, deadline: p.payDeadline }), href: "#payment", action: t("match.next.actions.pay") };
       return { who: "them", text: t("match.next.payTraveller", { name, deadline: p.payDeadline }), href: "#chat", action: t("match.next.actions.chat", { name }) };
     case 2:
-      if (S) return { who: "you", text: t("match.next.dropSender", { name, date }), href: "#codes", action: t("match.next.actions.codes") };
+      if (S) return { who: "you", text: t("match.next.dropSender", { name, date }), href: "#contact", action: t("match.next.actions.contact") };
       return { who: "you", text: t("match.next.dropTraveller", { name, date }), href: "#handover", action: t("match.next.actions.handover") };
     case 3:
-      if (S) return { who: "them", text: t("match.next.flySender", { name, date }), href: "#chat", action: t("match.next.actions.chat", { name }) };
+      if (S) return { who: "them", text: t("match.next.flySender", { name, date, city: p.city }), href: "#chat", action: t("match.next.actions.chat", { name }) };
       return { who: "you", text: t("match.next.flyTraveller", { name, date }), href: "#handover", action: t("match.next.actions.handover") };
     case 4:
       if (S && !p.recipientNamed) return { who: "you", text: t("match.next.collectSenderNoRecipient", { city: p.city }), href: "#recipient", action: t("match.next.actions.recipient") };
+      if (S && p.hubCollection) return { who: "them", text: t("match.next.collectSenderHub", { city: p.city }), href: "#codes", action: t("match.next.actions.codes") };
       if (S) return { who: "them", text: t("match.next.collectSender", { city: p.city }), href: "#codes", action: t("match.next.actions.codes") };
+      if (p.hubCollection) return { who: "you", text: t("match.next.collectTravellerHub", { city: p.city }), href: "#handover", action: t("match.next.actions.handover") };
       return { who: "you", text: t("match.next.collectTraveller", { city: p.city }), href: "#handover", action: t("match.next.actions.handover") };
     case 5:
       if (S) return { who: "you", text: t("match.next.releaseSender", { date: release }), href: "#dispute", action: t("match.next.actions.dispute") };

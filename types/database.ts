@@ -212,7 +212,7 @@ export type PaymentRow = {
   updated_at: string;
 };
 
-export type CancellationReason = "plans_changed" | "flight_changed" | "item_not_ready" | "other_person" | "other";
+export type CancellationReason = "plans_changed" | "flight_changed" | "item_not_ready" | "other_person" | "other" | "parcel_refused";
 export type CancellationStatus = "pending" | "approved" | "refused" | "withdrawn" | "closed";
 export type CancellationRequestRow = {
   id: string;

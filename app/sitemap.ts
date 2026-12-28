@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { ROUTES, routeHref } from "@/lib/routes-data";
 
 const PAGES = [
-  "/", "/how-it-works", "/live-journeys", "/routes", "/pricing", "/about", "/trust-safety", "/business", "/help", "/blog",
+  "/", "/how-it-works", "/live-journeys", "/routes", "/pricing", "/about", "/trust-safety", "/business", "/help", "/hubs", "/blog",
   "/terms", "/privacy", "/cookies", "/carrier-agreement", "/equality-diversity",
 ];
 

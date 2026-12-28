@@ -49,7 +49,8 @@ export function HubHandoverForm({
         matchId,
         type,
         code: String(f.get("code") ?? ""),
-        hubId: String(f.get("hubId") ?? ""),
+        // Phase 1: drop-off is a direct handover at the origin, so no hub.
+        hubId: type === "drop_off" ? undefined : String(f.get("hubId") ?? "") || undefined,
         signature,
         photoPath: path,
         notes: String(f.get("notes") ?? ""),
@@ -73,12 +74,16 @@ export function HubHandoverForm({
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       {error && <FormAlert tone="error">{error}</FormAlert>}
-      <div>
-        <label htmlFor="hubId" className="field-label">{t("hub.atHub")}</label>
-        <select id="hubId" name="hubId" className="field-input">
-          {hubs.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
-        </select>
-      </div>
+      {type === "drop_off" ? (
+        <p className="rounded-lg bg-info-bg px-3 py-2 text-sm text-info">{t("hub.directDropOff")}</p>
+      ) : (
+        <div>
+          <label htmlFor="hubId" className="field-label">{t("hub.atHub")}</label>
+          <select id="hubId" name="hubId" className="field-input">
+            {hubs.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
+          </select>
+        </div>
+      )}
       <div>
         <label htmlFor="code" className="field-label">{type === "drop_off" ? t("hub.codeDropOff") : t("hub.codeCollection")}</label>
         <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required className="field-input text-center font-mono text-2xl tracking-[0.4em]" />

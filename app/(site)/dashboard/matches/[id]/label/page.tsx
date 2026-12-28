@@ -10,6 +10,7 @@ import { getMatch } from "@/lib/matches";
 import { ManualPaymentProvider } from "@/lib/payments";
 import { formatDate, formatKg } from "@/lib/format";
 import { cityName } from "@/components/journeys/JourneyCard";
+import { cityLabelKey } from "@/lib/site";
 import { PrintButton } from "@/components/match/PrintButton";
 
 export const metadata: Metadata = { title: "Parcel label", robots: { index: false } };
@@ -39,9 +40,17 @@ export default async function ParcelLabelPage({ params }: PageProps<"/dashboard/
   const supabase = await createClient();
   const { data: rec } = await supabase.rpc("get_match_recipient", { p_match: m.id });
   const recipient = (rec as { full_name?: string } | null)?.full_name ?? null;
+  const { data: destHub } = m.trip
+    ? await supabase.from("hubs").select("id").eq("status", "active").ilike("city", m.trip.destination_city).limit(1).maybeSingle()
+    : { data: null };
   const ref = ManualPaymentProvider.referenceFor(m.id);
   const from = m.trip ? cityName(t, m.trip.departure_city) : "";
   const to = m.trip ? cityName(t, m.trip.destination_city) : "";
+  const amCities = getMessages("am").cities as Record<string, string>;
+  const amCity = (c: string) => {
+    const k = cityLabelKey(c);
+    return (k && amCities[k.replace(/^cities\./, "")]) || c;
+  };
   const both = (k: keyof typeof en) => (
     <span className="block text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
       {en[k]} · <span className="normal-case tracking-normal">{am[k]}</span>
@@ -105,6 +114,16 @@ export default async function ParcelLabelPage({ params }: PageProps<"/dashboard/
               <dd className="font-bold">{m.senderName}</dd>
             </div>
           </dl>
+          <p className="mt-4 text-sm font-semibold" data-testid="label-handover">
+            {en.direct}
+            <span className="block font-normal text-ink-muted">{am.direct}</span>
+            {destHub && (
+              <>
+                <span className="mt-1 block">{en.hubCollect.replace("{city}", m.trip?.destination_city ?? "")}</span>
+                <span className="block font-normal text-ink-muted">{am.hubCollect.replace("{city}", amCity(m.trip?.destination_city ?? ""))}</span>
+              </>
+            )}
+          </p>
           <p className="mt-5 rounded-lg bg-ink px-4 py-3 text-center font-extrabold text-white print:border-2 print:border-ink print:bg-white print:text-ink">
             DO NOT OPEN · Contents checked at handover
             <span className="mt-0.5 block font-bold">አይክፈቱ · ይዘቱ በርክክብ ጊዜ ተፈትሿል</span>

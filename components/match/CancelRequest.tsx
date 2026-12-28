@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useT } from "@/components/i18n/LanguageProvider";
 import { FormAlert } from "@/components/auth/AuthShell";
 import { requestCancellation, withdrawCancellation } from "@/lib/cancellations/actions";
-import { CANCEL_REASONS } from "@/lib/cancellations/reasons";
+import { CANCEL_REASONS, TRAVELLER_CANCEL_REASONS, needsDetails } from "@/lib/cancellations/reasons";
 import type { MessageKey } from "@/lib/i18n/translate";
 
 const ERR = new Set(["not_cancellable", "already_requested", "too_many", "details_required", "generic"]);
@@ -32,11 +32,12 @@ function useRun() {
 }
 
 /** "Ask to cancel" form on a paid booking that hasn't been handed over. */
-export function CancelRequestForm({ matchId, other }: { matchId: string; other: string }) {
+export function CancelRequestForm({ matchId, other, traveller = false }: { matchId: string; other: string; traveller?: boolean }) {
   const t = useT();
   const { run, error, pending } = useRun();
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState<(typeof CANCEL_REASONS)[number]>("plans_changed");
+  const reasons: readonly (typeof TRAVELLER_CANCEL_REASONS)[number][] = traveller ? TRAVELLER_CANCEL_REASONS : CANCEL_REASONS;
+  const [reason, setReason] = useState<(typeof TRAVELLER_CANCEL_REASONS)[number]>("plans_changed");
   const [details, setDetails] = useState("");
   const [sent, setSent] = useState(false);
 
@@ -48,7 +49,7 @@ export function CancelRequestForm({ matchId, other }: { matchId: string; other: 
       </button>
     );
   }
-  const needDetails = reason === "other" && details.trim().length < 5;
+  const needDetails = needsDetails(reason) && details.trim().length < 5;
   return (
     <form
       className="space-y-3"
@@ -66,7 +67,7 @@ export function CancelRequestForm({ matchId, other }: { matchId: string; other: 
           {t("cancel.reasonLabel")}
         </label>
         <select id="cancel-reason" value={reason} onChange={(e) => setReason(e.target.value as typeof reason)} className="field-input">
-          {CANCEL_REASONS.map((r) => (
+          {reasons.map((r) => (
             <option key={r} value={r}>
               {t(`cancel.reasons.${r}`)}
             </option>
@@ -78,7 +79,7 @@ export function CancelRequestForm({ matchId, other }: { matchId: string; other: 
           {t("cancel.detailsLabel")}
         </label>
         <textarea id="cancel-details" value={details} onChange={(e) => setDetails(e.target.value)} maxLength={1000} rows={3} className="field-input py-3" />
-        {reason === "other" && needDetails && details.length > 0 && <span className="field-hint text-danger">{t("cancel.detailsRequired")}</span>}
+        {needDetails && details.length > 0 && <span className="field-hint text-danger">{t("cancel.detailsRequired")}</span>}
       </div>
       <p className="text-sm text-ink-muted">{t("cancel.refundHint")}</p>
       <div className="flex flex-wrap gap-3">

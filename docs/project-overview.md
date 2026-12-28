@@ -110,6 +110,13 @@ No gateway is integrated, by design. `ManualPaymentProvider` is the working defa
 
 **Email settings:** `/dashboard/emails`. Optional emails (`lib/email/preferences.ts`: `route_alert` → `email_route_alerts`, `chat_unread` → `email_chat_reminders`) are skipped in `sendEmail` when the member has turned them off; `email_news` is opt-in (off by default, `email_news_consent_at` recorded) for future news/offers. Optional emails carry an Unsubscribe and Email settings footer and RFC 8058 `List-Unsubscribe` / `List-Unsubscribe-Post` headers. Links are signed with an HMAC of the service role key (rotating that key invalidates old links); `/unsubscribe` asks before acting (so mail-app link scanners can't unsubscribe), `/api/unsubscribe` (POST) applies it and audits `email_unsubscribed`. Account, booking, payment, handover, ID-check and dispute emails are always sent.
 
+**Phase 1 operating model** (`20261229004500_phase1_direct_handover.sql`):
+- **Contacts:** both people see each other's phone and email as soon as the payment is held in escrow (`contact_revealed_at` is set automatically on `paid_escrow`). Chat is masked until then.
+- **Drop-off is direct:** the sender hands the parcel to the traveller in person. The traveller records it with the sender's drop-off code; admins and hub staff can also record it, with no hub. UK/US partner drop-off points are inactive (the public `/hubs` page shows "coming soon").
+- **Refusing a parcel:** a traveller who checks the parcel and can't carry it asks to cancel with the reason "I checked the parcel and can't carry it" (`parcel_refused`, details required, audited). An admin decides the refund at `/admin/cancellations`.
+- **Collection at the destination hub:** where the destination city has an active hub (Addis Ababa), only hub staff or admins can record the collection, after checking the recipient's ID/Fayda and collection code. On routes with no hub at the destination (UK rail feeders to Heathrow) the traveller still records it.
+- **Turning hubs back on:** set a UK/US hub to active at `/admin/hubs`. Drop-offs there are still recorded as direct handovers; to require hub drop-off again, change `confirm_handover`.
+
 **Recipient details:** on the booking page the sender names who collects at the destination (name, phone, optional email; `set_match_recipient`, table `match_recipients`, no direct access). The recipient gets a private tracking page `/track/<64-char token>` (`recipient_tracking`, no account needed) showing progress and, once paid, the collection code; if an email was given they're emailed it once the booking is paid (`recipient_tracking` template, `lib/marketplace/recipient-notify.ts`). The sender can share the link on WhatsApp. `get_match_recipient` controls visibility: sender and admins see everything, the traveller the name (and the phone once contacts are shared or the parcel is with them), hub staff the name only, shown at collection with an ID-check reminder. Housekeeping runs `purge_old_recipients()` (90 days after delivery, 30 after cancellation). Tracking paths are recorded in analytics as `/track/:token`.
 
 **Download my data / delete my account (UK GDPR):** `/dashboard/account`. "Download my data" (`/api/account/export`, `lib/account/export.ts`) returns a JSON file of the member's own data; other people appear by first name and initial, and file paths and staff notes are left out; audited `data_exported`. "Delete my account" (`lib/account/actions.ts`) requires typing the account email and is refused for staff and while a booking, unreleased payment or dispute is in progress (`account_deletion_blockers`). `delete_account()` (service role) cancels open trips and unbooked items, deletes ID documents, route alerts, payout details and the invite code, anonymises the member row (name "Deleted member", placeholder email, `deleted_at`, suspended) and audits `account_deleted`; the app then removes the storage files, bans the Supabase Auth login and replaces its email, sends an `account_deleted` email and signs out. Booking, payment, handover and chat records are kept (name removed) for accounting and claims.
@@ -149,7 +156,7 @@ No gateway is integrated, by design. `ManualPaymentProvider` is the working defa
 
 | What | How |
 |---|---|
-| **7 hubs** (London, Manchester, Birmingham, Leeds, Glasgow, DMV, Addis Ababa) | Automatic: `supabase/seed.sql`, applied by the Database workflow. Edit hubs later at `/admin/hubs`. |
+| **7 hubs** (London, Manchester, Birmingham, Leeds, Glasgow, DMV, Addis Ababa) | Automatic: `supabase/seed.sql`, applied by the Database workflow. Phase 1: only the Addis Ababa hub is active; the UK/US ones are inactive until drop-off points open. Switch them on at `/admin/hubs`. |
 | **Routes and cities** | Code, not data: `ROUTES` in `lib/routes-data.ts` and `CITIES` in `lib/site.ts`. Add a line, push, and the page appears. |
 | **Homepage corridor cards** | `HOME_CORRIDORS` in `lib/corridors.ts`. Traveller counts come live from open trips. |
 | **Test accounts, trips, items** (development projects only) | From a computer: `SEED_ALLOW=1 SEED_PASSWORD='a-strong-password' npm run seed`. Creates 7 `@example.com` accounts. Don't run against production; if you do, delete those users before launch. On production, test with real sign-ups instead. |
@@ -163,7 +170,7 @@ English by default; the "English / አማርኛ" toggle in the navbar and mobile
 
 ### Finished
 - All public pages from the brief, plus a full routes list, in English and Amharic, responsive from 320px to 1440px+ (audited at 6 widths).
-- Accounts, roles, dashboards, posting, search, booking, chat with masking, contact consent, handover codes, hub screen, disputes with evidence, reviews.
+- Accounts, roles, dashboards, posting, search, booking, chat with masking, contacts shown once paid, direct handover codes, hub screen, disputes with evidence, reviews.
 - ID verification with 30-day deletion; full admin area with audit log, email tests and a setup check.
 - 13 bilingual transactional emails through Resend, logged in `email_logs`.
 - Manual escrow payments end to end; payment interface, gateway stubs and webhook stubs.
