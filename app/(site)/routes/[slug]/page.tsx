@@ -53,6 +53,7 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
   const journeys = (await searchJourneys({ from: route.from, to: route.to }, 3)).slice(0, 3);
   const related = route.related.map(routeBySlug).filter((r) => r !== undefined);
   const isFeeder = route.kind === "feeder";
+  const isOutbound = route.kind === "outbound";
 
   const serviceLd = {
     "@context": "https://schema.org",
@@ -96,7 +97,7 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
           <h1 className="mt-5 max-w-3xl text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">{t("routes.h1", { from, to })}</h1>
           <p className="mt-3 text-xl font-bold text-accent-700">{t("routes.priceFrom", { price })}</p>
           <p className="mt-4 max-w-2xl text-lg text-ink-muted">
-            {isFeeder ? t("routes.bodyFeeder", { from }) : t("routes.bodyInternational", { from })}
+            {isFeeder ? t("routes.bodyFeeder", { from }) : isOutbound ? t("routes.bodyOutbound", { to }) : t("routes.bodyInternational", { from })}
           </p>
           <ul className="mt-6 grid max-w-3xl grid-cols-2 gap-2 lg:grid-cols-4">
             {(
@@ -148,8 +149,8 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
           {(["one", "two", "three"] as const).map((k, i) => (
             <li key={k} className="card p-6">
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent-500 text-lg font-extrabold text-white">{i + 1}</span>
-              <h3 className="mt-4 text-lg font-bold">{t(`routes.how.${k}.title`)}</h3>
-              <p className="mt-2 text-ink-muted">{t(`routes.how.${k}.body`, { from })}</p>
+              <h3 className="mt-4 text-lg font-bold">{isOutbound && k === "three" ? t("routes.howOutbound.title") : t(`routes.how.${k}.title`)}</h3>
+              <p className="mt-2 text-ink-muted">{isOutbound && k === "three" ? t("routes.howOutbound.body", { to }) : t(`routes.how.${k}.body`, { from })}</p>
             </li>
           ))}
         </ol>
@@ -164,7 +165,11 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
           <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[
               ...(isFeeder ? [] : [
-                    route.directFlight
+                    isOutbound
+                      ? route.directFlight
+                        ? t("routes.whyDirectOut", { to })
+                        : t("routes.whyConnectingOut", { to })
+                      : route.directFlight
                       ? t("routes.whyDirect", { from })
                       : route.connectsVia
                         ? t("routes.whyVia", { from, via: cityName(t, route.connectsVia) })

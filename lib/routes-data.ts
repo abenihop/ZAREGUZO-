@@ -5,8 +5,8 @@ import type { CurrencyCode } from "@/types/database";
  * TODO(content): journey times are typical, and "from" prices are placeholders
  * until real pricing is agreed.
  */
-export type RouteKind = "international" | "feeder";
-export type RouteRegion = "uk" | "northAmerica" | "europe" | "middleEast" | "africa" | "asia" | "thailand" | "ukRail";
+export type RouteKind = "international" | "outbound" | "feeder";
+export type RouteRegion = "uk" | "northAmerica" | "europe" | "middleEast" | "africa" | "asia" | "thailand" | "ukRail" | "fromAddis";
 
 export type RouteInfo = {
   slug: string;
@@ -23,7 +23,7 @@ export type RouteInfo = {
    */
   priceFrom: { amount: number; currency: CurrencyCode };
   /**
-   * True only where Ethiopian Airlines flies direct from this city to Addis Ababa.
+   * True only where Ethiopian Airlines flies direct between this city and Addis Ababa.
    * The route page then says so. Check against the airline's current schedule
    * before switching a route on or off.
    */
@@ -37,6 +37,7 @@ const slugOf = (from: string, to: string) =>
   `${from}-to-${to}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 const ADDIS = "Addis Ababa";
+const OUTBOUND_TO = ["London", "Manchester", "Washington DC", "New York", "Toronto", "Frankfurt", "Stockholm", "Dubai", "Riyadh", "Johannesburg", "Guangzhou", "Bangkok"];
 const LHR = "London Heathrow";
 
 type Def = {
@@ -54,19 +55,34 @@ type Def = {
 
 function route(d: Def): RouteInfo {
   const to = d.to ?? ADDIS;
+  // Inbound pages for cities with an outbound page also link back to it.
+  const back = to === ADDIS && OUTBOUND_TO.includes(d.from) ? [slugOf(ADDIS, d.from)] : [];
   return {
     slug: slugOf(d.from, to),
     from: d.from,
     to,
-    kind: to === ADDIS ? "international" : "feeder",
+    kind: d.from === ADDIS ? "outbound" : to === ADDIS ? "international" : "feeder",
     region: d.region,
     hours: d.hours,
     priceFrom: { amount: d.price[0], currency: d.price[1] },
     directFlight: d.direct ?? false,
     ...(d.via ? { connectsVia: d.via } : {}),
-    related: d.related.map((r) => (typeof r === "string" ? slugOf(r, ADDIS) : slugOf(r[0], r[1]))),
+    related: [...back, ...d.related.map((r) => (typeof r === "string" ? slugOf(r, ADDIS) : slugOf(r[0], r[1])))],
   };
 }
+
+/** Outbound from Addis Ababa, priced in ETB. Related: the inbound route back, then other outbound routes. */
+const OUT = OUTBOUND_TO;
+const outRoute = (to: string, hours: number, etb: number, direct: boolean, near: string[]) =>
+  route({
+    from: ADDIS,
+    to,
+    region: "fromAddis",
+    hours,
+    price: [etb, "ETB"],
+    direct,
+    related: [to, ...near.filter((c) => OUT.includes(c) && c !== to).map((c) => [ADDIS, c] as [string, string])],
+  });
 
 const US = ["Washington DC", "New York", "Atlanta", "Los Angeles", "Seattle"];
 const others = (list: string[], self: string) => list.filter((c) => c !== self);
@@ -108,13 +124,26 @@ export const ROUTES: RouteInfo[] = [
   route({ from: "Bangkok", region: "thailand", hours: 9, price: [350, "THB"], direct: true, related: ["Phuket", "Chiang Mai", "Guangzhou", "Shanghai", "Dubai", "London"] }),
   route({ from: "Phuket", region: "thailand", hours: 12, price: [350, "THB"], via: "Bangkok", related: ["Bangkok", "Chiang Mai", "Guangzhou", "Dubai", "London"] }),
   route({ from: "Chiang Mai", region: "thailand", hours: 12, price: [350, "THB"], via: "Bangkok", related: ["Bangkok", "Phuket", "Shanghai", "Dubai", "London"] }),
+  // Outbound: Addis Ababa to the world (TODO_PLACEHOLDER: ETB starting prices are estimates)
+  outRoute("London", 7, 900, true, ["Manchester", "Frankfurt", "Stockholm", "Washington DC"]),
+  outRoute("Manchester", 10, 950, false, ["London", "Frankfurt", "Stockholm"]),
+  outRoute("Washington DC", 13, 1000, true, ["New York", "Toronto", "London"]),
+  outRoute("New York", 13, 1000, true, ["Washington DC", "Toronto", "London"]),
+  outRoute("Toronto", 13, 1000, true, ["Washington DC", "New York", "London"]),
+  outRoute("Frankfurt", 7, 800, true, ["Stockholm", "London", "Manchester"]),
+  outRoute("Stockholm", 9, 800, true, ["Frankfurt", "London", "Manchester"]),
+  outRoute("Dubai", 4, 450, true, ["Riyadh", "Johannesburg", "Guangzhou"]),
+  outRoute("Riyadh", 3, 450, true, ["Dubai", "Johannesburg", "London"]),
+  outRoute("Johannesburg", 5.5, 600, true, ["Dubai", "Riyadh", "London"]),
+  outRoute("Guangzhou", 12, 900, true, ["Bangkok", "Dubai", "London"]),
+  outRoute("Bangkok", 9, 800, true, ["Guangzhou", "Dubai", "London"]),
   // UK rail feeders to Heathrow
   route({ from: "Manchester", to: LHR, region: "ukRail", hours: 2.5, price: [10, "GBP"], related: ["Manchester", ["Birmingham", LHR], ["Glasgow", LHR], "London"] }),
   route({ from: "Birmingham", to: LHR, region: "ukRail", hours: 1.5, price: [10, "GBP"], related: ["Birmingham", ["Manchester", LHR], ["Glasgow", LHR], "London"] }),
   route({ from: "Glasgow", to: LHR, region: "ukRail", hours: 5, price: [15, "GBP"], related: ["Glasgow", ["Manchester", LHR], ["Birmingham", LHR], "London"] }),
 ];
 
-export const ROUTE_REGIONS: RouteRegion[] = ["uk", "northAmerica", "europe", "middleEast", "africa", "asia", "thailand", "ukRail"];
+export const ROUTE_REGIONS: RouteRegion[] = ["uk", "northAmerica", "europe", "middleEast", "africa", "asia", "thailand", "ukRail", "fromAddis"];
 
 export const routeBySlug = (slug: string) => ROUTES.find((r) => r.slug === slug);
 export const routeHref = (r: Pick<RouteInfo, "slug">) => `/routes/${r.slug}`;

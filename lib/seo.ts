@@ -17,7 +17,7 @@ export function organizationLd() {
     email: SITE.email,
     slogan: "Send it with today's journey.",
     description:
-      "Peer-to-peer parcel delivery to Ethiopia: senders are matched with ID-verified travellers already flying the route, and payment is held in escrow until collection.",
+      "Peer-to-peer parcel delivery to and from Ethiopia: senders are matched with ID-verified travellers already flying the route, and payment is held in escrow until collection.",
     areaServed: ["GB", "US", "CA", "DE", "SE", "PL", "AE", "SA", "ZA", "ET"],
     contactPoint: [{ "@type": "ContactPoint", contactType: "customer support", email: SITE.email, availableLanguage: ["English", "Amharic"] }],
   };

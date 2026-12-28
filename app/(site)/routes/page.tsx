@@ -9,7 +9,7 @@ import { PageHero } from "@/components/content/Page";
 
 export const metadata: Metadata = {
   title: "All Delivery Routes",
-  description: "Send parcels to Addis Ababa from the UK, US, Canada, Europe, the Gulf and South Africa with ID-verified travellers.",
+  description: "Send parcels to and from Addis Ababa: the UK, US, Canada, Europe, the Gulf, Africa and Asia, with ID-verified travellers.",
   alternates: { canonical: "/routes" },
 };
 
@@ -23,6 +23,7 @@ const TINT: Record<RouteRegion, string> = {
   asia: "bg-tint-purple",
   thailand: "bg-tint-green",
   ukRail: "bg-tint-cyan",
+  fromAddis: "bg-tint-yellow",
 };
 
 export default async function RoutesIndexPage() {

@@ -110,6 +110,8 @@ export type ItemRow = {
   description: string;
   weight_kg: number;
   photo_urls: string[];
+  /** Where the parcel leaves from; null on items posted before both directions. */
+  departure_city: string | null;
   destination_city: string;
   preferred_date: string | null;
   declared_value: number | null;

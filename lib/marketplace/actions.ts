@@ -35,6 +35,7 @@ const note = z.string().trim().max(300, "300 characters maximum").optional().or(
 const itemSchema = z.object({
   description: z.string().trim().min(3, "Please describe your item").max(2000),
   weightKg: z.coerce.number().positive("Enter a weight above 0").max(50, "50 kg maximum"),
+  departureCity: city.optional().or(z.literal("")),
   destinationCity: city,
   preferredDate: date.refine((d) => d >= todayIso(), "Choose today or a later date").optional().or(z.literal("")),
   declaredValue: z.coerce.number().min(0).max(1_000_000).optional().or(z.literal("")),
@@ -51,6 +52,9 @@ export async function createItem(input: z.input<typeof itemSchema>): Promise<Pos
   const parsed = itemSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid", fieldErrors: z.flattenError(parsed.error).fieldErrors };
   const d = parsed.data;
+  if (d.departureCity && d.departureCity.toLowerCase() === d.destinationCity.toLowerCase()) {
+    return { ok: false, error: "invalid", fieldErrors: { destinationCity: ["Choose a different destination"] } };
+  }
 
   // Photos must be in this user's own folder of the item-photos bucket.
   const ownPrefix = `/storage/v1/object/public/item-photos/${user.id}/`;
@@ -65,6 +69,7 @@ export async function createItem(input: z.input<typeof itemSchema>): Promise<Pos
       sender_id: user.id,
       description: d.description,
       weight_kg: d.weightKg,
+      departure_city: d.departureCity || null,
       destination_city: d.destinationCity,
       preferred_date: d.preferredDate || null,
       declared_value: d.declaredValue === "" || d.declaredValue === undefined ? null : d.declaredValue,
@@ -196,6 +201,9 @@ export async function updateItem(id: string, input: z.input<typeof itemUpdateSch
   const parsed = itemUpdateSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid", fieldErrors: z.flattenError(parsed.error).fieldErrors };
   const d = parsed.data;
+  if (d.departureCity && d.departureCity.toLowerCase() === d.destinationCity.toLowerCase()) {
+    return { ok: false, error: "invalid", fieldErrors: { destinationCity: ["Choose a different destination"] } };
+  }
   const ownPrefix = `/storage/v1/object/public/item-photos/${user.id}/`;
   if (d.photoUrls.some((u) => !new URL(u).pathname.startsWith(ownPrefix))) {
     return { ok: false, error: "invalid", fieldErrors: { photoUrls: ["Invalid photo"] } };
@@ -206,6 +214,7 @@ export async function updateItem(id: string, input: z.input<typeof itemUpdateSch
     .update({
       description: d.description,
       weight_kg: d.weightKg,
+      departure_city: d.departureCity || null,
       destination_city: d.destinationCity,
       preferred_date: d.preferredDate || null,
       declared_value: d.declaredValue === "" || d.declaredValue === undefined ? null : d.declaredValue,

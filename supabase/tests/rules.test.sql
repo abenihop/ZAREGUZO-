@@ -908,3 +908,25 @@ select test.expect_error($$select public.request_cancellation('ca000000-0000-000
 select test.ok(public.request_cancellation('ca000000-0000-0000-0000-000000000003', 'parcel_refused', 'Contains a lithium power bank') is not null, 'traveller refuses the parcel with a reason');
 reset role;
 select test.ok(exists (select 1 from public.audit_log where entity_id = 'ca000000-0000-0000-0000-000000000003' and action = 'cancellation_requested' and metadata->>'reason' = 'parcel_refused'), 'refusal is audited');
+
+-- ── Both directions: outbound from Addis Ababa ──────────────────────
+reset role;
+set role authenticated;
+select test.act_as(:T);
+insert into public.trips (id, traveler_id, departure_city, destination_city, flight_date, available_kg, price_per_kg, currency)
+values ('10000000-0000-0000-0000-0000000000e1', auth.uid(), 'Addis Ababa', 'London', current_date + 6, 8, 900, 'ETB');
+select test.act_as(:S);
+insert into public.items (id, sender_id, description, weight_kg, departure_city, destination_city, prohibited_items_ack)
+values ('20000000-0000-0000-0000-0000000000e1', auth.uid(), 'Coffee and spices for London', 2, 'Addis Ababa', 'London', true),
+       ('20000000-0000-0000-0000-0000000000e2', auth.uid(), 'Parcel from Dubai to London', 2, 'Dubai', 'London', true);
+select test.act_as(:T);
+select test.ok((select array_agg(item_id) from public.open_items_for_trip('10000000-0000-0000-0000-0000000000e1'))
+               @> array['20000000-0000-0000-0000-0000000000e1'::uuid], 'outbound trip sees outbound parcel');
+select test.ok(not exists (select 1 from public.open_items_for_trip('10000000-0000-0000-0000-0000000000e1')
+               where item_id = '20000000-0000-0000-0000-0000000000e2'), 'parcel leaving another city is hidden');
+select test.act_as(:S);
+create temp table mo as select public.create_match('10000000-0000-0000-0000-0000000000e1', '20000000-0000-0000-0000-0000000000e1') as id;
+select test.ok((select status from public.matches where id = (select id from mo)) = 'pending_payment', 'outbound booking created');
+select test.ok((select currency from public.payments where match_id = (select id from mo)) = 'ETB', 'outbound booking priced in ETB');
+select test.expect_error($$update public.items set departure_city = 'Dubai' where id = '20000000-0000-0000-0000-0000000000e1'$$, 'can no longer be edited');
+reset role;

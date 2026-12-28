@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     template: "%s · Zareguzo",
   },
   description:
-    "Peer-to-peer parcel delivery to Addis Ababa from the UK, US, Canada, Europe, the Gulf and South Africa. Connect with ID-verified travellers already flying your route. Payment protected by escrow.",
+    "Peer-to-peer parcel delivery to and from Addis Ababa: the UK, US, Canada, Europe, the Gulf, Africa and Asia. Connect with ID-verified travellers already flying your route. Payment protected by escrow.",
   applicationName: "Zareguzo",
   openGraph: { type: "website", siteName: "Zareguzo", locale: "en_GB", alternateLocale: ["am_ET"] },
   twitter: { card: "summary_large_image" },

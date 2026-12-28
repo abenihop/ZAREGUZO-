@@ -11,7 +11,7 @@ import { JourneyCard } from "@/components/journeys/JourneyCard";
 
 export const metadata: Metadata = {
   title: "Live Journeys",
-  description: "ID-verified travellers flying to Addis Ababa from the UK, US, Canada, Europe, the Gulf and South Africa, with space for your parcel.",
+  description: "ID-verified travellers flying to and from Addis Ababa: the UK, US, Canada, Europe, the Gulf, Africa and Asia, with space for your parcel.",
 };
 
 const WEIGHTS = [
@@ -56,7 +56,22 @@ export default async function LiveJourneysPage({ searchParams }: PageProps<"/liv
             </div>
           </div>
 
-          <form method="get" action="/live-journeys" className="mt-6 grid gap-3 rounded-card border border-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end">
+          <nav aria-label={t("journeys.direction.label")} className="mt-6 flex flex-wrap gap-2" data-testid="direction">
+            {[
+              { key: "toAddis", href: "/live-journeys", active: to.toLowerCase() === "addis ababa" && !from },
+              { key: "fromAddis", href: `/live-journeys?${new URLSearchParams({ from: "Addis Ababa", to: "" })}`, active: from.toLowerCase() === "addis ababa" },
+            ].map((d) => (
+              <Link
+                key={d.key}
+                href={d.href}
+                aria-current={d.active ? "page" : undefined}
+                className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold ${d.active ? "border-brand-600 bg-brand-600 text-white" : "border-line bg-white hover:border-brand-500 hover:text-brand-600"}`}
+              >
+                {t(`journeys.direction.${d.key as "toAddis" | "fromAddis"}`)}
+              </Link>
+            ))}
+          </nav>
+          <form method="get" action="/live-journeys" className="mt-4 grid gap-3 rounded-card border border-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end">
             {item && <input type="hidden" name="item" value={item} />}
             <div>
               <label htmlFor="f-from" className="field-label">

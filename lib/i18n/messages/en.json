@@ -27,7 +27,7 @@
   },
   "hero": {
     "title": "Sending home shouldn't cost a fortune and take a week.",
-    "subtitle": "Connect with a verified traveller already flying your route.",
+    "subtitle": "Connect with a verified traveller flying your route — to or from Addis Ababa.",
     "line": "Same day. You set the price. Payment protected.",
     "whatCanISend": "What can I send? →",
     "sendItem": "Send an Item →",
@@ -66,7 +66,8 @@
     },
     "submit": "Find a Traveller →",
     "submitTraveller": "Post my trip →",
-    "note": "Free to join · No subscription · You control your price"
+    "note": "Free to join · No subscription · You control your price",
+    "swap": "Swap"
   },
   "howItWorks": {
     "title": "How Zareguzo Works",
@@ -432,7 +433,7 @@
     }
   },
   "footer": {
-    "description": "Zareguzo connects people sending parcels to Ethiopia with ID-verified travellers already flying the route. Payments are protected by escrow.",
+    "description": "Zareguzo connects people sending parcels to and from Ethiopia with ID-verified travellers already flying the route. Payments are protected by escrow.",
     "explore": "Explore",
     "support": "Support",
     "legal": "Legal",
@@ -477,7 +478,8 @@
       "addPhotos": "Add photos",
       "removePhoto": "Remove photo {n}",
       "note": "Note for your traveller (optional)",
-      "notePlaceholder": "e.g. Fragile, keep upright."
+      "notePlaceholder": "e.g. Fragile, keep upright.",
+      "departure": "Leaving from"
     },
     "trip": {
       "title": "Post your trip",
@@ -584,7 +586,12 @@
       "tooHeavy": "Too heavy for the space left",
       "protected": "Your payment is held in escrow and only released 24 hours after your parcel is collected."
     },
-    "itemBanner": "Your item is posted. Open a journey below and send a booking request."
+    "itemBanner": "Your item is posted. Open a journey below and send a booking request.",
+    "direction": {
+      "label": "Direction",
+      "toAddis": "To Addis Ababa",
+      "fromAddis": "From Addis Ababa"
+    }
   },
   "routes": {
     "pill": "PEER-TO-PEER INTERNATIONAL DELIVERY",
@@ -662,8 +669,8 @@
     "whyConnecting": "Travellers fly from {from} to Addis Ababa, direct or with a connection — your parcel travels with them all the way to the Addis hub.",
     "index": {
       "pill": "ALL DELIVERY ROUTES",
-      "title": "Where Zareguzo travellers fly from",
-      "intro": "Choose your city to see prices, how it works and who is flying soon. Don't see your city? Travellers can post a trip from anywhere.",
+      "title": "Where Zareguzo travellers fly",
+      "intro": "Choose your route to see prices, how it works and who is flying soon — to Addis Ababa or from it. Don't see your city? Travellers can post a trip from anywhere.",
       "from": "From {price}",
       "otherCity": "Flying from somewhere else? Search Live Journeys or post your trip from any city.",
       "regions": {
@@ -674,11 +681,19 @@
         "africa": "Africa",
         "ukRail": "UK rail to Heathrow",
         "asia": "China",
-        "thailand": "Thailand"
+        "thailand": "Thailand",
+        "fromAddis": "From Addis Ababa"
       }
     },
     "whyVia": "Connecting Ethiopian Airlines flights via {via} — your traveller boards in {from} and arrives at the Addis hub.",
-    "priceNote": "Prices are set by travellers per kg and vary by date and demand. These are typical diaspora hand-carry estimates. Small documents or parcels under 2kg are often a flat fee."
+    "priceNote": "Prices are set by travellers per kg and vary by date and demand. These are typical diaspora hand-carry estimates. Small documents or parcels under 2kg are often a flat fee.",
+    "bodyOutbound": "Send parcels from Addis Ababa to {to} with an ID-verified traveller already on the flight. You agree the price, your payment stays in escrow, and you hand the parcel over directly in Addis Ababa or at the Zareguzo Addis Ababa Hub.",
+    "howOutbound": {
+      "title": "Direct handover or hub drop-off",
+      "body": "Hand the parcel directly to your traveller in Addis Ababa, or drop it at the Zareguzo Addis Ababa Hub. In {to}, the traveller hands it to your recipient in exchange for the collection code."
+    },
+    "whyDirectOut": "Direct Ethiopian Airlines flights from Addis Ababa to {to} — your traveller boards in Addis Ababa and lands in {to}.",
+    "whyConnectingOut": "Travellers fly from Addis Ababa to {to}, direct or with a connection — your parcel travels with them all the way."
   },
   "dashboard": {
     "title": "Hi {name}",
@@ -836,7 +851,8 @@
       "refuseHint": "Checked the parcel and can't carry it?",
       "refuseLink": "Refuse it and ask to cancel",
       "hubCollect": "The recipient collects at the Zareguzo {city} Hub with their ID or Fayda and the collection code.",
-      "hubCollectTraveller": "When you land, bring the parcel to the Zareguzo {city} Hub. Hub staff check the recipient's ID and code and record the collection."
+      "hubCollectTraveller": "When you land, bring the parcel to the Zareguzo {city} Hub. Hub staff check the recipient's ID and code and record the collection.",
+      "originHub": "Prefer not to meet? You can also drop the parcel at the Zareguzo {city} Hub; hub staff check it and record the handover with your drop-off code."
     },
     "contact": {
       "title": "Contact details",
@@ -1360,7 +1376,7 @@
     "join": {
       "title": "You're invited to Zareguzo",
       "titleNamed": "{name} invited you to Zareguzo",
-      "body": "Send parcels home to Ethiopia with ID-verified travellers already flying your route, or earn from your spare luggage space.",
+      "body": "Send parcels to and from Ethiopia with ID-verified travellers already flying your route, or earn from your spare luggage space.",
       "point1": "Our deliveries are affordable price",
       "point2": "Travellers already flying your route",
       "point3": "Payment held in escrow until collection",

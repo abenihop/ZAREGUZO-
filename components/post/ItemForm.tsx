@@ -23,7 +23,7 @@ type Props = {
   /** When booking from a journey, return there after posting. */
   tripId?: string;
   /** Editing an existing open item. */
-  existing?: Pick<ItemRow, "id" | "description" | "weight_kg" | "destination_city" | "preferred_date" | "declared_value" | "photo_urls" | "sender_note">;
+  existing?: Pick<ItemRow, "id" | "description" | "weight_kg" | "departure_city" | "destination_city" | "preferred_date" | "declared_value" | "photo_urls" | "sender_note">;
 };
 
 type PhotoEntry = { file?: File; url?: string; preview: string };
@@ -107,6 +107,7 @@ export function ItemForm({ userId, defaults, tripId, existing }: Props) {
       const payload = {
         description: String(f.get("description") ?? ""),
         weightKg: String(f.get("weightKg") ?? ""),
+        departureCity: String(f.get("departureCity") ?? ""),
         destinationCity: String(f.get("destinationCity") ?? ""),
         preferredDate: String(f.get("preferredDate") ?? ""),
         declaredValue: String(f.get("declaredValue") ?? ""),
@@ -129,7 +130,8 @@ export function ItemForm({ userId, defaults, tripId, existing }: Props) {
       if (tripId) {
         router.push(`/live-journeys/${tripId}?${params}#book`);
       } else {
-        if (defaults.from) params.set("from", defaults.from);
+        const leaving = String(f.get("departureCity") ?? "").trim() || defaults.from;
+        if (leaving) params.set("from", leaving);
         params.set("to", String(f.get("destinationCity")));
         params.set("kg", String(f.get("weightKg")));
         router.push(`/live-journeys?${params}`);
@@ -186,6 +188,13 @@ export function ItemForm({ userId, defaults, tripId, existing }: Props) {
             </p>
           )}
           <FieldError errors={fieldErrors} name="weightKg" />
+        </div>
+        <div>
+          <label htmlFor="departureCity" className="field-label">
+            {t("post.item.departure")}
+          </label>
+          <input id="departureCity" name="departureCity" list="item-cities" required placeholder={t("postForm.fromPlaceholder")} defaultValue={existing?.departure_city ?? defaults.from ?? ""} className="field-input" {...invalidProps(fieldErrors, "departureCity")} />
+          <FieldError errors={fieldErrors} name="departureCity" />
         </div>
         <div>
           <label htmlFor="destinationCity" className="field-label">

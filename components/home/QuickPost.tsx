@@ -1,11 +1,11 @@
 "use client";
 
-import { Building2, Package, Plane } from "lucide-react";
+import { ArrowLeftRight, Building2, Package, Plane } from "lucide-react";
 import { IconBox } from "@/components/ui/IconBox";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition, type FormEvent } from "react";
+import { useId, useRef, useState, useTransition, type FormEvent } from "react";
 import { useT } from "@/components/i18n/LanguageProvider";
 import { CITIES, citySuggestion } from "@/lib/site";
 
@@ -29,6 +29,16 @@ export function QuickPost() {
   const id = useId();
   const [mode, setMode] = useState<Mode>("send");
   const [pending, startTransition] = useTransition();
+  const fromRef = useRef<HTMLInputElement>(null);
+  const toRef = useRef<HTMLInputElement>(null);
+  // Swap From and To, e.g. to send from Addis Ababa instead of to it.
+  function swap() {
+    const f = fromRef.current;
+    const to = toRef.current;
+    if (!f || !to) return;
+    [f.value, to.value] = [to.value, f.value];
+    f.focus();
+  }
   const today = new Date().toISOString().slice(0, 10);
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -82,13 +92,23 @@ export function QuickPost() {
               <label htmlFor={`${id}-from`} className="mb-1.5 block text-sm font-semibold">
                 {t("postForm.from")}
               </label>
-              <input id={`${id}-from`} name="from" list={`${id}-cities`} placeholder={t("postForm.fromPlaceholder")} autoComplete="off" required className={inputClass} />
+              <input ref={fromRef} id={`${id}-from`} name="from" list={`${id}-cities`} placeholder={t("postForm.fromPlaceholder")} autoComplete="off" required className={inputClass} />
             </div>
             <div>
-              <label htmlFor={`${id}-to`} className="mb-1.5 block text-sm font-semibold">
-                {t("postForm.to")}
-              </label>
-              <input id={`${id}-to`} name="to" list={`${id}-cities`} defaultValue="Addis Ababa" autoComplete="off" required className={inputClass} />
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label htmlFor={`${id}-to`} className="block text-sm font-semibold">
+                  {t("postForm.to")}
+                </label>
+                <button
+                  type="button"
+                  onClick={swap}
+                  className="-my-3 inline-flex min-h-11 items-center gap-1 px-1 text-sm font-semibold text-brand-600 hover:underline"
+                  data-testid="swap-cities"
+                >
+                  <ArrowLeftRight aria-hidden className="h-4 w-4" /> {t("postForm.swap")}
+                </button>
+              </div>
+              <input ref={toRef} id={`${id}-to`} name="to" list={`${id}-cities`} defaultValue="Addis Ababa" autoComplete="off" required className={inputClass} />
             </div>
             <div>
               <label htmlFor={`${id}-date`} className="mb-1.5 block text-sm font-semibold">

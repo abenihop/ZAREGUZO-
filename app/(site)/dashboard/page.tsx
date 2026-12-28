@@ -371,13 +371,13 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                         </div>
                       )}
                       <p className="mt-1 text-sm text-ink-muted">
-                        {formatKg(item.weight_kg)} kg → {cityName(t, item.destination_city)}
+                        {formatKg(item.weight_kg)} kg · {item.departure_city ? `${cityName(t, item.departure_city)} → ` : "→ "}{cityName(t, item.destination_city)}
                         {item.preferred_date ? ` · ${t("dashboard.neededBy", { date: formatDate(item.preferred_date, locale, false) })}` : ""}
                       </p>
                       {item.status === "open" && (
                         <div className="mt-2 flex flex-wrap items-center gap-x-5">
                           <Link
-                            href={`/live-journeys?${new URLSearchParams({ to: item.destination_city, kg: String(item.weight_kg), item: item.id })}`}
+                            href={`/live-journeys?${new URLSearchParams({ ...(item.departure_city && { from: item.departure_city }), to: item.destination_city, kg: String(item.weight_kg), item: item.id })}`}
                             className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline"
                           >
                             {t("dashboard.findTraveller")} →

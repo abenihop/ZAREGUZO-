@@ -119,6 +119,10 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
   const destHubPromise = m.trip
     ? supabase.from("hubs").select("name, address, opening_hours").eq("status", "active").ilike("city", m.trip.destination_city).limit(1).maybeSingle().then((r) => r.data)
     : Promise.resolve(null);
+  // Outbound (e.g. from Addis Ababa): the sender may drop the parcel at the hub in the departure city instead.
+  const originHubPromise = m.trip
+    ? supabase.from("hubs").select("name").eq("status", "active").ilike("city", m.trip.departure_city).limit(1).maybeSingle().then((r) => r.data)
+    : Promise.resolve(null);
   const cancelPromise = supabase
     .from("cancellation_requests")
     .select("*")
@@ -126,7 +130,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
     .order("created_at", { ascending: false })
     .limit(5)
     .then((r) => (r.data ?? []) as CancellationRequestRow[]);
-  const [codes, contacts, messages, payMethods, travellerPayout, recipient, savedRecipients, following, payoutRecord, cancelRequests, destHub] = await Promise.all([
+  const [codes, contacts, messages, payMethods, travellerPayout, recipient, savedRecipients, following, payoutRecord, cancelRequests, destHub, originHub] = await Promise.all([
     isSender && paid ? supabase.rpc("get_match_codes", { p_match_id: m.id }).then((r) => r.data?.[0] ?? null) : null,
     m.contact_revealed_at ? supabase.rpc("get_match_contacts", { p_match_id: m.id }).then((r) => r.data ?? []) : [],
     supabase.from("messages").select("*").eq("match_id", m.id).order("sent_at").limit(500).then((r) => (r.data ?? []) as MessageRow[]),
@@ -145,6 +149,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
     payoutRecordPromise,
     cancelPromise,
     destHubPromise,
+    originHubPromise,
   ]);
   const cancelPending = cancelRequests.find((c) => c.status === "pending");
   const cancelApproved = cancelRequests.find((c) => c.status === "approved");
@@ -354,6 +359,12 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
               ) : isTraveller && m.status === "paid_escrow" ? (
                 <div className="space-y-4">
                   <p className="rounded-lg bg-info-bg px-4 py-3 text-sm text-info" data-testid="direct-handover">{t("match.handover.direct", { name: otherName })}</p>
+                  {originHub && (
+                    <p className="text-sm text-ink-muted" data-testid="origin-hub">
+                      {t("match.handover.originHub", { city: m.trip ? cityName(t, m.trip.departure_city) : "" })}{" "}
+                      <a href="/hubs" className="font-semibold text-brand-600 hover:underline">{t("hubs.link")}</a>
+                    </p>
+                  )}
                   <HandoverCodeForm matchId={m.id} type="drop_off" />
                   <p className="text-sm text-ink-muted">
                     {t("match.handover.refuseHint")}{" "}
@@ -372,6 +383,12 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
               ) : m.status === "paid_escrow" ? (
                 <div className="space-y-3">
                   <p className="rounded-lg bg-info-bg px-4 py-3 text-sm text-info" data-testid="direct-handover">{t("match.handover.direct", { name: otherName })}</p>
+                  {originHub && (
+                    <p className="text-sm text-ink-muted" data-testid="origin-hub">
+                      {t("match.handover.originHub", { city: m.trip ? cityName(t, m.trip.departure_city) : "" })}{" "}
+                      <a href="/hubs" className="font-semibold text-brand-600 hover:underline">{t("hubs.link")}</a>
+                    </p>
+                  )}
                   <p>{t("match.handover.senderWaitingDropOff")}</p>
                   {destHub && <HubCollectionNote t={t} city={destination} hub={destHub} />}
                 </div>
