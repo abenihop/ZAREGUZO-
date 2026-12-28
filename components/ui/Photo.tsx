@@ -22,6 +22,9 @@ export const PHOTOS = {
   sealingBox: { src: "/images/photo_2026-12-27_23-40-39.jpg", alt: "Hands sealing a cardboard box with a tape gun" },
   couple: { src: "/images/photo_2026-12-27_23-40-36.jpg", alt: "Smiling couple at the airport with a yellow suitcase" },
   authSignup: { src: "/images/auth-signup.jpg", alt: "Traveller in a light hoodie standing with a suitcase and duffel bag at the airport." },
+  clothes: { src: "/images/usecase-clothes.jpg", alt: "An open suitcase packed with clothes, shoes, sunglasses and a watch" },
+  gifts: { src: "/images/usecase-gifts.jpg", alt: "Parcels wrapped in brown paper and tied with twine" },
+  food: { src: "/images/usecase-food.jpg", alt: "Brown paper bags on a wooden kitchen counter" },
   laptop: { src: "/images/photo_2026-12-27_23-40-33.jpg", alt: "Young woman smiling on a sofa while using a laptop" },
 } as const;
 export type PhotoKey = keyof typeof PHOTOS;

@@ -32,11 +32,11 @@ export async function generateMetadata({ params }: PageProps<"/routes/[slug]">):
 
 
 const CAN_SEND = [
-  { key: "clothes", icon: Shirt },
+  { key: "clothes", icon: Shirt, photo: "clothes" },
   { key: "medicine", icon: Stethoscope, photo: "medical" },
-  { key: "gifts", icon: Gift },
+  { key: "gifts", icon: Gift, photo: "gifts" },
   { key: "electronics", icon: Smartphone, photo: "electronics" },
-  { key: "food", icon: Coffee },
+  { key: "food", icon: Coffee, photo: "food" },
   { key: "documents", icon: FileText, photo: "documents" },
 ] as { key: "clothes" | "medicine" | "gifts" | "electronics" | "food" | "documents"; icon: LucideIcon; photo?: PhotoKey }[];
 
