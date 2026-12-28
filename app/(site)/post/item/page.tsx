@@ -50,7 +50,7 @@ export default async function PostItemPage({ searchParams }: PageProps<"/post/it
             <ItemForm
               userId={user.id}
               tripId={tripId && /^[0-9a-f-]{36}$/i.test(tripId) ? tripId : undefined}
-              defaults={{ from: str(sp.from), to: str(sp.to), date: str(sp.date), kg: str(sp.kg) }}
+              defaults={{ from: str(sp.from), to: str(sp.to), date: str(sp.date), kg: str(sp.kg), heavy: str(sp.size) === "xl" }}
             />
           ) : (
             <RoleSwitchCard to="sender" />

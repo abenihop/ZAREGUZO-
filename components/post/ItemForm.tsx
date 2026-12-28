@@ -17,7 +17,7 @@ const MAX_BYTES = 8 * 1024 * 1024;
 
 type Props = {
   userId: string;
-  defaults: { to?: string; date?: string; kg?: string; from?: string };
+  defaults: { to?: string; date?: string; kg?: string; from?: string; heavy?: boolean };
   /** When booking from a journey, return there after posting. */
   tripId?: string;
 };
@@ -135,7 +135,26 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
           <label htmlFor="weightKg" className="field-label">
             {t("post.item.weight")}
           </label>
-          <input id="weightKg" name="weightKg" type="number" inputMode="decimal" min="0.1" max="50" step="0.1" required defaultValue={defaults.kg} className="field-input" {...invalidProps(fieldErrors, "weightKg")} />
+          <input
+            id="weightKg"
+            name="weightKg"
+            type="number"
+            inputMode="decimal"
+            min={defaults.heavy ? "23" : "0.1"}
+            max="50"
+            step="0.1"
+            required
+            autoFocus={defaults.heavy}
+            defaultValue={defaults.heavy ? "" : defaults.kg}
+            aria-describedby={defaults.heavy ? "weight-heavy-hint" : undefined}
+            className="field-input"
+            {...invalidProps(fieldErrors, "weightKg")}
+          />
+          {defaults.heavy && (
+            <p id="weight-heavy-hint" className="mt-1 text-sm text-ink-muted">
+              {t("post.item.heavyHint")}
+            </p>
+          )}
           <FieldError errors={fieldErrors} name="weightKg" />
         </div>
         <div>

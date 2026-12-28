@@ -17,6 +17,7 @@ const SIZES = [
   { value: "small", kg: 5, label: "postForm.sizes.small" },
   { value: "medium", kg: 10, label: "postForm.sizes.medium" },
   { value: "large", kg: 23, label: "postForm.sizes.large" },
+  { value: "xl", kg: 23, label: "postForm.sizes.xl" },
 ] as const;
 
 const inputClass =
@@ -41,7 +42,9 @@ export function QuickPost() {
     if (from) params.set("from", from);
     if (to) params.set("to", to);
     if (date) params.set("date", date);
-    params.set("kg", String(size.kg));
+    // "23KG and above": the sender enters the exact weight on the item form.
+    if (size.value === "xl" && mode === "send") params.set("size", "xl");
+    else params.set("kg", String(size.kg));
 
     // Both go to the real post forms; signed-out visitors are sent to log in first.
     startTransition(() => {

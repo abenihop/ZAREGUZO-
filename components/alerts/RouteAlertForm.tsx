@@ -15,6 +15,7 @@ const WEIGHTS = [
   { kg: "5", label: "postForm.sizes.small" },
   { kg: "10", label: "postForm.sizes.medium" },
   { kg: "23", label: "postForm.sizes.large" },
+  { kg: "24", label: "postForm.sizes.xl" },
 ] as const;
 
 export function RouteAlertForm({ initial, today }: { initial: { from: string; to: string; dateFrom: string; dateTo: string; kg: string }; today: string }) {

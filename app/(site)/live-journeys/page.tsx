@@ -20,6 +20,7 @@ const WEIGHTS = [
   { kg: "5", label: "postForm.sizes.small" },
   { kg: "10", label: "postForm.sizes.medium" },
   { kg: "23", label: "postForm.sizes.large" },
+  { kg: "24", label: "postForm.sizes.xl" },
 ] as const;
 
 const str = (v: string | string[] | undefined, max = 80) => (typeof v === "string" ? v.trim().slice(0, max) : "");

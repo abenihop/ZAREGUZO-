@@ -60,8 +60,9 @@
     "sizes": {
       "documents": "Documents",
       "small": "Small parcel",
-      "medium": "5kg–10kg",
-      "large": "10kg–23kg"
+      "medium": "5KG – 10KG",
+      "large": "10KG – 23KG",
+      "xl": "23KG and above"
     },
     "submit": "Find a Traveller →",
     "submitTraveller": "Post my trip →",
@@ -400,6 +401,7 @@
       "description": "What are you sending?",
       "descriptionHint": "e.g. Two jumpers and a box of tea, about 3kg",
       "weight": "Weight (kg)",
+      "heavyHint": "You chose 23KG and above. Enter the exact weight so travellers know the real weight (23–50 kg).",
       "photos": "Photos (optional, up to 4)",
       "photosHint": "Clear photos help travellers say yes faster.",
       "destination": "Destination city",
