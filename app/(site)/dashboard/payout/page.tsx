@@ -10,7 +10,7 @@ import type { CurrencyCode, PayoutDetailsRow } from "@/types/database";
 export const metadata: Metadata = { title: "Payout details", robots: { index: false } };
 
 const COUNTRY_CURRENCY: Record<string, CurrencyCode> = {
-  "United Kingdom": "GBP", "United States": "USD", Canada: "CAD", Germany: "EUR", Sweden: "SEK", Poland: "PLN",
+  "United Kingdom": "GBP", "United States": "USD", Canada: "CAD", Germany: "EUR", Italy: "EUR", Sweden: "SEK", Poland: "PLN",
   "United Arab Emirates": "AED", "Saudi Arabia": "SAR", "South Africa": "ZAR", China: "CNY", Thailand: "THB", Ethiopia: "ETB",
 };
 

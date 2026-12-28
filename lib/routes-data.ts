@@ -82,9 +82,11 @@ export const ROUTES: RouteInfo[] = [
   usRoute("Seattle", 20, false),
   route({ from: "Toronto", region: "northAmerica", hours: 13, price: [120, "CAD"], direct: true, related: [...US, "London"] }),
   // Europe
-  route({ from: "Frankfurt", region: "europe", hours: 7, price: [90, "EUR"], direct: true, related: ["Stockholm", "Warsaw", "London"] }),
-  route({ from: "Stockholm", region: "europe", hours: 9, price: [1000, "SEK"], direct: true, related: ["Frankfurt", "Warsaw", "London"] }),
-  route({ from: "Warsaw", region: "europe", hours: 10, price: [400, "PLN"], related: ["Frankfurt", "Stockholm", "London"] }),
+  route({ from: "Frankfurt", region: "europe", hours: 7, price: [90, "EUR"], direct: true, related: ["Rome", "Milan", "Stockholm", "Warsaw", "London"] }),
+  route({ from: "Stockholm", region: "europe", hours: 9, price: [1000, "SEK"], direct: true, related: ["Frankfurt", "Warsaw", "Rome", "London"] }),
+  route({ from: "Warsaw", region: "europe", hours: 10, price: [400, "PLN"], related: ["Frankfurt", "Stockholm", "Milan", "London"] }),
+  route({ from: "Rome", region: "europe", hours: 7, price: [90, "EUR"], direct: true, related: ["Milan", "Frankfurt", "Stockholm", "London"] }),
+  route({ from: "Milan", region: "europe", hours: 7, price: [90, "EUR"], direct: true, related: ["Rome", "Frankfurt", "Warsaw", "London"] }),
   // Gulf
   route({ from: "Dubai", region: "middleEast", hours: 4, price: [350, "AED"], direct: true, related: ["Riyadh", "Jeddah", "London", "Guangzhou"] }),
   route({ from: "Riyadh", region: "middleEast", hours: 3, price: [350, "SAR"], direct: true, related: ["Dubai", "Jeddah", "Johannesburg"] }),

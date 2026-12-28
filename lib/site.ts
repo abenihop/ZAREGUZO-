@@ -144,6 +144,8 @@ export const CITIES: City[] = [
   { value: "Frankfurt", label: "cities.frankfurt", region: "europe", currency: "EUR" },
   { value: "Stockholm", label: "cities.stockholm", region: "europe", currency: "SEK" },
   { value: "Warsaw", label: "cities.warsaw", region: "europe", currency: "PLN" },
+  { value: "Rome", label: "cities.rome", region: "europe", currency: "EUR" },
+  { value: "Milan", label: "cities.milan", region: "europe", currency: "EUR" },
   // Gulf
   { value: "Dubai", label: "cities.dubai", region: "middleEast", currency: "AED" },
   { value: "Sharjah", label: "cities.sharjah", region: "middleEast", currency: "AED" },

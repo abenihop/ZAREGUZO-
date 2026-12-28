@@ -16,6 +16,7 @@ const COUNTRIES: [string, string][] = [
   ["United States", "አሜሪካ"],
   ["Canada", "ካናዳ"],
   ["Germany", "ጀርመን"],
+  ["Italy", "ጣሊያን"],
   ["Sweden", "ስዊድን"],
   ["Poland", "ፖላንድ"],
   ["United Arab Emirates", "የተባበሩት አረብ ኤምሬቶች"],
