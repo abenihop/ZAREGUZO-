@@ -28,7 +28,7 @@ export default async function SignupPage({ searchParams }: PageProps<"/signup">)
   }
 
   return (
-    <AuthShell title={t("auth.signup.title")} subtitle={t("auth.signup.subtitle")} photo="couple" quote={t("brand.tagline")}>
+    <AuthShell title={t("auth.signup.title")} subtitle={t("auth.signup.subtitle")} photo="authSignup" photoPosition="center 15%" quote={t("brand.tagline")}>
       <SignupForm initialRole={role} next={next} referralCode={inviter ? ref : undefined} inviter={inviter} />
     </AuthShell>
   );
