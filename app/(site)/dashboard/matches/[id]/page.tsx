@@ -8,7 +8,8 @@ import { getTranslations } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getMatch, releaseDate } from "@/lib/matches";
 import { ManualPaymentProvider } from "@/lib/payments";
-import { formatDate, formatDateTime, formatKg, formatMoney, nowMs } from "@/lib/format";
+import { formatDate, formatDateTime, formatKg, formatMoney, nowMs, todayIso } from "@/lib/format";
+import { AdminPayoutForm } from "@/components/admin/PayoutForm";
 import { PAYMENT_WINDOW_HOURS } from "@/lib/marketplace/housekeeping";
 import { cityName } from "@/components/journeys/JourneyCard";
 import { Timeline } from "@/components/match/Timeline";
@@ -110,7 +111,11 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
     isSender && !closedStatus(m.status)
       ? supabase.from("saved_recipients").select("id, full_name, phone, email").order("last_used_at", { ascending: false }).limit(20).then((r) => r.data ?? [])
       : Promise.resolve([]);
-  const [codes, contacts, messages, payMethods, travellerPayout, recipient, savedRecipients, following] = await Promise.all([
+  const payoutRecordPromise =
+    (isTraveller || isAdmin) && p?.status === "released"
+      ? supabase.from("payouts").select("paid_on, method, reference, amount, note").eq("payment_id", p.id).maybeSingle().then((r) => r.data)
+      : Promise.resolve(null);
+  const [codes, contacts, messages, payMethods, travellerPayout, recipient, savedRecipients, following, payoutRecord] = await Promise.all([
     isSender && paid ? supabase.rpc("get_match_codes", { p_match_id: m.id }).then((r) => r.data?.[0] ?? null) : null,
     m.contact_revealed_at ? supabase.rpc("get_match_contacts", { p_match_id: m.id }).then((r) => r.data ?? []) : [],
     supabase.from("messages").select("*").eq("match_id", m.id).order("sent_at").limit(500).then((r) => (r.data ?? []) as MessageRow[]),
@@ -126,6 +131,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
     recipientPromise,
     savedPromise,
     followPromise,
+    payoutRecordPromise,
   ]);
   const trackUrl = recipient?.track_token ? `${publicEnv.appUrl()}/track/${recipient.track_token}` : null;
   const myConsent = isSender ? m.sender_contact_consent_at : isTraveller ? m.traveler_contact_consent_at : null;
@@ -214,7 +220,16 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
             ) : p?.status === "refunded" ? (
               <p className="badge-danger">{t("match.payment.refunded")}</p>
             ) : p?.status === "released" ? (
-              <p className="badge-success">{t("match.payment.released")}</p>
+              <div className="space-y-3">
+                <p className="badge-success">{t("match.payment.released")}</p>
+                {isTraveller && (
+                  <p className={`rounded-lg px-4 py-3 font-medium ${payoutRecord ? "bg-success-bg text-success" : "bg-info-bg text-info"}`}>
+                    {payoutRecord
+                      ? `${money(Number(payoutRecord.amount))} · ${t("payout.sent.paidLine", { date: formatDate(payoutRecord.paid_on, locale), method: t(`payout.sent.methods.${payoutRecord.method as "other"}`), ref: payoutRecord.reference })}`
+                      : t("payout.sent.pendingLine", { date: p.released_at ? formatDate(p.released_at, locale) : "" })}
+                  </p>
+                )}
+              </div>
             ) : paid ? (
               <p className="flex items-center gap-2 rounded-lg bg-success-bg px-4 py-3 font-bold text-success">
                 <ShieldCheck aria-hidden className="h-5 w-5" /> {t("escrow.heldBadge")}
@@ -377,6 +392,22 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
               <h2 className="font-extrabold">Admin: payout</h2>
               <p className="mt-1 text-sm">Escrow released{p.released_at ? ` on ${new Date(p.released_at).toUTCString()}` : ""}. Pay the traveller {money(Number(p.amount) - Number(p.platform_fee))}, quoting {ref}.</p>
               <PayoutBox payout={travellerPayout} name={m.travellerName} />
+              {payoutRecord && (
+                <p className="mt-3 rounded-lg border border-success/40 bg-white px-3 py-2 text-sm">
+                  <strong>Paid:</strong> {money(Number(payoutRecord.amount))} on {payoutRecord.paid_on} by {payoutRecord.method.replace("_", " ")}, ref {payoutRecord.reference}
+                  {payoutRecord.note ? ` · Note: ${payoutRecord.note}` : ""}
+                </p>
+              )}
+              <div className="mt-4">
+                <AdminPayoutForm
+                  paymentId={p.id}
+                  defaultAmount={Math.round((Number(p.amount) - Number(p.platform_fee)) * 100) / 100}
+                  currency={p.currency}
+                  defaultMethod={travellerPayout?.method === "telebirr" ? "telebirr" : "bank_transfer"}
+                  existing={payoutRecord ? { ...payoutRecord, amount: Number(payoutRecord.amount) } : null}
+                  today={todayIso()}
+                />
+              </div>
             </section>
           )}
           {isAdmin && p?.status === "held_in_escrow" && (

@@ -139,9 +139,17 @@ async function payouts(range: Range) {
     if (error) throw new Error(error.message);
     for (const d of data ?? []) payout.set(d.user_id, d);
   }
+  const paidOut = new Map<string, { paid_on: string; method: string; reference: string; amount: number }>();
+  const payIds = ps.map((p) => p.id);
+  for (let i = 0; i < payIds.length; i += 200) {
+    const { data, error } = await admin.from("payouts").select("payment_id, paid_on, method, reference, amount").in("payment_id", payIds.slice(i, i + 200));
+    if (error) throw new Error(error.message);
+    for (const d of data ?? []) paidOut.set(d.payment_id, d);
+  }
   const header = [
     "Reference", "Released (UTC)", "Traveller", "Traveller email", "Currency", "Amount to pay traveller", "Booking total",
     "Zareguzo fee", "From", "To", "Payout method", "Payout account currency", "Account holder", "Account details", "Payment status",
+    "Paid out on", "Paid by", "Transfer reference", "Amount paid out",
   ];
   const rows: Cell[][] = ps.map((p) => {
     const m = matches.get(p.match_id), t = m && users.get(m.traveler_id), tr = m && trips.get(m.trip_id), d = m && payout.get(m.traveler_id);
@@ -149,6 +157,8 @@ async function payouts(range: Range) {
       ref(p.match_id), ts(p.released_at), t?.full_name, t?.email, p.currency, money(Number(p.amount) - Number(p.platform_fee)), money(p.amount),
       money(p.platform_fee), tr?.departure_city, tr?.destination_city, d?.method ?? "Not added yet", d?.currency, d?.account_name,
       d?.details.replace(/\s*\r?\n\s*/g, " | "), p.status,
+      paidOut.get(p.id)?.paid_on ?? "Not paid yet", paidOut.get(p.id)?.method.replace("_", " "), paidOut.get(p.id)?.reference,
+      paidOut.has(p.id) ? money(paidOut.get(p.id)!.amount) : undefined,
     ];
   });
   return { header, rows };

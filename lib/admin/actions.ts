@@ -9,6 +9,9 @@ import { sendEmail } from "@/lib/email";
 import { publicEnv } from "@/lib/env";
 import { notifyReleasedPayments } from "@/lib/payments/auto-release";
 import { ManualPaymentProvider } from "@/lib/payments/manual-provider";
+import { createTranslator } from "@/lib/i18n/translate";
+import { getMessages } from "@/lib/i18n/dictionaries";
+import { formatDate, formatMoney } from "@/lib/format";
 import { CURRENCY_CODES, type DisputeStatus, type HubStatus, type HubType, type UserRole } from "@/types/database";
 
 /**
@@ -41,6 +44,71 @@ export async function releasePayment(paymentId: string): Promise<AdminResult> {
     await notifyReleasedPayments({ notifyAdmins: false }).catch(() => undefined); // email the traveller
     revalidatePath(`/dashboard/matches/${row.match_id}`);
     revalidatePath("/admin/matches");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ── Payouts ─────────────────────────────────────────────────────────
+const payoutSchema = z.object({
+  paymentId: uuid,
+  paidOn: z.iso.date("Choose the date you paid"),
+  method: z.enum(["bank_transfer", "telebirr", "other"]),
+  reference: z.string().trim().min(2, "Enter the transfer reference").max(120),
+  amount: z.coerce.number().positive("Enter the amount paid").max(1_000_000),
+  note: z.string().trim().max(500).optional(),
+});
+
+/** Records (or corrects) how and when the traveller was paid, and emails them the first time. */
+export async function recordPayout(input: z.input<typeof payoutSchema>): Promise<AdminResult> {
+  try {
+    await admin();
+    const d = payoutSchema.parse(input);
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("record_payout", {
+      p_payment_id: d.paymentId,
+      p_paid_on: d.paidOn,
+      p_method: d.method,
+      p_reference: d.reference,
+      p_amount: d.amount,
+      p_note: d.note || null,
+    });
+    if (error) return fail(error);
+    const r = data as { id: string; corrected: boolean };
+    const sa = createAdminClient();
+    const { data: po } = await sa.from("payouts").select("*").eq("id", r.id).single();
+    if (po && !po.notified_at) {
+      const [{ data: tr }, { data: m }] = await Promise.all([
+        sa.from("users").select("id, email, full_name, preferred_language").eq("id", po.traveller_id).single(),
+        sa.from("matches").select("trip_id").eq("id", po.match_id).single(),
+      ]);
+      const { data: trip } = m ? await sa.from("trips").select("departure_city, destination_city").eq("id", m.trip_id).single() : { data: null };
+      if (tr) {
+        const locale = tr.preferred_language === "am" ? "am" : "en";
+        const t = createTranslator(getMessages(locale));
+        const sent = await sendEmail({
+          template: "payout_sent",
+          to: tr.email,
+          userId: tr.id,
+          locale,
+          data: {
+            name: tr.full_name.split(" ")[0] || tr.full_name,
+            amount: formatMoney(Number(po.amount), po.currency, locale),
+            route: trip ? `${trip.departure_city} → ${trip.destination_city}` : "",
+            reference: ManualPaymentProvider.referenceFor(po.match_id),
+            paidOn: formatDate(po.paid_on, locale),
+            method: t(`payout.sent.methods.${po.method}`),
+            transferRef: po.reference,
+            matchUrl: `${publicEnv.appUrl()}/dashboard/matches/${po.match_id}`,
+          },
+        });
+        if (sent.ok) await sa.from("payouts").update({ notified_at: new Date().toISOString() }).eq("id", po.id);
+      }
+    }
+    if (po) revalidatePath(`/dashboard/matches/${po.match_id}`);
+    revalidatePath("/admin/payouts");
+    revalidatePath("/dashboard");
     return { ok: true };
   } catch (e) {
     return fail(e);

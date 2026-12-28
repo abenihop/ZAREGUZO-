@@ -363,6 +363,23 @@ export type DeliveryPhotoRow = {
   created_at: string;
 };
 
+export type PayoutRow = {
+  id: string;
+  payment_id: string;
+  match_id: string;
+  traveller_id: string;
+  amount: number;
+  currency: CurrencyCode;
+  method: "bank_transfer" | "telebirr" | "other";
+  reference: string;
+  paid_on: string;
+  note: string | null;
+  recorded_by: string | null;
+  notified_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type ReviewRow = {
   id: string;
   match_id: string;
@@ -422,6 +439,7 @@ export type Database = {
       payment_accounts: Table<PaymentAccountRow, Insertable<PaymentAccountRow, "method" | "label" | "details">>;
       payout_details: Table<PayoutDetailsRow, Insertable<PayoutDetailsRow, "user_id" | "method" | "currency" | "account_name" | "details">>;
       route_alerts: Table<RouteAlertRow, Insertable<RouteAlertRow, "user_id" | "departure_city">>;
+      payouts: Table<PayoutRow, Insertable<PayoutRow, "payment_id" | "match_id" | "traveller_id" | "amount" | "currency" | "method" | "reference" | "paid_on">>;
       delivery_photos: Table<DeliveryPhotoRow, Insertable<DeliveryPhotoRow, "match_id" | "path">>;
       saved_recipients: Table<SavedRecipientRow, Insertable<SavedRecipientRow, "user_id" | "full_name" | "phone">>;
       traveller_follows: Table<TravellerFollowRow, Insertable<TravellerFollowRow, "follower_id" | "traveller_id">>;
@@ -465,6 +483,7 @@ export type Database = {
       get_match_recipient: { Args: { p_match: string }; Returns: Json };
       recipient_tracking: { Args: { p_token: string }; Returns: Json };
       purge_old_recipients: { Args: Record<string, never>; Returns: number };
+      record_payout: { Args: { p_payment_id: string; p_paid_on: string; p_method: string; p_reference: string; p_amount?: number | null; p_note?: string | null }; Returns: Json };
       recipient_photo_check: { Args: { p_token: string }; Returns: Json };
       recipient_photo_add: { Args: { p_token: string; p_path: string }; Returns: Json };
       delivery_photos_due: { Args: Record<string, never>; Returns: DeliveryPhotoRow[] };

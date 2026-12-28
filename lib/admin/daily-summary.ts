@@ -40,14 +40,26 @@ export async function sendAdminDailySummary() {
     n(admin.from("disputes").select("id", head).in("status", ["open", "under_review"]).lte("opened_at", since)),
   ]);
 
+  // Payouts: released payments with no payout recorded yet (and those waiting 3+ days).
+  const [allReleased, payoutsMade, { data: oldReleased }] = await Promise.all([
+    n(admin.from("payments").select("id", head).eq("status", "released")),
+    n(admin.from("payouts").select("id", head)),
+    admin.from("payments").select("id").eq("status", "released").lte("released_at", new Date(Date.now() - 3 * 86_400_000).toISOString()).limit(500),
+  ]);
+  const toPay = Math.max(0, allReleased - payoutsMade);
+  const oldIds = (oldReleased ?? []).map((p) => p.id);
+  const oldPaid = oldIds.length ? await n(admin.from("payouts").select("id", head).in("payment_id", oldIds)) : 0;
+  const oldToPay = oldIds.length - oldPaid;
+
   const activity = signups + bookings + paid + delivered + released + cancelled;
-  const waiting = kyc + toCheck + disputes + enquiries;
+  const waiting = kyc + toCheck + disputes + enquiries + toPay;
   if (activity + waiting + unpaid === 0) return { sent: 0, skipped: "quiet_day" };
 
   const urgent: string[] = [];
   if (toCheck) urgent.push(`${toCheck} payment${toCheck === 1 ? "" : "s"} reported by senders and waiting to be checked`);
   if (oldDisputes) urgent.push(`${oldDisputes} dispute${oldDisputes === 1 ? "" : "s"} open for more than a day`);
   if (kyc >= 5) urgent.push(`${kyc} ID checks waiting`);
+  if (oldToPay) urgent.push(`${oldToPay} traveller payout${oldToPay === 1 ? "" : "s"} released 3+ days ago and not yet recorded as paid`);
 
   const line = (label: string, v: number) => `• ${label}: ${v}`;
   const data = {
@@ -64,6 +76,7 @@ export async function sendAdminDailySummary() {
     waiting: [
       line("ID checks to review", kyc),
       line("Payments to check", toCheck),
+      line("Traveller payouts to make", toPay),
       line("Open disputes", disputes),
       line("New business enquiries", enquiries),
       line("Bookings waiting for payment", unpaid),

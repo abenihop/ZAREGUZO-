@@ -105,12 +105,16 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const isTraveler = p.role === "traveler";
   const supabase = await createClient();
 
-  const [{ data: trips }, { data: items }, allMatches, { data: payout }] = await Promise.all([
+  const [{ data: trips }, { data: items }, allMatches, { data: payout }, { data: payoutsMade }] = await Promise.all([
     supabase.from("trips").select("*").eq("traveler_id", p.id).order("flight_date", { ascending: false }).limit(20),
     supabase.from("items").select("*").eq("sender_id", p.id).order("created_at", { ascending: false }).limit(20),
     getMatches({ limit: 100 }),
     isTraveler ? supabase.from("payout_details").select("method, currency").eq("user_id", p.id).maybeSingle() : Promise.resolve({ data: null }),
+    isTraveler
+      ? supabase.from("payouts").select("payment_id, paid_on, method, reference, amount, currency").eq("traveller_id", p.id).order("paid_on", { ascending: false }).limit(200)
+      : Promise.resolve({ data: [] as { payment_id: string; paid_on: string; method: string; reference: string; amount: number; currency: CurrencyCode }[] }),
   ]);
+  const payoutByPayment = new Map((payoutsMade ?? []).map((po) => [po.payment_id, po]));
   const isMember = isTraveler || p.role === "sender";
   const [{ data: refCode }, { data: refStats }] = isMember
     ? await Promise.all([supabase.rpc("my_referral_code"), supabase.rpc("my_referral_stats")])
@@ -136,11 +140,17 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           ),
         },
         {
-          label: t("dashboard.stats.paidOut"),
+          label: t("dashboard.stats.released"),
           value: totals(
-            asTraveller.filter((m) => m.payment?.status === "released").map((m) => ({ amount: Number(m.payment!.amount) - Number(m.payment!.platform_fee), currency: m.currency })),
+            asTraveller
+              .filter((m) => m.payment?.status === "released" && !payoutByPayment.has(m.payment.id))
+              .map((m) => ({ amount: Number(m.payment!.amount) - Number(m.payment!.platform_fee), currency: m.currency })),
             locale,
           ),
+        },
+        {
+          label: t("dashboard.stats.paidOut"),
+          value: totals((payoutsMade ?? []).map((po) => ({ amount: Number(po.amount), currency: po.currency })), locale),
         },
         { label: t("dashboard.stats.active"), value: String(asTraveller.filter((m) => ACTIVE.includes(m.status)).length) },
       ]
@@ -211,7 +221,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         </div>
       )}
 
-      <dl className="mt-6 grid gap-3 sm:grid-cols-3">
+      <dl className={`mt-6 grid gap-3 ${stats.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
         {stats.map((s) => (
           <div key={s.label} className="rounded-card border border-line bg-white p-4">
             <dt className="text-sm text-ink-muted">{s.label}</dt>
@@ -295,6 +305,41 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                 </ul>
               ) : (
                 <Empty>{t("dashboard.noTrips")}</Empty>
+              )}
+            </Section>
+            <Section title={t("payout.sent.earningsTitle")} hint={t("payout.sent.earningsHint")}>
+              {asTraveller.some((m) => m.payment?.status === "released") ? (
+                <ul id="earnings" className="space-y-3">
+                  {asTraveller
+                    .filter((m) => m.payment?.status === "released")
+                    .sort((a, b) => (b.payment!.released_at ?? "").localeCompare(a.payment!.released_at ?? ""))
+                    .slice(0, 20)
+                    .map((m) => {
+                      const po = payoutByPayment.get(m.payment!.id);
+                      const share = Number(m.payment!.amount) - Number(m.payment!.platform_fee);
+                      return (
+                        <li key={m.id}>
+                          <Link href={`/dashboard/matches/${m.id}`} className="card flex items-center gap-3 bg-white p-4">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <p className="font-bold">{formatMoney(po ? Number(po.amount) : share, m.currency, locale)}</p>
+                                <span className={po ? "badge-success" : "badge-info"}>{po ? t("payout.sent.statusPaid") : t("payout.sent.statusPending")}</span>
+                              </div>
+                              <p className="mt-1 text-sm text-ink-muted">
+                                {m.trip ? `${cityName(t, m.trip.departure_city)} → ${cityName(t, m.trip.destination_city)} · ` : ""}
+                                {po
+                                  ? t("payout.sent.paidLine", { date: formatDate(po.paid_on, locale), method: t(`payout.sent.methods.${po.method as "other"}`), ref: po.reference })
+                                  : t("payout.sent.pendingLine", { date: m.payment!.released_at ? formatDate(m.payment!.released_at, locale) : "" })}
+                              </p>
+                            </div>
+                            <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-ink-muted" />
+                          </Link>
+                        </li>
+                      );
+                    })}
+                </ul>
+              ) : (
+                <Empty>{t("payout.sent.noEarnings")}</Empty>
               )}
             </Section>
           </>

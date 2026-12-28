@@ -61,6 +61,7 @@ function sampleData<T extends EmailTemplate>(template: T, name: string): EmailTe
     match_paid_escrow: { name, route, amount: "£24.00", matchUrl },
     payment_reported: { name, reference: "ZG-3F2A9C1B", route, amount: "£24.00", method: "Bank transfer", sender: "Sara M.", note: "Barclays Faster Payment, ref ZG-3F2A9C1B (sample)", matchUrl },
     payment_released: { name, route, amount: "£21.60", reference: "ZG-3F2A9C1B", payoutLine: "Our team is now sending it to your bank transfer account (GBP).", payoutUrl: `${app}/dashboard/payout` },
+    payout_sent: { name, amount: "£21.60", route, reference: "ZG-3F2A9C1B", paidOn: "Sat 3 Jan", method: "Bank transfer", transferRef: "BACS-77812 (sample)", matchUrl },
     payment_reminder: { name, route, amount: "£24.00", reference: "ZG-3F2A9C1B", hoursLeft: "12", matchUrl: `${app}/dashboard` },
     booking_cancelled_sender: { name, route, reference: "ZG-3F2A9C1B", hours: "24", searchUrl: `${app}/live-journeys` },
     booking_cancelled_traveller: { name, route, reference: "ZG-3F2A9C1B", hours: "24", matchUrl: `${app}/dashboard` },

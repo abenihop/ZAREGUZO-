@@ -293,6 +293,30 @@ export const emailCopy: CopyBook = {
       cta: { label: "የክፍያ መቀበያ ዝርዝሮቼን ይመልከቱ", url: "payoutUrl" },
     },
   },
+  payout_sent: {
+    en: {
+      subject: "We've sent your {amount} 💸 — {reference}",
+      preview: "Paid on {paidOn} by {method}, reference {transferRef}.",
+      heading: "Your payout is on its way, {name}",
+      paragraphs: [
+        "We sent your earnings of {amount} for {route} ({reference}) on {paidOn} by {method}.",
+        "Transfer reference: {transferRef}. Bank transfers usually arrive within 1–2 working days; telebirr is usually instant. If it hasn't arrived after 3 working days, reply to this email and quote this reference.",
+        "Thank you for travelling with Zareguzo.",
+      ],
+      cta: { label: "View the booking", url: "matchUrl" },
+    },
+    am: {
+      subject: "{amount} ልከንልዎታል 💸 — {reference}",
+      preview: "በ{paidOn} በ{method} ተልኳል፤ ማጣቀሻ {transferRef}።",
+      heading: "ክፍያዎ በመንገድ ላይ ነው፣ {name}",
+      paragraphs: [
+        "ለ{route} ({reference}) የሚገባዎትን {amount} ገቢ በ{paidOn} በ{method} ልከናል።",
+        "የዝውውር ማጣቀሻ፦ {transferRef}። የባንክ ዝውውር ብዙውን ጊዜ በ1–2 የሥራ ቀናት ይደርሳል፤ telebirr ብዙውን ጊዜ ወዲያውኑ ይደርሳል። ከ3 የሥራ ቀናት በኋላ ካልደረሰ፣ ይህን ማጣቀሻ ጠቅሰው ለዚህ ኢሜይል ይመልሱ።",
+        "ከዛሬጉዞ ጋር ስለተጓዙ እናመሰግናለን።",
+      ],
+      cta: { label: "ቦታ ማስያዣውን ይመልከቱ", url: "matchUrl" },
+    },
+  },
   chat_unread: {
     en: {
       subject: "💬 {from} sent you {count} message(s) on Zareguzo",

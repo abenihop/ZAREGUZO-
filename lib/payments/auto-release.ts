@@ -99,7 +99,7 @@ export async function notifyReleasedPayments(opts: { notifyAdmins?: boolean } = 
             name: a.full_name.split(" ")[0] || a.full_name,
             count: String(lines.length),
             list: lines.join("\n\n"),
-            adminUrl: `${app}/admin/matches?status=delivered`,
+            adminUrl: `${app}/admin/payouts`,
           },
         }),
       ),

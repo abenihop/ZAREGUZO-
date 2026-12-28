@@ -658,7 +658,8 @@
       "inEscrow": "Held in escrow",
       "paidOut": "Paid out",
       "active": "Active deliveries",
-      "toPay": "Waiting for you to pay"
+      "toPay": "Waiting for you to pay",
+      "released": "Released, on its way"
     },
     "requests": "New booking requests",
     "requestsHint": "The sender has booked your space and will pay next. Decline if you can't carry it.",
@@ -1166,7 +1167,22 @@
     "saved": "Saved. We'll send your earnings here.",
     "confirmChange": "Change where your earnings are sent? Only do this if you asked for it yourself.",
     "emailHave": "Our team is now sending it to your {method} account ({currency}). You can check those details below.",
-    "emailMissing": "You haven't told us where to send it yet. Please add your payout details now so we can pay you."
+    "emailMissing": "You haven't told us where to send it yet. Please add your payout details now so we can pay you.",
+    "sent": {
+      "methods": {
+        "bank_transfer": "Bank transfer",
+        "telebirr": "telebirr",
+        "other": "Other"
+      },
+      "paidLine": "Paid on {date} · {method} · ref {ref}",
+      "pendingLine": "Released on {date}. We're sending your payout, usually within 2 working days.",
+      "earningsTitle": "Earnings",
+      "earningsHint": "Each delivery's payout, once it's released to you.",
+      "noEarnings": "No earnings yet. They appear here once a delivery is complete.",
+      "statusPaid": "Paid",
+      "statusPending": "Payout on its way",
+      "stillDue": "Payout on its way"
+    }
   },
   "blogPage": {
     "pill": "BLOG",

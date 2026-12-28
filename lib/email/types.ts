@@ -12,6 +12,7 @@ export type EmailTemplateData = {
   match_paid_escrow: { name: string; route: string; amount: string; matchUrl: string };
   payment_reported: { name: string; reference: string; route: string; amount: string; method: string; sender: string; note: string; matchUrl: string };
   payment_released: { name: string; route: string; amount: string; reference: string; payoutLine: string; payoutUrl: string };
+  payout_sent: { name: string; amount: string; route: string; reference: string; paidOn: string; method: string; transferRef: string; matchUrl: string };
   payouts_due: { name: string; count: string; list: string; adminUrl: string };
   chat_unread: { name: string; from: string; count: string; route: string; reference: string; matchUrl: string };
   route_alert: { name: string; count: string; route: string; list: string; searchUrl: string; manageUrl: string };
@@ -50,6 +51,7 @@ export const EMAIL_TEMPLATES = [
   "payment_reported",
   "payment_released",
   "payouts_due",
+  "payout_sent",
   "payment_reminder",
   "route_alert",
   "chat_unread",

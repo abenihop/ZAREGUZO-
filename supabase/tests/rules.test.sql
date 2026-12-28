@@ -759,3 +759,26 @@ reset role;
 update public.handovers set handover_at = now() - interval '8 days' where match_id = '50000000-0000-0000-0000-000000000003' and handover_type = 'collection';
 delete from public.delivery_photos where path like '%/recipient-c.jpg';
 select test.ok((public.recipient_photo_check((select t from ptok)) ->> 'error') = 'too_late', 'no photos after 7 days');
+
+-- ── Payout tracking ─────────────────────────────────────────────────
+reset role;
+create temp table pay1 as select id from public.payments where match_id = (select id from m1);
+grant select on pay1 to public;
+set role authenticated;
+select test.act_as(:T);
+select test.expect_error($$select public.record_payout((select id from pay1), current_date, 'bank_transfer', 'BACS-123')$$, 'Only admins');
+select test.act_as(:A);
+select test.expect_error($$select public.record_payout((select id from pay1), current_date + 1, 'bank_transfer', 'BACS-123')$$, 'between the release date and today');
+select test.expect_error($$select public.record_payout((select id from pay1), current_date, 'pigeon', 'BACS-123')$$, 'check');
+select test.expect_error($$select public.record_payout((select id from pay1), current_date, 'bank_transfer', 'BACS-123', 99999)$$, 'not valid');
+select test.ok((public.record_payout((select id from pay1), current_date, 'bank_transfer', 'BACS-123') ->> 'corrected') = 'false', 'admin records the payout');
+select test.ok((select amount = (select amount - platform_fee from public.payments where id = (select id from pay1)) from public.payouts where payment_id = (select id from pay1)), 'amount defaults to the traveller''s share');
+select test.ok((public.record_payout((select id from pay1), current_date, 'telebirr', 'TB-999') ->> 'corrected') = 'true', 'admin can correct it');
+select test.ok((select count(*) = 1 and bool_and(reference = 'TB-999') from public.payouts where payment_id = (select id from pay1)), 'one payout per payment');
+select test.ok(exists (select 1 from public.audit_log where entity_id = (select id from pay1) and action = 'payout_corrected'), 'corrections are audited');
+select test.expect_error($$insert into public.payouts (payment_id, match_id, traveller_id, amount, currency, method, reference, paid_on) values ((select id from pay1), (select id from m1), auth.uid(), 1, 'GBP', 'other', 'xx', current_date)$$, 'permission denied');
+select test.act_as(:T);
+select test.ok((select count(*) from public.payouts) = 1, 'traveller sees their payout');
+select test.act_as(:S);
+select test.ok((select count(*) from public.payouts) = 0, 'sender does not see the traveller''s payout');
+reset role;
