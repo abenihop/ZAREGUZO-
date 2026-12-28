@@ -78,7 +78,7 @@ export function InstallPrompt() {
   };
 
   return (
-    <div role="dialog" aria-labelledby="install-title" className="fixed inset-x-3 z-50 mx-auto max-w-md" style={{ bottom: "calc(12px + env(safe-area-inset-bottom))" }}>
+    <div role="dialog" aria-labelledby="install-title" className="fixed inset-x-3 z-50 mx-auto max-w-md print:hidden" style={{ bottom: "calc(12px + env(safe-area-inset-bottom))" }}>
       <div className="flex gap-3 rounded-card border border-line bg-white p-4 shadow-xl">
         <svg viewBox="0 0 32 32" aria-hidden className="h-12 w-12 shrink-0">
           <rect width="32" height="32" rx="9" fill="#2563EB" />

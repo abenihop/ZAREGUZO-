@@ -231,6 +231,7 @@ export const emailCopy: CopyBook = {
       paragraphs: [
         "Hi {name}, {amount} for {route} is now held securely in escrow by Zareguzo.",
         "You can now arrange the handover. The sender has the one-time drop-off code.",
+        "Print a parcel label and read our packing tips: {labelUrl}",
       ],
       cta: { label: "Arrange handover", url: "matchUrl" },
     },
@@ -241,6 +242,7 @@ export const emailCopy: CopyBook = {
       paragraphs: [
         "ሰላም {name}፣ ለ{route} የተከፈለው {amount} አሁን በዛሬጉዞ በአደራ (እስክሮው) በደህንነት ተይዟል።",
         "አሁን ርክክቡን ማመቻቸት ይችላሉ። የአንድ ጊዜ ማስረከቢያ ኮዱ በላኪው እጅ ነው።",
+        "የጥቅል መለያ ያትሙና የማሸጊያ ምክሮቻችንን ያንብቡ፦ {labelUrl}",
       ],
       cta: { label: "ርክክቡን ያመቻቹ", url: "matchUrl" },
     },

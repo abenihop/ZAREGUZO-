@@ -10,7 +10,7 @@ export async function Footer() {
   const { t } = await getTranslations();
 
   return (
-    <footer className="border-t border-line bg-surface">
+    <footer className="border-t border-line bg-surface print:hidden">
       <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:py-16">
         <div className="sm:col-span-2 lg:col-span-1">
           <Logo />

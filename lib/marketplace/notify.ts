@@ -66,7 +66,7 @@ export async function notifyBooking(matchId: string, event: BookingEvent, extra:
             return [sendEmail({ ...common, template: "match_created", data: { ...base, name, weightKg: ctx.weightKg, price: ctx.price } })];
           case "paid":
             return [
-              sendEmail({ ...common, template: "match_paid_escrow", data: { ...base, name, amount: ctx.price } }),
+              sendEmail({ ...common, template: "match_paid_escrow", data: { ...base, name, amount: ctx.price, labelUrl: `${ctx.matchUrl}/label` } }),
               sendEmail({ ...common, template: "handover_required", data: { ...base, name, handoverType: DROP_OFF_LABEL[p.preferred_language] ?? DROP_OFF_LABEL.en } }),
               ...(p.id === ctx.sender.id ? [notifyRecipient(matchId)] : []),
             ];

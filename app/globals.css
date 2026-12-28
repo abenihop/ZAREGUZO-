@@ -221,3 +221,10 @@ html[lang="am"] :is(p, li, dd, dt, label, td, th, summary, blockquote, figcaptio
 html[lang="am"] :is(p, li, dd, dt, label, td, th, summary) :is(h1, h2, h3, h4) {
   line-height: 1.4;
 }
+
+/* Printing (parcel label): normal page margins. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+}

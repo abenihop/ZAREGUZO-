@@ -1717,5 +1717,41 @@
     "nextPending": "A request to cancel is being reviewed. The booking stands until our team decides.",
     "keep": "Keep the booking",
     "view": "View the request"
+  },
+  "packing": {
+    "link": "Parcel label and packing tips",
+    "linkHint": "Print a label for the parcel and check our packing tips before the handover.",
+    "title": "Parcel label and packing tips",
+    "intro": "Print the label, cut along the dashed line and tape it to the top of the parcel. Also write the booking reference on the parcel in pen, in case the label comes off.",
+    "print": "Print",
+    "back": "Back to the booking",
+    "notPaid": "The label is ready once the booking is paid.",
+    "label": {
+      "reference": "Booking reference",
+      "route": "Route",
+      "flight": "Flight",
+      "weight": "Weight",
+      "to": "Collected by",
+      "from": "From",
+      "toBlank": "(name of the person collecting)"
+    },
+    "tipsTitle": "Packing tips",
+    "tips": [
+      "Use a strong box or bag that fits the agreed weight. The traveller has set aside space for this booking, so don't send more than agreed.",
+      "Wrap fragile things in clothes or bubble wrap, and fill gaps so nothing moves.",
+      "Seal liquids in a zip bag and tape the lids. Keep sauces, oils and spices in sealed containers.",
+      "Leave the parcel easy to open. The traveller has the right to check what they carry, and customs may ask to see inside.",
+      "Keep electronics in their original box, with receipts, and remove loose batteries.",
+      "Put a copy of the prescription in the recipient's name inside any medicine parcel.",
+      "Take a few photos of the contents and the packed parcel before the handover.",
+      "Check the prohibited items list. If you're not sure about something, ask before you pack it."
+    ],
+    "prohibitedLink": "See prohibited items",
+    "handoverTitle": "At the handover",
+    "handover": [
+      "Bring the parcel open or easy to open, so the traveller can check it.",
+      "Give your drop-off code only once the traveller has the parcel.",
+      "The recipient shares the collection code only when the parcel is in their hands."
+    ]
   }
 }

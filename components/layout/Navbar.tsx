@@ -48,7 +48,7 @@ export function Navbar({ signedIn = false }: { signedIn?: boolean }) {
   const primary = signedIn ? { href: "/dashboard", label: t("nav.dashboard") } : { href: "/signup", label: t("nav.getStarted") };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+    <header className="sticky top-0 z-40 print:hidden border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="container-page flex min-h-16 items-center justify-between gap-3">
         <Logo />
 

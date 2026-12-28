@@ -9,7 +9,7 @@ export type EmailTemplateData = {
   kyc_rejected: { name: string; reason: string; kycUrl: string };
   match_created: { name: string; route: string; weightKg: string; price: string; matchUrl: string };
   payment_instructions: { name: string; route: string; amount: string; method: string; reference: string; details: string; matchUrl: string };
-  match_paid_escrow: { name: string; route: string; amount: string; matchUrl: string };
+  match_paid_escrow: { name: string; route: string; amount: string; matchUrl: string; labelUrl: string };
   payment_reported: { name: string; reference: string; route: string; amount: string; method: string; sender: string; note: string; matchUrl: string };
   payment_released: { name: string; route: string; amount: string; reference: string; payoutLine: string; payoutUrl: string };
   payout_sent: { name: string; amount: string; route: string; reference: string; paidOn: string; method: string; transferRef: string; matchUrl: string };

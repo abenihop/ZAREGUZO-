@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PhotoGallery } from "@/components/photos/PhotoGallery";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ShieldCheck, LifeBuoy } from "lucide-react";
+import { ShieldCheck, LifeBuoy, Printer } from "lucide-react";
 import { requireUser, isAdminSession } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -377,6 +377,20 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
                 ))}
               </div>
             </Panel>
+          )}
+
+          {(isSender || isTraveller) && ["paid_escrow", "handed_to_traveler", "in_transit"].includes(m.status) && (
+            <Link
+              href={`/dashboard/matches/${m.id}/label`}
+              className="card flex min-h-12 items-start gap-3 bg-white px-4 py-3 hover:border-brand-500"
+              data-testid="label-link"
+            >
+              <Printer aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" strokeWidth={2} />
+              <span>
+                <span className="block font-semibold text-brand-600">{t("packing.link")} →</span>
+                <span className="block text-sm text-ink-muted">{t("packing.linkHint")}</span>
+              </span>
+            </Link>
           )}
 
           {!isAdmin && (
