@@ -27,6 +27,9 @@ export type EmailTemplateData = {
   dispute_resolved: { name: string; route: string; outcome: string; notes: string; matchUrl: string };
   account_suspended: { name: string; reason: string };
   two_step_reset: { name: string; reason: string; loginUrl: string };
+  support_ticket_received: { name: string; reference: string; subject: string; ticketUrl: string };
+  support_reply: { name: string; reference: string; subject: string; reply: string; ticketUrl: string };
+  support_team_alert: { kind: string; reference: string; topic: string; member: string; email: string; subject: string; booking: string; message: string; adminUrl: string };
   account_deleted: { name: string };
   business_enquiry: { company: string; contactName: string; email: string; phone: string; country: string; routes: string; frequency: string; items: string; message: string; adminUrl: string };
   followed_trip: { name: string; traveller: string; route: string; details: string; tripUrl: string; manageUrl: string };
@@ -66,6 +69,9 @@ export const EMAIL_TEMPLATES = [
   "dispute_resolved",
   "account_suspended",
   "two_step_reset",
+  "support_ticket_received",
+  "support_reply",
+  "support_team_alert",
   "account_deleted",
   "recipient_tracking",
   "business_enquiry",

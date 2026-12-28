@@ -1,5 +1,6 @@
+import Link from "next/link";
 import type { Metadata } from "next";
-import { Clock, Languages, Mail, Phone } from "lucide-react";
+import { Clock, Languages, Mail, Phone, LifeBuoy } from "lucide-react";
 import { getTranslations } from "@/lib/i18n/server";
 import { SITE } from "@/lib/site";
 import { Faq, PageHero, Section } from "@/components/content/Page";
@@ -51,9 +52,21 @@ export default async function HelpPage() {
         <JsonLd data={faqLd(t.items<{ q: string; a: string }>("pages.help.faq"))} />
       </Section>
       <Section title={t("support.title")} intro={t("support.body")} className="bg-surface">
-        <a href={mailto} className="btn-primary w-full sm:w-auto">
-          <Mail aria-hidden className="h-4 w-4" /> {t("support.contact")}
-        </a>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="card bg-white p-5">
+            <h3 className="font-extrabold">{t("support.helpLink")}</h3>
+            <p className="mt-1 text-ink-muted">{t("support.helpLinkBody")}</p>
+            <Link href="/dashboard/support" className="btn-primary mt-4 w-full sm:w-auto">
+              <LifeBuoy aria-hidden className="h-4 w-4" /> {t("support.newTitle")}
+            </Link>
+          </div>
+          <div className="card bg-white p-5">
+            <h3 className="font-extrabold">{t("support.email")}</h3>
+            <a href={mailto} className="btn-secondary mt-4 w-full sm:w-auto">
+              <Mail aria-hidden className="h-4 w-4" /> {t("support.contact")}
+            </a>
+          </div>
+        </div>
       </Section>
     </>
   );

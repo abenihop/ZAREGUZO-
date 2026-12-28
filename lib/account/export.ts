@@ -16,7 +16,7 @@ export async function buildAccountExport(userId: string) {
   const others = [...new Set(matches.flatMap((m) => [m.sender_id, m.traveler_id]).filter((id) => id !== userId))];
   const none = ["00000000-0000-0000-0000-000000000000"];
 
-  const [kyc, trips, items, payments, messages, disputes, reviewsGiven, reviewsReceived, alerts, payout, payoutsReceived, referralCode, referralsMade, referredBy, emails, audit, names] = await Promise.all([
+  const [kyc, trips, items, payments, messages, disputes, reviewsGiven, reviewsReceived, alerts, payout, payoutsReceived, supportTickets, referralCode, referralsMade, referredBy, emails, audit, names] = await Promise.all([
     one(admin.from("kyc_documents").select("document_type, document_number, expiry_date, uploaded_at, reviewed_at, selfie_uploaded_at, delete_after").eq("user_id", userId)),
     one(admin.from("trips").select("id, departure_city, destination_city, flight_date, airline, available_kg, remaining_kg, price_per_kg, currency, status, created_at").eq("traveler_id", userId).order("created_at")),
     one(admin.from("items").select("id, description, weight_kg, destination_city, preferred_date, declared_value, status, created_at").eq("sender_id", userId).order("created_at")),
@@ -28,6 +28,7 @@ export async function buildAccountExport(userId: string) {
     one(admin.from("route_alerts").select("departure_city, destination_city, date_from, date_to, min_kg, active, notified_count, created_at").eq("user_id", userId)),
     one(admin.from("payout_details").select("method, currency, account_name, details, updated_at").eq("user_id", userId).maybeSingle()),
     one(admin.from("payouts").select("match_id, amount, currency, method, reference, paid_on").eq("traveller_id", userId).order("paid_on")),
+    one(admin.from("support_tickets").select("reference, topic, subject, status, created_at, closed_at, support_messages(from_team, body, created_at)").eq("user_id", userId).order("created_at")),
     one(admin.from("referral_codes").select("code, created_at").eq("user_id", userId).maybeSingle()),
     one(admin.from("referrals").select("created_at").eq("referrer_id", userId)),
     one(admin.from("referrals").select("code, created_at").eq("referred_id", userId).maybeSingle()),
@@ -65,6 +66,15 @@ export async function buildAccountExport(userId: string) {
     route_alerts: alerts ?? [],
     payout_details: payout,
     payouts_received: (payoutsReceived ?? []).map((x) => ({ booking: x.match_id, amount: x.amount, currency: x.currency, method: x.method, reference: x.reference, paid_on: x.paid_on })),
+    support_requests: (supportTickets ?? []).map((s) => ({
+      reference: s.reference,
+      topic: s.topic,
+      subject: s.subject,
+      status: s.status,
+      opened_at: s.created_at,
+      closed_at: s.closed_at,
+      messages: (((s as unknown as { support_messages?: { from_team: boolean; body: string; created_at: string }[] }).support_messages) ?? []).map((m) => ({ from: m.from_team ? "Zareguzo team" : "you", body: m.body, sent_at: m.created_at })),
+    })),
     invitations: { your_code: (referralCode as { code?: string } | null)?.code ?? null, people_you_invited: (referralsMade ?? []).length, you_were_invited_with: (referredBy as { code?: string } | null)?.code ?? null },
     emails_sent_to_you: emails ?? [],
     account_history: audit ?? [],

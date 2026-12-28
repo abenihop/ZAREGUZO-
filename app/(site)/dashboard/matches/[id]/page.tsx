@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PhotoGallery } from "@/components/photos/PhotoGallery";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, LifeBuoy } from "lucide-react";
 import { requireUser, isAdminSession } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -342,6 +342,15 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
                 ))}
               </div>
             </Panel>
+          )}
+
+          {!isAdmin && (
+            <Link
+              href={`/dashboard/support?booking=${m.id}#new-request`}
+              className="card flex min-h-12 items-center gap-3 bg-white px-4 py-3 font-semibold text-brand-600 hover:border-brand-500"
+            >
+              <LifeBuoy aria-hidden className="h-5 w-5 shrink-0" strokeWidth={2} /> {t("support.getHelp")} →
+            </Link>
           )}
 
           {/* Dispute */}

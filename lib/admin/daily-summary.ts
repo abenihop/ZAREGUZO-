@@ -47,17 +47,22 @@ export async function sendAdminDailySummary() {
     admin.from("payments").select("id").eq("status", "released").lte("released_at", new Date(Date.now() - 3 * 86_400_000).toISOString()).limit(500),
   ]);
   const toPay = Math.max(0, allReleased - payoutsMade);
+  const [support, oldSupport] = await Promise.all([
+    n(admin.from("support_tickets").select("id", head).eq("status", "open")),
+    n(admin.from("support_tickets").select("id", head).eq("status", "open").lte("last_message_at", since)),
+  ]);
   const oldIds = (oldReleased ?? []).map((p) => p.id);
   const oldPaid = oldIds.length ? await n(admin.from("payouts").select("id", head).in("payment_id", oldIds)) : 0;
   const oldToPay = oldIds.length - oldPaid;
 
   const activity = signups + bookings + paid + delivered + released + cancelled;
-  const waiting = kyc + toCheck + disputes + enquiries + toPay;
+  const waiting = kyc + toCheck + disputes + enquiries + toPay + support;
   if (activity + waiting + unpaid === 0) return { sent: 0, skipped: "quiet_day" };
 
   const urgent: string[] = [];
   if (toCheck) urgent.push(`${toCheck} payment${toCheck === 1 ? "" : "s"} reported by senders and waiting to be checked`);
   if (oldDisputes) urgent.push(`${oldDisputes} dispute${oldDisputes === 1 ? "" : "s"} open for more than a day`);
+  if (oldSupport) urgent.push(`${oldSupport} support request${oldSupport === 1 ? "" : "s"} waiting more than a day for a reply`);
   if (kyc >= 5) urgent.push(`${kyc} ID checks waiting`);
   if (oldToPay) urgent.push(`${oldToPay} traveller payout${oldToPay === 1 ? "" : "s"} released 3+ days ago and not yet recorded as paid`);
 
@@ -78,6 +83,7 @@ export async function sendAdminDailySummary() {
       line("Payments to check", toCheck),
       line("Traveller payouts to make", toPay),
       line("Open disputes", disputes),
+      line("Support requests waiting for a reply", support),
       line("New business enquiries", enquiries),
       line("Bookings waiting for payment", unpaid),
     ].join("\n"),

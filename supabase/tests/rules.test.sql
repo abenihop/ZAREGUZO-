@@ -798,3 +798,37 @@ select test.ok((select count(*) from public.users) > 1, 'two-step admin sees mem
 select test.act_as(:T, 'aal1');
 select test.ok((select count(*) from public.trips where traveler_id = :T) >= 1, 'members are unaffected by the second step');
 reset role;
+
+-- ── Support tickets ─────────────────────────────────────────────────
+reset role;
+create temp table st_m as select id from public.matches where sender_id = :S limit 1;
+create temp table st_other as select id from public.matches where sender_id <> :S and traveler_id <> :S limit 1;
+grant select on st_m, st_other to authenticated;
+set role authenticated;
+select test.act_as(:S);
+select test.ok((public.support_ticket_create('payment', 'Paid but not showing', 'I paid by bank transfer yesterday.', (select id from st_m))).status = 'open', 'a member opens a request about their booking');
+select test.expect_error($$select public.support_ticket_create('payment', 'Not my booking', 'Help please', gen_random_uuid())$$, 'not yours');
+select test.ok((select count(*) from public.support_messages) = 1, 'member sees their own message');
+create temp table st_t as select id from public.support_tickets where user_id = :S limit 1;
+select test.act_as(:T);
+select test.ok((select count(*) from public.support_tickets) = 0, 'other members cannot see the request');
+select test.expect_error($$select public.support_reply((select id from st_t), 'sneaky reply')$$, 'not found');
+select test.expect_error($$select public.support_set_status((select id from st_t), 'closed')$$, 'not found');
+select test.act_as(:A, 'aal1');
+select test.expect_error($$select public.support_reply((select id from st_t), 'password-only admin')$$, 'not found');
+select test.act_as(:A);
+select test.ok((public.support_reply((select id from st_t), 'Thanks, we have found your payment.')).status = 'answered', 'admin reply marks it answered');
+select test.ok((select from_team from public.support_messages where body like 'Thanks, we have found%') = true, 'admin reply is from the team');
+select test.act_as(:S);
+select test.expect_error($$select public.support_set_status((select id from st_t), 'answered')$$, 'not found');
+select test.ok((public.support_reply((select id from st_t), 'Great, thank you!')).status = 'open', 'member reply reopens it');
+select test.ok((public.support_set_status((select id from st_t), 'closed')).status = 'closed', 'member can close their own request');
+select test.ok((public.support_reply((select id from st_t), 'One more thing')).status = 'open', 'replying to a recently closed request reopens it');
+reset role;
+update public.support_tickets set status = 'closed', closed_at = now() - interval '31 days' where id = (select id from st_t);
+set role authenticated;
+select test.act_as(:S);
+select test.expect_error($$select public.support_reply((select id from st_t), 'Late reply')$$, 'closed');
+select test.ok((select count(*) from (select public.support_ticket_create('other', 'Question ' || g, 'Hello there', null) from generate_series(1, 4) g) x) = 4, 'up to 5 requests a day');
+select test.expect_error($$select public.support_ticket_create('other', 'One too many', 'Hello there', null)$$, 'a lot of requests');
+reset role;

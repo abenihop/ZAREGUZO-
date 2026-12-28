@@ -37,6 +37,13 @@ export async function runHousekeeping() {
   const r = data as unknown as Result;
   await createAdminClient().rpc("purge_old_enquiries").then(() => undefined, (e) => console.error("[housekeeping] enquiry purge failed", e));
   await createAdminClient().rpc("purge_old_recipients").then(() => undefined, (e) => console.error("[housekeeping] recipient purge failed", e));
+  // Closed support requests are kept for 2 years, then deleted.
+  await createAdminClient()
+    .from("support_tickets")
+    .delete()
+    .eq("status", "closed")
+    .lt("closed_at", new Date(Date.now() - 730 * 86_400_000).toISOString())
+    .then(({ error }) => error && console.error("[housekeeping] support purge failed", error));
   await purgeDeliveryPhotos().catch((e) => console.error("[housekeeping] delivery photo purge failed", e));
   const app = publicEnv.appUrl();
   let emails = 0;

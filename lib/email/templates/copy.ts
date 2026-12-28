@@ -755,6 +755,78 @@ export const emailCopy: CopyBook = {
       ],
     },
   },
+  support_ticket_received: {
+    en: {
+      subject: "We've received your request · {reference}",
+      preview: "Our team usually replies within 1 working day.",
+      heading: "We've got your request 🙌",
+      paragraphs: [
+        "Hi {name}, thanks for getting in touch. Your request \"{subject}\" has reference {reference}.",
+        "Our team usually replies within 1 working day. We'll email you as soon as we answer, and you can add more details at any time.",
+      ],
+      cta: { label: "View my request", url: "ticketUrl" },
+    },
+    am: {
+      subject: "ጥያቄዎ ደርሶናል · {reference}",
+      preview: "ቡድናችን ብዙውን ጊዜ በ1 የሥራ ቀን ውስጥ ይመልሳል።",
+      heading: "ጥያቄዎ ደርሶናል 🙌",
+      paragraphs: [
+        "ሰላም {name}፣ ስላገኙን እናመሰግናለን። \"{subject}\" የሚለው ጥያቄዎ መለያ ቁጥር {reference} ነው።",
+        "ቡድናችን ብዙውን ጊዜ በ1 የሥራ ቀን ውስጥ ይመልሳል። እንደመለስን በኢሜይል እናሳውቅዎታለን፤ በማንኛውም ጊዜ ተጨማሪ ዝርዝር ማከል ይችላሉ።",
+      ],
+      cta: { label: "ጥያቄዬን እይ", url: "ticketUrl" },
+    },
+  },
+  support_reply: {
+    en: {
+      subject: "Zareguzo replied to your request · {reference}",
+      preview: "{subject}",
+      heading: "We've replied to your request 💬",
+      paragraphs: [
+        "Hi {name}, our team has replied to \"{subject}\" ({reference}):",
+        "{reply}",
+        "You can reply on the request page. Please don't reply to this email.",
+      ],
+      cta: { label: "View and reply", url: "ticketUrl" },
+    },
+    am: {
+      subject: "ዛሬጉዞ ለጥያቄዎ መልስ ሰጥቷል · {reference}",
+      preview: "{subject}",
+      heading: "ለጥያቄዎ መልስ ሰጥተናል 💬",
+      paragraphs: [
+        "ሰላም {name}፣ ቡድናችን ለ\"{subject}\" ({reference}) መልስ ሰጥቷል፦",
+        "{reply}",
+        "በጥያቄው ገጽ ላይ መመለስ ይችላሉ። እባክዎ ለዚህ ኢሜይል መልስ አይስጡ።",
+      ],
+      cta: { label: "እይና መልስ ስጥ", url: "ticketUrl" },
+    },
+  },
+  support_team_alert: {
+    en: {
+      subject: "{kind}: {subject} · {reference}",
+      preview: "{member} · {topic}",
+      heading: "{kind} 🛟",
+      paragraphs: [
+        "{reference} · {topic}\nFrom: {member} ({email})\nBooking: {booking}",
+        "Subject: {subject}",
+        "Message:\n{message}",
+        "Reply from the admin area so the member is emailed and the conversation stays with their account.",
+      ],
+      cta: { label: "Open in admin", url: "adminUrl" },
+    },
+    am: {
+      subject: "{kind}: {subject} · {reference}",
+      preview: "{member} · {topic}",
+      heading: "{kind} 🛟",
+      paragraphs: [
+        "{reference} · {topic}\nFrom: {member} ({email})\nBooking: {booking}",
+        "Subject: {subject}",
+        "Message:\n{message}",
+        "Reply from the admin area so the member is emailed and the conversation stays with their account.",
+      ],
+      cta: { label: "Open in admin", url: "adminUrl" },
+    },
+  },
   two_step_reset: {
     en: {
       subject: "Your Zareguzo two-step login was reset",

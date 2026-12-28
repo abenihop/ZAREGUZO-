@@ -363,6 +363,30 @@ export type DeliveryPhotoRow = {
   created_at: string;
 };
 
+export type SupportTopic = "payment" | "handover" | "item" | "booking" | "account" | "other";
+export type SupportStatus = "open" | "answered" | "closed";
+export type SupportTicketRow = {
+  id: string;
+  reference: string;
+  user_id: string;
+  match_id: string | null;
+  topic: SupportTopic;
+  subject: string;
+  status: SupportStatus;
+  created_at: string;
+  updated_at: string;
+  last_message_at: string;
+  closed_at: string | null;
+};
+export type SupportMessageRow = {
+  id: string;
+  ticket_id: string;
+  author_id: string | null;
+  from_team: boolean;
+  body: string;
+  created_at: string;
+};
+
 export type PayoutRow = {
   id: string;
   payment_id: string;
@@ -439,6 +463,8 @@ export type Database = {
       payment_accounts: Table<PaymentAccountRow, Insertable<PaymentAccountRow, "method" | "label" | "details">>;
       payout_details: Table<PayoutDetailsRow, Insertable<PayoutDetailsRow, "user_id" | "method" | "currency" | "account_name" | "details">>;
       route_alerts: Table<RouteAlertRow, Insertable<RouteAlertRow, "user_id" | "departure_city">>;
+      support_tickets: Table<SupportTicketRow, Insertable<SupportTicketRow, "user_id" | "topic" | "subject">>;
+      support_messages: Table<SupportMessageRow, Insertable<SupportMessageRow, "ticket_id" | "body">>;
       payouts: Table<PayoutRow, Insertable<PayoutRow, "payment_id" | "match_id" | "traveller_id" | "amount" | "currency" | "method" | "reference" | "paid_on">>;
       delivery_photos: Table<DeliveryPhotoRow, Insertable<DeliveryPhotoRow, "match_id" | "path">>;
       saved_recipients: Table<SavedRecipientRow, Insertable<SavedRecipientRow, "user_id" | "full_name" | "phone">>;
@@ -483,6 +509,9 @@ export type Database = {
       get_match_recipient: { Args: { p_match: string }; Returns: Json };
       recipient_tracking: { Args: { p_token: string }; Returns: Json };
       purge_old_recipients: { Args: Record<string, never>; Returns: number };
+      support_ticket_create: { Args: { p_topic: string; p_subject: string; p_body: string; p_match_id?: string | null }; Returns: SupportTicketRow };
+      support_reply: { Args: { p_ticket: string; p_body: string }; Returns: SupportTicketRow };
+      support_set_status: { Args: { p_ticket: string; p_status: string }; Returns: SupportTicketRow };
       record_payout: { Args: { p_payment_id: string; p_paid_on: string; p_method: string; p_reference: string; p_amount?: number | null; p_note?: string | null }; Returns: Json };
       recipient_photo_check: { Args: { p_token: string }; Returns: Json };
       recipient_photo_add: { Args: { p_token: string; p_path: string }; Returns: Json };
