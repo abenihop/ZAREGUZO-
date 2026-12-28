@@ -102,6 +102,7 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
         preferredDate: String(f.get("preferredDate") ?? ""),
         declaredValue: String(f.get("declaredValue") ?? ""),
         photoUrls,
+        senderNote: String(f.get("senderNote") ?? ""),
         prohibitedItemsAck: f.get("prohibitedItemsAck") === "on",
       } as Parameters<typeof createItem>[0]);
       if (!r.ok) {
@@ -199,6 +200,15 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
             {t("post.item.declaredValueHint")}
           </span>
         </div>
+      </div>
+
+      <div>
+        <label htmlFor="senderNote" className="field-label">
+          {t("post.item.note")}
+        </label>
+        <textarea id="senderNote" name="senderNote" maxLength={300} rows={2} placeholder={t("post.item.notePlaceholder")} className="field-input py-3" aria-describedby="senderNote-hint" {...invalidProps(fieldErrors, "senderNote")} />
+        <span id="senderNote-hint" className="field-hint">{t("post.noteHint")}</span>
+        <FieldError errors={fieldErrors} name="senderNote" />
       </div>
 
       <div id="item-photos">

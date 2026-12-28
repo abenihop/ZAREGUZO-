@@ -150,6 +150,19 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
           {/* Summary */}
           <Panel title={t("match.summary.item")}>
             <p className="font-semibold">{m.item?.description}</p>
+            {/* Each side sees the other's note; admins see both. Notes are shown as written. */}
+            {(isTraveller || isAdmin) && m.item?.sender_note && (
+              <div className="mt-4 rounded-lg border border-line bg-surface p-3">
+                <p className="text-sm font-bold">{t("match.senderNote")}</p>
+                <p className="mt-1 whitespace-pre-line break-words text-sm">{m.item.sender_note}</p>
+              </div>
+            )}
+            {(isSender || isAdmin) && m.trip?.traveller_note && (
+              <div className="mt-4 rounded-lg border border-line bg-surface p-3">
+                <p className="text-sm font-bold">{t("match.travellerNote")}</p>
+                <p className="mt-1 whitespace-pre-line break-words text-sm">{m.trip.traveller_note}</p>
+              </div>
+            )}
             {m.item?.photo_urls && m.item.photo_urls.length > 0 && (
               <div className="mt-4">
                 <PhotoGallery urls={m.item.photo_urls} alt={m.item.description} />

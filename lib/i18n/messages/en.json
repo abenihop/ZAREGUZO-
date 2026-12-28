@@ -419,7 +419,9 @@
       "cover": "Cover",
       "setCover": "Set as cover",
       "addPhotos": "Add photos",
-      "removePhoto": "Remove photo {n}"
+      "removePhoto": "Remove photo {n}",
+      "note": "Note for your traveller (optional)",
+      "notePlaceholder": "e.g. Fragile, keep upright. Please hand to hub staff."
     },
     "trip": {
       "title": "Post your trip",
@@ -444,7 +446,9 @@
       "priceHintOneAll": "Across all routes, travellers usually charge about {price} per kg.",
       "priceUse": "Use {price}",
       "priceHigh": "This is much higher than most travellers charge, so senders may choose someone else.",
-      "priceLow": "This is much lower than most travellers charge. Make sure it covers your time and effort."
+      "priceLow": "This is much lower than most travellers charge. Make sure it covers your time and effort.",
+      "note": "Note for senders (optional)",
+      "notePlaceholder": "e.g. Documents only. Can collect at London hub before 3pm."
     },
     "roleSwitch": {
       "travelerTitle": "Your account is set up for sending",
@@ -469,7 +473,8 @@
       "title": "You're signed in with a staff account",
       "body": "Admin and hub staff accounts can't post items or trips, so nobody can post on a member's behalf. To try posting, log out and log in with a sender or traveller account.",
       "button": "Log out and switch account"
-    }
+    },
+    "noteHint": "Up to 300 characters. Don't add phone numbers or emails: they're hidden until a booking is paid."
   },
   "journeys": {
     "title": "Live Journeys",
@@ -834,7 +839,9 @@
       "too_many_attempts": "Too many wrong codes. Try again in an hour or contact support.",
       "dispute_reason": "Please describe the problem in at least 10 characters.",
       "already_reviewed": "You have already reviewed this delivery."
-    }
+    },
+    "senderNote": "Sender note",
+    "travellerNote": "Traveller note"
   },
   "tripParcels": {
     "title": "Parcels for your trip",

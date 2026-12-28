@@ -96,6 +96,7 @@ export type TripRow = {
   remaining_kg: number;
   price_per_kg: number;
   currency: CurrencyCode;
+  traveller_note: string | null;
   status: TripStatus;
   created_at: string;
   updated_at: string;
@@ -111,6 +112,7 @@ export type ItemRow = {
   preferred_date: string | null;
   declared_value: number | null;
   prohibited_items_ack: boolean;
+  sender_note: string | null;
   status: ItemStatus;
   created_at: string;
   updated_at: string;

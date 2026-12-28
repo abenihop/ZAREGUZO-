@@ -672,3 +672,13 @@ select test.ok((select count(*) from public.traveller_follows where follower_id 
 reset role;
 select test.ok('CNY' = any(enum_range(null::public.currency_code)::text[]), 'CNY is a supported currency');
 select test.ok('THB' = any(enum_range(null::public.currency_code)::text[]), 'THB is a supported currency');
+
+-- ── Post notes ──────────────────────────────────────────────────────
+reset role;
+select test.ok(public.post_note_clean('   ') is null, 'blank note is stored as NULL');
+select test.ok(public.post_note_clean(null) is null, 'missing note is NULL');
+select test.ok(public.post_note_clean('Fragile, keep upright') = 'Fragile, keep upright', 'plain note kept as written');
+select test.ok(public.post_note_clean('Call me on +44 7700 900123') not like '%7700%', 'phone masked in note');
+select test.ok(public.post_note_clean('mail abebe@example.com please') not like '%@%', 'email masked in note');
+select test.ok(public.post_note_clean('Before 3pm on 12/01') = 'Before 3pm on 12/01', 'times and dates are not masked');
+select test.expect_error($$update public.items set sender_note = repeat('x', 301) where id = (select id from public.items limit 1)$$, 'items_sender_note_length');

@@ -66,6 +66,7 @@ export function TripForm({ defaults }: Props) {
         currency,
         visaStatusConfirmed: f.get("visa") === "on",
         routeDocumentValidConfirmed: f.get("routeDoc") === "on",
+        travellerNote: String(f.get("travellerNote") ?? ""),
       } as Parameters<typeof createTrip>[0]);
       if (r.ok) router.push(`/dashboard?posted=trip`);
       else {
@@ -190,6 +191,15 @@ export function TripForm({ defaults }: Props) {
             </div>
           )}
         </div>
+      </div>
+
+      <div>
+        <label htmlFor="travellerNote" className="field-label">
+          {t("post.trip.note")}
+        </label>
+        <textarea id="travellerNote" name="travellerNote" maxLength={300} rows={2} placeholder={t("post.trip.notePlaceholder")} className="field-input py-3" aria-describedby="travellerNote-hint" {...invalidProps(fieldErrors, "travellerNote")} />
+        <span id="travellerNote-hint" className="field-hint">{t("post.noteHint")}</span>
+        <FieldError errors={fieldErrors} name="travellerNote" />
       </div>
 
       <fieldset className="space-y-2 rounded-card border border-line bg-surface p-4">

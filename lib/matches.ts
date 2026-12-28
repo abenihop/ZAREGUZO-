@@ -3,8 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { DisputeRow, HandoverRow, ItemRow, MatchRow, PaymentRow, TripRow } from "@/types/database";
 
 export type MatchView = MatchRow & {
-  trip: Pick<TripRow, "id" | "departure_city" | "destination_city" | "flight_date" | "airline" | "price_per_kg"> | null;
-  item: Pick<ItemRow, "id" | "description" | "weight_kg" | "photo_urls" | "declared_value"> | null;
+  trip: Pick<TripRow, "id" | "departure_city" | "destination_city" | "flight_date" | "airline" | "price_per_kg" | "traveller_note"> | null;
+  item: Pick<ItemRow, "id" | "description" | "weight_kg" | "photo_urls" | "declared_value" | "sender_note"> | null;
   payment: PaymentRow | null;
   senderName: string;
   travellerName: string;
@@ -28,8 +28,8 @@ export async function getMatches(opts: { ids?: string[]; limit?: number } = {}):
   const itemIds = [...new Set(matches.map((m) => m.item_id))];
   const userIds = [...new Set(matches.flatMap((m) => [m.sender_id, m.traveler_id]))];
   const [trips, items, payments, profiles] = await Promise.all([
-    supabase.from("trips").select("id, departure_city, destination_city, flight_date, airline, price_per_kg").in("id", tripIds),
-    supabase.from("items").select("id, description, weight_kg, photo_urls, declared_value").in("id", itemIds),
+    supabase.from("trips").select("id, departure_city, destination_city, flight_date, airline, price_per_kg, traveller_note").in("id", tripIds),
+    supabase.from("items").select("id, description, weight_kg, photo_urls, declared_value, sender_note").in("id", itemIds),
     supabase.from("payments").select("*").in("match_id", matches.map((m) => m.id)),
     supabase.from("public_profiles").select("id, display_name, sender_avg_rating, sender_review_count").in("id", userIds),
   ]);

@@ -28,6 +28,9 @@ async function activeUser() {
   return user as NonNullable<typeof user> & { profile: NonNullable<typeof user.profile> };
 }
 
+// Optional short note; blank is stored as NULL. The database also masks any phone or email in it.
+const note = z.string().trim().max(300, "300 characters maximum").optional().or(z.literal(""));
+
 // ── Items (senders) ─────────────────────────────────────────────────
 const itemSchema = z.object({
   description: z.string().trim().min(3, "Please describe your item").max(2000),
@@ -37,6 +40,7 @@ const itemSchema = z.object({
   declaredValue: z.coerce.number().min(0).max(1_000_000).optional().or(z.literal("")),
   photoUrls: z.array(z.url()).min(1, "Add at least one photo").max(10, "10 photos maximum"),
   prohibitedItemsAck: z.literal(true, "Please confirm your item contains no prohibited items"),
+  senderNote: note,
 });
 
 export async function createItem(input: z.input<typeof itemSchema>): Promise<PostResult> {
@@ -66,6 +70,7 @@ export async function createItem(input: z.input<typeof itemSchema>): Promise<Pos
       declared_value: d.declaredValue === "" || d.declaredValue === undefined ? null : d.declaredValue,
       photo_urls: d.photoUrls,
       prohibited_items_ack: true,
+      sender_note: d.senderNote || null,
     })
     .select("id")
     .single();
@@ -87,6 +92,7 @@ const tripSchema = z.object({
   currency: z.enum(CURRENCY_CODES),
   visaStatusConfirmed: z.literal(true, "Please confirm your visa status"),
   routeDocumentValidConfirmed: z.literal(true, "Please confirm your travel document"),
+  travellerNote: note,
 });
 
 export async function createTrip(input: z.input<typeof tripSchema>): Promise<PostResult> {
@@ -123,6 +129,7 @@ export async function createTrip(input: z.input<typeof tripSchema>): Promise<Pos
       available_kg: d.availableKg,
       remaining_kg: d.availableKg,
       price_per_kg: d.pricePerKg,
+      traveller_note: d.travellerNote || null,
       currency: d.currency,
     })
     .select("id")
