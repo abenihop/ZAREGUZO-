@@ -1507,5 +1507,25 @@
     "next": "Next photo",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out"
+  },
+  "editPost": {
+    "cancelItem": "Cancel item",
+    "cancelTrip": "Cancel trip",
+    "confirmItem": "Cancel this item? Travellers will no longer see it.",
+    "confirmTrip": "Cancel this trip? It will be removed from Live Journeys.",
+    "yesCancel": "Yes, cancel",
+    "keep": "Keep it",
+    "cancelling": "Cancelling…",
+    "edit": "Edit",
+    "save": "Save changes",
+    "editItemTitle": "Edit your item",
+    "editItemSubtitle": "You can change your item until it's booked.",
+    "editTripTitle": "Edit your trip",
+    "editTripSubtitle": "You can change the route, date, price and note until someone books. The spare space can change any time.",
+    "tripLocked": "This trip has bookings, so only the spare space can be changed. To change anything else, cancel the unpaid bookings first.",
+    "notEditable": "This can no longer be edited because it's part of a booking or has been cancelled.",
+    "back": "Back to dashboard",
+    "updatedItem": "Your item is updated.",
+    "updatedTrip": "Your trip is updated."
   }
 }

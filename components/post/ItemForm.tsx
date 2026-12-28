@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type FormEvent } from "react";
 import { ImagePlus, Star, X } from "lucide-react";
-import { createItem } from "@/lib/marketplace/actions";
+import { createItem, updateItem } from "@/lib/marketplace/actions";
+import type { ItemRow } from "@/types/database";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/i18n/LanguageProvider";
 import { CITIES, citySuggestion } from "@/lib/site";
@@ -21,12 +22,16 @@ type Props = {
   defaults: { to?: string; date?: string; kg?: string; from?: string; heavy?: boolean };
   /** When booking from a journey, return there after posting. */
   tripId?: string;
+  /** Editing an existing open item. */
+  existing?: Pick<ItemRow, "id" | "description" | "weight_kg" | "destination_city" | "preferred_date" | "declared_value" | "photo_urls" | "sender_note">;
 };
 
-export function ItemForm({ userId, defaults, tripId }: Props) {
+type PhotoEntry = { file?: File; url?: string; preview: string };
+
+export function ItemForm({ userId, defaults, tripId, existing }: Props) {
   const t = useT();
   const router = useRouter();
-  const [photos, setPhotos] = useState<{ file: File; preview: string }[]>([]);
+  const [photos, setPhotos] = useState<PhotoEntry[]>(() => (existing?.photo_urls ?? []).map((url) => ({ url, preview: url })));
   const [error, setError] = useState<string>();
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<"idle" | "uploading" | "saving">("idle");
@@ -58,7 +63,11 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
       const supabase = createClient();
       const urls: string[] = new Array(photos.length);
       const uploadOne = async (i: number) => {
-        const file = photos[i].file;
+        const { file, url } = photos[i];
+        if (!file) {
+          urls[i] = url!; // already uploaded
+          return;
+        }
         const mime = fileMime(file);
         const ext = mime.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
         const path = `${userId}/${crypto.randomUUID()}.${ext}`;
@@ -95,7 +104,7 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
         return;
       }
       setStatus("saving");
-      const r = await createItem({
+      const payload = {
         description: String(f.get("description") ?? ""),
         weightKg: String(f.get("weightKg") ?? ""),
         destinationCity: String(f.get("destinationCity") ?? ""),
@@ -104,11 +113,16 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
         photoUrls,
         senderNote: String(f.get("senderNote") ?? ""),
         prohibitedItemsAck: f.get("prohibitedItemsAck") === "on",
-      } as Parameters<typeof createItem>[0]);
+      } as Parameters<typeof createItem>[0];
+      const r = existing ? await updateItem(existing.id, payload) : await createItem(payload);
       if (!r.ok) {
         setStatus("idle");
         setError(errorMessage(t, r.error));
         setFieldErrors(r.fieldErrors ?? {});
+        return;
+      }
+      if (existing) {
+        router.push("/dashboard?updated=item");
         return;
       }
       const params = new URLSearchParams({ item: r.id });
@@ -134,6 +148,7 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
         <textarea
           id="description"
           name="description"
+          defaultValue={existing?.description}
           required
           minLength={3}
           maxLength={2000}
@@ -160,7 +175,7 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
             step="0.1"
             required
             autoFocus={defaults.heavy}
-            defaultValue={defaults.heavy ? "" : defaults.kg}
+            defaultValue={existing ? String(existing.weight_kg) : defaults.heavy ? "" : defaults.kg}
             aria-describedby={defaults.heavy ? "weight-heavy-hint" : undefined}
             className="field-input"
             {...invalidProps(fieldErrors, "weightKg")}
@@ -176,7 +191,7 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
           <label htmlFor="destinationCity" className="field-label">
             {t("post.item.destination")}
           </label>
-          <input id="destinationCity" name="destinationCity" list="item-cities" required defaultValue={defaults.to || "Addis Ababa"} className="field-input" {...invalidProps(fieldErrors, "destinationCity")} />
+          <input id="destinationCity" name="destinationCity" list="item-cities" required defaultValue={existing?.destination_city ?? (defaults.to || "Addis Ababa")} className="field-input" {...invalidProps(fieldErrors, "destinationCity")} />
           <datalist id="item-cities">
             {CITIES.map((c) => (
               <option key={c.value} value={c.value}>{citySuggestion(c, t(c.label))}</option>
@@ -188,14 +203,14 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
           <label htmlFor="preferredDate" className="field-label">
             {t("post.item.date")}
           </label>
-          <input id="preferredDate" name="preferredDate" type="date" min={today} defaultValue={defaults.date} className="field-input" {...invalidProps(fieldErrors, "preferredDate")} />
+          <input id="preferredDate" name="preferredDate" type="date" min={today} defaultValue={existing?.preferred_date ?? defaults.date} className="field-input" {...invalidProps(fieldErrors, "preferredDate")} />
           <FieldError errors={fieldErrors} name="preferredDate" />
         </div>
         <div>
           <label htmlFor="declaredValue" className="field-label">
             {t("post.item.declaredValue")}
           </label>
-          <input id="declaredValue" name="declaredValue" type="number" inputMode="decimal" min="0" step="1" className="field-input" aria-describedby="declaredValue-hint" />
+          <input id="declaredValue" name="declaredValue" type="number" inputMode="decimal" min="0" step="1" defaultValue={existing?.declared_value ?? undefined} className="field-input" aria-describedby="declaredValue-hint" />
           <span id="declaredValue-hint" className="field-hint">
             {t("post.item.declaredValueHint")}
           </span>
@@ -206,7 +221,7 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
         <label htmlFor="senderNote" className="field-label">
           {t("post.item.note")}
         </label>
-        <textarea id="senderNote" name="senderNote" maxLength={300} rows={2} placeholder={t("post.item.notePlaceholder")} className="field-input py-3" aria-describedby="senderNote-hint" {...invalidProps(fieldErrors, "senderNote")} />
+        <textarea id="senderNote" name="senderNote" defaultValue={existing?.sender_note ?? ""} maxLength={300} rows={2} placeholder={t("post.item.notePlaceholder")} className="field-input py-3" aria-describedby="senderNote-hint" {...invalidProps(fieldErrors, "senderNote")} />
         <span id="senderNote-hint" className="field-hint">{t("post.noteHint")}</span>
         <FieldError errors={fieldErrors} name="senderNote" />
       </div>
@@ -239,7 +254,7 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
               <button
                 type="button"
                 onClick={() => {
-                  URL.revokeObjectURL(p.preview);
+                  if (p.file) URL.revokeObjectURL(p.preview);
                   setPhotos((ps) => ps.filter((_, j) => j !== i));
                 }}
                 aria-label={t("post.item.removePhoto", { n: i + 1 })}
@@ -267,7 +282,7 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
 
       <div>
         <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-line bg-surface p-3">
-          <input type="checkbox" name="prohibitedItemsAck" required className="mt-0.5 h-5 w-5 shrink-0 accent-brand-600" />
+          <input type="checkbox" name="prohibitedItemsAck" required defaultChecked={Boolean(existing)} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-600" />
           <span className="text-sm">{t("post.item.ack")}</span>
         </label>
         <Link href="/trust-safety#prohibited-items" target="_blank" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 underline">
@@ -277,7 +292,7 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
       </div>
 
       <button type="submit" disabled={busy} className="btn-primary w-full text-base sm:w-auto sm:px-10">
-        {status === "uploading" ? t("post.item.uploading") : status === "saving" ? t("home.quickPost.submitting") : t("post.item.submit")}
+        {status === "uploading" ? t("post.item.uploading") : status === "saving" ? t("home.quickPost.submitting") : t(existing ? "editPost.save" : "post.item.submit")}
       </button>
     </form>
   );

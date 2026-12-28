@@ -182,3 +182,95 @@ export async function requestBooking(input: { tripId: string; itemId: string }):
   revalidatePath("/live-journeys");
   return { ok: true, id: data };
 }
+
+// ── Edit and cancel own posts ───────────────────────────────────────
+// The database rules decide what can change: items only while open, and a
+// trip's route, date, price and note only while nothing is booked.
+const itemUpdateSchema = itemSchema;
+const tripUpdateSchema = tripSchema.omit({ visaStatusConfirmed: true, routeDocumentValidConfirmed: true });
+
+export async function updateItem(id: string, input: z.input<typeof itemUpdateSchema>): Promise<PostResult> {
+  if (!z.guid().safeParse(id).success) return { ok: false, error: "invalid" };
+  const user = await activeUser();
+  if (!user) return { ok: false, error: "signed_out" };
+  const parsed = itemUpdateSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid", fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  const d = parsed.data;
+  const ownPrefix = `/storage/v1/object/public/item-photos/${user.id}/`;
+  if (d.photoUrls.some((u) => !new URL(u).pathname.startsWith(ownPrefix))) {
+    return { ok: false, error: "invalid", fieldErrors: { photoUrls: ["Invalid photo"] } };
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("items")
+    .update({
+      description: d.description,
+      weight_kg: d.weightKg,
+      destination_city: d.destinationCity,
+      preferred_date: d.preferredDate || null,
+      declared_value: d.declaredValue === "" || d.declaredValue === undefined ? null : d.declaredValue,
+      photo_urls: d.photoUrls,
+      sender_note: d.senderNote || null,
+      prohibited_items_ack: true,
+    })
+    .eq("id", id)
+    .eq("sender_id", user.id)
+    .select("id")
+    .maybeSingle();
+  if (error) return { ok: false, error: error.message };
+  if (!data) return { ok: false, error: "generic" };
+  revalidatePath("/dashboard");
+  return { ok: true, id };
+}
+
+export async function updateTrip(id: string, input: z.input<typeof tripUpdateSchema>, spaceOnly = false): Promise<PostResult> {
+  if (!z.guid().safeParse(id).success) return { ok: false, error: "invalid" };
+  const user = await activeUser();
+  if (!user) return { ok: false, error: "signed_out" };
+  const supabase = await createClient();
+  let patch: Partial<import("@/types/database").TripRow>;
+  if (spaceOnly) {
+    const kg = z.coerce.number().positive("Enter the spare space").max(100, "100 kg maximum").safeParse(input.availableKg);
+    if (!kg.success) return { ok: false, error: "invalid", fieldErrors: { availableKg: [kg.error.issues[0].message] } };
+    patch = { available_kg: kg.data };
+  } else {
+    const parsed = tripUpdateSchema.safeParse(input);
+    if (!parsed.success) return { ok: false, error: "invalid", fieldErrors: z.flattenError(parsed.error).fieldErrors };
+    const d = parsed.data;
+    if (d.departureCity.toLowerCase() === d.destinationCity.toLowerCase()) {
+      return { ok: false, error: "invalid", fieldErrors: { destinationCity: ["Choose a different destination"] } };
+    }
+    patch = {
+      departure_city: d.departureCity,
+      destination_city: d.destinationCity,
+      flight_date: d.flightDate,
+      airline: d.airline || null,
+      available_kg: d.availableKg,
+      price_per_kg: d.pricePerKg,
+      currency: d.currency,
+      traveller_note: d.travellerNote || null,
+    };
+  }
+  const { data, error } = await supabase.from("trips").update(patch).eq("id", id).eq("traveler_id", user.id).select("id").maybeSingle();
+  if (error) return { ok: false, error: error.message };
+  if (!data) return { ok: false, error: "generic" };
+  revalidatePath("/dashboard");
+  revalidatePath("/live-journeys");
+  return { ok: true, id };
+}
+
+export async function cancelPost(kind: "item" | "trip", id: string): Promise<PostResult> {
+  if (!z.guid().safeParse(id).success || !["item", "trip"].includes(kind)) return { ok: false, error: "invalid" };
+  const user = await activeUser();
+  if (!user) return { ok: false, error: "signed_out" };
+  const supabase = await createClient();
+  const { data, error } =
+    kind === "item"
+      ? await supabase.from("items").update({ status: "cancelled" }).eq("id", id).eq("sender_id", user.id).select("id").maybeSingle()
+      : await supabase.from("trips").update({ status: "cancelled" }).eq("id", id).eq("traveler_id", user.id).select("id").maybeSingle();
+  if (error) return { ok: false, error: error.message };
+  if (!data) return { ok: false, error: "generic" };
+  revalidatePath("/dashboard");
+  revalidatePath("/live-journeys");
+  return { ok: true, id };
+}

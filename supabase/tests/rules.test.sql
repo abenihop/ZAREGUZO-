@@ -682,3 +682,38 @@ select test.ok(public.post_note_clean('Call me on +44 7700 900123') not like '%7
 select test.ok(public.post_note_clean('mail abebe@example.com please') not like '%@%', 'email masked in note');
 select test.ok(public.post_note_clean('Before 3pm on 12/01') = 'Before 3pm on 12/01', 'times and dates are not masked');
 select test.expect_error($$update public.items set sender_note = repeat('x', 301) where id = (select id from public.items limit 1)$$, 'items_sender_note_length');
+
+-- ── Editing posts ───────────────────────────────────────────────────
+reset role;
+insert into public.items (id, sender_id, description, weight_kg, destination_city, prohibited_items_ack, status)
+  values ('e1000000-0000-0000-0000-000000000001', :S, 'Edit test item', 2, 'Addis Ababa', true, 'open');
+insert into public.trips (id, traveler_id, departure_city, destination_city, flight_date, available_kg, remaining_kg, price_per_kg, currency, status)
+  values ('e2000000-0000-0000-0000-000000000001', :T, 'London', 'Addis Ababa', current_date + 30, 10, 10, 15, 'GBP', 'open');
+set role authenticated;
+select test.act_as(:S);
+update public.items set description = 'Edited item', weight_kg = 3, sender_note = 'Keep upright' where id = 'e1000000-0000-0000-0000-000000000001';
+select test.ok((select description from public.items where id = 'e1000000-0000-0000-0000-000000000001') = 'Edited item', 'sender edits an open item');
+select test.expect_error($$update public.items set prohibited_items_ack = false where id = 'e1000000-0000-0000-0000-000000000001'$$, 'prohibited');
+select test.act_as(:T);
+update public.trips set flight_date = current_date + 31, price_per_kg = 14, traveller_note = 'Documents only' where id = 'e2000000-0000-0000-0000-000000000001';
+select test.ok((select price_per_kg from public.trips where id = 'e2000000-0000-0000-0000-000000000001') = 14, 'traveller edits a trip with no bookings');
+select test.expect_error($$update public.trips set flight_date = current_date - 1 where id = 'e2000000-0000-0000-0000-000000000001'$$, 'past');
+reset role;
+insert into public.matches (id, trip_id, item_id, traveler_id, sender_id, agreed_weight_kg, agreed_price, currency, status)
+  values ('e3000000-0000-0000-0000-000000000001', 'e2000000-0000-0000-0000-000000000001', 'e1000000-0000-0000-0000-000000000001', :T, :S, 3, 42, 'GBP', 'pending_payment');
+update public.items set status = 'matched' where id = 'e1000000-0000-0000-0000-000000000001';
+set role authenticated;
+select test.act_as(:T);
+select test.expect_error($$update public.trips set price_per_kg = 20 where id = 'e2000000-0000-0000-0000-000000000001'$$, 'only the spare space');
+update public.trips set available_kg = 12 where id = 'e2000000-0000-0000-0000-000000000001';
+select test.ok((select available_kg from public.trips where id = 'e2000000-0000-0000-0000-000000000001') = 12, 'spare space can still change with bookings');
+select test.expect_error($$update public.trips set status = 'cancelled' where id = 'e2000000-0000-0000-0000-000000000001'$$, 'has bookings');
+select test.act_as(:S);
+select test.expect_error($$update public.items set description = 'Sneaky' where id = 'e1000000-0000-0000-0000-000000000001'$$, 'can no longer be edited');
+select test.act_as(:O);
+update public.items set description = 'Not mine' where id = 'e1000000-0000-0000-0000-000000000001';
+reset role;
+select test.ok((select description from public.items where id = 'e1000000-0000-0000-0000-000000000001') = 'Edited item', 'others cannot edit');
+reset role;
+select test.ok(exists (select 1 from public.audit_log where entity_id = 'e2000000-0000-0000-0000-000000000001' and entity_type = 'trip'), 'trip edits are audited');
+delete from public.matches where id = 'e3000000-0000-0000-0000-000000000001';

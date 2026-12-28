@@ -4,10 +4,10 @@ import { Lightbulb } from "lucide-react";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type FormEvent } from "react";
-import { createTrip } from "@/lib/marketplace/actions";
+import { createTrip, updateTrip } from "@/lib/marketplace/actions";
 import { useLanguage, useT } from "@/components/i18n/LanguageProvider";
 import { CITIES, citySuggestion, currencyForCity as currencyFor } from "@/lib/site";
-import { CURRENCY_CODES, type CurrencyCode } from "@/types/database";
+import { CURRENCY_CODES, type CurrencyCode, type TripRow } from "@/types/database";
 import { FormAlert } from "@/components/auth/AuthShell";
 import { getPriceSuggestion, type PriceSuggestion } from "@/lib/marketplace/price-actions";
 import { formatMoney } from "@/lib/format";
@@ -17,18 +17,21 @@ type Currency = CurrencyCode;
 
 type Props = {
   defaults: { from?: string; to?: string; date?: string; kg?: string };
+  /** Editing an existing trip. With bookings, only the spare space can change. */
+  existing?: Pick<TripRow, "id" | "departure_city" | "destination_city" | "flight_date" | "airline" | "available_kg" | "price_per_kg" | "currency" | "traveller_note">;
+  spaceOnly?: boolean;
 };
 
-export function TripForm({ defaults }: Props) {
+export function TripForm({ defaults, existing, spaceOnly = false }: Props) {
   const t = useT();
   const { locale } = useLanguage();
   const router = useRouter();
-  const [from, setFrom] = useState(defaults.from ?? "");
-  const [to, setTo] = useState(defaults.to || "Addis Ababa");
-  const [price, setPrice] = useState("");
+  const [from, setFrom] = useState(existing?.departure_city ?? defaults.from ?? "");
+  const [to, setTo] = useState(existing?.destination_city ?? (defaults.to || "Addis Ababa"));
+  const [price, setPrice] = useState(existing ? String(existing.price_per_kg) : "");
   const [suggestion, setSuggestion] = useState<PriceSuggestion>(null);
-  const [currency, setCurrency] = useState<Currency>(currencyFor(defaults.from ?? ""));
-  const [currencyTouched, setCurrencyTouched] = useState(false);
+  const [currency, setCurrency] = useState<Currency>(existing?.currency ?? currencyFor(defaults.from ?? ""));
+  const [currencyTouched, setCurrencyTouched] = useState(Boolean(existing));
   const [error, setError] = useState<string>();
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [pending, startTransition] = useTransition();
@@ -56,7 +59,7 @@ export function TripForm({ defaults }: Props) {
     setError(undefined);
     setFieldErrors({});
     startTransition(async () => {
-      const r = await createTrip({
+      const payload = {
         departureCity: String(f.get("departureCity") ?? ""),
         destinationCity: String(f.get("destinationCity") ?? ""),
         flightDate: String(f.get("flightDate") ?? ""),
@@ -67,8 +70,9 @@ export function TripForm({ defaults }: Props) {
         visaStatusConfirmed: f.get("visa") === "on",
         routeDocumentValidConfirmed: f.get("routeDoc") === "on",
         travellerNote: String(f.get("travellerNote") ?? ""),
-      } as Parameters<typeof createTrip>[0]);
-      if (r.ok) router.push(`/dashboard?posted=trip`);
+      } as Parameters<typeof createTrip>[0];
+      const r = existing ? await updateTrip(existing.id, payload, spaceOnly) : await createTrip(payload);
+      if (r.ok) router.push(existing ? "/dashboard?updated=trip" : `/dashboard?posted=trip`);
       else {
         setError(errorMessage(t, r.error));
         setFieldErrors(r.fieldErrors ?? {});
@@ -93,11 +97,11 @@ export function TripForm({ defaults }: Props) {
             {t("post.trip.from")}
           </label>
           <input
-            id="departureCity"
+            id="departureCity" disabled={spaceOnly}
             name="departureCity"
             list="trip-cities"
             required
-            defaultValue={defaults.from}
+            defaultValue={from}
             placeholder={t("postForm.fromPlaceholder")}
             onChange={(e) => {
               setFrom(e.target.value);
@@ -112,27 +116,27 @@ export function TripForm({ defaults }: Props) {
           <label htmlFor="destinationCity" className="field-label">
             {t("post.trip.to")}
           </label>
-          <input id="destinationCity" name="destinationCity" list="trip-cities" required defaultValue={defaults.to || "Addis Ababa"} onChange={(e) => setTo(e.target.value)} className="field-input" {...invalidProps(fieldErrors, "destinationCity")} />
+          <input id="destinationCity" disabled={spaceOnly} name="destinationCity" list="trip-cities" required defaultValue={to} onChange={(e) => setTo(e.target.value)} className="field-input" {...invalidProps(fieldErrors, "destinationCity")} />
           <FieldError errors={fieldErrors} name="destinationCity" />
         </div>
         <div>
           <label htmlFor="flightDate" className="field-label">
             {t("post.trip.date")}
           </label>
-          <input id="flightDate" name="flightDate" type="date" required min={today} defaultValue={defaults.date} className="field-input" {...invalidProps(fieldErrors, "flightDate")} />
+          <input id="flightDate" disabled={spaceOnly} name="flightDate" type="date" required min={today} defaultValue={existing?.flight_date ?? defaults.date} className="field-input" {...invalidProps(fieldErrors, "flightDate")} />
           <FieldError errors={fieldErrors} name="flightDate" />
         </div>
         <div>
           <label htmlFor="airline" className="field-label">
             {t("post.trip.airline")}
           </label>
-          <input id="airline" name="airline" maxLength={80} autoComplete="off" className="field-input" />
+          <input id="airline" disabled={spaceOnly} defaultValue={existing?.airline ?? ""} name="airline" maxLength={80} autoComplete="off" className="field-input" />
         </div>
         <div>
           <label htmlFor="availableKg" className="field-label">
             {t("post.trip.availableKg")}
           </label>
-          <input id="availableKg" name="availableKg" type="number" inputMode="decimal" min="0.5" max="100" step="0.5" required defaultValue={defaults.kg} className="field-input" {...invalidProps(fieldErrors, "availableKg")} />
+          <input id="availableKg" name="availableKg" type="number" inputMode="decimal" min="0.5" max="100" step="0.5" required defaultValue={existing ? String(existing.available_kg) : defaults.kg} className="field-input" {...invalidProps(fieldErrors, "availableKg")} />
           <FieldError errors={fieldErrors} name="availableKg" />
         </div>
         <div className="grid grid-cols-[1fr_auto] gap-2">
@@ -141,7 +145,7 @@ export function TripForm({ defaults }: Props) {
               {t("post.trip.pricePerKg")}
             </label>
             <input
-              id="pricePerKg"
+              id="pricePerKg" disabled={spaceOnly}
               name="pricePerKg"
               type="number"
               inputMode="decimal"
@@ -162,6 +166,7 @@ export function TripForm({ defaults }: Props) {
             </label>
             <select
               id="currency"
+              disabled={spaceOnly}
               value={currency}
               onChange={(e) => {
                 setCurrency(e.target.value as Currency);
@@ -197,11 +202,14 @@ export function TripForm({ defaults }: Props) {
         <label htmlFor="travellerNote" className="field-label">
           {t("post.trip.note")}
         </label>
-        <textarea id="travellerNote" name="travellerNote" maxLength={300} rows={2} placeholder={t("post.trip.notePlaceholder")} className="field-input py-3" aria-describedby="travellerNote-hint" {...invalidProps(fieldErrors, "travellerNote")} />
+        <textarea id="travellerNote" disabled={spaceOnly} defaultValue={existing?.traveller_note ?? ""} name="travellerNote" maxLength={300} rows={2} placeholder={t("post.trip.notePlaceholder")} className="field-input py-3" aria-describedby="travellerNote-hint" {...invalidProps(fieldErrors, "travellerNote")} />
         <span id="travellerNote-hint" className="field-hint">{t("post.noteHint")}</span>
         <FieldError errors={fieldErrors} name="travellerNote" />
       </div>
 
+      {spaceOnly && <FormAlert tone="info">{t("editPost.tripLocked")}</FormAlert>}
+
+      {!existing && (
       <fieldset className="space-y-2 rounded-card border border-line bg-surface p-4">
         <legend className="px-1 font-bold">{t("post.trip.docsTitle")}</legend>
         {/* Two independent confirmations, ticked for every trip (documents can differ per route). */}
@@ -221,9 +229,10 @@ export function TripForm({ defaults }: Props) {
         ))}
         <p className="text-sm text-ink-muted">{t("post.trip.docsHint")}</p>
       </fieldset>
+      )}
 
       <button type="submit" disabled={pending} className="btn-primary w-full text-base sm:w-auto sm:px-10">
-        {pending ? t("home.quickPost.submitting") : t("post.trip.submit")}
+        {pending ? t("home.quickPost.submitting") : t(existing ? "editPost.save" : "post.trip.submit")}
       </button>
     </form>
   );

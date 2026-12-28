@@ -1,4 +1,5 @@
 import { SenderStars } from "@/components/reviews/SenderRating";
+import { CancelPostButton } from "@/components/post/CancelPostButton";
 import { PhotoGallery } from "@/components/photos/PhotoGallery";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -117,6 +118,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const rs = (refStats ?? {}) as { joined?: number; verified?: number; booked?: number };
   // Admins can read every booking; the dashboard shows only their own.
   const mine = allMatches.filter((m) => m.sender_id === p.id || m.traveler_id === p.id);
+  const liveTrips = new Set(mine.filter((m) => ["pending_payment", "paid_escrow", "handed_to_traveler", "in_transit", "disputed"].includes(m.status)).map((m) => m.trip_id));
   const asTraveller = mine.filter((m) => m.traveler_id === p.id);
   const asSender = mine.filter((m) => m.sender_id === p.id);
 
@@ -165,6 +167,9 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         </form>
       </div>
 
+      {(sp.updated === "item" || sp.updated === "trip") && (
+        <p className="mt-6 rounded-lg border border-success/30 bg-success-bg px-4 py-3 font-medium text-success">{t(sp.updated === "item" ? "editPost.updatedItem" : "editPost.updatedTrip")}</p>
+      )}
       {sp.posted === "trip" && <p className="mt-6 rounded-lg border border-success/30 bg-success-bg px-4 py-3 font-medium text-success">{t("post.trip.success")}</p>}
 
       {p.role === "admin" && (
@@ -272,11 +277,19 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                         {formatDate(trip.flight_date, locale)} · {t("dashboard.kgLeftOf", { left: formatKg(trip.remaining_kg), total: formatKg(trip.available_kg) })} ·{" "}
                         {t("journeys.card.perKg", { price: formatMoney(trip.price_per_kg, trip.currency, locale) })}
                       </p>
-                      {trip.status === "open" && trip.flight_date >= today && Number(trip.remaining_kg) > 0 && (
-                        <Link href={`/dashboard/trips/${trip.id}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
-                          {t("dashboard.parcelsForTrip")}
-                        </Link>
-                      )}
+                      <div className="mt-2 flex flex-wrap items-center gap-x-5">
+                        {trip.status === "open" && trip.flight_date >= today && Number(trip.remaining_kg) > 0 && (
+                          <Link href={`/dashboard/trips/${trip.id}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
+                            {t("dashboard.parcelsForTrip")}
+                          </Link>
+                        )}
+                        {(trip.status === "open" || trip.status === "matched") && trip.flight_date >= today && (
+                          <Link href={`/dashboard/trips/${trip.id}/edit`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
+                            {t("editPost.edit")}
+                          </Link>
+                        )}
+                        {(trip.status === "open" || trip.status === "matched") && !liveTrips.has(trip.id) && <CancelPostButton kind="trip" id={trip.id} />}
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -317,12 +330,18 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                         {item.preferred_date ? ` · ${t("dashboard.neededBy", { date: formatDate(item.preferred_date, locale, false) })}` : ""}
                       </p>
                       {item.status === "open" && (
-                        <Link
-                          href={`/live-journeys?${new URLSearchParams({ to: item.destination_city, kg: String(item.weight_kg), item: item.id })}`}
-                          className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline"
-                        >
-                          {t("dashboard.findTraveller")} →
-                        </Link>
+                        <div className="mt-2 flex flex-wrap items-center gap-x-5">
+                          <Link
+                            href={`/live-journeys?${new URLSearchParams({ to: item.destination_city, kg: String(item.weight_kg), item: item.id })}`}
+                            className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline"
+                          >
+                            {t("dashboard.findTraveller")} →
+                          </Link>
+                          <Link href={`/dashboard/items/${item.id}/edit`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
+                            {t("editPost.edit")}
+                          </Link>
+                          <CancelPostButton kind="item" id={item.id} />
+                        </div>
                       )}
                     </li>
                   ))}
