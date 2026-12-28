@@ -4,7 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { UserRole, UserRow } from "@/types/database";
 
-export type CurrentUser = { id: string; email: string | null; profile: UserRow | null };
+/** `aal` is "aal2" once the session has passed the second login step (authenticator code). */
+export type CurrentUser = { id: string; email: string | null; aal: string | null; profile: UserRow | null };
 
 /**
  * The signed-in user for this request (deduplicated per render).
@@ -17,7 +18,8 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!claims?.sub) return null;
 
   const { data: profile } = await supabase.from("users").select("*").eq("id", claims.sub).maybeSingle();
-  return { id: claims.sub, email: (claims.email as string | undefined) ?? null, profile };
+  const aal = typeof claims.aal === "string" ? claims.aal : null;
+  return { id: claims.sub, email: (claims.email as string | undefined) ?? null, aal, profile };
 });
 
 /** Use in pages/layouts: signed-in AND active, otherwise redirect to login. */
@@ -37,11 +39,26 @@ export async function requireUser(nextPath?: string): Promise<CurrentUser & { pr
   return user as CurrentUser & { profile: UserRow };
 }
 
-/** Use in pages/layouts that only some roles may open. Other roles get a 404. */
+/**
+ * True only for an admin whose session has passed two-step login. Admin
+ * powers (pages, actions and database rules) need both.
+ */
+export function isAdminSession(user: Pick<CurrentUser, "aal"> & { profile: Pick<UserRow, "role"> | null }) {
+  return user.profile?.role === "admin" && user.aal === "aal2";
+}
+
+/** Where an admin goes to enter (or set up) their authenticator code. */
+export const twoStepPath = (nextPath?: string) => `/two-step${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ""}`;
+
+/**
+ * Use in pages/layouts that only some roles may open. Other roles get a 404.
+ * Admins who signed in with only a password are sent to the two-step screen.
+ */
 export async function requireRole(roles: UserRole | UserRole[], nextPath?: string) {
   const user = await requireUser(nextPath);
   const allowed = Array.isArray(roles) ? roles : [roles];
   if (!allowed.includes(user.profile.role)) notFound();
+  if (user.profile.role === "admin" && !isAdminSession(user)) redirect(twoStepPath(nextPath));
   return user;
 }
 
@@ -52,5 +69,6 @@ export async function getActiveUserWithRole(roles: UserRole | UserRole[]) {
   if (!user?.profile || user.profile.account_status !== "active" || !allowed.includes(user.profile.role)) {
     return null;
   }
+  if (user.profile.role === "admin" && !isAdminSession(user)) return null;
   return user as CurrentUser & { profile: UserRow };
 }

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { adminChangeEmail, adminResetPassword, reactivateUser, suspendUser } from "@/lib/admin/users";
+import { adminChangeEmail, adminResetPassword, reactivateUser, resetTwoStep, suspendUser } from "@/lib/admin/users";
 import { setUserRole } from "@/lib/admin/actions";
 import { FormAlert } from "@/components/auth/AuthShell";
 import type { AccountStatus, UserRole } from "@/types/database";
@@ -68,7 +68,7 @@ function Action({
   );
 }
 
-export function UserActions({ userId, status, role, isSelf }: { userId: string; status: AccountStatus; role: UserRole; isSelf: boolean }) {
+export function UserActions({ userId, status, role, isSelf, twoStep = false }: { userId: string; status: AccountStatus; role: UserRole; isSelf: boolean; twoStep?: boolean }) {
   if (isSelf) {
     return <p className="rounded-card border border-line bg-surface p-4 text-sm text-ink-muted">This is your own account. Another admin must change its status or role.</p>;
   }
@@ -93,6 +93,15 @@ export function UserActions({ userId, status, role, isSelf }: { userId: string; 
         </>
       ) : (
         <Action title="Reactivate account" description="Lets them log in and use the platform again." button="Reactivate" run={(reason) => reactivateUser({ userId, reason })} />
+      )}
+      {twoStep && (
+        <Action
+          title="Reset two-step login"
+          description="Use when an admin has lost the phone with their authenticator app. It removes the app from their account; they scan a new QR code at their next login. They get an email."
+          button="Reset two-step login"
+          danger
+          run={(reason) => resetTwoStep({ userId, reason })}
+        />
       )}
       <Action
         title="Send password reset"

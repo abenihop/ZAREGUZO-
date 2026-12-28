@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/format";
 import { PageTitle, StatusBadge } from "@/components/admin/ui";
 import { UserActions } from "@/components/admin/UserActions";
+import { hasTwoStep } from "@/lib/admin/users";
 import { ReviewModeration } from "@/components/admin/ReviewModeration";
 
 export const metadata: Metadata = { title: "User" };
@@ -24,6 +25,7 @@ export default async function UserDetail({ params }: PageProps<"/admin/users/[id
     supabase.from("reviews").select("id, rating, comment, created_at, hidden_at, hidden_reason").eq("reviewee_id", id).order("created_at", { ascending: false }).limit(30),
   ]);
   if (!u) notFound();
+  const twoStep = u.role === "admin" ? await hasTwoStep(u.id) : false;
 
   const facts: [string, React.ReactNode][] = [
     ["Email", <span key="e" className="break-all">{u.email}{u.email_verified ? " ✓" : " (unverified)"}</span>],
@@ -108,8 +110,14 @@ export default async function UserDetail({ params }: PageProps<"/admin/users/[id
           </section>
         </div>
         <aside>
+          {u.role === "admin" && (
+            <p className="mb-4 flex min-h-11 items-center gap-2 rounded-card border border-line bg-surface px-4 py-2 text-sm" data-testid="two-step-status">
+              <span className="font-bold">Two-step login:</span>
+              {twoStep ? <span className="badge-success">On</span> : <span className="badge-warning">Not set up yet</span>}
+            </p>
+          )}
           <h2 className="mb-3 text-lg font-extrabold">Actions</h2>
-          <UserActions userId={u.id} status={u.account_status} role={u.role} isSelf={u.id === me.id} />
+          <UserActions userId={u.id} status={u.account_status} role={u.role} isSelf={u.id === me.id} twoStep={twoStep} />
         </aside>
       </div>
     </>

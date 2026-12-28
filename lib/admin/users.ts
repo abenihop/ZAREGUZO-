@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getActiveUserWithRole } from "@/lib/auth/session";
 import { sendPasswordResetEmail } from "@/lib/auth/password-reset";
 import { sendEmail } from "@/lib/email";
+import { publicEnv } from "@/lib/env";
 
 /**
  * Admin-only account management. Every action:
@@ -169,6 +170,55 @@ export async function adminChangeEmail(input: {
       sendEmail({ template: "admin_email_changed", to: user.email, userId, data }),
       sendEmail({ template: "admin_email_changed", to: newEmail, userId, data }),
     ]);
+    return { ok: true };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+/** Whether a member has a linked authenticator app (for the admin user page). */
+export async function hasTwoStep(userId: string): Promise<boolean> {
+  const { data } = await createAdminClient().auth.admin.mfa.listFactors({ userId });
+  return (data?.factors ?? []).some((f) => f.status === "verified");
+}
+
+/**
+ * Removes an admin's authenticator app (e.g. lost phone). They set up a new
+ * one at their next login. Audited, and the admin is emailed.
+ */
+export async function resetTwoStep(input: { userId: string; reason: string }): Promise<AdminActionResult> {
+  try {
+    const actor = await requireAdmin();
+    const userId = uuidSchema.parse(input.userId);
+    const reason = reasonSchema.parse(input.reason);
+    if (userId === actor.id) throw new AdminError("Another admin must reset your own two-step login.");
+    const admin = createAdminClient();
+
+    const { data, error } = await admin.auth.admin.mfa.listFactors({ userId });
+    if (error) throw error;
+    const factors = data?.factors ?? [];
+    if (factors.length === 0) throw new AdminError("This account has no two-step login to reset.");
+    for (const f of factors) {
+      const { error: delError } = await admin.auth.admin.mfa.deleteFactor({ id: f.id, userId });
+      if (delError) throw delError;
+    }
+
+    const { data: user } = await admin.from("users").select("email, full_name, preferred_language").eq("id", userId).single();
+    await admin.rpc("log_admin_action", {
+      p_actor_id: actor.id,
+      p_entity: "user",
+      p_entity_id: userId,
+      p_action: "two_step_reset",
+      p_metadata: { reason, factors_removed: factors.length },
+    });
+    if (user) {
+      await sendEmail({
+        template: "two_step_reset",
+        to: user.email,
+        userId,
+        data: { name: user.full_name, reason, loginUrl: `${publicEnv.appUrl()}/login?next=/admin` },
+      });
+    }
     return { ok: true };
   } catch (err) {
     return fail(err);

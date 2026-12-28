@@ -81,6 +81,7 @@ function sampleData<T extends EmailTemplate>(template: T, name: string): EmailTe
     recipient_tracking: { name, senderName: "Abebe", route: "London → Addis Ababa", code: "482913", trackUrl: `${app}/track/sample` },
     account_deleted: { name },
     account_suspended: { name, reason: "Sample reason for testing" },
+    two_step_reset: { name, reason: "Lost phone (sample)", loginUrl: `${app}/login` },
     admin_email_changed: { name, oldEmail: "old@example.com", newEmail: "new@example.com", reason: "Sample reason" },
   };
   return samples[template];

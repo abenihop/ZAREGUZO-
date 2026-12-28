@@ -755,6 +755,32 @@ export const emailCopy: CopyBook = {
       ],
     },
   },
+  two_step_reset: {
+    en: {
+      subject: "Your Zareguzo two-step login was reset",
+      preview: "Set up your authenticator app again at your next login.",
+      heading: "Your two-step login was reset",
+      paragraphs: [
+        "Hi {name}, another Zareguzo admin has reset the two-step login on your admin account.",
+        "Reason: {reason}",
+        "At your next login you'll be asked to scan a new QR code with your authenticator app.",
+        "If you didn't ask for this, tell the team straight away at info@zareguzo.site.",
+      ],
+      cta: { label: "Log in and set it up", url: "loginUrl" },
+    },
+    am: {
+      subject: "የዛሬጉዞ ባለሁለት ደረጃ መግቢያዎ እንደገና ተጀምሯል",
+      preview: "በሚቀጥለው መግቢያዎ የማረጋገጫ መተግበሪያዎን እንደገና ያዘጋጁ።",
+      heading: "ባለሁለት ደረጃ መግቢያዎ እንደገና ተጀምሯል",
+      paragraphs: [
+        "ሰላም {name}፣ ሌላ የዛሬጉዞ አስተዳዳሪ በአስተዳዳሪ መለያዎ ላይ ያለውን ባለሁለት ደረጃ መግቢያ እንደገና አስጀምሯል።",
+        "ምክንያት፦ {reason}",
+        "በሚቀጥለው ሲገቡ አዲስ QR ኮድ በማረጋገጫ መተግበሪያዎ እንዲቃኙ ይጠየቃሉ።",
+        "ይህን ካልጠየቁ ወዲያውኑ ለቡድኑ በ info@zareguzo.site ያሳውቁ።",
+      ],
+      cta: { label: "ይግቡና ያዘጋጁ", url: "loginUrl" },
+    },
+  },
   account_suspended: {
     en: {
       subject: "Your Zareguzo account has been suspended",

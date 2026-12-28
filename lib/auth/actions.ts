@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { twoStepPath } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPasswordResetEmail } from "./password-reset";
@@ -79,7 +80,7 @@ export async function signIn(input: z.input<typeof signInSchema>): Promise<Actio
 
   const { data: profile } = await createAdminClient()
     .from("users")
-    .select("account_status, force_password_reset")
+    .select("account_status, force_password_reset, role")
     .eq("id", data.user.id)
     .maybeSingle();
 
@@ -89,6 +90,8 @@ export async function signIn(input: z.input<typeof signInSchema>): Promise<Actio
   }
   await sendWelcomeOnce(data.user.id);
   if (profile.force_password_reset) redirect("/reset-password?forced=1");
+  // Admins confirm every login with their authenticator app before anything else.
+  if (profile.role === "admin") redirect(twoStepPath(safeNextPath(parsed.data.next)));
   redirect(safeNextPath(parsed.data.next));
 }
 

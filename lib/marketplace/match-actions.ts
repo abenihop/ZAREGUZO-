@@ -5,7 +5,7 @@ import { trackEvent } from "@/lib/analytics/track";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { getCurrentUser } from "@/lib/auth/session";
+import { getCurrentUser, isAdminSession } from "@/lib/auth/session";
 import { getPaymentProvider, ManualPaymentProvider, type PaymentMethod } from "@/lib/payments";
 import { notifyBooking, notifyPaymentReported, sendPaymentInstructions, type PayToAccount } from "./notify";
 import { formatMoney } from "@/lib/format";
@@ -155,7 +155,7 @@ export async function adminMarkPaid(input: z.input<typeof markPaidSchema>): Prom
   const parsed = markPaidSchema.safeParse(input);
   if (!parsed.success) return fail("invalid");
   const user = await activeUser();
-  if (user?.profile.role !== "admin") return fail("wrong_role");
+  if (!user || !isAdminSession(user)) return fail("wrong_role");
   const supabase = await createClient(); // the admin's own session, so the audit log names them
   try {
     const row = await new ManualPaymentProvider(supabase).confirmHeldInEscrow({

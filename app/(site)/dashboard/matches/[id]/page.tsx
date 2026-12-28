@@ -3,7 +3,7 @@ import { PhotoGallery } from "@/components/photos/PhotoGallery";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
-import { requireUser } from "@/lib/auth/session";
+import { requireUser, isAdminSession } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getMatch, releaseDate } from "@/lib/matches";
@@ -68,7 +68,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
 
   const isSender = user.id === m.sender_id;
   const isTraveller = user.id === m.traveler_id;
-  const isAdmin = user.profile.role === "admin";
+  const isAdmin = isAdminSession(user);
   const p = m.payment;
   const ref = ManualPaymentProvider.referenceFor(m.id);
   const money = (n: number) => formatMoney(n, m.currency, locale);

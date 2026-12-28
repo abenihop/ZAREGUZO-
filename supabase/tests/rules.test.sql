@@ -24,9 +24,10 @@ end $$;
 grant execute on all functions in schema test to anon, authenticated;
 
 -- Act as a user (null = anon) / as superuser.
-create function test.act_as(p_uid uuid) returns void language plpgsql as $$
+create function test.act_as(p_uid uuid, p_aal text default 'aal2') returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claim.sub', coalesce(p_uid::text, ''), false);
+  perform set_config('request.jwt.claim.aal', coalesce(p_aal, ''), false);
 end $$;
 
 -- ── Fixtures ─────────────────────────────────────────────────────────
@@ -781,4 +782,19 @@ select test.act_as(:T);
 select test.ok((select count(*) from public.payouts) = 1, 'traveller sees their payout');
 select test.act_as(:S);
 select test.ok((select count(*) from public.payouts) = 0, 'sender does not see the traveller''s payout');
+reset role;
+
+-- ── Two-step login for admins ───────────────────────────────────────
+set role authenticated;
+select test.act_as(:A, 'aal1');
+select test.ok(not public.is_admin(), 'admin with only a password is not an admin');
+select test.ok((select count(*) from public.users) = 1, 'password-only admin sees only their own profile');
+select test.ok((select count(*) from public.payout_details) = 0, 'password-only admin cannot read bank details');
+select test.ok((select count(*) from public.kyc_documents) = 0, 'password-only admin cannot read ID documents');
+select test.expect_error($$select public.record_payout((select id from pay1), current_date, 'bank_transfer', 'BACS-1')$$, 'Only admins');
+select test.act_as(:A, 'aal2');
+select test.ok(public.is_admin(), 'admin after the second step is an admin');
+select test.ok((select count(*) from public.users) > 1, 'two-step admin sees members');
+select test.act_as(:T, 'aal1');
+select test.ok((select count(*) from public.trips where traveler_id = :T) >= 1, 'members are unaffected by the second step');
 reset role;
