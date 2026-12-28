@@ -45,7 +45,7 @@ export default async function PricingPage() {
                   </Link>
                 </td>
                 <td data-label={t("pages.pricing.perKg")} className="align-middle font-bold">
-                  {formatMoney(r.perKg[0], r.priceFrom.currency, locale)}–{formatMoney(r.perKg[1], r.priceFrom.currency, locale)}
+                  {t("routes.priceFrom", { price: t("journeys.card.perKg", { price: formatMoney(r.priceFrom.amount, r.priceFrom.currency, locale) }) })}
                 </td>
                 <td data-label={t("pages.pricing.time")} className="align-middle">{t("routes.hours", { h: r.hours })}</td>
               </tr>

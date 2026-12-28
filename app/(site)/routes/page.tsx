@@ -48,7 +48,7 @@ export default async function RoutesIndexPage() {
                           {cityName(t, r.from)} <span className="text-accent-500">→</span> {cityName(t, r.to)}
                         </span>
                         <span className="mt-0.5 block text-sm text-ink-muted">
-                          {t("routes.index.from", { price: formatMoney(r.priceFrom.amount, r.priceFrom.currency, locale) })} · {t("routes.hours", { h: r.hours })}
+                          {t("routes.index.from", { price: t("journeys.card.perKg", { price: formatMoney(r.priceFrom.amount, r.priceFrom.currency, locale) }) })} · {t("routes.hours", { h: r.hours })}
                         </span>
                       </span>
                       <ArrowRight aria-hidden className="h-5 w-5 shrink-0" />

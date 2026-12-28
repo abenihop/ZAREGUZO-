@@ -13,7 +13,7 @@ export function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const r = routeBySlug((await params).slug);
   if (!r) return ogCard({ eyebrow: "Peer-to-peer delivery", title: "Send parcels with a verified traveller", subtitle: "zareguzo.site" });
-  const price = formatMoney(r.priceFrom.amount, r.priceFrom.currency);
+  const price = `${formatMoney(r.priceFrom.amount, r.priceFrom.currency)}/kg`;
   return ogCard({
     accent: "amber",
     eyebrow: r.kind === "feeder" ? "Same-day UK corridor" : r.directFlight ? "Direct flights · Peer-to-peer delivery" : r.connectsVia ? `Via ${r.connectsVia} · Peer-to-peer delivery` : "Peer-to-peer delivery",

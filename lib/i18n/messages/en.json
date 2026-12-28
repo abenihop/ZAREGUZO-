@@ -621,7 +621,8 @@
         "thailand": "Thailand"
       }
     },
-    "whyVia": "Connecting Ethiopian Airlines flights via {via} — your traveller boards in {from} and arrives at the Addis hub."
+    "whyVia": "Connecting Ethiopian Airlines flights via {via} — your traveller boards in {from} and arrives at the Addis hub.",
+    "priceNote": "Prices are set by travellers per kg and vary by date and demand. These are typical diaspora hand-carry estimates. Small documents or parcels under 2kg are often a flat fee."
   },
   "dashboard": {
     "title": "Hi {name}",
@@ -1051,8 +1052,8 @@
         }
       ],
       "tableTitle": "Typical traveller prices (per kg)",
-      "tableHint": "Prices are set by travellers and vary with dates, demand, and weight. These are typical ranges based on what travellers currently charge in diaspora communities—not fixed Zareguzo prices.",
-      "tableNote": "These ranges are estimates from diaspora hand-carry listings. Travellers set their own price when posting a trip.",
+      "tableHint": "Prices are set by travellers and vary with dates, demand, and weight. These are typical starting prices per kg based on what travellers currently charge in diaspora communities—not fixed Zareguzo prices.",
+      "tableNote": "Prices are set by travellers per kg and vary by date and demand. These are typical diaspora hand-carry estimates. Small documents or parcels under 2kg are often a flat fee.",
       "route": "Route",
       "from": "From",
       "perKg": "Per kg",

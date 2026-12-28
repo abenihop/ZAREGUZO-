@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/routes/[slug]">):
   const r = routeBySlug((await params).slug);
   if (!r) return {};
   const title = `${r.from} to ${r.to} Delivery`;
-  const description = `Send parcels from ${r.from} to ${r.to} with an ID-verified traveller. Escrow-protected payment, from ${formatMoney(r.priceFrom.amount, r.priceFrom.currency)}.`;
+  const description = `Send parcels from ${r.from} to ${r.to} with an ID-verified traveller. Escrow-protected payment, from ${formatMoney(r.priceFrom.amount, r.priceFrom.currency)}/kg.`;
   return {
     title,
     description,
@@ -47,7 +47,7 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
   const { t, locale } = await getTranslations();
   const from = cityName(t, route.from);
   const to = cityName(t, route.to);
-  const price = formatMoney(route.priceFrom.amount, route.priceFrom.currency, locale);
+  const price = t("journeys.card.perKg", { price: formatMoney(route.priceFrom.amount, route.priceFrom.currency, locale) });
   const time = t("routes.hours", { h: route.hours });
   const searchHref = `/live-journeys?${new URLSearchParams({ from: route.from, to: route.to })}`;
   const journeys = (await searchJourneys({ from: route.from, to: route.to }, 3)).slice(0, 3);
@@ -65,7 +65,13 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
     offers: {
       "@type": "Offer",
       priceCurrency: route.priceFrom.currency,
-      priceSpecification: { "@type": "PriceSpecification", minPrice: route.priceFrom.amount, priceCurrency: route.priceFrom.currency },
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        minPrice: route.priceFrom.amount,
+        priceCurrency: route.priceFrom.currency,
+        unitCode: "KGM",
+        unitText: "per kg",
+      },
     },
   };
 
@@ -107,6 +113,7 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
               </li>
             ))}
           </ul>
+          <p className="mt-3 max-w-3xl text-sm text-ink-muted">{t("routes.priceNote")}</p>
           <Link href={searchHref} className="btn-primary mt-8 w-full px-7 text-base sm:w-auto">
             {t("routes.sendFrom", { from })}
           </Link>
