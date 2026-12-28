@@ -13,10 +13,18 @@ const day = (iso: string) => formatDate(iso, "en");
 
 export default async function PayoutsPage() {
   const supabase = await createClient();
-  const [{ data: released }, { data: recent }] = await Promise.all([
-    supabase.from("payments").select("id, match_id, payee_id, amount, platform_fee, currency, released_at").eq("status", "released").order("released_at", { ascending: true }).limit(500),
+  const [{ data: releasedOnly }, { data: partial }, { data: recent }] = await Promise.all([
+    supabase.from("payments").select("id, match_id, payee_id, amount, platform_fee, currency, released_at, refund_amount").eq("status", "released").order("released_at", { ascending: true }).limit(500),
+    // Cancelled with a partial refund: the rest is the traveller's.
+    supabase.from("payments").select("id, match_id, payee_id, amount, platform_fee, currency, refunded_at, refund_amount").eq("status", "refunded").not("refund_amount", "is", null).order("refunded_at", { ascending: true }).limit(500),
     supabase.from("payouts").select("*").order("paid_on", { ascending: false }).order("created_at", { ascending: false }).limit(50),
   ]);
+  const released = [
+    ...(releasedOnly ?? []).map((p) => ({ ...p, cancelled: false })),
+    ...(partial ?? [])
+      .filter((p) => Number(p.refund_amount) < Number(p.amount))
+      .map((p) => ({ ...p, released_at: p.refunded_at, cancelled: true })),
+  ];
   const paidIds = new Set<string>();
   if ((released ?? []).length) {
     const ids = (released ?? []).map((p) => p.id);
@@ -54,7 +62,9 @@ export default async function PayoutsPage() {
       ) : (
         <div className="mt-3 space-y-3">
           {due.map((p) => {
-            const share = Math.round((Number(p.amount) - Number(p.platform_fee)) * 100) / 100;
+            const share = p.cancelled
+              ? Math.round((Number(p.amount) - Number(p.refund_amount)) * 100) / 100
+              : Math.round((Number(p.amount) - Number(p.platform_fee)) * 100) / 100;
             const d = payTo.get(p.payee_id);
             const age = oldDays(p.released_at);
             return (
@@ -63,7 +73,7 @@ export default async function PayoutsPage() {
                   <span className="font-bold">{name.get(p.payee_id) ?? "Traveller"}</span>
                   <span className="font-semibold">{formatMoney(share, p.currency, "en")}</span>
                   <span className="text-sm text-ink-muted">
-                    {ManualPaymentProvider.referenceFor(p.match_id)} · released {p.released_at ? day(p.released_at) : "—"}
+                    {ManualPaymentProvider.referenceFor(p.match_id)} · {p.cancelled ? "cancelled, partial refund" : "released"} {p.released_at ? day(p.released_at) : "—"}
                   </span>
                   <span className={`ml-auto ${age >= 3 ? "badge-danger" : "badge-warning"}`}>{age === 0 ? "today" : `${age} day${age === 1 ? "" : "s"}`}</span>
                 </summary>

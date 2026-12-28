@@ -206,8 +206,26 @@ export type PaymentRow = {
   release_notified_at: string | null;
   sender_reported_paid_at: string | null;
   sender_payment_note: string | null;
+  refund_amount: number | null;
+  refunded_at: string | null;
   created_at: string;
   updated_at: string;
+};
+
+export type CancellationReason = "plans_changed" | "flight_changed" | "item_not_ready" | "other_person" | "other";
+export type CancellationStatus = "pending" | "approved" | "refused" | "withdrawn" | "closed";
+export type CancellationRequestRow = {
+  id: string;
+  match_id: string;
+  requested_by: string;
+  reason: CancellationReason;
+  details: string | null;
+  status: CancellationStatus;
+  refund_amount: number | null;
+  decision_note: string | null;
+  decided_by: string | null;
+  decided_at: string | null;
+  created_at: string;
 };
 
 export type PayoutDetailsRow = {
@@ -465,6 +483,7 @@ export type Database = {
       route_alerts: Table<RouteAlertRow, Insertable<RouteAlertRow, "user_id" | "departure_city">>;
       support_tickets: Table<SupportTicketRow, Insertable<SupportTicketRow, "user_id" | "topic" | "subject">>;
       support_messages: Table<SupportMessageRow, Insertable<SupportMessageRow, "ticket_id" | "body">>;
+      cancellation_requests: Table<CancellationRequestRow, Insertable<CancellationRequestRow, "match_id" | "requested_by" | "reason">>;
       payouts: Table<PayoutRow, Insertable<PayoutRow, "payment_id" | "match_id" | "traveller_id" | "amount" | "currency" | "method" | "reference" | "paid_on">>;
       delivery_photos: Table<DeliveryPhotoRow, Insertable<DeliveryPhotoRow, "match_id" | "path">>;
       saved_recipients: Table<SavedRecipientRow, Insertable<SavedRecipientRow, "user_id" | "full_name" | "phone">>;
@@ -512,6 +531,9 @@ export type Database = {
       support_ticket_create: { Args: { p_topic: string; p_subject: string; p_body: string; p_match_id?: string | null }; Returns: SupportTicketRow };
       support_reply: { Args: { p_ticket: string; p_body: string }; Returns: SupportTicketRow };
       support_set_status: { Args: { p_ticket: string; p_status: string }; Returns: SupportTicketRow };
+      request_cancellation: { Args: { p_match: string; p_reason: string; p_details?: string | null }; Returns: string };
+      withdraw_cancellation: { Args: { p_request: string }; Returns: undefined };
+      admin_decide_cancellation: { Args: { p_request: string; p_approve: boolean; p_refund?: number | null; p_note?: string | null }; Returns: Json };
       record_payout: { Args: { p_payment_id: string; p_paid_on: string; p_method: string; p_reference: string; p_amount?: number | null; p_note?: string | null }; Returns: Json };
       recipient_photo_check: { Args: { p_token: string }; Returns: Json };
       recipient_photo_add: { Args: { p_token: string; p_path: string }; Returns: Json };

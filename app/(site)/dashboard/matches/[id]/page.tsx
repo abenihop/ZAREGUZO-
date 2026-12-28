@@ -13,6 +13,7 @@ import { AdminPayoutForm } from "@/components/admin/PayoutForm";
 import { PAYMENT_WINDOW_HOURS } from "@/lib/marketplace/housekeeping";
 import { cityName } from "@/components/journeys/JourneyCard";
 import { Timeline } from "@/components/match/Timeline";
+import { CancelRequestForm, WithdrawCancellation } from "@/components/match/CancelRequest";
 import { Chat } from "@/components/match/Chat";
 import { RecipientPanel } from "@/components/match/RecipientPanel";
 import { FollowButton } from "@/components/follow/FollowButton";
@@ -31,7 +32,7 @@ import {
   ReviewForm,
   ShareContactButton,
 } from "@/components/match/Panels";
-import type { MatchStatus, MessageRow } from "@/types/database";
+import type { CancellationRequestRow, MatchStatus, MessageRow } from "@/types/database";
 
 const closedStatus = (s: MatchStatus) => s === "delivered" || s === "cancelled" || s === "refunded";
 
@@ -115,7 +116,14 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
     (isTraveller || isAdmin) && p?.status === "released"
       ? supabase.from("payouts").select("paid_on, method, reference, amount, note").eq("payment_id", p.id).maybeSingle().then((r) => r.data)
       : Promise.resolve(null);
-  const [codes, contacts, messages, payMethods, travellerPayout, recipient, savedRecipients, following, payoutRecord] = await Promise.all([
+  const cancelPromise = supabase
+    .from("cancellation_requests")
+    .select("*")
+    .eq("match_id", m.id)
+    .order("created_at", { ascending: false })
+    .limit(5)
+    .then((r) => (r.data ?? []) as CancellationRequestRow[]);
+  const [codes, contacts, messages, payMethods, travellerPayout, recipient, savedRecipients, following, payoutRecord, cancelRequests] = await Promise.all([
     isSender && paid ? supabase.rpc("get_match_codes", { p_match_id: m.id }).then((r) => r.data?.[0] ?? null) : null,
     m.contact_revealed_at ? supabase.rpc("get_match_contacts", { p_match_id: m.id }).then((r) => r.data ?? []) : [],
     supabase.from("messages").select("*").eq("match_id", m.id).order("sent_at").limit(500).then((r) => (r.data ?? []) as MessageRow[]),
@@ -132,7 +140,12 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
     savedPromise,
     followPromise,
     payoutRecordPromise,
+    cancelPromise,
   ]);
+  const cancelPending = cancelRequests.find((c) => c.status === "pending");
+  const cancelApproved = cancelRequests.find((c) => c.status === "approved");
+  const cancelRefused = cancelRequests.find((c) => c.status === "refused");
+  const cancelReason = (c: CancellationRequestRow) => t(`cancel.reasons.${c.reason}`) + (c.details ? ` · "${c.details}"` : "");
   const trackUrl = recipient?.track_token ? `${publicEnv.appUrl()}/track/${recipient.track_token}` : null;
   const myConsent = isSender ? m.sender_contact_consent_at : isTraveller ? m.traveler_contact_consent_at : null;
   const canDispute =
@@ -183,6 +196,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
           openDispute={Boolean(openDispute)}
           reviewed={reviewed}
           recipientNamed={Boolean(recipient)}
+          cancelPending={Boolean(cancelPending)}
         />
       </div>
 
@@ -372,6 +386,55 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
             >
               <LifeBuoy aria-hidden className="h-5 w-5 shrink-0" strokeWidth={2} /> {t("support.getHelp")} →
             </Link>
+          )}
+
+          {/* Cancellation requests: paid, not yet handed over */}
+          {(isSender || isTraveller || isAdmin) && (m.status === "paid_escrow" || cancelApproved) && (
+            <Panel title={t("cancel.title")} id="cancel">
+              {cancelApproved ? (
+                <p className="font-medium" data-testid="cancel-outcome">
+                  {(() => {
+                    const date = formatDate(cancelApproved.decided_at ?? cancelApproved.created_at, locale);
+                    const refund = Number(cancelApproved.refund_amount ?? p?.amount ?? 0);
+                    const kept = Math.max(0, Math.round((Number(p?.amount ?? 0) - refund) * 100) / 100);
+                    if (isTraveller) return kept > 0 ? t("cancel.approvedTravellerPartial", { date, kept: money(kept) }) : t("cancel.approvedTraveller", { date });
+                    return kept > 0 ? t("cancel.approvedSenderPartial", { date, refund: money(refund), kept: money(kept) }) : t("cancel.approvedSender", { date, refund: money(refund) });
+                  })()}
+                </p>
+              ) : cancelPending ? (
+                <div data-testid="cancel-pending">
+                  <p>
+                    {cancelPending.requested_by === user.id
+                      ? t("cancel.pendingMine", { date: formatDate(cancelPending.created_at, locale), reason: cancelReason(cancelPending) })
+                      : t("cancel.pendingOther", {
+                          name: cancelPending.requested_by === m.sender_id ? m.senderName : m.travellerName,
+                          date: formatDate(cancelPending.created_at, locale),
+                          reason: cancelReason(cancelPending),
+                        })}
+                  </p>
+                  {cancelPending.requested_by === user.id && <WithdrawCancellation requestId={cancelPending.id} matchId={m.id} />}
+                  {isAdmin && (
+                    <Link href="/admin/cancellations" className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+                      Review in Admin → Cancellations →
+                    </Link>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {cancelRefused && (
+                    <p className="rounded-lg border border-line bg-surface p-3 text-sm">
+                      {t("cancel.refused", { date: formatDate(cancelRefused.decided_at ?? cancelRefused.created_at, locale), note: cancelRefused.decision_note ?? "" })}
+                    </p>
+                  )}
+                  {!isAdmin && (
+                    <>
+                      <p className="text-sm text-ink-muted">{t("cancel.intro", { other: otherName })}</p>
+                      <CancelRequestForm matchId={m.id} other={otherName} />
+                    </>
+                  )}
+                </div>
+              )}
+            </Panel>
           )}
 
           {/* Dispute */}

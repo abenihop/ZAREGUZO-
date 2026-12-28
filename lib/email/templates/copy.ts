@@ -827,6 +827,102 @@ export const emailCopy: CopyBook = {
       cta: { label: "Open in admin", url: "adminUrl" },
     },
   },
+  cancellation_requested: {
+    en: {
+      subject: "{other} asked to cancel booking {reference}",
+      preview: "{route} · {reason}",
+      heading: "A cancellation request on your booking",
+      paragraphs: [
+        "Hi {name}, {other} has asked to cancel booking {reference} ({route}).",
+        "Reason: {reason}{details}",
+        "Our team will review it and email you both with the decision, usually within 1 working day. Until then the booking stands, so please don't change your plans yet. If you'd like to add anything, message {other} on the booking page or reply through Help and support.",
+      ],
+      cta: { label: "View the booking", url: "bookingUrl" },
+    },
+    am: {
+      subject: "{other} ቦታ ማስያዝ {reference}ን ለመሰረዝ ጠይቀዋል",
+      preview: "{route} · {reason}",
+      heading: "በቦታ ማስያዝዎ ላይ የመሰረዝ ጥያቄ",
+      paragraphs: [
+        "ሰላም {name}፣ {other} ቦታ ማስያዝ {reference}ን ({route}) ለመሰረዝ ጠይቀዋል።",
+        "ምክንያት፦ {reason}{details}",
+        "ቡድናችን ገምግሞ ውሳኔውን ለሁለታችሁም በኢሜይል ያሳውቃል፤ ብዙውን ጊዜ በ1 የሥራ ቀን ውስጥ። እስከዚያ ቦታ ማስያዙ ጸንቶ ይቆያል፤ ስለዚህ እባክዎ እቅድዎን ገና አይቀይሩ። የሚጨምሩት ነገር ካለ በቦታ ማስያዣው ገጽ ላይ ለ{other} መልዕክት ይላኩ ወይም በእርዳታና ድጋፍ በኩል ይጻፉ።",
+      ],
+      cta: { label: "ቦታ ማስያዣውን እይ", url: "bookingUrl" },
+    },
+  },
+  cancellation_team_alert: {
+    en: {
+      subject: "Cancellation request: {reference} · {route}",
+      preview: "{requester} ({role}) · {reason}",
+      heading: "Cancellation request ↩️",
+      paragraphs: [
+        "{reference} · {route} · {flight}\nPaid: {amount}\nAsked by: {requester} ({role})",
+        "Reason: {reason}{details}",
+        "Approve with a full or partial refund, or refuse with a reason. Both members are emailed with the decision.",
+      ],
+      cta: { label: "Review in admin", url: "adminUrl" },
+    },
+    am: {
+      subject: "Cancellation request: {reference} · {route}",
+      preview: "{requester} ({role}) · {reason}",
+      heading: "Cancellation request ↩️",
+      paragraphs: [
+        "{reference} · {route} · {flight}\nPaid: {amount}\nAsked by: {requester} ({role})",
+        "Reason: {reason}{details}",
+        "Approve with a full or partial refund, or refuse with a reason. Both members are emailed with the decision.",
+      ],
+      cta: { label: "Review in admin", url: "adminUrl" },
+    },
+  },
+  cancellation_approved: {
+    en: {
+      subject: "Booking {reference} is cancelled",
+      preview: "{outcome}",
+      heading: "Your booking is cancelled",
+      paragraphs: [
+        "Hi {name}, we've approved the request to cancel booking {reference} ({route}).",
+        "{outcome}{note}",
+        "The space is back on the trip and the item can be booked again. Thank you for letting us know in good time.",
+      ],
+      cta: { label: "View the booking", url: "bookingUrl" },
+    },
+    am: {
+      subject: "ቦታ ማስያዝ {reference} ተሰርዟል",
+      preview: "{outcome}",
+      heading: "ቦታ ማስያዝዎ ተሰርዟል",
+      paragraphs: [
+        "ሰላም {name}፣ ቦታ ማስያዝ {reference}ን ({route}) የመሰረዝ ጥያቄውን አጽድቀናል።",
+        "{outcome}{note}",
+        "ቦታው ወደ ጉዞው ተመልሷል፤ እቃውም እንደገና ሊያዝ ይችላል። በጊዜ ስላሳወቁን እናመሰግናለን።",
+      ],
+      cta: { label: "ቦታ ማስያዣውን እይ", url: "bookingUrl" },
+    },
+  },
+  cancellation_refused: {
+    en: {
+      subject: "Booking {reference} goes ahead",
+      preview: "The cancellation request was not approved.",
+      heading: "Your booking goes ahead",
+      paragraphs: [
+        "Hi {name}, we've reviewed the request to cancel booking {reference} ({route}) and the booking goes ahead as planned.",
+        "Our team's note: {note}",
+        "The payment stays safely in escrow. If something has changed, reply through Help and support on the booking page.",
+      ],
+      cta: { label: "View the booking", url: "bookingUrl" },
+    },
+    am: {
+      subject: "ቦታ ማስያዝ {reference} ይቀጥላል",
+      preview: "የመሰረዝ ጥያቄው አልጸደቀም።",
+      heading: "ቦታ ማስያዝዎ ይቀጥላል",
+      paragraphs: [
+        "ሰላም {name}፣ ቦታ ማስያዝ {reference}ን ({route}) የመሰረዝ ጥያቄውን ገምግመናል፤ ቦታ ማስያዙ እንደታቀደው ይቀጥላል።",
+        "የቡድናችን ማስታወሻ፦ {note}",
+        "ክፍያው በኢስክሮው በደህና ይቆያል። የተለወጠ ነገር ካለ በቦታ ማስያዣው ገጽ ላይ በእርዳታና ድጋፍ በኩል ይጻፉ።",
+      ],
+      cta: { label: "ቦታ ማስያዣውን እይ", url: "bookingUrl" },
+    },
+  },
   two_step_reset: {
     en: {
       subject: "Your Zareguzo two-step login was reset",

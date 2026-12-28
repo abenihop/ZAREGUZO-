@@ -29,6 +29,7 @@ export type TimelineProps = {
   openDispute: boolean;
   reviewed: boolean;
   recipientNamed: boolean;
+  cancelPending?: boolean;
 };
 
 type Next = { text: string; who: "you" | "them" | "team" | "done"; href?: string; action?: string };
@@ -144,6 +145,7 @@ function nextStep(p: TimelineProps, current: number): Next | null {
     return { who: "team", text: t("match.next.admin", { step: t(`match.steps.${STEPS[current]}` as MessageKey) }) };
   }
   if (p.openDispute) return { who: "team", text: t("match.next.dispute"), href: "#dispute", action: t("match.next.actions.disputeView") };
+  if (p.cancelPending) return { who: "team", text: t("cancel.nextPending"), href: "#cancel", action: t("cancel.view") };
 
   switch (current) {
     case 1:

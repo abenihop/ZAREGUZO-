@@ -1673,5 +1673,49 @@
     "errorTaken": "This number is already used by another account.",
     "errorGeneric": "Couldn't save. Please try again.",
     "dashboardLink": "Text message reminders"
+  },
+  "cancel": {
+    "title": "Cancel this booking",
+    "intro": "Need to cancel? Tell us why and our team will review it, usually within 1 working day. {other} is told straight away. Until we decide, the booking stands.",
+    "afterHandover": "The parcel has been handed over, so this booking can't be cancelled. If something is wrong, open a dispute instead.",
+    "reasonLabel": "Reason",
+    "reasons": {
+      "plans_changed": "My plans changed",
+      "flight_changed": "The flight was changed or cancelled",
+      "item_not_ready": "The item isn't ready or can't be sent",
+      "other_person": "I can't reach the other person or we can't agree",
+      "other": "Something else"
+    },
+    "detailsLabel": "Anything else we should know? (optional)",
+    "detailsRequired": "Please tell us a little more (at least 5 characters).",
+    "submit": "Ask to cancel",
+    "confirm": "Ask our team to cancel this booking?",
+    "refundHint": "If it's approved, the sender is refunded in full or in part, depending on how close to the flight it is and whether the traveller has already set aside space.",
+    "pendingMine": "You asked to cancel on {date}: {reason}. Our team is reviewing it.",
+    "pendingOther": "{name} asked to cancel on {date}: {reason}. Our team is reviewing it and will email you both. If you'd like to add anything, message {name} or contact support.",
+    "withdraw": "Withdraw my request",
+    "refused": "A request to cancel was refused on {date}: {note}",
+    "approvedSender": "Cancelled on {date}. {refund} is being refunded to you.",
+    "approvedSenderPartial": "Cancelled on {date}. {refund} is being refunded to you; {kept} goes to the traveller for the space they held.",
+    "approvedTraveller": "Cancelled on {date}. The space is back on your trip.",
+    "approvedTravellerPartial": "Cancelled on {date}. {kept} is paid to you for the space you held; you'll see it under payouts.",
+    "sent": "Request sent. We've told {name}, and our team will email you both with the decision.",
+    "errors": {
+      "not_cancellable": "This booking can no longer be cancelled.",
+      "already_requested": "A cancellation request is already waiting for a decision.",
+      "too_many": "There have been too many requests on this booking. Please contact support.",
+      "details_required": "Please tell us a little more (at least 5 characters).",
+      "generic": "Something went wrong. Please try again."
+    },
+    "email": {
+      "senderFull": "{refund} is being refunded to you in full. Refunds usually arrive within 5 working days.",
+      "senderPartial": "{refund} is being refunded to you. The remaining {kept} goes to the traveller for the space they held. Refunds usually arrive within 5 working days.",
+      "travellerFull": "The sender is refunded in full.",
+      "travellerPartial": "{kept} will be paid to you for the space you held. You'll get an email when it's sent.",
+      "note": "Our team's note: {note}"
+    },
+    "nextPending": "A request to cancel is being reviewed. The booking stands until our team decides.",
+    "keep": "Keep the booking",
+    "view": "View the request"
   }
 }

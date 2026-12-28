@@ -832,3 +832,59 @@ select test.expect_error($$select public.support_reply((select id from st_t), 'L
 select test.ok((select count(*) from (select public.support_ticket_create('other', 'Question ' || g, 'Hello there', null) from generate_series(1, 4) g) x) = 4, 'up to 5 requests a day');
 select test.expect_error($$select public.support_ticket_create('other', 'One too many', 'Hello there', null)$$, 'a lot of requests');
 reset role;
+
+-- ── Cancellation requests ───────────────────────────────────────────
+reset role;
+insert into public.trips (id, traveler_id, departure_city, destination_city, flight_date, available_kg, remaining_kg, price_per_kg, currency)
+  values ('ca000000-0000-0000-0000-000000000001', :T, 'London', 'Addis Ababa', current_date + 20, 10, 6, 10, 'GBP');
+insert into public.items (id, sender_id, description, weight_kg, prohibited_items_ack, status)
+  values ('ca000000-0000-0000-0000-000000000002', :S, 'Coffee gift', 4, true, 'matched');
+insert into public.matches (id, trip_id, item_id, traveler_id, sender_id, agreed_weight_kg, agreed_price, currency, status)
+  values ('ca000000-0000-0000-0000-000000000003', 'ca000000-0000-0000-0000-000000000001', 'ca000000-0000-0000-0000-000000000002', :T, :S, 4, 40, 'GBP', 'paid_escrow');
+insert into public.payments (id, match_id, payer_id, payee_id, amount, currency, method, platform_fee)
+  values ('ca000000-0000-0000-0000-000000000004', 'ca000000-0000-0000-0000-000000000003', :S, :T, 40, 'GBP', 'bank_transfer', 4);
+update public.payments set status = 'held_in_escrow' where id = 'ca000000-0000-0000-0000-000000000004';
+update public.matches set status = 'paid_escrow' where id = 'ca000000-0000-0000-0000-000000000003';
+set role authenticated;
+select test.act_as(:O);
+select test.expect_error($$select public.request_cancellation('ca000000-0000-0000-0000-000000000003', 'plans_changed')$$, 'not found');
+select test.act_as(:S);
+select test.expect_error($$select public.request_cancellation('ca000000-0000-0000-0000-000000000003', 'other', '')$$, 'details_required');
+create temp table cr1 as select public.request_cancellation('ca000000-0000-0000-0000-000000000003', 'plans_changed', 'Family trip moved') as id;
+select test.ok((select status from public.cancellation_requests where id = (select id from cr1)) = 'pending', 'sender asks to cancel a paid booking');
+select test.act_as(:T);
+select test.ok((select count(*) from public.cancellation_requests where match_id = 'ca000000-0000-0000-0000-000000000003') = 1, 'the traveller sees the request');
+select test.expect_error($$select public.request_cancellation('ca000000-0000-0000-0000-000000000003', 'plans_changed')$$, 'already_requested');
+select test.expect_error($$select public.withdraw_cancellation((select id from cr1))$$, 'not found');
+select test.expect_error($$select public.admin_decide_cancellation((select id from cr1), true)$$, 'Admins only');
+select test.act_as(:O);
+select test.ok((select count(*) from public.cancellation_requests where match_id = 'ca000000-0000-0000-0000-000000000003') = 0, 'others cannot see it');
+select test.act_as(:A, 'aal1');
+select test.expect_error($$select public.admin_decide_cancellation((select id from cr1), true)$$, 'Admins only');
+select test.act_as(:A);
+select test.expect_error($$select public.admin_decide_cancellation((select id from cr1), false, null, '')$$, 'reason');
+select test.ok((public.admin_decide_cancellation((select id from cr1), false, null, 'The flight is tomorrow; please hand over as agreed.'))->>'approved' = 'false', 'admin refuses with a reason');
+select test.act_as(:S);
+create temp table cr2 as select public.request_cancellation('ca000000-0000-0000-0000-000000000003', 'item_not_ready') as id;
+select public.withdraw_cancellation((select id from cr2));
+select test.ok((select status from public.cancellation_requests where id = (select id from cr2)) = 'withdrawn', 'the asker can withdraw');
+create temp table cr3 as select public.request_cancellation('ca000000-0000-0000-0000-000000000003', 'item_not_ready') as id;
+select test.expect_error($$select public.request_cancellation('ca000000-0000-0000-0000-000000000003', 'item_not_ready')$$, 'already_requested');
+select test.act_as(:A);
+select test.expect_error($$select public.admin_decide_cancellation((select id from cr3), true, 41)$$, 'at most');
+select test.ok((public.admin_decide_cancellation((select id from cr3), true, 30, 'Late cancellation'))->>'kept' = '10.00', 'admin approves a partial refund');
+reset role;
+select test.ok((select status from public.matches where id = 'ca000000-0000-0000-0000-000000000003') = 'refunded', 'booking is refunded');
+select test.ok((select refund_amount from public.payments where id = 'ca000000-0000-0000-0000-000000000004') = 30, 'refund amount recorded');
+select test.ok((select remaining_kg from public.trips where id = 'ca000000-0000-0000-0000-000000000001') = 10, 'the space goes back on the trip');
+select test.ok((select status from public.items where id = 'ca000000-0000-0000-0000-000000000002') = 'open', 'the item opens again');
+select test.ok(exists (select 1 from public.audit_log where entity_id = 'ca000000-0000-0000-0000-000000000004' and action = 'cancellation_refund'), 'refund is audited');
+set role authenticated;
+select test.act_as(:A);
+select test.ok((public.record_payout('ca000000-0000-0000-0000-000000000004', current_date, 'bank_transfer', 'TR-123'))->>'ok' = 'true', 'the rest can be paid to the traveller');
+reset role;
+select test.ok((select amount from public.payouts where payment_id = 'ca000000-0000-0000-0000-000000000004') = 10, 'payout defaults to the amount kept');
+set role authenticated;
+select test.act_as(:S);
+select test.expect_error($$select public.request_cancellation('ca000000-0000-0000-0000-000000000003', 'plans_changed')$$, 'not_cancellable');
+reset role;

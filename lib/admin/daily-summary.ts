@@ -47,7 +47,8 @@ export async function sendAdminDailySummary() {
     admin.from("payments").select("id").eq("status", "released").lte("released_at", new Date(Date.now() - 3 * 86_400_000).toISOString()).limit(500),
   ]);
   const toPay = Math.max(0, allReleased - payoutsMade);
-  const [support, oldSupport] = await Promise.all([
+  const [cancelRequests, support, oldSupport] = await Promise.all([
+    n(admin.from("cancellation_requests").select("id", head).eq("status", "pending")),
     n(admin.from("support_tickets").select("id", head).eq("status", "open")),
     n(admin.from("support_tickets").select("id", head).eq("status", "open").lte("last_message_at", since)),
   ]);
@@ -56,11 +57,12 @@ export async function sendAdminDailySummary() {
   const oldToPay = oldIds.length - oldPaid;
 
   const activity = signups + bookings + paid + delivered + released + cancelled;
-  const waiting = kyc + toCheck + disputes + enquiries + toPay + support;
+  const waiting = kyc + toCheck + disputes + enquiries + toPay + support + cancelRequests;
   if (activity + waiting + unpaid === 0) return { sent: 0, skipped: "quiet_day" };
 
   const urgent: string[] = [];
   if (toCheck) urgent.push(`${toCheck} payment${toCheck === 1 ? "" : "s"} reported by senders and waiting to be checked`);
+  if (cancelRequests) urgent.push(`${cancelRequests} cancellation request${cancelRequests === 1 ? "" : "s"} waiting for a decision`);
   if (oldDisputes) urgent.push(`${oldDisputes} dispute${oldDisputes === 1 ? "" : "s"} open for more than a day`);
   if (oldSupport) urgent.push(`${oldSupport} support request${oldSupport === 1 ? "" : "s"} waiting more than a day for a reply`);
   if (kyc >= 5) urgent.push(`${kyc} ID checks waiting`);
@@ -82,6 +84,7 @@ export async function sendAdminDailySummary() {
       line("ID checks to review", kyc),
       line("Payments to check", toCheck),
       line("Traveller payouts to make", toPay),
+      line("Cancellation requests", cancelRequests),
       line("Open disputes", disputes),
       line("Support requests waiting for a reply", support),
       line("New business enquiries", enquiries),

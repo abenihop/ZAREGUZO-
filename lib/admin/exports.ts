@@ -58,10 +58,10 @@ type M = {
 type P = {
   id: string; match_id: string; amount: number; currency: string; method: string; status: string; platform_fee: number;
   external_reference: string | null; held_at: string | null; released_at: string | null; sender_payment_note: string | null;
-  updated_at: string;
+  refund_amount: number | null; updated_at: string;
 };
 
-const PAY_COLS = "id, match_id, amount, currency, method, status, platform_fee, external_reference, held_at, released_at, sender_payment_note, updated_at";
+const PAY_COLS = "id, match_id, amount, currency, method, status, platform_fee, external_reference, held_at, released_at, sender_payment_note, refund_amount, updated_at";
 const M_COLS = "id, trip_id, sender_id, traveler_id, status, agreed_weight_kg, agreed_price, currency, created_at, auto_cancelled_at";
 
 async function bookings(range: Range) {
@@ -116,14 +116,15 @@ async function payments(range: Range) {
   const header = [
     "Reference", "Received (UTC)", "Payment status", "Method", "Currency", "Amount received", "Zareguzo fee", "Traveller share",
     "Sender", "Sender email", "Traveller", "From", "To", "Sender's transaction note", "External reference", "Released (UTC)",
-    "Refunded", "Last change (UTC)",
+    "Refunded", "Refund amount", "Last change (UTC)",
   ];
   const rows: Cell[][] = ps.map((p) => {
     const m = matches.get(p.match_id), s = m && users.get(m.sender_id), t = m && users.get(m.traveler_id), tr = m && trips.get(m.trip_id);
     return [
       ref(p.match_id), ts(p.held_at), p.status, p.method, p.currency, money(p.amount), money(p.platform_fee),
       money(Number(p.amount) - Number(p.platform_fee)), s?.full_name, s?.email, t?.full_name, tr?.departure_city, tr?.destination_city,
-      p.sender_payment_note, p.external_reference, ts(p.released_at), p.status === "refunded" ? "Yes" : "No", ts(p.updated_at),
+      p.sender_payment_note, p.external_reference, ts(p.released_at), p.status === "refunded" ? "Yes" : "No",
+      p.status === "refunded" ? money(p.refund_amount ?? p.amount) : "", ts(p.updated_at),
     ];
   });
   return { header, rows };

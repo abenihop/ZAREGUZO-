@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/admin/matches", label: "Bookings" },
   { href: "/admin/referrals", label: "Referrals" },
   { href: "/admin/payouts", label: "Payouts" },
+  { href: "/admin/cancellations", label: "Cancellations" },
   { href: "/admin/disputes", label: "Disputes" },
   { href: "/hub", label: "Handovers" },
   { href: "/admin/payment-details", label: "Payment details" },

@@ -31,6 +31,10 @@ export type EmailTemplateData = {
   support_reply: { name: string; reference: string; subject: string; reply: string; ticketUrl: string };
   support_team_alert: { kind: string; reference: string; topic: string; member: string; email: string; subject: string; booking: string; message: string; adminUrl: string };
   account_deleted: { name: string };
+  cancellation_requested: { name: string; other: string; reference: string; route: string; reason: string; details: string; bookingUrl: string };
+  cancellation_team_alert: { reference: string; route: string; requester: string; role: string; reason: string; details: string; amount: string; flight: string; adminUrl: string };
+  cancellation_approved: { name: string; reference: string; route: string; outcome: string; note: string; bookingUrl: string };
+  cancellation_refused: { name: string; reference: string; route: string; note: string; bookingUrl: string };
   business_enquiry: { company: string; contactName: string; email: string; phone: string; country: string; routes: string; frequency: string; items: string; message: string; adminUrl: string };
   followed_trip: { name: string; traveller: string; route: string; details: string; tripUrl: string; manageUrl: string };
   admin_daily_summary: { name: string; date: string; urgent: string; yesterday: string; waiting: string; adminUrl: string };
@@ -73,6 +77,10 @@ export const EMAIL_TEMPLATES = [
   "support_reply",
   "support_team_alert",
   "account_deleted",
+  "cancellation_requested",
+  "cancellation_team_alert",
+  "cancellation_approved",
+  "cancellation_refused",
   "recipient_tracking",
   "business_enquiry",
   "enquiry_received",

@@ -102,6 +102,7 @@ Today each endpoint: reads the raw body → returns 503 if the secret is unset �
 | Collection with the recipient's code | traveller or hub staff | | `delivered` | `confirm_handover()` |
 | 24 hours after collection, no open dispute | `release()` (admin today) | `released` | | `payments_guard` refuses earlier, **service role included** |
 | Dispute decided for the sender, or admin refund | `refund()` | `refunded` | `refunded` (space returned to the trip) | `payments_guard` |
+| Cancellation request approved (full or partial) | `admin_decide_cancellation()` sets `payments.refund_amount` | `refunded` | `refunded` (space returned to the trip) | `payments_guard` |
 
 Rules:
 
@@ -136,6 +137,7 @@ Use each provider's sandbox. Tick every line for every provider.
 - [ ] Release while a dispute is open is refused.
 - [ ] Release after the window pays the traveller the amount minus the fee and sets `released`.
 - [ ] A refund returns the money and sets the payment and match to `refunded`.
+- [ ] An approved cancellation refunds `payments.refund_amount` (may be less than the amount paid). TODO in `lib/cancellations/actions.ts` (`decideCancellation`): call the gateway refund for that amount; the rest is paid to the traveller through Admin → Payouts.
 - [ ] The admin screens (`/admin/matches`, booking page) show the right status throughout.
 - [ ] `audit_log` has an entry for every status change.
 
