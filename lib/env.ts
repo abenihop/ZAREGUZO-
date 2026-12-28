@@ -22,4 +22,10 @@ export const serverEnv = {
   emailReplyTo: () => process.env.EMAIL_REPLY_TO ?? "info@zareguzo.site",
   cronSecret: () => process.env.CRON_SECRET,
   platformFeePercent: () => Number(process.env.PLATFORM_FEE_PERCENT ?? 10),
+  // Text messages (optional until a provider account exists). See docs/text-messages-handoff.md.
+  textProvider: () => process.env.TEXT_PROVIDER ?? "", // "twilio", or "console" for local testing
+  twilioAccountSid: () => process.env.TWILIO_ACCOUNT_SID ?? "",
+  twilioAuthToken: () => process.env.TWILIO_AUTH_TOKEN ?? "",
+  twilioSmsFrom: () => process.env.TWILIO_SMS_FROM ?? "",
+  twilioWhatsAppFrom: () => process.env.TWILIO_WHATSAPP_FROM ?? "",
 };

@@ -7,6 +7,7 @@ import { ManualPaymentProvider } from "@/lib/payments/manual-provider";
 import { loadContext } from "./notify";
 import { notifyRouteAlerts } from "@/lib/route-alerts/notify";
 import { notifyUnreadChats } from "./chat-emails";
+import { sendText } from "@/lib/text/send";
 
 /** Unpaid bookings are cancelled this many hours after they're made; the reminder goes at half time. */
 export const PAYMENT_WINDOW_HOURS = 24;
@@ -56,6 +57,28 @@ export async function runHousekeeping() {
     sendEmail({ template: "dropoff_reminder_traveller", to: ctx.traveller.email, userId: ctx.traveller.id, data: { name: first(ctx.traveller.full_name), route: ctx.route, reference, flightDate: formatDate(ctx.flightDate, ctx.traveller.preferred_language === "am" ? "am" : "en"), matchUrl: ctx.matchUrl } }),
   ]);
 
+  // Text reminders for members who turned them on (skipped until a provider is connected).
+  let texts = 0;
+  const textEach = async (ids: string[], fn: (ctx: NonNullable<Awaited<ReturnType<typeof loadContext>>>, reference: string) => Promise<{ status: string }>[]) => {
+    for (const id of ids) {
+      try {
+        const ctx = await loadContext(id);
+        if (!ctx) continue;
+        const r = await Promise.all(fn(ctx, ManualPaymentProvider.referenceFor(id)));
+        texts += r.filter((x) => x.status === "sent").length;
+      } catch (e) {
+        console.error("[housekeeping] text failed", id, e);
+      }
+    }
+  };
+  await textEach(r.dropoff_reminders, (ctx, reference) => [
+    sendText({ userId: ctx.traveller.id, template: "dropoff_reminder_traveller", data: { route: ctx.route, reference, flightDate: formatDate(ctx.flightDate, ctx.traveller.preferred_language === "am" ? "am" : "en", false), url: ctx.matchUrl } }),
+    sendText({ userId: ctx.sender.id, template: "dropoff_reminder_sender", data: { route: ctx.route, reference, flightDate: formatDate(ctx.flightDate, ctx.sender.preferred_language === "am" ? "am" : "en", false), url: ctx.matchUrl } }),
+  ]);
+  await textEach(r.payment_reminders, (ctx, reference) => [
+    sendText({ userId: ctx.sender.id, template: "payment_reminder", data: { reference, hoursLeft: left, url: ctx.matchUrl } }),
+  ]);
+
   // Route alerts: catch any matching trip not yet emailed (e.g. if the email right after posting failed).
   const { alertEmails } = await notifyRouteAlerts();
   // Backup for the 15-minute chat email job.
@@ -69,5 +92,6 @@ export async function runHousekeeping() {
     paymentReminders: r.payment_reminders.length,
     dropoffReminders: r.dropoff_reminders.length,
     emails,
+    texts,
   };
 }

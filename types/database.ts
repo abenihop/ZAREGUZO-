@@ -60,6 +60,8 @@ export type UserRow = {
   email_news: boolean;
   email_news_consent_at: string | null;
   email_admin_summary: boolean;
+  text_reminders: "off" | "sms" | "whatsapp";
+  text_consent_at: string | null;
 };
 
 export type KycDocumentRow = {
@@ -340,6 +342,19 @@ export type EmailLogRow = {
   created_at: string;
 };
 
+export type TextLogRow = {
+  id: string;
+  user_id: string | null;
+  to_masked: string | null;
+  channel: "sms" | "whatsapp";
+  template: string;
+  provider: string | null;
+  provider_id: string | null;
+  status: "sent" | "failed" | "skipped";
+  error: string | null;
+  created_at: string;
+};
+
 export type ReviewRow = {
   id: string;
   match_id: string;
@@ -395,6 +410,7 @@ export type Database = {
       messages: Table<MessageRow, Insertable<MessageRow, "match_id" | "sender_id" | "body">>;
       audit_log: Table<AuditLogRow, Insertable<AuditLogRow, "entity_type" | "entity_id" | "action">>;
       email_logs: Table<EmailLogRow, Insertable<EmailLogRow, "to_email" | "template" | "status">>;
+      text_logs: Table<TextLogRow, Insertable<TextLogRow, "channel" | "template" | "status">>;
       payment_accounts: Table<PaymentAccountRow, Insertable<PaymentAccountRow, "method" | "label" | "details">>;
       payout_details: Table<PayoutDetailsRow, Insertable<PayoutDetailsRow, "user_id" | "method" | "currency" | "account_name" | "details">>;
       route_alerts: Table<RouteAlertRow, Insertable<RouteAlertRow, "user_id" | "departure_city">>;
@@ -440,6 +456,7 @@ export type Database = {
       get_match_recipient: { Args: { p_match: string }; Returns: Json };
       recipient_tracking: { Args: { p_token: string }; Returns: Json };
       purge_old_recipients: { Args: Record<string, never>; Returns: number };
+      text_reminders_stop: { Args: { p_phone: string }; Returns: number };
       route_price_stats: { Args: { p_from: string; p_to: string; p_currency: CurrencyCode }; Returns: Json };
       sender_profile: { Args: { p_id: string }; Returns: Json };
       purge_old_enquiries: { Args: Record<string, never>; Returns: number };

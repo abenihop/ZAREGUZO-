@@ -65,6 +65,16 @@ export async function SetupCheck() {
         ? `Last email ${lastEmail.status}; ${failedEmails ?? 0} failed in the last 7 days (see Emails)`
         : "No emails sent yet. Send a test from Emails.",
     },
+    {
+      label: "Text reminders",
+      ok: "info",
+      detail:
+        env.TEXT_PROVIDER === "twilio"
+          ? `Provider: Twilio (SMS ${env.TWILIO_SMS_FROM ? "ready" : "missing TWILIO_SMS_FROM"}, WhatsApp ${env.TWILIO_WHATSAPP_FROM ? "ready" : "missing TWILIO_WHATSAPP_FROM"})`
+          : env.TEXT_PROVIDER === "console"
+            ? "TEXT_PROVIDER=console: texts are only printed in the server log (testing)"
+            : "Not connected yet: members can opt in, and texts are logged as skipped. See docs/text-messages-handoff.md",
+    },
     { label: "Daily ID deletion job", ok: Boolean(env.CRON_SECRET), detail: env.CRON_SECRET ? "CRON_SECRET is set" : "Missing: CRON_SECRET, so ID files are not deleted after 30 days" },
     {
       label: "Overdue ID files",

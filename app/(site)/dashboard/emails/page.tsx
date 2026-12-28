@@ -4,6 +4,8 @@ import { Mail } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
 import { EmailSettingsForm } from "@/components/emails/EmailSettingsForm";
+import { TextSettingsForm } from "@/components/emails/TextSettingsForm";
+import { textRemindersLive } from "@/lib/text/send";
 
 export const metadata: Metadata = { title: "Email settings", robots: { index: false } };
 
@@ -31,6 +33,14 @@ export default async function EmailSettingsPage() {
             }}
             isAdmin={p.role === "admin"}
           />
+        </div>
+      </section>
+
+      <section id="texts" className="mt-10 scroll-mt-24">
+        <h2 className="text-lg font-extrabold">{t("textSettings.title")}</h2>
+        <p className="mt-1 text-ink-muted">{t("textSettings.body")}</p>
+        <div className="card mt-3 bg-white p-4 sm:p-5">
+          <TextSettingsForm initial={{ channel: p.text_reminders ?? "off", phone: p.phone ?? "" }} live={textRemindersLive()} />
         </div>
       </section>
 

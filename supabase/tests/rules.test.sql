@@ -717,3 +717,19 @@ select test.ok((select description from public.items where id = 'e1000000-0000-0
 reset role;
 select test.ok(exists (select 1 from public.audit_log where entity_id = 'e2000000-0000-0000-0000-000000000001' and entity_type = 'trip'), 'trip edits are audited');
 delete from public.matches where id = 'e3000000-0000-0000-0000-000000000001';
+
+-- ── Text reminders ──────────────────────────────────────────────────
+set role authenticated;
+select test.act_as(:T);
+update public.users set text_reminders = 'sms' where id = :T;
+reset role;
+select test.ok((select text_consent_at is not null from public.users where id = :T), 'consent time recorded');
+set role authenticated;
+select test.act_as(:T);
+select test.expect_error($$update public.users set text_reminders = 'pigeon' where id = '00000000-0000-0000-0000-0000000000a1'$$, 'users_text_reminders_check');
+select test.ok((select count(*) from public.text_logs) = 0, 'members cannot read text logs');
+select test.expect_error($$select public.text_reminders_stop('+447700900000')$$, 'permission denied');
+reset role;
+update public.users set phone = '+44 7700 900123' where id = :T;
+select test.ok(public.text_reminders_stop('447700900123') = 1, 'STOP turns reminders off');
+select test.ok((select text_reminders = 'off' and text_consent_at is null from public.users where id = :T), 'off clears consent');

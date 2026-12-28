@@ -1527,5 +1527,24 @@
     "back": "Back to dashboard",
     "updatedItem": "Your item is updated.",
     "updatedTrip": "Your trip is updated."
+  },
+  "textSettings": {
+    "title": "Text message reminders",
+    "body": "Get short reminders by text message or WhatsApp: when your flight is close and a parcel isn't handed over yet, and when a booking is waiting for payment. Emails still come as usual.",
+    "how": "Send reminders by",
+    "off": "Off",
+    "sms": "Text message (SMS)",
+    "whatsapp": "WhatsApp",
+    "phone": "Mobile number",
+    "phoneHint": "Include the country code, e.g. +44 7700 900123 or +251 91 123 4567. It's never shown to other members.",
+    "consent": "By saving, you agree to get booking and trip reminders on this number. We never send marketing by text. Reply STOP to a text to stop, or switch to Off here. Your network's usual message rates may apply.",
+    "comingSoon": "Text reminders are starting soon. Your choice is saved, and reminders will begin as soon as they're switched on.",
+    "save": "Save text settings",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "errorPhone": "Enter your mobile number with the country code, starting with +.",
+    "errorTaken": "This number is already used by another account.",
+    "errorGeneric": "Couldn't save. Please try again.",
+    "dashboardLink": "Text message reminders"
   }
 }

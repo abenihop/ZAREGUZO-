@@ -376,6 +376,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         <span>{t("emailSettings.dashboardLine")}</span>
         <Link href="/dashboard/emails" className="inline-flex min-h-11 items-center font-semibold text-brand-600">{t("emailSettings.dashboardLink")} →</Link>
         <Link href="/dashboard/saved" className="inline-flex min-h-11 items-center font-semibold text-brand-600">{t("saved.dashboardLink")} →</Link>
+        <Link href="/dashboard/emails#texts" className="inline-flex min-h-11 items-center font-semibold text-brand-600">{t("textSettings.dashboardLink")} →</Link>
       </p>
 
       {refCode && (
