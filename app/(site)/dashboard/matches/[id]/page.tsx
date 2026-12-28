@@ -162,7 +162,28 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
       )}
 
       <div className="mt-6 rounded-card border border-line bg-surface p-4 sm:p-6">
-        <Timeline t={t} status={m.status} paymentStatus={p?.status ?? null} hasDropOff={Boolean(dropOff)} hasCollection={Boolean(collection)} />
+        <Timeline
+          t={t}
+          locale={locale}
+          role={isSender ? "sender" : isTraveller ? "traveller" : "admin"}
+          status={m.status}
+          paymentStatus={p?.status ?? null}
+          createdAt={m.created_at}
+          paidAt={p?.held_at ?? null}
+          reportedPaidAt={p?.sender_reported_paid_at ?? null}
+          releasedAt={p?.released_at ?? null}
+          dropOffAt={dropOff?.handover_at ?? null}
+          collectionAt={collection?.handover_at ?? null}
+          flightDate={m.trip?.flight_date ?? null}
+          releaseFrom={release}
+          amount={money(p ? Number(p.amount) : m.agreed_price)}
+          payDeadline={payDeadline}
+          otherName={otherName}
+          city={destination}
+          openDispute={Boolean(openDispute)}
+          reviewed={reviewed}
+          recipientNamed={Boolean(recipient)}
+        />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-start">
@@ -255,7 +276,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
 
           {/* Codes (sender) */}
           {isSender && !closed && (
-            <Panel title={t("match.codes.title")}>
+            <Panel title={t("match.codes.title")} id="codes">
               {codes ? (
                 <div className="grid gap-3 sm:grid-cols-2">
                   {[
@@ -277,7 +298,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
 
           {/* Recipient at the destination */}
           {(isSender || isAdmin) && !closed && (
-            <Panel title={t("recipient.title", { city: destination })}>
+            <Panel title={t("recipient.title", { city: destination })} id="recipient">
               <RecipientPanel
                 matchId={m.id}
                 recipient={recipient && recipient.track_token ? { full_name: recipient.full_name, phone: recipient.phone ?? "", email: recipient.email ?? null, track_token: recipient.track_token, notified_at: recipient.notified_at ?? null } : null}
@@ -289,7 +310,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
             </Panel>
           )}
           {isTraveller && !closed && recipient && (
-            <Panel title={t("recipient.title", { city: destination })}>
+            <Panel title={t("recipient.title", { city: destination })} id="recipient">
               <p className="font-semibold">{recipient.full_name}</p>
               {recipient.phone ? (
                 <a href={`tel:${recipient.phone}`} className="flex min-h-11 items-center font-semibold text-brand-600">{recipient.phone}</a>
@@ -302,7 +323,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
 
           {/* Handover */}
           {!closed && (
-            <Panel title={t("match.handover.title")}>
+            <Panel title={t("match.handover.title")} id="handover">
               {collection ? (
                 <p className="rounded-lg bg-success-bg px-4 py-3 font-medium text-success">
                   {t("match.handover.delivered", {
@@ -355,7 +376,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
 
           {/* Dispute */}
           {(openDispute || canDispute || lastDispute) && (
-            <Panel title={t("match.dispute.title")}>
+            <Panel title={t("match.dispute.title")} id="dispute">
               {openDispute ? (
                 <p className="rounded-lg bg-danger-bg px-4 py-3 font-medium text-danger">{t("match.dispute.open")}</p>
               ) : (
@@ -374,7 +395,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
 
           {/* Review */}
           {m.status === "delivered" && (isSender || isTraveller) && (
-            <Panel title={t("match.steps.delivered")}>
+            <Panel title={t("match.steps.delivered")} id="review">
               {reviewed ? <p className="text-success">{t("match.review.thanks")}</p> : <ReviewForm matchId={m.id} name={otherName} publicNote={isSender} membersNote={isTraveller} tags={isSender ? TRAVELLER_TAGS : SENDER_TAGS} />}
             </Panel>
           )}

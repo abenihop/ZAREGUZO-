@@ -906,6 +906,43 @@
       "collection": "Collection",
       "recipient": "From the recipient",
       "none": "No photos yet."
+    },
+    "next": {
+      "title": "What happens next",
+      "you": "Your turn",
+      "them": "Waiting for {name}",
+      "team": "Waiting for our team",
+      "paySender": "Pay {amount} by {deadline} to confirm the booking. Unpaid bookings are cancelled after that.",
+      "payReported": "Thanks, you've told us you've paid. We're checking it and will email you when it's in escrow.",
+      "payTraveller": "Waiting for {name} to pay. If they don't pay by {deadline}, the booking is cancelled and your space is freed.",
+      "dropSender": "Hand the parcel to {name} before the flight on {date}. Give them your drop-off code only once they have the parcel.",
+      "dropTraveller": "Get the parcel from {name} before your flight on {date}. Check it, then enter their drop-off code.",
+      "flySender": "Your parcel is with {name}. They fly on {date}.",
+      "flyTraveller": "Fly on {date}, then tap \"I've departed\" so {name} knows the parcel is on its way.",
+      "collectSender": "The recipient collects the parcel in {city} with the collection code. They should share it only when the parcel is in their hands.",
+      "collectSenderNoRecipient": "Name who collects the parcel in {city}, so we can send them the collection code.",
+      "collectTraveller": "Hand the parcel to the recipient in {city}, then enter their collection code.",
+      "releaseSender": "If anything is wrong with the parcel, open a dispute before {date}. Otherwise the payment goes to the traveller then.",
+      "releaseTraveller": "Your earnings are released on {date} if nobody opens a dispute.",
+      "dispute": "A dispute is open. Our team is reviewing it and will email you both. The payment stays in escrow until it's decided.",
+      "done": "Delivered and paid. Thank you for using Zareguzo!",
+      "doneReview": "Delivered and paid. How did it go? Your review of {name} helps other members choose.",
+      "cancelled": "This booking was cancelled.",
+      "refunded": "This booking was cancelled and the payment refunded.",
+      "admin": "Next step: {step}",
+      "actions": {
+        "pay": "Pay now",
+        "codes": "See my codes",
+        "handover": "Go to handover",
+        "recipient": "Add the recipient",
+        "dispute": "Open a dispute",
+        "disputeView": "View the dispute",
+        "review": "Leave a review",
+        "chat": "Message {name}"
+      },
+      "flight": "Flight {date}",
+      "releaseOn": "From {date}",
+      "onHold": "On hold"
     }
   },
   "tripParcels": {
