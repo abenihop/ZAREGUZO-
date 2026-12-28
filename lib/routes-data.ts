@@ -17,6 +17,8 @@ export type RouteInfo = {
   /** Typical door-to-door journey time in hours (flight, or train for feeders). */
   hours: number;
   priceFrom: { amount: number; currency: CurrencyCode };
+  /** Typical traveller price range per kg, in the route's currency (estimates for the Pricing page). */
+  perKg: [number, number];
   /**
    * True only where Ethiopian Airlines flies direct from this city to Addis Ababa.
    * The route page then says so. Check against the airline's current schedule
@@ -46,6 +48,20 @@ type Def = {
   related: (string | [string, string])[];
 };
 
+// Typical per-kg ranges from diaspora hand-carry listings, by route slug.
+// TODO_PLACEHOLDER: review against real Zareguzo trip prices once there is enough data.
+const PER_KG: Record<string, [number, number]> = {
+  "london-to-addis-ababa": [12, 20], "manchester-to-addis-ababa": [12, 20], "birmingham-to-addis-ababa": [12, 20], "glasgow-to-addis-ababa": [15, 22],
+  "washington-dc-to-addis-ababa": [8, 15], "new-york-to-addis-ababa": [8, 15], "atlanta-to-addis-ababa": [8, 15],
+  "los-angeles-to-addis-ababa": [10, 18], "seattle-to-addis-ababa": [10, 18], "toronto-to-addis-ababa": [12, 22],
+  "frankfurt-to-addis-ababa": [8, 15], "stockholm-to-addis-ababa": [100, 180], "warsaw-to-addis-ababa": [40, 70],
+  "rome-to-addis-ababa": [8, 15], "milan-to-addis-ababa": [8, 15],
+  "dubai-to-addis-ababa": [25, 45], "riyadh-to-addis-ababa": [25, 45], "jeddah-to-addis-ababa": [25, 45], "johannesburg-to-addis-ababa": [120, 220],
+  "guangzhou-to-addis-ababa": [60, 110], "shanghai-to-addis-ababa": [60, 110], "beijing-to-addis-ababa": [60, 110], "shenzhen-to-addis-ababa": [60, 110],
+  "bangkok-to-addis-ababa": [250, 450], "phuket-to-addis-ababa": [250, 450], "chiang-mai-to-addis-ababa": [250, 450],
+  "manchester-to-london-heathrow": [8, 12], "birmingham-to-london-heathrow": [8, 12], "glasgow-to-london-heathrow": [12, 18],
+};
+
 function route(d: Def): RouteInfo {
   const to = d.to ?? ADDIS;
   return {
@@ -56,6 +72,7 @@ function route(d: Def): RouteInfo {
     region: d.region,
     hours: d.hours,
     priceFrom: { amount: d.price[0], currency: d.price[1] },
+    perKg: PER_KG[slugOf(d.from, to)] ?? [0, 0],
     directFlight: d.direct ?? false,
     ...(d.via ? { connectsVia: d.via } : {}),
     related: d.related.map((r) => (typeof r === "string" ? slugOf(r, ADDIS) : slugOf(r[0], r[1]))),

@@ -1025,13 +1025,15 @@
           "body": "Senders pay the price shown. Zareguzo keeps a {fee}% service fee from the traveller's payout to run escrow, ID checks and support."
         }
       ],
-      "tableTitle": "Typical starting prices",
-      "tableHint": "Prices are set by travellers and change with dates and demand. These are typical starting prices.",
+      "tableTitle": "Typical traveller prices (per kg)",
+      "tableHint": "Prices are set by travellers and vary with dates, demand, and weight. These are typical ranges based on what travellers currently charge in diaspora communities—not fixed Zareguzo prices.",
+      "tableNote": "These ranges are estimates from diaspora hand-carry listings. Travellers set their own price when posting a trip.",
       "route": "Route",
       "from": "From",
+      "perKg": "Per kg",
       "time": "Journey time",
       "exampleTitle": "Example",
-      "example": "A traveller from London charges £8 per kg. You send 5 kg, so you pay £40. The traveller receives £{payout} after the {fee}% service fee, 24 hours after your parcel is collected.",
+      "example": "A traveller from London charges £15 per kg. You send 5 kg, so you pay £75. The traveller receives £{payout} after the {fee}% service fee, 24 hours after your parcel is collected.",
       "creditTitle": "£20 credit for new members",
       "creditBody": "New members receive £20 off their first delivery. The credit is applied by our team when you pay.",
       "cta": "Find a traveller",

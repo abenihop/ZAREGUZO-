@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default async function PricingPage() {
   const { t, locale } = await getTranslations();
   const fee = serverEnv.platformFeePercent();
-  const payout = (40 * (1 - fee / 100)).toFixed(2).replace(/\.00$/, "");
+  const payout = (75 * (1 - fee / 100)).toFixed(2).replace(/\.00$/, "");
   const points = t.items<{ title: string; body: string }>("pages.pricing.points").map((p) => ({ ...p, body: p.body.replace("{fee}", String(fee)) }));
 
   return (
@@ -32,7 +32,7 @@ export default async function PricingPage() {
           <thead>
             <tr>
               <th scope="col">{t("pages.pricing.route")}</th>
-              <th scope="col">{t("pages.pricing.from")}</th>
+              <th scope="col">{t("pages.pricing.perKg")}</th>
               <th scope="col">{t("pages.pricing.time")}</th>
             </tr>
           </thead>
@@ -44,12 +44,15 @@ export default async function PricingPage() {
                     {cityName(t, r.from)} → {cityName(t, r.to)}
                   </Link>
                 </td>
-                <td data-label={t("pages.pricing.from")} className="align-middle font-bold">{formatMoney(r.priceFrom.amount, r.priceFrom.currency, locale)}</td>
+                <td data-label={t("pages.pricing.perKg")} className="align-middle font-bold">
+                  {formatMoney(r.perKg[0], r.priceFrom.currency, locale)}–{formatMoney(r.perKg[1], r.priceFrom.currency, locale)}
+                </td>
                 <td data-label={t("pages.pricing.time")} className="align-middle">{t("routes.hours", { h: r.hours })}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        <p className="mt-4 max-w-3xl text-sm text-ink-muted">{t("pages.pricing.tableNote")}</p>
       </Section>
 
       <Section title={t("pages.pricing.exampleTitle")} className="bg-surface">
