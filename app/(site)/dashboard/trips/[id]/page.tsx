@@ -1,5 +1,5 @@
 import { SenderStars } from "@/components/reviews/SenderRating";
-import Image from "next/image";
+import { PhotoGallery } from "@/components/photos/PhotoGallery";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -46,8 +46,8 @@ export default async function TripParcelsPage({ params }: PageProps<"/dashboard/
           {parcels.map((p) => (
             <li key={p.item_id} className="card flex flex-col bg-white p-5">
               {p.photo_urls?.[0] && (
-                <div className="relative mb-4 aspect-video w-full overflow-hidden rounded-lg border border-line">
-                  <Image src={p.photo_urls[0]} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                <div className="mb-4">
+                  <PhotoGallery urls={p.photo_urls} alt={p.description} variant="cover" />
                 </div>
               )}
               <p className="line-clamp-3 font-bold">{p.description}</p>

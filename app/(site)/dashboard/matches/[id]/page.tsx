@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhotoGallery } from "@/components/photos/PhotoGallery";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
@@ -149,6 +150,11 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
           {/* Summary */}
           <Panel title={t("match.summary.item")}>
             <p className="font-semibold">{m.item?.description}</p>
+            {m.item?.photo_urls && m.item.photo_urls.length > 0 && (
+              <div className="mt-4">
+                <PhotoGallery urls={m.item.photo_urls} alt={m.item.description} />
+              </div>
+            )}
             <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
               {[
                 [t("match.summary.weight"), `${formatKg(m.agreed_weight_kg)} kg`],

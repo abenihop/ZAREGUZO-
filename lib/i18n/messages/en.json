@@ -402,8 +402,8 @@
       "descriptionHint": "e.g. Two jumpers and a box of tea, about 3kg",
       "weight": "Weight (kg)",
       "heavyHint": "You chose 23KG and above. Enter the exact weight so travellers know the real weight (23–50 kg).",
-      "photos": "Photos (optional, up to 4)",
-      "photosHint": "Clear photos help travellers say yes faster.",
+      "photos": "Photos (at least 1, up to 10)",
+      "photosHint": "JPEG, PNG or WebP. The first photo is the cover travellers see first. Clear photos help travellers say yes faster.",
       "destination": "Destination city",
       "date": "Needed by (optional)",
       "declaredValue": "Declared value in £ (optional)",
@@ -412,7 +412,14 @@
       "ackLink": "See the list",
       "submit": "Post my item →",
       "uploading": "Uploading photos…",
-      "success": "Your item is posted. Choose a traveller below."
+      "success": "Your item is posted. Choose a traveller below.",
+      "photosCount": "{n} / {max} photos added",
+      "photosRequired": "Add at least one photo of your item.",
+      "photosTooMany": "You can add up to {max} photos. Extra photos weren't added.",
+      "cover": "Cover",
+      "setCover": "Set as cover",
+      "addPhotos": "Add photos",
+      "removePhoto": "Remove photo {n}"
     },
     "trip": {
       "title": "Post your trip",
@@ -1482,5 +1489,16 @@
     "followedEmpty": "You're not following anyone yet. Tap ♥ Follow on a traveller's profile.",
     "unfollow": "Unfollow",
     "unfollowLabel": "Unfollow {name}"
+  },
+  "photos": {
+    "open": "Open photo {n} of {total}",
+    "count": "{n} photos",
+    "cover": "Cover",
+    "position": "Photo {n} of {total}",
+    "close": "Close",
+    "prev": "Previous photo",
+    "next": "Next photo",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
   }
 }

@@ -35,7 +35,7 @@ const itemSchema = z.object({
   destinationCity: city,
   preferredDate: date.refine((d) => d >= todayIso(), "Choose today or a later date").optional().or(z.literal("")),
   declaredValue: z.coerce.number().min(0).max(1_000_000).optional().or(z.literal("")),
-  photoUrls: z.array(z.url()).max(4).default([]),
+  photoUrls: z.array(z.url()).min(1, "Add at least one photo").max(10, "10 photos maximum"),
   prohibitedItemsAck: z.literal(true, "Please confirm your item contains no prohibited items"),
 });
 

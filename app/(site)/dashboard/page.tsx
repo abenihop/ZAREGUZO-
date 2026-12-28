@@ -1,4 +1,5 @@
 import { SenderStars } from "@/components/reviews/SenderRating";
+import { PhotoGallery } from "@/components/photos/PhotoGallery";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -306,6 +307,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                         <p className="line-clamp-1 min-w-0 flex-1 font-bold">{item.description}</p>
                         <span className={STATUS_STYLE[item.status]}>{t(`dashboard.status.${item.status}`)}</span>
                       </div>
+                      {item.photo_urls?.length > 0 && (
+                        <div className="mt-3">
+                          <PhotoGallery urls={item.photo_urls} alt={item.description} variant="strip" />
+                        </div>
+                      )}
                       <p className="mt-1 text-sm text-ink-muted">
                         {formatKg(item.weight_kg)} kg → {cityName(t, item.destination_city)}
                         {item.preferred_date ? ` · ${t("dashboard.neededBy", { date: formatDate(item.preferred_date, locale, false) })}` : ""}

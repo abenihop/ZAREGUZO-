@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type FormEvent } from "react";
-import { ImagePlus, X } from "lucide-react";
+import { ImagePlus, Star, X } from "lucide-react";
 import { createItem } from "@/lib/marketplace/actions";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/i18n/LanguageProvider";
@@ -12,7 +12,8 @@ import { FormAlert } from "@/components/auth/AuthShell";
 import { errorMessage, FieldError, invalidProps, type FieldErrors } from "./shared";
 import { fileMime, prepareImage } from "@/lib/images/prepare";
 
-const MAX_PHOTOS = 4;
+export const MAX_PHOTOS = 10;
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_BYTES = 8 * 1024 * 1024;
 
 type Props = {
@@ -42,9 +43,12 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
     const prepared = await Promise.all(
       picked.map((f) => prepareImage(f, 1600, 0.82).catch(() => ({ file: f, mime: fileMime(f) }))),
     );
-    const ok = prepared.filter((p) => p.mime.startsWith("image/") && p.file.size <= MAX_BYTES).map((p) => p.file);
-    if (ok.length < picked.length) setError(t("post.errors.photoUpload"));
+    const ok = prepared.filter((p) => PHOTO_TYPES.includes(p.mime) && p.file.size <= MAX_BYTES).map((p) => p.file);
     const room = MAX_PHOTOS - photos.length;
+    if (ok.length < picked.length) setError(t("post.errors.photoUpload"));
+    else if (ok.length > room) setError(t("post.item.photosTooMany", { max: MAX_PHOTOS }));
+    else setError(undefined);
+    setFieldErrors((fe) => ({ ...fe, photoUrls: undefined }) as FieldErrors);
     setPhotos((p) => [...p, ...ok.slice(0, room).map((file) => ({ file, preview: URL.createObjectURL(file) }))]);
   }
 
@@ -52,14 +56,19 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
     if (photos.length === 0) return [];
     try {
       const supabase = createClient();
-      const urls: string[] = [];
-      for (const { file } of photos) {
+      const urls: string[] = new Array(photos.length);
+      const uploadOne = async (i: number) => {
+        const file = photos[i].file;
         const mime = fileMime(file);
         const ext = mime.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
         const path = `${userId}/${crypto.randomUUID()}.${ext}`;
         const { error } = await supabase.storage.from("item-photos").upload(path, file, { contentType: mime, upsert: false });
-        if (error) return null;
-        urls.push(supabase.storage.from("item-photos").getPublicUrl(path).data.publicUrl);
+        if (error) throw error;
+        urls[i] = supabase.storage.from("item-photos").getPublicUrl(path).data.publicUrl;
+      };
+      // Three at a time: quick on good connections, gentle on weak phone signal. Order (cover first) is kept.
+      for (let i = 0; i < photos.length; i += 3) {
+        await Promise.all(photos.slice(i, i + 3).map((_, j) => uploadOne(i + j)));
       }
       return urls;
     } catch {
@@ -72,6 +81,11 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
     const f = new FormData(e.currentTarget);
     setError(undefined);
     setFieldErrors({});
+    if (photos.length === 0) {
+      setFieldErrors({ photoUrls: [t("post.item.photosRequired")] } as FieldErrors);
+      document.getElementById("item-photos")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     startTransition(async () => {
       setStatus("uploading");
       const photoUrls = await uploadPhotos();
@@ -187,20 +201,38 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
         </div>
       </div>
 
-      <div>
-        <span className="field-label">{t("post.item.photos")}</span>
-        <ul className="flex flex-wrap gap-3">
+      <div id="item-photos">
+        <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2">
+          <span className="field-label mb-0">{t("post.item.photos")}</span>
+          <span className="text-sm font-semibold text-ink-muted" aria-live="polite">
+            {t("post.item.photosCount", { n: photos.length, max: MAX_PHOTOS })}
+          </span>
+        </div>
+        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {photos.map((p, i) => (
-            <li key={p.preview} className="relative h-20 w-20 overflow-hidden rounded-lg border border-line">
+            <li key={p.preview} className={`relative aspect-square overflow-hidden rounded-lg border ${i === 0 ? "border-brand-500 ring-2 ring-brand-500/30" : "border-line"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element -- local preview of a file the user picked */}
               <img src={p.preview} alt="" className="h-full w-full object-cover" />
+              {i === 0 ? (
+                <span className="absolute bottom-1 left-1 inline-flex items-center gap-1 rounded-full bg-brand-600 px-2 py-0.5 text-xs font-bold text-white">
+                  <Star aria-hidden className="h-3 w-3" /> {t("post.item.cover")}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setPhotos((ps) => [ps[i], ...ps.filter((_, j) => j !== i)])}
+                  className="absolute inset-x-1 bottom-1 min-h-8 rounded-full bg-white/90 px-2 text-xs font-semibold text-ink"
+                >
+                  {t("post.item.setCover")}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
                   URL.revokeObjectURL(p.preview);
                   setPhotos((ps) => ps.filter((_, j) => j !== i));
                 }}
-                aria-label={`Remove ${p.file.name}`}
+                aria-label={t("post.item.removePhoto", { n: i + 1 })}
                 className="absolute right-0 top-0 inline-flex h-11 w-11 items-start justify-end p-1"
               >
                 <span className="rounded-full bg-black/70 p-0.5 text-white">
@@ -211,15 +243,16 @@ export function ItemForm({ userId, defaults, tripId }: Props) {
           ))}
           {photos.length < MAX_PHOTOS && (
             <li>
-              <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-line bg-surface text-ink-muted hover:border-brand-500 hover:text-brand-600">
+              <label className="flex aspect-square w-full min-h-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-line bg-surface p-1 text-center text-xs font-semibold text-ink-muted hover:border-brand-500 hover:text-brand-600">
                 <ImagePlus aria-hidden className="h-6 w-6" />
-                <span className="sr-only">{t("post.item.photos")}</span>
-                <input ref={fileInput} type="file" accept="image/*" multiple className="sr-only" onChange={(e) => addPhotos(e.target.files)} />
+                <span>{t("post.item.addPhotos")}</span>
+                <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple className="sr-only" onChange={(e) => addPhotos(e.target.files)} />
               </label>
             </li>
           )}
         </ul>
         <span className="field-hint">{t("post.item.photosHint")}</span>
+        <FieldError errors={fieldErrors} name="photoUrls" />
       </div>
 
       <div>
