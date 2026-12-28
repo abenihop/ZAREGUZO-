@@ -3,9 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { PhotoGallery } from "@/components/photos/PhotoGallery";
+import { RecipientPhotoUpload } from "@/components/track/RecipientPhotoUpload";
 import { getTranslations } from "@/lib/i18n/server";
 import { cityName } from "@/components/journeys/JourneyCard";
-import { formatDate } from "@/lib/format";
+import { formatDate, nowMs } from "@/lib/format";
 import { ManualPaymentProvider } from "@/lib/payments/manual-provider";
 
 export const metadata: Metadata = { title: "Track your parcel", robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -23,6 +26,7 @@ type Tracking = {
   dropped_off_at: string | null;
   collected_at: string | null;
   collection_code: string | null;
+  photo_paths: string[];
 };
 
 export default async function TrackPage({ params }: PageProps<"/track/[token]">) {
@@ -33,6 +37,11 @@ export default async function TrackPage({ params }: PageProps<"/track/[token]">)
   const d = data as Tracking | null;
   if (!d) notFound();
   const { t, locale } = await getTranslations();
+  const photos = d.photo_paths ?? [];
+  // The token was checked by recipient_tracking, so the server signs these links.
+  const signed = photos.length ? (await createAdminClient().storage.from("handover-photos").createSignedUrls(photos, 600)).data ?? [] : [];
+  const photoUrls = signed.map((s) => s.signedUrl).filter((u): u is string => Boolean(u));
+  const canAddPhoto = Boolean(d.collected_at) && photos.length < 3 && nowMs() - new Date(d.collected_at!).getTime() < 7 * 86_400_000;
   const cancelled = d.status === "cancelled" || d.status === "refunded";
   const steps = [
     { label: t("track.steps.booked"), done: true, when: null },
@@ -77,6 +86,16 @@ export default async function TrackPage({ params }: PageProps<"/track/[token]">)
           <p className="mt-2 text-sm font-semibold text-danger">{t("track.codeWarning")}</p>
         </div>
       )}
+
+      {photoUrls.length > 0 && (
+        <div className="mt-6">
+          <h2 className="text-lg font-extrabold">{t("track.photosTitle")}</h2>
+          <div className="mt-3">
+            <PhotoGallery urls={photoUrls} alt={t("track.photosTitle")} unoptimized coverBadge={false} />
+          </div>
+        </div>
+      )}
+      {canAddPhoto && <RecipientPhotoUpload token={token} count={photos.length} />}
 
       <p className="mt-8 text-sm text-ink-muted">
         {t("track.help")} <Link href="/help" className="font-semibold text-brand-600">{t("track.helpLink")}</Link>

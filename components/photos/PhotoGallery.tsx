@@ -11,7 +11,21 @@ import { useT } from "@/components/i18n/LanguageProvider";
  * - strip: one swipeable row of small thumbnails (dashboard cards)
  * - cover: the cover photo with a photo count (parcel cards)
  */
-export function PhotoGallery({ urls, alt, variant = "grid" }: { urls: string[] | null | undefined; alt: string; variant?: "grid" | "strip" | "cover" }) {
+export function PhotoGallery({
+  urls,
+  alt,
+  variant = "grid",
+  unoptimized = false,
+  coverBadge = true,
+}: {
+  urls: string[] | null | undefined;
+  alt: string;
+  variant?: "grid" | "strip" | "cover";
+  /** For private, short-lived signed links: load directly, never through the image cache. */
+  unoptimized?: boolean;
+  /** Label the first photo "Cover" (item photos only). */
+  coverBadge?: boolean;
+}) {
   const t = useT();
   const photos = (urls ?? []).slice(0, 10);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -49,7 +63,7 @@ export function PhotoGallery({ urls, alt, variant = "grid" }: { urls: string[] |
     <>
       {variant === "cover" ? (
         <button type="button" onClick={() => open(0)} aria-label={label(0)} className="relative block aspect-video w-full overflow-hidden rounded-lg border border-line bg-tint-blue">
-          <Image src={photos[0]} alt={alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+          <Image src={photos[0]} alt={alt} unoptimized={unoptimized} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
           {photos.length > 1 && (
             <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-xs font-semibold text-white">
               <Images aria-hidden className="h-3.5 w-3.5" /> {t("photos.count", { n: photos.length })}
@@ -72,8 +86,8 @@ export function PhotoGallery({ urls, alt, variant = "grid" }: { urls: string[] |
                 aria-label={label(i)}
                 className={`relative block overflow-hidden rounded-lg border border-line bg-tint-blue ${variant === "grid" ? "aspect-square w-full" : "h-16 w-16"}`}
               >
-                <Image src={src} alt={i === 0 ? alt : ""} fill sizes={variant === "grid" ? "(min-width: 1024px) 20vw, (min-width: 640px) 25vw, 50vw" : "64px"} className="object-cover" />
-                {i === 0 && photos.length > 1 && variant === "grid" && (
+                <Image src={src} alt={i === 0 ? alt : ""} unoptimized={unoptimized} fill sizes={variant === "grid" ? "(min-width: 1024px) 20vw, (min-width: 640px) 25vw, 50vw" : "64px"} className="object-cover" />
+                {coverBadge && i === 0 && photos.length > 1 && variant === "grid" && (
                   <span className="absolute left-1.5 top-1.5 rounded-full bg-white/90 px-2 py-0.5 text-xs font-bold text-ink">{t("photos.cover")}</span>
                 )}
               </button>

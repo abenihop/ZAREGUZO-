@@ -77,6 +77,20 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
   const dropOff = handovers.find((h) => h.handover_type === "drop_off");
   const collection = handovers.find((h) => h.handover_type === "collection");
   const release = releaseDate(handovers);
+
+  // Delivery photos: hub handover photos plus any the recipient added. Private bucket, short-lived links.
+  const { data: recipientPhotos } = await supabase.from("delivery_photos").select("path").eq("match_id", m.id).order("created_at");
+  const photoGroups = [
+    { key: "dropOff", paths: handovers.filter((h) => h.handover_type === "drop_off" && h.photo_url).map((h) => h.photo_url!) },
+    { key: "collection", paths: handovers.filter((h) => h.handover_type === "collection" && h.photo_url).map((h) => h.photo_url!) },
+    { key: "recipient", paths: (recipientPhotos ?? []).map((r) => r.path) },
+  ] as const;
+  const allPhotoPaths = photoGroups.flatMap((g) => g.paths);
+  const signedPhotos = allPhotoPaths.length ? ((await supabase.storage.from("handover-photos").createSignedUrls(allPhotoPaths, 600)).data ?? []) : [];
+  const photoUrl = new Map(signedPhotos.map((s) => [s.path, s.signedUrl]));
+  const deliveryPhotos = photoGroups
+    .map((g) => ({ key: g.key, urls: g.paths.map((p) => photoUrl.get(p)).filter((u): u is string => Boolean(u)) }))
+    .filter((g) => g.urls.length > 0);
   const openDispute = disputes.find((d) => d.status === "open" || d.status === "under_review");
   const lastDispute = disputes[0];
   const otherName = isSender ? m.travellerName : m.senderName;
@@ -295,6 +309,23 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
               ) : (
                 <p>{t("match.handover.senderWithTraveller")}</p>
               )}
+            </Panel>
+          )}
+
+          {/* Delivery photos */}
+          {deliveryPhotos.length > 0 && (
+            <Panel title={t("match.photos.title")}>
+              <p className="text-sm text-ink-muted">{t("match.photos.hint")}</p>
+              <div className="mt-3 space-y-4">
+                {deliveryPhotos.map((g) => (
+                  <div key={g.key}>
+                    <p className="text-sm font-bold">{t(`match.photos.${g.key}`)}</p>
+                    <div className="mt-2">
+                      <PhotoGallery urls={g.urls} alt={t(`match.photos.${g.key}`)} unoptimized coverBadge={false} />
+                    </div>
+                  </div>
+                ))}
+              </div>
             </Panel>
           )}
 

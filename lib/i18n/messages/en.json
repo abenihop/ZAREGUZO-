@@ -841,7 +841,15 @@
       "already_reviewed": "You have already reviewed this delivery."
     },
     "senderNote": "Sender note",
-    "travellerNote": "Traveller note"
+    "travellerNote": "Traveller note",
+    "photos": {
+      "title": "Delivery photos",
+      "hint": "Photos taken at handover, and any the recipient added after collecting.",
+      "dropOff": "Drop-off",
+      "collection": "Collection",
+      "recipient": "From the recipient",
+      "none": "No photos yet."
+    }
   },
   "tripParcels": {
     "title": "Parcels for your trip",
@@ -1407,7 +1415,17 @@
     "codeHint": "Give this code to the traveller or the Zareguzo hub only when the parcel is in your hands. Bring your ID.",
     "codeWarning": "Never share this code by phone or message before collection. Zareguzo staff will never ask you for it.",
     "help": "Questions?",
-    "helpLink": "Help and contact"
+    "helpLink": "Help and contact",
+    "photoTitle": "Add a photo of your parcel",
+    "photoBody": "Collected it? Add a photo showing the parcel in your hands. The sender sees it as proof that it arrived safely.",
+    "photoButton": "Take or choose a photo",
+    "photoUploading": "Uploading…",
+    "photoAdded": "Thank you. Your photo was added.",
+    "photoCount": "{n} of 3 photos added",
+    "photoLimit": "You've added 3 photos. Thank you.",
+    "photoTooLate": "Photos can be added up to 7 days after collection.",
+    "photoError": "The photo couldn't be uploaded. Please try again.",
+    "photosTitle": "Your photos"
   },
   "emailSettings": {
     "title": "Email settings",

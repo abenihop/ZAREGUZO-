@@ -733,3 +733,29 @@ reset role;
 update public.users set phone = '+44 7700 900123' where id = :T;
 select test.ok(public.text_reminders_stop('447700900123') = 1, 'STOP turns reminders off');
 select test.ok((select text_reminders = 'off' and text_consent_at is null from public.users where id = :T), 'off clears consent');
+
+-- ── Collection photos ───────────────────────────────────────────────
+reset role;
+create temp table ptok as select track_token as t from public.match_recipients where match_id = '50000000-0000-0000-0000-000000000003';
+grant select on ptok to public;
+select test.ok((public.recipient_photo_check((select t from ptok)) ->> 'error') = 'not_collected', 'no photo before collection');
+insert into public.handovers (match_id, handover_type, confirmed_by_user_id, handover_at)
+  values ('50000000-0000-0000-0000-000000000003', 'collection', :T, now() - interval '1 hour');
+select test.ok((public.recipient_photo_add((select t from ptok), '50000000-0000-0000-0000-000000000003/recipient-a.jpg') ->> 'ok')::boolean, 'recipient adds a photo after collection');
+select test.expect_error($$insert into public.delivery_photos (match_id, path) values ('50000000-0000-0000-0000-000000000003', 'other/recipient-x.jpg')$$, 'check');
+select public.recipient_photo_add((select t from ptok), '50000000-0000-0000-0000-000000000003/recipient-b.jpg');
+select public.recipient_photo_add((select t from ptok), '50000000-0000-0000-0000-000000000003/recipient-c.jpg');
+select test.ok((public.recipient_photo_add((select t from ptok), '50000000-0000-0000-0000-000000000003/recipient-d.jpg') ->> 'error') = 'limit', 'at most 3 photos');
+select test.ok(jsonb_array_length(public.recipient_tracking((select t from ptok)) -> 'photo_paths') = 3, 'tracking lists the photos');
+select test.ok((public.recipient_photo_check(repeat('0', 64)) ->> 'error') = 'not_found', 'wrong link cannot add photos');
+set role authenticated;
+select test.act_as(:S);
+select test.ok((select count(*) from public.delivery_photos where match_id = '50000000-0000-0000-0000-000000000003') = 3, 'sender sees the photos');
+select test.expect_error($$select public.recipient_photo_add(repeat('0', 64), 'x/recipient-y.jpg')$$, 'permission denied');
+select test.expect_error($$insert into public.delivery_photos (match_id, path) values ('50000000-0000-0000-0000-000000000003', '50000000-0000-0000-0000-000000000003/recipient-z.jpg')$$, 'permission denied');
+select test.act_as(:O);
+select test.ok((select count(*) from public.delivery_photos) = 0, 'other members see no photos');
+reset role;
+update public.handovers set handover_at = now() - interval '8 days' where match_id = '50000000-0000-0000-0000-000000000003' and handover_type = 'collection';
+delete from public.delivery_photos where path like '%/recipient-c.jpg';
+select test.ok((public.recipient_photo_check((select t from ptok)) ->> 'error') = 'too_late', 'no photos after 7 days');

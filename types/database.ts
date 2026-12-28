@@ -355,6 +355,14 @@ export type TextLogRow = {
   created_at: string;
 };
 
+export type DeliveryPhotoRow = {
+  id: string;
+  match_id: string;
+  path: string;
+  added_by: "recipient";
+  created_at: string;
+};
+
 export type ReviewRow = {
   id: string;
   match_id: string;
@@ -414,6 +422,7 @@ export type Database = {
       payment_accounts: Table<PaymentAccountRow, Insertable<PaymentAccountRow, "method" | "label" | "details">>;
       payout_details: Table<PayoutDetailsRow, Insertable<PayoutDetailsRow, "user_id" | "method" | "currency" | "account_name" | "details">>;
       route_alerts: Table<RouteAlertRow, Insertable<RouteAlertRow, "user_id" | "departure_city">>;
+      delivery_photos: Table<DeliveryPhotoRow, Insertable<DeliveryPhotoRow, "match_id" | "path">>;
       saved_recipients: Table<SavedRecipientRow, Insertable<SavedRecipientRow, "user_id" | "full_name" | "phone">>;
       traveller_follows: Table<TravellerFollowRow, Insertable<TravellerFollowRow, "follower_id" | "traveller_id">>;
       referral_codes: Table<ReferralCodeRow, Insertable<ReferralCodeRow, "user_id" | "code">>;
@@ -456,6 +465,9 @@ export type Database = {
       get_match_recipient: { Args: { p_match: string }; Returns: Json };
       recipient_tracking: { Args: { p_token: string }; Returns: Json };
       purge_old_recipients: { Args: Record<string, never>; Returns: number };
+      recipient_photo_check: { Args: { p_token: string }; Returns: Json };
+      recipient_photo_add: { Args: { p_token: string; p_path: string }; Returns: Json };
+      delivery_photos_due: { Args: Record<string, never>; Returns: DeliveryPhotoRow[] };
       text_reminders_stop: { Args: { p_phone: string }; Returns: number };
       route_price_stats: { Args: { p_from: string; p_to: string; p_currency: CurrencyCode }; Returns: Json };
       sender_profile: { Args: { p_id: string }; Returns: Json };
