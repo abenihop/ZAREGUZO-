@@ -1,6 +1,7 @@
 import { Photo } from "@/components/ui/Photo";
 import type { Metadata } from "next";
-import { Ban, Mail } from "lucide-react";
+import { BadgeCheck, Ban, IdCard, KeyRound, Mail, MessageSquareLock, Plane, Scale, ShieldCheck, Star } from "lucide-react";
+import { IconBox } from "@/components/ui/IconBox";
 import { getTranslations } from "@/lib/i18n/server";
 import { SITE } from "@/lib/site";
 import { CardGrid, PageHero, Section } from "@/components/content/Page";
@@ -15,11 +16,11 @@ export default async function TrustSafetyPage() {
   return (
     <>
       <PageHero pill={t("pages.trust.pill")} title={t("pages.trust.title")} intro={t("pages.trust.intro")} tint="bg-tint-green" />
-      <Section title={`✅ ${t("pages.trust.title")}`}>
-        <CardGrid items={t.items<{ emoji: string; title: string; body: string }>("pages.trust.pillars")} />
+      <Section title={t("pages.trust.title")} icon={BadgeCheck}>
+        <CardGrid items={t.items<{ title: string; body: string }>("pages.trust.pillars")} icons={[IdCard, ShieldCheck, KeyRound, MessageSquareLock, Scale, Star]} />
       </Section>
 
-      <Section id="escrow" title={`🛡️ ${t("escrow.title")}`} intro={t("escrow.body")} className="bg-surface">
+      <Section id="escrow" title={t("escrow.title")} icon={ShieldCheck} intro={t("escrow.body")} className="bg-surface">
         <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
           <ol className="max-w-3xl space-y-3">
             {t.list("escrow.steps").map((s, i) => (
@@ -41,7 +42,7 @@ export default async function TrustSafetyPage() {
         <p className="mt-4 max-w-3xl text-ink-muted">{t("escrow.disputeNote")}</p>
       </Section>
 
-      <Section id="prohibited-items" title={`🚫 ${t("prohibited.title")}`} intro={t("prohibited.intro")}>
+      <Section id="prohibited-items" title={t("prohibited.title")} icon={Ban} intro={t("prohibited.intro")}>
         <ul className="grid gap-3 md:grid-cols-2">
           {t.list("prohibited.items").map((item) => (
             <li key={item} className="flex gap-3 rounded-card border border-danger/20 bg-danger-bg p-4">
@@ -53,11 +54,11 @@ export default async function TrustSafetyPage() {
         <p className="mt-4 max-w-3xl text-sm text-ink-muted">{t("prohibited.footnote")}</p>
       </Section>
 
-      <Section title={`🪪 ${t("pages.trust.kycTitle")}`} className="bg-surface">
+      <Section title={t("pages.trust.kycTitle")} icon={IdCard} className="bg-surface">
         <div className="grid gap-4 lg:grid-cols-2">
           <p className="rounded-card border border-line bg-white p-5">{t("pages.trust.kycBody")}</p>
           <div className="rounded-card border border-line bg-white p-5">
-            <h3 className="text-lg font-bold">✈️ {t("pages.trust.travellerTitle")}</h3>
+            <h3 className="flex items-center gap-3 text-lg font-bold"><IconBox icon={Plane} />{t("pages.trust.travellerTitle")}</h3>
             <p className="mt-1 text-ink-muted">{t("pages.trust.travellerBody")}</p>
           </div>
         </div>

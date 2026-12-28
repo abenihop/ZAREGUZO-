@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Mail } from "lucide-react";
+import { Cog, FileText, Mail, MessageSquare, Plane, ShieldCheck, ShoppingBag, Stethoscope, TrainFront, UserCheck } from "lucide-react";
 import { SITE } from "@/lib/site";
 import { getTranslations } from "@/lib/i18n/server";
 import { CardGrid, Faq, PageHero, Section } from "@/components/content/Page";
@@ -12,24 +12,24 @@ export const metadata: Metadata = {
 
 const COPY = {
   en: {
-    pill: "🏢 FOR BUSINESS",
+    pill: "FOR BUSINESS",
     title: "Same-day delivery for teams that can’t wait",
     intro: "Documents, parts and stock carried by ID-verified travellers already flying your route, with escrow and proof of every handover.",
     talk: "Talk to our business team",
     usesTitle: "What businesses send",
     uses: [
-      { emoji: "📄", title: "Legal documents", body: "Signed contracts, certificates and originals delivered by hand, often the same day." },
-      { emoji: "🧬", title: "Medical & pharmaceutical", body: "Lawful medical supplies with the right paperwork, carried by checked travellers." },
-      { emoji: "⚙️", title: "Business-critical parts", body: "Spare parts and equipment that can’t wait a week for a courier." },
-      { emoji: "🛍️", title: "Retail & e-commerce", body: "Regular stock runs for shops and online sellers serving Ethiopia." },
-      { emoji: "🛫", title: "Airport hand-carry", body: "Premium hand-carry for urgent items, with handover at the airport." },
-      { emoji: "🚆", title: "UK rail feeders", body: "Same-day rail from Manchester, Birmingham and Glasgow to Heathrow." },
+      { icon: FileText, title: "Legal documents", body: "Signed contracts, certificates and originals delivered by hand, often the same day." },
+      { icon: Stethoscope, title: "Medical & pharmaceutical", body: "Lawful medical supplies with the right paperwork, carried by checked travellers." },
+      { icon: Cog, title: "Business-critical parts", body: "Spare parts and equipment that can’t wait a week for a courier." },
+      { icon: ShoppingBag, title: "Retail & e-commerce", body: "Regular stock runs for shops and online sellers serving Ethiopia." },
+      { icon: Plane, title: "Airport hand-carry", body: "Premium hand-carry for urgent items, with handover at the airport." },
+      { icon: TrainFront, title: "UK rail feeders", body: "Same-day rail from Manchester, Birmingham and Glasgow to Heathrow." },
     ],
     stepsTitle: "How it works for business",
     steps: [
-      { emoji: "01", title: "Tell us what you send", body: "Volumes, routes, typical sizes and how quickly items must arrive." },
-      { emoji: "02", title: "We set up your account", body: "One verified business account, with invoices and a named contact." },
-      { emoji: "03", title: "Send with confidence", body: "Every delivery uses verified travellers, escrow and handover codes." },
+      { icon: MessageSquare, title: "Tell us what you send", body: "Volumes, routes, typical sizes and how quickly items must arrive." },
+      { icon: UserCheck, title: "We set up your account", body: "One verified business account, with invoices and a named contact." },
+      { icon: ShieldCheck, title: "Send with confidence", body: "Every delivery uses verified travellers, escrow and handover codes." },
     ],
     formIntro: `Tell us what you send and where. We reply within 1 working day. Prefer email? Write to ${SITE.email}.`,
     faqTitle: "Questions",
@@ -41,24 +41,24 @@ const COPY = {
     ],
   },
   am: {
-    pill: "🏢 ለንግድ",
+    pill: "ለንግድ",
     title: "መጠበቅ ለማይችሉ ቡድኖች በዚያው ቀን ማድረስ",
     intro: "ሰነዶች፣ መለዋወጫዎችና ሸቀጦች በእርስዎ መንገድ ቀድመው በሚበሩ ማንነታቸው በተረጋገጠ ተጓዦች ይጓጓዛሉ፤ ከእስክሮው ጥበቃና ከእያንዳንዱ ርክክብ ማረጋገጫ ጋር።",
     talk: "የንግድ ቡድናችንን ያነጋግሩ",
     usesTitle: "ንግዶች የሚልኩት",
     uses: [
-      { emoji: "📄", title: "የሕግ ሰነዶች", body: "የተፈረሙ ውሎች፣ የምስክር ወረቀቶችና ዋና ሰነዶች በእጅ ይደርሳሉ፤ ብዙውን ጊዜ በዚያው ቀን።" },
-      { emoji: "🧬", title: "የሕክምናና የመድኃኒት ዕቃዎች", body: "ተገቢ ሰነድ ያላቸው ሕጋዊ የሕክምና ዕቃዎች፣ ማንነታቸው በተረጋገጡ ተጓዦች።" },
-      { emoji: "⚙️", title: "ለንግድ ወሳኝ መለዋወጫዎች", body: "ለተላላኪ (ኩሪየር) አንድ ሳምንት መጠበቅ የማይችሉ መለዋወጫዎችና መሣሪያዎች።" },
-      { emoji: "🛍️", title: "ችርቻሮና ኦንላይን ንግድ", body: "ኢትዮጵያን ለሚያገለግሉ ሱቆችና ኦንላይን ሻጮች መደበኛ የሸቀጥ ጭነቶች።" },
-      { emoji: "🛫", title: "በአየር ማረፊያ በእጅ ማድረስ", body: "ለአስቸኳይ ዕቃዎች ልዩ በእጅ የማድረስ አገልግሎት፣ በአየር ማረፊያ ርክክብ።" },
-      { emoji: "🚆", title: "የዩናይትድ ኪንግደም የባቡር መጋቢ መስመሮች", body: "ከማንቸስተር፣ ከበርሚንግሃምና ከግላስጎ ወደ ሂትሮው በዚያው ቀን በባቡር።" },
+      { icon: FileText, title: "የሕግ ሰነዶች", body: "የተፈረሙ ውሎች፣ የምስክር ወረቀቶችና ዋና ሰነዶች በእጅ ይደርሳሉ፤ ብዙውን ጊዜ በዚያው ቀን።" },
+      { icon: Stethoscope, title: "የሕክምናና የመድኃኒት ዕቃዎች", body: "ተገቢ ሰነድ ያላቸው ሕጋዊ የሕክምና ዕቃዎች፣ ማንነታቸው በተረጋገጡ ተጓዦች።" },
+      { icon: Cog, title: "ለንግድ ወሳኝ መለዋወጫዎች", body: "ለተላላኪ (ኩሪየር) አንድ ሳምንት መጠበቅ የማይችሉ መለዋወጫዎችና መሣሪያዎች።" },
+      { icon: ShoppingBag, title: "ችርቻሮና ኦንላይን ንግድ", body: "ኢትዮጵያን ለሚያገለግሉ ሱቆችና ኦንላይን ሻጮች መደበኛ የሸቀጥ ጭነቶች።" },
+      { icon: Plane, title: "በአየር ማረፊያ በእጅ ማድረስ", body: "ለአስቸኳይ ዕቃዎች ልዩ በእጅ የማድረስ አገልግሎት፣ በአየር ማረፊያ ርክክብ።" },
+      { icon: TrainFront, title: "የዩናይትድ ኪንግደም የባቡር መጋቢ መስመሮች", body: "ከማንቸስተር፣ ከበርሚንግሃምና ከግላስጎ ወደ ሂትሮው በዚያው ቀን በባቡር።" },
     ],
     stepsTitle: "ለንግድ እንዴት እንደሚሰራ",
     steps: [
-      { emoji: "01", title: "የሚልኩትን ይንገሩን", body: "መጠኖች፣ መንገዶች፣ የተለመዱ መጠኖችና ዕቃዎች በምን ያህል ፍጥነት መድረስ እንዳለባቸው።" },
-      { emoji: "02", title: "መለያዎን እናዘጋጃለን", body: "አንድ የተረጋገጠ የንግድ መለያ፣ ከደረሰኞችና ከተመደበ የእውቂያ ሰው ጋር።" },
-      { emoji: "03", title: "በእርግጠኝነት ይላኩ", body: "እያንዳንዱ ርክክብ የተረጋገጡ ተጓዦችን፣ እስክሮውንና የርክክብ ኮዶችን ይጠቀማል።" },
+      { icon: MessageSquare, title: "የሚልኩትን ይንገሩን", body: "መጠኖች፣ መንገዶች፣ የተለመዱ መጠኖችና ዕቃዎች በምን ያህል ፍጥነት መድረስ እንዳለባቸው።" },
+      { icon: UserCheck, title: "መለያዎን እናዘጋጃለን", body: "አንድ የተረጋገጠ የንግድ መለያ፣ ከደረሰኞችና ከተመደበ የእውቂያ ሰው ጋር።" },
+      { icon: ShieldCheck, title: "በእርግጠኝነት ይላኩ", body: "እያንዳንዱ ርክክብ የተረጋገጡ ተጓዦችን፣ እስክሮውንና የርክክብ ኮዶችን ይጠቀማል።" },
     ],
     formIntro: `የሚልኩትንና ወዴት እንደሚልኩ ይንገሩን። በ1 የሥራ ቀን ውስጥ እንመልሳለን። በኢሜይል ይመርጣሉ? ወደ ${SITE.email} ይጻፉ።`,
     faqTitle: "ጥያቄዎች",

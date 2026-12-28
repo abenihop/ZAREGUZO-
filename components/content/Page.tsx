@@ -1,3 +1,5 @@
+import type { LucideIcon } from "lucide-react";
+import { IconBox } from "@/components/ui/IconBox";
 import { Photo, type PhotoKey } from "@/components/ui/Photo";
 import Link from "next/link";
 import { getTranslations } from "@/lib/i18n/server";
@@ -42,11 +44,14 @@ export function PageHero({
   );
 }
 
-export function Section({ id, title, intro, children, className = "" }: { id?: string; title: string; intro?: string; children: React.ReactNode; className?: string }) {
+export function Section({ id, title, intro, icon, children, className = "" }: { id?: string; title: string; intro?: string; icon?: LucideIcon; children: React.ReactNode; className?: string }) {
   return (
     <section id={id} className={`scroll-mt-24 py-12 lg:py-16 ${className}`}>
       <div className="container-page">
-        <h2 className="text-2xl font-extrabold sm:text-3xl">{title}</h2>
+        <h2 className="flex items-center gap-3 text-2xl font-extrabold sm:text-3xl">
+          {icon && <IconBox icon={icon} size="lg" />}
+          {title}
+        </h2>
         {intro && <p className="mt-2 max-w-2xl text-ink-muted">{intro}</p>}
         <div className="mt-6">{children}</div>
       </div>
@@ -54,16 +59,19 @@ export function Section({ id, title, intro, children, className = "" }: { id?: s
   );
 }
 
-export function CardGrid({ items }: { items: { emoji?: string; title: string; body: string }[] }) {
+export function CardGrid({ items, icons, tone = "blue" }: { items: { icon?: LucideIcon; title: string; body: string }[]; icons?: LucideIcon[]; tone?: "blue" | "green" }) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((i) => (
+      {items.map((i, n) => {
+        const Icon = i.icon ?? icons?.[n];
+        return (
         <li key={i.title} className="card p-5">
-          {i.emoji && <p className="text-2xl" aria-hidden>{i.emoji}</p>}
-          <h3 className="mt-2 text-lg font-bold">{i.title}</h3>
+          {Icon && <IconBox icon={Icon} tone={tone} />}
+          <h3 className={`${Icon ? "mt-4" : "mt-0"} text-lg font-bold`}>{i.title}</h3>
           <p className="mt-1 text-ink-muted">{i.body}</p>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }

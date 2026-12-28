@@ -1,4 +1,5 @@
-import { Check, X } from "lucide-react";
+import { IconBox } from "@/components/ui/IconBox";
+import { Check, X, Plane } from "lucide-react";
 import { getTranslations } from "@/lib/i18n/server";
 
 export async function Comparison() {
@@ -26,8 +27,8 @@ export async function Comparison() {
           </ul>
         </div>
         <div className="rounded-card border-2 border-brand-500 bg-white p-6 shadow-card-hover">
-          <h3 className="text-lg font-bold">
-            <span aria-hidden>✈️ </span>
+          <h3 className="flex items-center gap-3 text-lg font-bold">
+            <IconBox icon={Plane} />
             {t("home.comparison.zareguzoTitle")}
           </h3>
           <ul className="mt-4 space-y-3">

@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check, CheckCircle2, Package, PackagePlus, Plane, ShieldCheck, Users } from "lucide-react";
+import { IconBox } from "@/components/ui/IconBox";
 import { getTranslations } from "@/lib/i18n/server";
 import { Photo } from "@/components/ui/Photo";
 
 const STEPS = [
-  { key: "post", icon: "📦", photo: "sealingBox" },
-  { key: "match", icon: "👥", photo: "laptop" },
-  { key: "handoff", icon: "🛡️", photo: "handover" },
-  { key: "deliver", icon: "✅", photo: "deliverPhone" },
+  { key: "post", icon: PackagePlus, photo: "sealingBox" },
+  { key: "match", icon: Users, photo: "laptop" },
+  { key: "handoff", icon: ShieldCheck, photo: "handover" },
+  { key: "deliver", icon: CheckCircle2, photo: "deliverPhone" },
 ] as const;
 
 export async function HowItWorks() {
@@ -29,9 +30,7 @@ export async function HowItWorks() {
               <div className="p-6">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-extrabold text-brand-600">{String(i + 1).padStart(2, "0")}</span>
-                <span aria-hidden className="text-2xl">
-                  {s.icon}
-                </span>
+                <IconBox icon={s.icon} size="lg" />
               </div>
               <h3 className="mt-3 text-xl font-bold">
                 {t(`howItWorks.steps.${s.key}.title`)}
@@ -50,8 +49,8 @@ export async function HowItWorks() {
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           {(
             [
-              { title: "howItWorks.forTravellers.title", body: "howItWorks.forTravellers.body", points: "home.how.travellerPoints", cta: "home.how.travellerCta", href: "/signup?role=traveler", icon: "✈️", photo: "portraitTraveller", pos: "50% 30%" },
-              { title: "howItWorks.forSenders.title", body: "howItWorks.forSenders.body", points: "home.how.senderPoints", cta: "home.how.senderCta", href: "/live-journeys", icon: "📦", photo: "portraitWoman", pos: "50% 25%" },
+              { title: "howItWorks.forTravellers.title", body: "howItWorks.forTravellers.body", points: "home.how.travellerPoints", cta: "home.how.travellerCta", href: "/signup?role=traveler", icon: Plane, photo: "portraitTraveller", pos: "50% 30%" },
+              { title: "howItWorks.forSenders.title", body: "howItWorks.forSenders.body", points: "home.how.senderPoints", cta: "home.how.senderCta", href: "/live-journeys", icon: Package, photo: "portraitWoman", pos: "50% 25%" },
             ] as const
           ).map((card) => (
             <div key={card.title} className="card flex flex-col overflow-hidden bg-white">
@@ -59,8 +58,8 @@ export async function HowItWorks() {
                 <Photo name={card.photo} position={card.pos} sizes="(min-width: 768px) 50vw, 100vw" />
               </div>
               <div className="flex flex-1 flex-col p-6 sm:p-8">
-              <h3 className="text-xl font-extrabold">
-                <span aria-hidden>{card.icon} </span>
+              <h3 className="flex items-center gap-3 text-xl font-extrabold">
+                <IconBox icon={card.icon} />
                 {t(card.title)}
               </h3>
               <p className="mt-2 text-ink-muted">{t(card.body)}</p>

@@ -1,5 +1,7 @@
 "use client";
 
+import { CheckCircle2 } from "lucide-react";
+
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { reviewKyc, setKycCheck, setKycNotes } from "@/lib/kyc/review-actions";
@@ -81,7 +83,7 @@ export function KycReviewPanel(props: {
       </fieldset>
 
       <button type="button" disabled={pending || !canApprove} onClick={() => decide("approved")} className="btn-primary w-full">
-        ✅ {t("kyc.admin.approve")}
+        <CheckCircle2 aria-hidden className="h-5 w-5" strokeWidth={2} /> {t("kyc.admin.approve")}
       </button>
 
       <div className="border-t border-line pt-3">

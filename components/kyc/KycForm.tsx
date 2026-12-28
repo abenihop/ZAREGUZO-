@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Camera, FileText, FileUp, ImageUp, RotateCcw } from "lucide-react";
+import { IconBox } from "@/components/ui/IconBox";
 import { createClient } from "@/lib/supabase/client";
 import { submitKycDocument } from "@/lib/kyc/actions";
 import { expiryRequired, KYC_MAX_BYTES, KYC_MIME, SELFIE_MIME } from "@/lib/kyc/types";
@@ -189,7 +190,7 @@ export function KycForm({ userId, types }: { userId: string; types: KycDocumentT
       </div>
 
       <section aria-labelledby="selfie-title" className="rounded-card border border-line bg-surface p-4 sm:p-5">
-        <h3 id="selfie-title" className="text-lg font-extrabold">📸 {t("kyc.selfie.title")}</h3>
+        <h3 id="selfie-title" className="flex items-center gap-3 text-lg font-extrabold"><IconBox icon={Camera} tone="white" />{t("kyc.selfie.title")}</h3>
         <p className="mt-1 text-sm text-ink-muted">{t("kyc.selfie.subtitle")}</p>
         <ul className="mt-3 space-y-1.5 text-sm">
           {(["instruction_1", "instruction_2", "instruction_3"] as const).map((k) => (

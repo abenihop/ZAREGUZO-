@@ -1,3 +1,4 @@
+import { IdCard } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth/session";
@@ -47,7 +48,7 @@ export default async function HubPage({ searchParams }: PageProps<"/hub">) {
       <h1 className="text-3xl font-extrabold sm:text-4xl">{t("hub.title")}</h1>
       <p className="mt-2 text-ink-muted">{t("hub.subtitle")}</p>
       <Link href="/hub/kyc" className="btn-secondary mt-4 w-full sm:w-auto">
-        🪪 ID checks to review →
+        <IdCard aria-hidden className="h-5 w-5" strokeWidth={1.75} /> ID checks to review →
       </Link>
 
       {(hubs ?? []).length === 0 ? (

@@ -1,5 +1,8 @@
 "use client";
 
+import { Building2, Package, Plane } from "lucide-react";
+import { IconBox } from "@/components/ui/IconBox";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition, type FormEvent } from "react";
@@ -61,10 +64,11 @@ export function QuickPost() {
                 type="button"
                 onClick={() => setMode(m)}
                 aria-pressed={mode === m}
-                className={`min-h-11 rounded-full px-4 text-sm font-bold transition-colors sm:px-6 ${
+                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition-colors sm:px-6 ${
                   mode === m ? "bg-brand-600 text-white" : "text-ink hover:bg-surface"
                 }`}
               >
+                {m === "send" ? <Package aria-hidden className="h-4 w-4" strokeWidth={2} /> : <Plane aria-hidden className="h-4 w-4" strokeWidth={2} />}
                 {m === "send" ? t("postForm.sendItem") : t("postForm.travelling")}
               </button>
             ))}
@@ -124,7 +128,8 @@ export function QuickPost() {
 
         <aside className="card flex flex-col justify-between gap-4 bg-tint-blue p-6 sm:p-8">
           <div>
-            <h3 className="text-xl font-extrabold">{t("home.quickPost.businessTitle")}</h3>
+            <IconBox icon={Building2} tone="white" />
+            <h3 className="mt-4 text-xl font-extrabold">{t("home.quickPost.businessTitle")}</h3>
             <p className="mt-2 text-ink-muted">{t("home.quickPost.businessBody")}</p>
           </div>
           <Link href="/business" className="btn-secondary w-full">

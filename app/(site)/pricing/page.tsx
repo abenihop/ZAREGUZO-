@@ -1,3 +1,4 @@
+import { CheckCircle2, Scale, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "@/lib/i18n/server";
@@ -17,13 +18,13 @@ export default async function PricingPage() {
   const { t, locale } = await getTranslations();
   const fee = serverEnv.platformFeePercent();
   const payout = (40 * (1 - fee / 100)).toFixed(2).replace(/\.00$/, "");
-  const points = t.items<{ emoji: string; title: string; body: string }>("pages.pricing.points").map((p) => ({ ...p, body: p.body.replace("{fee}", String(fee)) }));
+  const points = t.items<{ title: string; body: string }>("pages.pricing.points").map((p) => ({ ...p, body: p.body.replace("{fee}", String(fee)) }));
 
   return (
     <>
       <PageHero pill={t("pages.pricing.pill")} title={t("pages.pricing.title")} intro={t("pages.pricing.intro")} tint="bg-tint-green" />
       <div className="container-page pt-12 lg:pt-16">
-        <CardGrid items={points} />
+        <CardGrid items={points} icons={[CheckCircle2, Scale, ShieldCheck]} tone="green" />
       </div>
 
       <Section id="routes" title={t("pages.pricing.tableTitle")} intro={t("pages.pricing.tableHint")}>

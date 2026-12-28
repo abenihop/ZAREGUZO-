@@ -1,3 +1,4 @@
+import { Globe2 } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "@/lib/i18n/server";
 
@@ -11,7 +12,7 @@ export async function BottomCta() {
           {t("home.bottomCta.title")}
         </h2>
         <p className="mt-3 text-lg text-white/85">{t("home.bottomCta.subtitle")}</p>
-        <p className="mt-4 inline-flex rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold ring-1 ring-white/20">{t("home.bottomCta.expanding")}</p>
+        <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold ring-1 ring-white/20"><Globe2 aria-hidden className="h-4 w-4" strokeWidth={2} />{t("home.bottomCta.expanding")}</p>
         <div className="mt-8">
           <Link href="/signup" className="btn-primary w-full px-10 text-base sm:w-auto">
             {t("cta.getStarted")}

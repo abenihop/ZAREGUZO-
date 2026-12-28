@@ -1,3 +1,5 @@
+import { CheckCircle2, MailX } from "lucide-react";
+import { IconBox } from "@/components/ui/IconBox";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "@/lib/i18n/server";
@@ -21,7 +23,7 @@ export default async function UnsubscribePage({ searchParams }: PageProps<"/unsu
     <section className="container-page max-w-xl py-16 text-center lg:py-24">
       {done ? (
         <>
-          <p aria-hidden className="text-5xl">✅</p>
+          <IconBox icon={CheckCircle2} size="xl" tone="green" className="mx-auto" />
           <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">{t("emailSettings.unsub.doneTitle")}</h1>
           <p className="mt-3 text-lg text-ink-muted">{t("emailSettings.unsub.doneBody", { kind: kind(done) })}</p>
         </>
@@ -32,7 +34,7 @@ export default async function UnsubscribePage({ searchParams }: PageProps<"/unsu
         </>
       ) : (
         <>
-          <p aria-hidden className="text-5xl">📭</p>
+          <IconBox icon={MailX} size="xl" tone="blue" className="mx-auto" />
           <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">{t("emailSettings.unsub.title", { kind: kind(c) })}</h1>
           <p className="mt-3 text-lg text-ink-muted">{t("emailSettings.unsub.body")}</p>
           <form method="post" action={action} className="mt-8">

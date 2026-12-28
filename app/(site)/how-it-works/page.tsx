@@ -1,3 +1,5 @@
+import { KeyRound, Package, Plane, ShieldCheck } from "lucide-react";
+import { IconBox } from "@/components/ui/IconBox";
 import type { Metadata } from "next";
 import { getTranslations } from "@/lib/i18n/server";
 import { CtaBand, Faq, PageHero, Section } from "@/components/content/Page";
@@ -28,13 +30,13 @@ export default async function HowItWorksPage() {
   return (
     <>
       <PageHero pill={t("pages.how.pill")} title={t("pages.how.title")} intro={t("pages.how.intro")} />
-      <Section id="senders" title={`📦 ${t("pages.how.sendersTitle")}`}>
+      <Section id="senders" title={t("pages.how.sendersTitle")} icon={Package}>
         <Steps steps={t.items<Step>("pages.how.senders")} tint="bg-tint-blue" />
       </Section>
-      <Section id="travellers" title={`✈️ ${t("pages.how.travellersTitle")}`} className="bg-surface">
+      <Section id="travellers" title={t("pages.how.travellersTitle")} icon={Plane} className="bg-surface">
         <Steps steps={t.items<Step>("pages.how.travellers")} tint="bg-white" />
       </Section>
-      <Section id="escrow" title={`🛡️ ${t("escrow.title")}`} intro={t("escrow.body")}>
+      <Section id="escrow" title={t("escrow.title")} icon={ShieldCheck} intro={t("escrow.body")}>
         <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {t.list("escrow.steps").map((s, i) => (
             <li key={s} className="flex gap-3 rounded-card border border-line bg-tint-green p-4">
@@ -45,7 +47,7 @@ export default async function HowItWorksPage() {
         </ol>
         <p className="mt-4 max-w-3xl text-ink-muted">{t("escrow.disputeNote")}</p>
         <div className="mt-8 max-w-3xl rounded-card border border-line bg-surface p-5">
-          <h3 className="text-lg font-bold">🔢 {t("pages.how.codesTitle")}</h3>
+          <h3 className="flex items-center gap-3 text-lg font-bold"><IconBox icon={KeyRound} tone="white" />{t("pages.how.codesTitle")}</h3>
           <p className="mt-1 text-ink-muted">{t("pages.how.codesBody")}</p>
         </div>
       </Section>

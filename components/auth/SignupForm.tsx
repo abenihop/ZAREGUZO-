@@ -1,5 +1,8 @@
 "use client";
 
+import { Gift, MailCheck, Package, Plane } from "lucide-react";
+import { IconBox } from "@/components/ui/IconBox";
+
 import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 import { signUp } from "@/lib/auth/actions";
@@ -61,9 +64,7 @@ export function SignupForm({ initialRole, next, referralCode, inviter }: { initi
   if (sentTo) {
     return (
       <div className="space-y-3 text-center">
-        <p aria-hidden className="text-5xl">
-          📬
-        </p>
+        <IconBox icon={MailCheck} size="xl" tone="blue" className="mx-auto" />
         <h2 className="text-xl font-extrabold">{t("auth.signup.checkEmailTitle")}</h2>
         <p className="text-ink-muted">{t("auth.signup.checkEmailBody", { email: sentTo })}</p>
       </div>
@@ -82,7 +83,7 @@ export function SignupForm({ initialRole, next, referralCode, inviter }: { initi
     <form onSubmit={onSubmit} className="space-y-4">
       {inviter && (
         <p className="rounded-lg border border-success/30 bg-success-bg px-4 py-3 text-sm font-semibold text-success">
-          🎉 {t("referral.invitedBy", { name: inviter })}
+          <Gift aria-hidden className="mr-1.5 inline h-4 w-4 align-[-2px]" strokeWidth={2} />{t("referral.invitedBy", { name: inviter })}
         </p>
       )}
       {error && <FormAlert tone="error">{error}</FormAlert>}
@@ -98,7 +99,10 @@ export function SignupForm({ initialRole, next, referralCode, inviter }: { initi
               }`}
             >
               <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} className="sr-only" />
-              <span className="font-bold">{r === "sender" ? t("auth.signup.roleSender") : t("auth.signup.roleTraveler")}</span>
+              <span className="flex items-center gap-2 font-bold">
+                {r === "sender" ? <Package aria-hidden className="h-5 w-5 text-brand-500" strokeWidth={1.75} /> : <Plane aria-hidden className="h-5 w-5 text-brand-500" strokeWidth={1.75} />}
+                {r === "sender" ? t("auth.signup.roleSender") : t("auth.signup.roleTraveler")}
+              </span>
               <span className="text-sm text-ink-muted">{r === "sender" ? t("auth.signup.roleSenderHint") : t("auth.signup.roleTravelerHint")}</span>
             </label>
           ))}

@@ -1,5 +1,7 @@
 "use client";
 
+import { CheckCircle2 } from "lucide-react";
+
 import { useState, useTransition } from "react";
 import { submitEnquiry } from "@/lib/business/actions";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
@@ -24,7 +26,7 @@ const COPY = {
     choose: "Choose…",
     freq: { one_off: "One-off", monthly: "A few times a month", weekly: "Every week", daily: "Most days" },
     message: "Anything else? (optional)",
-    sentTitle: "✅ Thanks, we've received your enquiry",
+    sentTitle: "Thanks, we've received your enquiry",
     sentBody: "Our business team will reply within 1 working day. We've sent you a confirmation email.",
     tooMany: `We've already received several enquiries from you today. We'll be in touch, or email ${SITE.email}.`,
     invalid: "Please check the highlighted fields (company and name need at least 2 letters, and a valid email).",
@@ -40,7 +42,7 @@ const COPY = {
     choose: "ይምረጡ…",
     freq: { one_off: "አንድ ጊዜ ብቻ", monthly: "በወር ጥቂት ጊዜ", weekly: "በየሳምንቱ", daily: "በአብዛኛው ቀናት" },
     message: "ሌላ የሚሉት አለ? (አማራጭ)",
-    sentTitle: "✅ እናመሰግናለን፣ ጥያቄዎ ደርሶናል",
+    sentTitle: "እናመሰግናለን፣ ጥያቄዎ ደርሶናል",
     sentBody: "የንግድ ቡድናችን በ1 የሥራ ቀን ውስጥ ይመልሳል። የማረጋገጫ ኢሜይል ልከንልዎታል።",
     tooMany: `ዛሬ ከእርስዎ ብዙ ጥያቄዎች ደርሰውናል። እናገኝዎታለን፤ ወይም ወደ ${SITE.email} ይጻፉ።`,
     invalid: "እባክዎ የተመለከቱትን መስኮች ያረጋግጡ (የኩባንያና የሰው ስም ቢያንስ 2 ፊደላት፣ እና ትክክለኛ ኢሜይል ያስፈልጋሉ)።",
@@ -62,7 +64,7 @@ export function EnquiryForm() {
   if (state === "sent") {
     return (
       <div role="status" className="rounded-card border border-success/30 bg-success-bg p-6">
-        <p className="text-xl font-extrabold text-success">{c.sentTitle}</p>
+        <p className="flex items-center gap-2 text-xl font-extrabold text-success"><CheckCircle2 aria-hidden className="h-6 w-6" strokeWidth={2} />{c.sentTitle}</p>
         <p className="mt-2">{c.sentBody}</p>
       </div>
     );

@@ -1,3 +1,4 @@
+import { Globe2, HeartHandshake, Scale, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { CardGrid, CtaBand, PageHero, Section } from "@/components/content/Page";
 import { getTranslations } from "@/lib/i18n/server";
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 const COPY = {
   en: {
-    pill: "🌍 ABOUT ZAREGUZO",
+    pill: "ABOUT ZAREGUZO",
     title: "Send it with today’s journey.",
     intro: "“Zare” means today and “Guzo” means journey in Amharic. Someone is flying home today, and your parcel can go with them.",
     whyTitle: "Why we started",
@@ -20,21 +21,21 @@ const COPY = {
     ],
     valuesTitle: "What we believe",
     values: [
-      { emoji: "🤝", title: "Community first", body: "Every delivery is one person helping another. We keep the community safe with ID checks, reviews and clear rules." },
-      { emoji: "🛡️", title: "Money protected", body: "Payments sit in escrow until the parcel is collected, so nobody has to rely on trust alone." },
-      { emoji: "🌍", title: "Built for the diaspora", body: "Designed for families sending to Ethiopia from around the world, in English and Amharic." },
-      { emoji: "⚖️", title: "Fair to travellers", body: "Travellers set their own price and keep most of it. Our fee pays for escrow, ID checks and support." },
+      { icon: HeartHandshake, title: "Community first", body: "Every delivery is one person helping another. We keep the community safe with ID checks, reviews and clear rules." },
+      { icon: ShieldCheck, title: "Money protected", body: "Payments sit in escrow until the parcel is collected, so nobody has to rely on trust alone." },
+      { icon: Globe2, title: "Built for the diaspora", body: "Designed for families sending to Ethiopia from around the world, in English and Amharic." },
+      { icon: Scale, title: "Fair to travellers", body: "Travellers set their own price and keep most of it. Our fee pays for escrow, ID checks and support." },
     ],
     companyTitle: "The company",
     company: "Zareguzo Ltd is registered in England & Wales.",
     contact: "Contact:",
     ctaTitle: "Someone is flying your route today",
     ctaBody: "Post your item or your trip in 30 seconds.",
-    ctaSend: "📦 Send an Item →",
-    ctaTravel: "✈️ Earn While Travelling",
+    ctaSend: "Send an Item →",
+    ctaTravel: "Earn While Travelling",
   },
   am: {
-    pill: "🌍 ስለ ZAREGUZO",
+    pill: "ስለ ZAREGUZO",
     title: "በዛሬው ጉዞ ይላኩት።",
     intro: "Zareguzo የሚለው ስም „ዛሬ“ እና „ጉዞ“ ከሚሉት የአማርኛ ቃላት የተገኘ ነው። ዛሬ አንድ ሰው ወደ ቤቱ እየበረረ ነው፤ ጥቅልዎም አብሮት ሊሄድ ይችላል።",
     whyTitle: "ለምን ጀመርን",
@@ -44,18 +45,18 @@ const COPY = {
     ],
     valuesTitle: "የምናምንበት",
     values: [
-      { emoji: "🤝", title: "ማኅበረሰብ ይቀድማል", body: "እያንዳንዱ ርክክብ አንድ ሰው ሌላውን የሚረዳበት ነው። ማኅበረሰቡን በማንነት ማረጋገጫ፣ በግምገማዎችና በግልጽ ደንቦች እንጠብቃለን።" },
-      { emoji: "🛡️", title: "ገንዘብ ይጠበቃል", body: "ጥቅሉ እስኪሰበሰብ ድረስ ክፍያዎች በእስክሮው ይቆያሉ፤ ስለዚህ ማንም በእምነት ላይ ብቻ መደገፍ የለበትም።" },
-      { emoji: "🌍", title: "ለዳያስፖራው የተገነባ", body: "ከዓለም ዙሪያ ወደ ኢትዮጵያ ለሚልኩ ቤተሰቦች በእንግሊዝኛና በአማርኛ የተዘጋጀ።" },
-      { emoji: "⚖️", title: "ለተጓዦች ፍትሐዊ", body: "ተጓዦች የራሳቸውን ዋጋ ይወስናሉ፤ አብዛኛውንም ያገኛሉ። ክፍያችን ለእስክሮው፣ ለማንነት ማረጋገጫና ለድጋፍ ይውላል።" },
+      { icon: HeartHandshake, title: "ማኅበረሰብ ይቀድማል", body: "እያንዳንዱ ርክክብ አንድ ሰው ሌላውን የሚረዳበት ነው። ማኅበረሰቡን በማንነት ማረጋገጫ፣ በግምገማዎችና በግልጽ ደንቦች እንጠብቃለን።" },
+      { icon: ShieldCheck, title: "ገንዘብ ይጠበቃል", body: "ጥቅሉ እስኪሰበሰብ ድረስ ክፍያዎች በእስክሮው ይቆያሉ፤ ስለዚህ ማንም በእምነት ላይ ብቻ መደገፍ የለበትም።" },
+      { icon: Globe2, title: "ለዳያስፖራው የተገነባ", body: "ከዓለም ዙሪያ ወደ ኢትዮጵያ ለሚልኩ ቤተሰቦች በእንግሊዝኛና በአማርኛ የተዘጋጀ።" },
+      { icon: Scale, title: "ለተጓዦች ፍትሐዊ", body: "ተጓዦች የራሳቸውን ዋጋ ይወስናሉ፤ አብዛኛውንም ያገኛሉ። ክፍያችን ለእስክሮው፣ ለማንነት ማረጋገጫና ለድጋፍ ይውላል።" },
     ],
     companyTitle: "ኩባንያው",
     company: "Zareguzo Ltd በእንግሊዝና ዌልስ የተመዘገበ ኩባንያ ነው።",
     contact: "ያግኙን፦",
     ctaTitle: "ዛሬ አንድ ሰው በእርስዎ መንገድ እየበረረ ነው",
     ctaBody: "ዕቃዎን ወይም ጉዞዎን በ30 ሰከንድ ይለጥፉ።",
-    ctaSend: "📦 ዕቃ ይላኩ →",
-    ctaTravel: "✈️ እየተጓዙ ገቢ ያግኙ",
+    ctaSend: "ዕቃ ይላኩ →",
+    ctaTravel: "እየተጓዙ ገቢ ያግኙ",
   },
 };
 

@@ -30,11 +30,11 @@
     "subtitle": "Connect with a verified traveller already flying your route.",
     "line": "Same day. You set the price. Payment protected.",
     "whatCanISend": "What can I send? →",
-    "sendItem": "📦 Send an Item →",
-    "earn": "✈️ Earn While Travelling",
-    "promo": "🎁 New members receive £20 delivery credit · Our deliveries are affordable price",
+    "sendItem": "Send an Item →",
+    "earn": "Earn While Travelling",
+    "promo": "New members receive £20 delivery credit · Our deliveries are affordable price",
     "businessLink": "Using Zareguzo for business? Explore Business Portal →",
-    "promoNoCredit": "✅ Free to join · No subscription · Our deliveries are affordable price"
+    "promoNoCredit": "Free to join · No subscription · Our deliveries are affordable price"
   },
   "cta": {
     "getStarted": "Get Started",
@@ -49,8 +49,8 @@
   },
   "postForm": {
     "title": "Post in 30 seconds",
-    "sendItem": "📦 Send Item",
-    "travelling": "✈️ I'm Travelling",
+    "sendItem": "Send Item",
+    "travelling": "I'm Travelling",
     "from": "From",
     "to": "To",
     "fromPlaceholder": "e.g. London",
@@ -164,9 +164,9 @@
       "title": "Create your free account",
       "subtitle": "Free to join · No subscription · You control your price",
       "roleLabel": "I want to",
-      "roleSender": "📦 Send items",
+      "roleSender": "Send items",
       "roleSenderHint": "Find a traveller for your parcel",
-      "roleTraveler": "✈️ Travel and earn",
+      "roleTraveler": "Travel and earn",
       "roleTravelerHint": "Carry parcels on flights you're taking",
       "fullName": "Full name (as on your ID)",
       "email": "Email",
@@ -276,15 +276,15 @@
         "Medicine for a parent. Documents that can't wait. A gift for a wedding you can't be at.",
         "Every day, people fly from the UK, the US and Dubai to Addis Ababa with space to spare in their luggage. Zareguzo connects you with them: ID-verified, payment-protected, and on your terms."
       ],
-      "creditBadge": "🎁 £20 free credit",
+      "creditBadge": "£20 free credit",
       "creditSub": "New members only",
       "creditBody": "Use it on your first delivery. No subscription, no catch.",
       "freeSub": "No subscription",
-      "freeBadge": "📦 Free to join",
+      "freeBadge": "Free to join",
       "freeBody": "Create an account and post your first item in about 30 seconds. You only pay when you book a traveller."
     },
     "quickPost": {
-      "businessTitle": "🏢 Zareguzo for Business",
+      "businessTitle": "Zareguzo for Business",
       "businessBody": "Regular shipments of documents, parts or stock? Get dedicated support, invoicing and priority matching.",
       "modeLabel": "What would you like to do?",
       "submitting": "One moment…"
@@ -305,7 +305,7 @@
     },
     "rail": {
       "eyebrow": "Powered by Movement",
-      "title": "🚆 Rail — Same-Day UK Corridors",
+      "title": "Rail — Same-Day UK Corridors",
       "body": "Not near Heathrow? Travellers going by train carry parcels the same day from London, Manchester, Birmingham and Glasgow to Heathrow, so your item makes the right flight."
     },
     "corridors": {
@@ -370,7 +370,7 @@
     "bottomCta": {
       "title": "Someone is flying that route today",
       "subtitle": "Your package should already be moving.",
-      "expanding": "🌍 Expanding: UK & US → Ethiopia"
+      "expanding": "Expanding: UK & US → Ethiopia"
     }
   },
   "footer": {
@@ -393,7 +393,7 @@
   },
   "post": {
     "item": {
-      "title": "📦 Send an item",
+      "title": "Send an item",
       "subtitle": "Tell travellers what you're sending. It takes about 30 seconds.",
       "description": "What are you sending?",
       "descriptionHint": "e.g. Two jumpers and a box of tea, about 3kg",
@@ -411,7 +411,7 @@
       "success": "Your item is posted. Choose a traveller below."
     },
     "trip": {
-      "title": "✈️ Post your trip",
+      "title": "Post your trip",
       "subtitle": "Share your route and spare kilos. Senders will request to book.",
       "from": "Flying from",
       "to": "Flying to",
@@ -515,18 +515,18 @@
     "itemBanner": "Your item is posted. Open a journey below and send a booking request."
   },
   "routes": {
-    "pill": "✈️ PEER-TO-PEER INTERNATIONAL DELIVERY",
-    "pillDomestic": "🚆 SAME-DAY UK DELIVERY",
+    "pill": "PEER-TO-PEER INTERNATIONAL DELIVERY",
+    "pillDomestic": "SAME-DAY UK DELIVERY",
     "h1": "{from} to {to} Delivery",
     "priceFrom": "From {price}",
     "bodyInternational": "Send parcels from {from} to Addis Ababa with an ID-verified traveller already on the flight. You agree the price, your payment stays in escrow, and the recipient collects with a one-time code.",
     "bodyFeeder": "Get your parcel from {from} to London Heathrow the same day with a rail traveller, in time to connect with a flight to Addis Ababa.",
     "pills": {
-      "flight": "✈️ {time} flight",
-      "rail": "🚆 {time} by train",
-      "price": "{emoji} From {price}",
-      "escrow": "🛡️ Escrow protected",
-      "verified": "✅ ID-verified travellers"
+      "flight": "{time} flight",
+      "rail": "{time} by train",
+      "price": "From {price}",
+      "escrow": "Escrow protected",
+      "verified": "ID-verified travellers"
     },
     "sendFrom": "Send from {from} →",
     "howTitle": "How it works",
@@ -589,7 +589,7 @@
     "whyDirect": "Direct Ethiopian Airlines flights from {from} to Addis Ababa — your traveller boards in {from} and arrives at the Addis hub.",
     "whyConnecting": "Travellers fly from {from} to Addis Ababa, direct or with a connection — your parcel travels with them all the way to the Addis hub.",
     "index": {
-      "pill": "🌍 ALL DELIVERY ROUTES",
+      "pill": "ALL DELIVERY ROUTES",
       "title": "Where Zareguzo travellers fly from",
       "intro": "Choose your city to see prices, how it works and who is flying soon. Don't see your city? Travellers can post a trip from anywhere.",
       "from": "From {price}",
@@ -899,8 +899,8 @@
     "flight": "Flight date",
     "sender": "Sender",
     "traveller": "Traveller",
-    "dropOffTitle": "📦 Drop-off: parcel handed over for the journey",
-    "collectionTitle": "✅ Collection: parcel collected at the destination",
+    "dropOffTitle": "Drop-off: parcel handed over for the journey",
+    "collectionTitle": "Collection: parcel collected at the destination",
     "nothingToDo": "This booking doesn't need a handover right now.",
     "atHub": "Your hub",
     "codeDropOff": "6-digit drop-off code (from the sender)",
@@ -928,7 +928,7 @@
   },
   "pages": {
     "how": {
-      "pill": "📦 HOW IT WORKS",
+      "pill": "HOW IT WORKS",
       "title": "Send with someone already making the journey",
       "intro": "Zareguzo matches people sending parcels with ID-verified travellers who have spare luggage space on the same route. Your payment is held in escrow until the parcel is collected.",
       "sendersTitle": "Sending an item",
@@ -1006,22 +1006,19 @@
       "ctaBody": "Post your item and see who is flying your route."
     },
     "pricing": {
-      "pill": "💷 PRICING",
+      "pill": "PRICING",
       "title": "Simple, fair pricing",
       "intro": "Free to join, no subscription. Travellers set their own price per kg, and you see the full amount before you book.",
       "points": [
         {
-          "emoji": "✅",
           "title": "Free to join",
           "body": "No sign-up fee and no monthly subscription."
         },
         {
-          "emoji": "⚖️",
           "title": "Priced by weight",
           "body": "You pay the traveller's price per kg for the weight you agree. Our deliveries are affordable price."
         },
         {
-          "emoji": "🛡️",
           "title": "Service fee included",
           "body": "Senders pay the price shown. Zareguzo keeps a {fee}% service fee from the traveller's payout to run escrow, ID checks and support."
         }
@@ -1033,44 +1030,38 @@
       "time": "Journey time",
       "exampleTitle": "Example",
       "example": "A traveller from London charges £8 per kg. You send 5 kg, so you pay £40. The traveller receives £{payout} after the {fee}% service fee, 24 hours after your parcel is collected.",
-      "creditTitle": "🎁 £20 credit for new members",
+      "creditTitle": "£20 credit for new members",
       "creditBody": "New members receive £20 off their first delivery. The credit is applied by our team when you pay.",
       "cta": "Find a traveller",
-      "freeTitle": "📦 No hidden costs",
+      "freeTitle": "No hidden costs",
       "freeBody": "There's no sign-up fee or subscription. You see the full price before you book, and you only pay for deliveries you book."
     },
     "trust": {
-      "pill": "🛡️ TRUST & SAFETY",
+      "pill": "TRUST & SAFETY",
       "title": "Safety built into every delivery",
       "intro": "Every person is ID-checked, every payment is protected and every handover is confirmed with a code.",
       "pillars": [
         {
-          "emoji": "🪪",
           "title": "Verified ID",
           "body": "Everyone uploads an accepted ID, such as a passport, UK driving licence or Fayda. Our team reviews it by hand."
         },
         {
-          "emoji": "🛡️",
           "title": "Escrow payments",
           "body": "Your money is held by Zareguzo and only paid to the traveller 24 hours after collection."
         },
         {
-          "emoji": "🔢",
           "title": "Handover codes",
           "body": "One-time codes for drop-off and collection prove who handed over what, and when."
         },
         {
-          "emoji": "💬",
           "title": "Private chat",
           "body": "Phone numbers and emails are hidden in chat until payment is in escrow and both people agree to share them."
         },
         {
-          "emoji": "⚖️",
           "title": "Fair disputes",
           "body": "If something goes wrong, open a dispute within 24 hours. A person on our team reviews the evidence from both sides."
         },
         {
-          "emoji": "⭐",
           "title": "Real reviews",
           "body": "Only people who completed a delivery together can review each other."
         }
@@ -1083,7 +1074,7 @@
       "reportBody": "If you think someone is breaking the rules or an item is unsafe, email us straight away. In an emergency, contact the police or airport security first."
     },
     "help": {
-      "pill": "💬 HELP & CONTACT",
+      "pill": "HELP & CONTACT",
       "title": "How can we help?",
       "intro": "Find quick answers below, or write to us. We reply in English and Amharic.",
       "emailTitle": "Email",
@@ -1150,7 +1141,7 @@
     "emailMissing": "You haven't told us where to send it yet. Please add your payout details now so we can pay you."
   },
   "blogPage": {
-    "pill": "📝 BLOG",
+    "pill": "BLOG",
     "title": "Stories and guides",
     "intro": "Practical guides on sending parcels to Ethiopia, travelling with spare luggage space, and staying safe.",
     "latest": "Latest articles",
@@ -1299,7 +1290,7 @@
       "body": "Save this search as a route alert. We'll email you the moment a verified traveller posts a matching trip.",
       "button": "Create route alert"
     },
-    "dashboardLine": "🔔 Route alerts: get an email when a traveller posts your route.",
+    "dashboardLine": "Route alerts: get an email when a traveller posts your route.",
     "dashboardLink": "Manage alerts"
   },
   "install": {
@@ -1347,7 +1338,7 @@
       "body": "Thank you for using Zareguzo. We've sent a confirmation to your email. You're welcome back any time.",
       "home": "Back to the homepage"
     },
-    "dashboardLine": "🛡️ Account and privacy: download your data or delete your account.",
+    "dashboardLine": "Account and privacy: download your data or delete your account.",
     "dashboardLink": "Open"
   },
   "recipient": {
@@ -1432,7 +1423,7 @@
       "errorBody": "It may be incomplete. Log in to change your email settings.",
       "manage": "Email settings"
     },
-    "dashboardLine": "📧 Email settings: choose which optional emails you get.",
+    "dashboardLine": "Email settings: choose which optional emails you get.",
     "dashboardLink": "Open"
   },
   "reviewTags": {
@@ -1471,7 +1462,7 @@
     }
   },
   "saved": {
-    "dashboardLink": "💾 Saved recipients and travellers",
+    "dashboardLink": "Saved recipients and travellers",
     "back": "Dashboard",
     "title": "Saved recipients and travellers",
     "intro": "People you've named to collect parcels, and travellers you follow.",

@@ -1,3 +1,5 @@
+import { Newspaper, Package, Plane, ShieldCheck } from "lucide-react";
+import { IconBox } from "@/components/ui/IconBox";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,9 +14,9 @@ export const metadata: Metadata = {
 
 /** Shown only until the first article is published. */
 const COMING = [
-  { emoji: "📦", title: "What can I send to Ethiopia?", body: "A plain-English guide to customs rules and what travellers can carry." },
-  { emoji: "✈️", title: "Earning from your spare kilos", body: "How travellers set a fair price and stay safe on every trip." },
-  { emoji: "🛡️", title: "How escrow protects you", body: "Where your money is between booking and collection, step by step." },
+  { icon: Package, title: "What can I send to Ethiopia?", body: "A plain-English guide to customs rules and what travellers can carry." },
+  { icon: Plane, title: "Earning from your spare kilos", body: "How travellers set a fair price and stay safe on every trip." },
+  { icon: ShieldCheck, title: "How escrow protects you", body: "Where your money is between booking and collection, step by step." },
 ];
 
 export default async function BlogPage() {
@@ -46,7 +48,7 @@ export default async function BlogPage() {
                       />
                     </div>
                   ) : (
-                    <div aria-hidden className="flex aspect-[16/9] items-center justify-center bg-tint-blue text-5xl">📝</div>
+                    <div aria-hidden className="flex aspect-[16/9] items-center justify-center bg-tint-blue"><IconBox icon={Newspaper} size="xl" tone="white" /></div>
                   )}
                   <div className="flex flex-1 flex-col p-5">
                     <p className="text-sm text-ink-muted">{formatPostDate(p.publishedAt, locale)}</p>

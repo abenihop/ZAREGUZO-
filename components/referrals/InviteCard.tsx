@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Share2 } from "lucide-react";
+import { Check, Copy, Gift, MessageCircle, Share2 } from "lucide-react";
+import { IconBox } from "@/components/ui/IconBox";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 type Stats = { joined: number; verified: number; booked: number };
@@ -39,7 +40,7 @@ export function InviteCard({ link, stats }: { link: string; stats: Stats }) {
 
   return (
     <section aria-labelledby="invite-title" className="card mt-10 bg-white p-5 sm:p-6">
-      <h2 id="invite-title" className="text-xl font-extrabold">🎁 {t("referral.card.title")}</h2>
+      <h2 id="invite-title" className="flex items-center gap-3 text-xl font-extrabold"><IconBox icon={Gift} />{t("referral.card.title")}</h2>
       <p className="mt-1 text-sm text-ink-muted">{t("referral.card.body")}</p>
 
       <label htmlFor="invite-link" className="field-label mt-4">{t("referral.card.yourLink")}</label>
@@ -57,7 +58,7 @@ export function InviteCard({ link, stats }: { link: string; stats: Stats }) {
           rel="noopener noreferrer"
           className="btn-secondary w-full sm:w-auto"
         >
-          💬 {t("referral.card.whatsapp")}
+          <MessageCircle aria-hidden className="h-4 w-4" strokeWidth={2} /> {t("referral.card.whatsapp")}
         </a>
         <button type="button" onClick={share} className="btn-secondary w-full sm:w-auto">
           <Share2 aria-hidden className="h-4 w-4" /> {t("referral.card.share")}

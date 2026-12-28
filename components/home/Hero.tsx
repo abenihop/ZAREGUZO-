@@ -1,3 +1,4 @@
+import { CheckCircle2, Gift, Package, Plane } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "@/lib/i18n/server";
@@ -32,18 +33,19 @@ export async function Hero() {
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href="/live-journeys" className="btn-primary w-full px-7 text-base sm:w-auto">
-              {t("hero.sendItem")}
+              <Package aria-hidden className="h-5 w-5" strokeWidth={2} /> {t("hero.sendItem")}
             </Link>
             <Link
               href="/signup?role=traveler"
               className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-white/40 bg-white/10 px-7 text-base font-semibold text-white backdrop-blur transition-colors hover:bg-white/20 sm:w-auto"
             >
-              {t("hero.earn")}
+              <Plane aria-hidden className="mr-2 h-5 w-5" strokeWidth={2} /> {t("hero.earn")}
             </Link>
           </div>
 
-          <p className="mt-6 inline-flex max-w-full rounded-2xl bg-white/10 px-4 py-2 text-sm text-white ring-1 ring-white/20 backdrop-blur">
-            {t(SITE.welcomeCreditActive ? "hero.promo" : "hero.promoNoCredit")}
+          <p className="mt-6 inline-flex max-w-full items-start gap-2 rounded-2xl bg-white/10 px-4 py-2 text-sm text-white ring-1 ring-white/20 backdrop-blur">
+            {SITE.welcomeCreditActive ? <Gift aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" strokeWidth={2} /> : <CheckCircle2 aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" strokeWidth={2} />}
+            <span>{t(SITE.welcomeCreditActive ? "hero.promo" : "hero.promoNoCredit")}</span>
           </p>
           <p className="mt-5">
             <Link href="/business" className="inline-flex min-h-11 items-center text-sm font-semibold text-white/90 underline-offset-4 hover:text-white hover:underline">

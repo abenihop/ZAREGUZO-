@@ -1,3 +1,4 @@
+import { CheckCircle2, Clock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -58,7 +59,7 @@ export default async function TrackPage({ params }: PageProps<"/track/[token]">)
         <ol className="mt-6 space-y-3">
           {steps.map((s) => (
             <li key={s.label} className={`flex items-start gap-3 rounded-card border p-4 ${s.done ? "border-success/30 bg-success-bg" : "border-line bg-surface"}`}>
-              <span aria-hidden className="text-xl">{s.done ? "✅" : "⏳"}</span>
+              {s.done ? <CheckCircle2 aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-success" strokeWidth={2} /> : <Clock aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-ink-muted" strokeWidth={1.75} />}
               <span>
                 <span className="font-semibold">{s.label}</span>
                 {s.when && <span className="block text-sm text-ink-muted">{formatDate(s.when, locale)}</span>}

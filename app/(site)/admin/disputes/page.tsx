@@ -29,7 +29,7 @@ export default async function DisputesPage({ searchParams }: PageProps<"/admin/d
       </div>
       <div className="mt-6">
         {(disputes ?? []).length === 0 ? (
-          <EmptyRow>{resolved ? "No resolved disputes yet." : "No open disputes. 🎉"}</EmptyRow>
+          <EmptyRow>{resolved ? "No resolved disputes yet." : "No open disputes."}</EmptyRow>
         ) : (
           <table className="rtable">
             <thead>

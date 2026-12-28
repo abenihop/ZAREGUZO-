@@ -1,13 +1,15 @@
+import { IconBox } from "@/components/ui/IconBox";
+import { Cog, FileText, Globe2, Plane, ShoppingBag, Stethoscope } from "lucide-react";
 import { getTranslations } from "@/lib/i18n/server";
 import { Photo } from "@/components/ui/Photo";
 
 const CASES = [
-  { key: "diaspora", icon: "🌍", photo: "suitcasePacking" },
-  { key: "handCarry", icon: "🛫", photo: "couple" },
-  { key: "legal", icon: "📄", photo: "documents" },
-  { key: "medical", icon: "🧬", photo: "medical" },
-  { key: "parts", icon: "⚙️", photo: "electronics" },
-  { key: "retail", icon: "🛍️", photo: "shopPacking" },
+  { key: "diaspora", icon: Globe2, photo: "suitcasePacking" },
+  { key: "handCarry", icon: Plane, photo: "couple" },
+  { key: "legal", icon: FileText, photo: "documents" },
+  { key: "medical", icon: Stethoscope, photo: "medical" },
+  { key: "parts", icon: Cog, photo: "electronics" },
+  { key: "retail", icon: ShoppingBag, photo: "shopPacking" },
 ] as const;
 
 export async function UseCases() {
@@ -26,9 +28,7 @@ export async function UseCases() {
             </div>
             <div className="p-6">
             <div className="flex items-start justify-between gap-3">
-              <span aria-hidden className="text-3xl">
-                {c.icon}
-              </span>
+              <IconBox icon={c.icon} />
               <span className="badge-info">{t(`home.useCases.items.${c.key}.tag`)}</span>
             </div>
             <h3 className="mt-4 text-lg font-bold">{t(`home.useCases.items.${c.key}.title`)}</h3>

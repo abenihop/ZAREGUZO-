@@ -1,3 +1,4 @@
+import { Users } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "@/lib/i18n/server";
 import { availabilityFor, getCorridorAvailability, HOME_CORRIDORS, type Tint } from "@/lib/corridors";
@@ -72,8 +73,8 @@ export async function ActiveCorridors() {
                   {city(c.from)} <span aria-hidden className="text-accent-500">→</span>
                   <span className="sr-only"> → </span> {city(c.to)}
                 </p>
-                <p className="mt-1 text-sm text-ink-muted">
-                  <span aria-hidden>👥 </span>
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-muted">
+                  <Users aria-hidden className="h-4 w-4" strokeWidth={1.75} />
                   {travellers}
                 </p>
                 <Link href={c.href} className="mt-4 inline-flex min-h-11 items-center self-start font-bold text-brand-600 hover:underline">

@@ -1,5 +1,7 @@
 "use client";
 
+import { Bell } from "lucide-react";
+
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createRouteAlert } from "@/lib/route-alerts/actions";
@@ -74,7 +76,7 @@ export function RouteAlertForm({ initial, today }: { initial: { from: string; to
         </p>
       )}
       <button type="submit" disabled={pending} className="btn-primary w-full sm:col-span-2 sm:w-auto sm:justify-self-start">
-        🔔 {t("alerts.create")}
+        <Bell aria-hidden className="h-4 w-4" strokeWidth={2} /> {t("alerts.create")}
       </button>
     </form>
   );

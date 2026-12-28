@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { Star, ShieldCheck } from "lucide-react";
 import { getTranslations } from "@/lib/i18n/server";
 import { cityLabelKey, SITE } from "@/lib/site";
 
@@ -43,7 +43,7 @@ export async function Testimonials() {
                       {city(item.from)} → {t("cities.addisAbaba")}
                     </span>
                   </span>
-                  <span className="badge-success">🛡️ {t("home.testimonials.escrowPill")}</span>
+                  <span className="badge-success inline-flex items-center gap-1"><ShieldCheck aria-hidden className="h-3.5 w-3.5" strokeWidth={2} />{t("home.testimonials.escrowPill")}</span>
                 </figcaption>
               </figure>
             </li>

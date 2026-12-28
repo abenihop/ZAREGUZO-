@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ShieldCheck, Plane, Package } from "lucide-react";
+import { Gift, Package, Plane, ShieldCheck } from "lucide-react";
+import { IconBox } from "@/components/ui/IconBox";
 import { getTranslations } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -26,7 +27,7 @@ export default async function JoinPage({ params }: PageProps<"/join/[code]">) {
   return (
     <section className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
       <div className="card bg-white p-6 text-center sm:p-10">
-        <p aria-hidden className="text-5xl">🎁</p>
+        <IconBox icon={Gift} size="xl" tone="blue" className="mx-auto" />
         <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">
           {inviter ? t("referral.join.titleNamed", { name: inviter }) : t("referral.join.title")}
         </h1>

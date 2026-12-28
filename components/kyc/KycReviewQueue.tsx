@@ -104,10 +104,10 @@ export async function KycReviewQueue({ basePath, status, accountLinks }: { baseP
 
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
                       {idLink && !isPdf ? (
-                        <ZoomImage src={idLink} alt={`${t("kyc.admin.id_document")}: ${u.full_name}`} label={`🪪 ${t("kyc.admin.id_document")}`} zoomLabel={t("kyc.selfie.zoom")} closeLabel={t("kyc.selfie.close")} fit="contain" />
+                        <ZoomImage src={idLink} alt={`${t("kyc.admin.id_document")}: ${u.full_name}`} label={t("kyc.admin.id_document")} zoomLabel={t("kyc.selfie.zoom")} closeLabel={t("kyc.selfie.close")} fit="contain" />
                       ) : (
                         <figure className="min-w-0">
-                          <figcaption className="mb-1.5 text-sm font-bold">🪪 {t("kyc.admin.id_document")}</figcaption>
+                          <figcaption className="mb-1.5 text-sm font-bold">{t("kyc.admin.id_document")}</figcaption>
                           <div className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-card border border-dashed border-line bg-surface p-3 text-center text-sm text-ink-muted">
                             {idLink && isPdf ? (
                               <a href={idLink} target="_blank" rel="noreferrer" className="btn-secondary"><FileText aria-hidden className="h-5 w-5" /> Open PDF ↗</a>
@@ -118,10 +118,10 @@ export async function KycReviewQueue({ basePath, status, accountLinks }: { baseP
                         </figure>
                       )}
                       {selfieLink ? (
-                        <ZoomImage src={selfieLink} alt={`${t("kyc.admin.selfie")}: ${u.full_name}`} label={`📸 ${t("kyc.admin.selfie")}`} zoomLabel={t("kyc.selfie.zoom")} closeLabel={t("kyc.selfie.close")} />
+                        <ZoomImage src={selfieLink} alt={`${t("kyc.admin.selfie")}: ${u.full_name}`} label={t("kyc.admin.selfie")} zoomLabel={t("kyc.selfie.zoom")} closeLabel={t("kyc.selfie.close")} />
                       ) : (
                         <figure className="min-w-0">
-                          <figcaption className="mb-1.5 text-sm font-bold">📸 {t("kyc.admin.selfie")}</figcaption>
+                          <figcaption className="mb-1.5 text-sm font-bold">{t("kyc.admin.selfie")}</figcaption>
                           <div className="flex aspect-[4/3] items-center justify-center rounded-card border border-dashed border-line bg-surface p-3 text-center text-sm text-ink-muted">
                             {doc.selfie_file_url ? t("kyc.admin.file_missing") : t("kyc.admin.no_selfie")}
                           </div>

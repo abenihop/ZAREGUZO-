@@ -2,11 +2,11 @@ import { Photo, type PhotoKey } from "@/components/ui/Photo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, CircleCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck, Banknote, CircleCheck, Coffee, FileText, Gift, Plane, ShieldCheck, Shirt, Smartphone, Stethoscope, TrainFront, type LucideIcon } from "lucide-react";
+import { IconBox } from "@/components/ui/IconBox";
 import { getTranslations } from "@/lib/i18n/server";
 import { ROUTES, routeBySlug, routeHref } from "@/lib/routes-data";
 import { formatMoney } from "@/lib/format";
-import type { CurrencyCode } from "@/types/database";
 import { searchJourneys } from "@/lib/journeys";
 import { JourneyCard, cityName } from "@/components/journeys/JourneyCard";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -30,17 +30,15 @@ export async function generateMetadata({ params }: PageProps<"/routes/[slug]">):
   };
 }
 
-/** Banknote emoji for the price pill. */
-const MONEY_EMOJI: Partial<Record<CurrencyCode, string>> = { GBP: "💷", USD: "💵", CAD: "💵", EUR: "💶" };
 
 const CAN_SEND = [
-  { key: "clothes", emoji: "👕" },
-  { key: "medicine", emoji: "💊", photo: "medical" },
-  { key: "gifts", emoji: "🎁" },
-  { key: "electronics", emoji: "📱", photo: "electronics" },
-  { key: "food", emoji: "☕" },
-  { key: "documents", emoji: "📄", photo: "documents" },
-] as { key: "clothes" | "medicine" | "gifts" | "electronics" | "food" | "documents"; emoji: string; photo?: PhotoKey }[];
+  { key: "clothes", icon: Shirt },
+  { key: "medicine", icon: Stethoscope, photo: "medical" },
+  { key: "gifts", icon: Gift },
+  { key: "electronics", icon: Smartphone, photo: "electronics" },
+  { key: "food", icon: Coffee },
+  { key: "documents", icon: FileText, photo: "documents" },
+] as { key: "clothes" | "medicine" | "gifts" | "electronics" | "food" | "documents"; icon: LucideIcon; photo?: PhotoKey }[];
 
 export default async function RoutePage({ params }: PageProps<"/routes/[slug]">) {
   const route = routeBySlug((await params).slug);
@@ -95,13 +93,16 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
             {isFeeder ? t("routes.bodyFeeder", { from }) : t("routes.bodyInternational", { from })}
           </p>
           <ul className="mt-6 grid max-w-3xl grid-cols-2 gap-2 lg:grid-cols-4">
-            {[
-              isFeeder ? t("routes.pills.rail", { time }) : t("routes.pills.flight", { time }),
-              t("routes.pills.price", { price, emoji: MONEY_EMOJI[route.priceFrom.currency] ?? "💰" }),
-              t("routes.pills.escrow"),
-              t("routes.pills.verified"),
-            ].map((p) => (
-              <li key={p} className="flex min-h-11 items-center rounded-full bg-white px-3 py-2 text-sm font-semibold ring-1 ring-line">
+            {(
+              [
+                [isFeeder ? TrainFront : Plane, isFeeder ? t("routes.pills.rail", { time }) : t("routes.pills.flight", { time })],
+                [Banknote, t("routes.pills.price", { price })],
+                [ShieldCheck, t("routes.pills.escrow")],
+                [BadgeCheck, t("routes.pills.verified")],
+              ] as [LucideIcon, string][]
+            ).map(([Icon, p]) => (
+              <li key={p} className="flex min-h-11 items-center gap-2 rounded-full bg-white px-3 py-2 text-sm font-semibold ring-1 ring-line">
+                <Icon aria-hidden className="h-4 w-4 shrink-0 text-brand-500" strokeWidth={2} />
                 {p}
               </li>
             ))}
@@ -179,7 +180,7 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
           {t("routes.canSendTitle")}
         </h2>
         <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {CAN_SEND.map(({ key, emoji, photo }) => (
+          {CAN_SEND.map(({ key, icon, photo }) => (
             <li key={key} className="card overflow-hidden">
               {photo && (
                 <div className="relative aspect-[16/9] bg-tint-blue">
@@ -187,9 +188,7 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
                 </div>
               )}
               <div className="p-5">
-              <span aria-hidden className="text-3xl">
-                {emoji}
-              </span>
+              <IconBox icon={icon} />
               <h3 className="mt-3 font-bold">{t(`routes.canSend.${key}.title`)}</h3>
               <p className="mt-1 text-sm text-ink-muted">{t(`routes.canSend.${key}.body`)}</p>
               </div>

@@ -107,7 +107,7 @@ function BodyField({ lang, label, value, onChange, required }: { lang: "en" | "a
               }}
             />
             <label htmlFor={`img-${lang}`} className="btn-secondary cursor-pointer text-sm">
-              {busy ? "Uploading…" : "🖼️ Insert image"}
+              {busy ? "Uploading…" : "Insert image"}
             </label>
             <span className="text-xs text-ink-muted">Formatting: ## heading, **bold**, *italic*, - bullet, [link](https://…)</span>
           </div>

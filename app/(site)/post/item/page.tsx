@@ -1,3 +1,5 @@
+import { ShieldCheck } from "lucide-react";
+import { IconBox } from "@/components/ui/IconBox";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
@@ -27,7 +29,7 @@ export default async function PostItemPage({ searchParams }: PageProps<"/post/it
             <StaffNotice next="/post/item" />
           ) : user.profile.role === "sender" && user.profile.kyc_status !== "approved" ? (
             <div className="space-y-4 rounded-card border border-warning/30 bg-warning-bg p-5">
-              <h2 className="text-lg font-bold">🛡️ {t("post.kycGate.title")}</h2>
+              <h2 className="flex items-center gap-3 text-lg font-bold"><IconBox icon={ShieldCheck} tone="white" />{t("post.kycGate.title")}</h2>
               <p className="text-ink-muted">
                 {t(`post.kycGate.${user.profile.kyc_status === "pending" ? "pending" : user.profile.kyc_status === "rejected" ? "rejected" : "not_submitted"}`, {
                   reason: user.profile.kyc_rejection_reason ?? "",

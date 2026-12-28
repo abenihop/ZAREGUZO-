@@ -1,5 +1,6 @@
+import { IconBox } from "@/components/ui/IconBox";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, TrainFront } from "lucide-react";
 import { getTranslations } from "@/lib/i18n/server";
 import { cityLabelKey } from "@/lib/site";
 import { Photo } from "@/components/ui/Photo";
@@ -21,7 +22,8 @@ export async function RailCorridors() {
             <Photo name="motionTraveller" sizes="100vw" />
           </div>
           <p className="text-sm font-bold uppercase tracking-wider text-accent-500">{t("home.rail.eyebrow")}</p>
-          <h2 id="rail-title" className="mt-2 text-2xl font-extrabold sm:text-3xl">
+          <h2 id="rail-title" className="mt-2 flex items-center gap-3 text-2xl font-extrabold sm:text-3xl">
+            <IconBox icon={TrainFront} size="lg" />
             {t("home.rail.title")}
           </h2>
           <p className="mt-3 text-ink-muted">{t("home.rail.body")}</p>

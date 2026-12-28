@@ -1,5 +1,7 @@
 "use client";
 
+import { Lightbulb } from "lucide-react";
+
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { createTrip } from "@/lib/marketplace/actions";
@@ -174,7 +176,7 @@ export function TripForm({ defaults }: Props) {
           {suggestion && (
             <div id="price-hint" aria-live="polite" className="col-span-2 rounded-lg border border-info/30 bg-info-bg px-3 py-2 text-sm text-info">
               <p>
-                💡{" "}
+                <Lightbulb aria-hidden className="mr-1 inline h-4 w-4 align-[-2px]" strokeWidth={2} />
                 {suggestion.low === suggestion.high
                   ? t(suggestion.scope === "route" ? "post.trip.priceHintOne" : "post.trip.priceHintOneAll", { price: money(suggestion.median) })
                   : t(suggestion.scope === "route" ? "post.trip.priceHint" : "post.trip.priceHintAll", { low: money(suggestion.low), high: money(suggestion.high) })}

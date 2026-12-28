@@ -1,3 +1,5 @@
+import { Bell, Plane } from "lucide-react";
+import { IconBox } from "@/components/ui/IconBox";
 import { Photo } from "@/components/ui/Photo";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -119,9 +121,7 @@ export default async function LiveJourneysPage({ searchParams }: PageProps<"/liv
           </ul>
         ) : (
           <div className="mt-6 rounded-card border border-dashed border-line bg-surface px-6 py-12 text-center">
-            <p aria-hidden className="text-4xl">
-              ✈️
-            </p>
+            <IconBox icon={Plane} size="xl" tone="white" className="mx-auto" />
             <h2 className="mt-3 text-xl font-extrabold">{t("journeys.none")}</h2>
             <p className="mx-auto mt-2 max-w-md text-ink-muted">{t("journeys.noneBody")}</p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
@@ -139,7 +139,7 @@ export default async function LiveJourneysPage({ searchParams }: PageProps<"/liv
 
         <div className="mt-8 flex flex-col gap-4 rounded-card border border-brand-500/30 bg-tint-blue p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-lg font-extrabold">🔔 {t("alerts.cta.title")}</h2>
+            <h2 className="flex items-center gap-3 text-lg font-extrabold"><IconBox icon={Bell} tone="white" />{t("alerts.cta.title")}</h2>
             <p className="mt-1 max-w-xl text-ink-muted">{t("alerts.cta.body")}</p>
           </div>
           <Link href={alertHref} className="btn-primary w-full shrink-0 sm:w-auto">
