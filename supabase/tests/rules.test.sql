@@ -930,3 +930,24 @@ select test.ok((select status from public.matches where id = (select id from mo)
 select test.ok((select currency from public.payments where match_id = (select id from mo)) = 'ETB', 'outbound booking priced in ETB');
 select test.expect_error($$update public.items set departure_city = 'Dubai' where id = '20000000-0000-0000-0000-0000000000e1'$$, 'can no longer be edited');
 reset role;
+
+-- ── Send again: recipient named on the item is copied onto the booking ──
+reset role;
+set role authenticated;
+select test.act_as(:T);
+insert into public.trips (id, traveler_id, departure_city, destination_city, flight_date, available_kg, price_per_kg, currency)
+values ('10000000-0000-0000-0000-00000000a9a1', auth.uid(), 'London', 'Addis Ababa', current_date + 7, 8, 15, 'GBP');
+select test.expect_error($$select public.set_item_recipient('20000000-0000-0000-0000-0000000000e2', 'Someone Else', '+251911000000')$$, 'Only the sender');
+select test.act_as(:S);
+insert into public.items (id, sender_id, description, weight_kg, departure_city, destination_city, prohibited_items_ack)
+values ('20000000-0000-0000-0000-00000000a9a1', auth.uid(), 'Clothes for mum', 3, 'London', 'Addis Ababa', true);
+select public.set_item_recipient('20000000-0000-0000-0000-00000000a9a1', 'Almaz Bekele', '+251 911 222 333', 'almaz@example.com', true);
+select test.ok(exists (select 1 from public.saved_recipients where user_id = auth.uid() and full_name = 'Almaz Bekele'), 'Save this recipient saves it');
+create temp table ma as select public.create_match('10000000-0000-0000-0000-00000000a9a1', '20000000-0000-0000-0000-00000000a9a1') as id;
+reset role;
+select test.ok((select full_name from public.match_recipients where match_id = (select id from ma)) = 'Almaz Bekele', 'booking starts with the recipient named on the item');
+select test.ok(not exists (select 1 from public.item_recipients where item_id = '20000000-0000-0000-0000-0000000000e2'), 'other members cannot name a recipient on your item');
+set role authenticated;
+select test.act_as(:S);
+select test.expect_error($$select * from public.item_recipients$$, 'permission denied');
+reset role;

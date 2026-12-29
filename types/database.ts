@@ -528,6 +528,7 @@ export type Database = {
       delete_account: { Args: { p_user: string }; Returns: Json };
       set_match_recipient: { Args: { p_match: string; p_name: string; p_phone: string; p_email?: string | null }; Returns: Json };
       get_match_recipient: { Args: { p_match: string }; Returns: Json };
+      set_item_recipient: { Args: { p_item: string; p_name: string; p_phone: string; p_email?: string | null; p_save?: boolean }; Returns: undefined };
       recipient_tracking: { Args: { p_token: string }; Returns: Json };
       purge_old_recipients: { Args: Record<string, never>; Returns: number };
       support_ticket_create: { Args: { p_topic: string; p_subject: string; p_body: string; p_match_id?: string | null }; Returns: SupportTicketRow };

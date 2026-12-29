@@ -7,6 +7,7 @@ import { getTranslations } from "@/lib/i18n/server";
 import { ItemForm } from "@/components/post/ItemForm";
 import { StaffNotice } from "@/components/post/StaffNotice";
 import { RoleSwitchCard } from "@/components/post/shared";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Send an item", robots: { index: false } };
 
@@ -18,6 +19,7 @@ export default async function PostItemPage({ searchParams }: PageProps<"/post/it
   const isStaff = !["sender", "traveler"].includes(user.profile.role);
   const { t } = await getTranslations();
   const tripId = str(sp.trip);
+  const again = user.profile.role === "sender" && user.profile.kyc_status === "approved" ? await loadSendAgain(user.id, str(sp.again), str(sp.recipient)) : null;
 
   return (
     <section className="container-page py-10 sm:py-14">
@@ -51,6 +53,9 @@ export default async function PostItemPage({ searchParams }: PageProps<"/post/it
               userId={user.id}
               tripId={tripId && /^[0-9a-f-]{36}$/i.test(tripId) ? tripId : undefined}
               defaults={{ from: str(sp.from), to: str(sp.to), date: str(sp.date), kg: str(sp.kg), heavy: str(sp.size) === "xl" }}
+              prefill={again?.item}
+              recipient={again?.recipient}
+              savedRecipients={again?.saved}
             />
           ) : (
             <RoleSwitchCard to="sender" />
@@ -59,4 +64,41 @@ export default async function PostItemPage({ searchParams }: PageProps<"/post/it
       </div>
     </section>
   );
+}
+
+const isId = (v?: string) => Boolean(v && /^[0-9a-f-]{36}$/i.test(v));
+
+/** "Send again": copies an earlier delivered booking (or a saved recipient) into a new draft. Nothing is saved until the sender posts. */
+async function loadSendAgain(userId: string, matchId?: string, recipientId?: string) {
+  if (!isId(matchId) && !isId(recipientId)) return null;
+  const supabase = await createClient();
+  const { data: saved } = await supabase.from("saved_recipients").select("id, full_name, phone, email").eq("user_id", userId).order("last_used_at", { ascending: false }).limit(20);
+  let item: { description: string; weight_kg: number; departure_city: string | null; destination_city: string; declared_value: number | null; photo_urls: string[]; sender_note: string | null } | undefined;
+  let recipient: { name: string; phone: string; email: string } | null = null;
+  if (isId(matchId)) {
+    const { data: m } = await supabase.from("matches").select("id, item_id, trip_id, sender_id, status").eq("id", matchId!).maybeSingle();
+    if (m && m.sender_id === userId && m.status === "delivered") {
+      const { data: it } = await supabase.from("items").select("description, weight_kg, departure_city, destination_city, declared_value, photo_urls, sender_note").eq("id", m.item_id).maybeSingle();
+      if (it) {
+        // Older items didn't store where they left from: use the trip they flew on.
+        let from = it.departure_city;
+        if (!from) from = (await supabase.from("trips").select("departure_city").eq("id", m.trip_id).maybeSingle()).data?.departure_city ?? null;
+        item = { ...it, departure_city: from, photo_urls: it.photo_urls ?? [] };
+      }
+      const { data: r } = await supabase.rpc("get_match_recipient", { p_match: m.id });
+      const rr = r as { full_name?: string; phone?: string; email?: string | null } | null;
+      if (rr?.full_name && rr.phone) recipient = { name: rr.full_name, phone: rr.phone, email: rr.email ?? "" };
+    }
+  }
+  if (isId(recipientId)) {
+    const s = (saved ?? []).find((x) => x.id === recipientId);
+    if (s) recipient = { name: s.full_name, phone: s.phone, email: s.email ?? "" };
+  }
+  if (!item && !recipient) return null;
+  return {
+    // Without an earlier item, a recipient alone still opens the form in "send again" mode.
+    item: item ?? { description: "", weight_kg: "" as unknown as number, departure_city: null, destination_city: "Addis Ababa", declared_value: null, photo_urls: [], sender_note: null },
+    recipient,
+    saved: saved ?? [],
+  };
 }

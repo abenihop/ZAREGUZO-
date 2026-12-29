@@ -30,3 +30,26 @@ export async function saveRecipient(input: z.input<typeof schema>): Promise<Reci
   revalidatePath(`/dashboard/matches/${p.data.matchId}`);
   return { ok: true };
 }
+
+const itemSchema = z.object({
+  itemId: z.guid(),
+  name: z.string().trim().min(2).max(100),
+  phone: z.string().trim().min(6).max(30).regex(/^[+0-9 ()-]+$/),
+  email: z.union([z.literal(""), z.string().trim().email().max(200)]),
+  save: z.boolean(),
+});
+
+/** Names who collects a newly posted item; copied onto the booking when it is booked. */
+export async function setItemRecipient(input: z.input<typeof itemSchema>): Promise<{ ok: boolean }> {
+  const p = itemSchema.safeParse(input);
+  if (!p.success) return { ok: false };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_item_recipient", {
+    p_item: p.data.itemId,
+    p_name: p.data.name,
+    p_phone: p.data.phone,
+    p_email: p.data.email || null,
+    p_save: p.data.save,
+  });
+  return { ok: !error };
+}

@@ -9,7 +9,7 @@ import { PhotoGallery } from "@/components/photos/PhotoGallery";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronRight, Package, Plane } from "lucide-react";
+import { ChevronRight, Package, Plane, RotateCcw } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { signOut } from "@/lib/auth/actions";
 import { getTranslations } from "@/lib/i18n/server";
@@ -98,6 +98,11 @@ function MatchRowCard({ m, t, locale, role }: { m: MatchView; t: Translator; loc
           <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-ink-muted" />
         )}
       </Link>
+      {role === "sender" && m.status === "delivered" && (
+        <Link href={`/post/item?again=${m.id}`} data-testid="send-again" className="mt-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-semibold text-brand-600 hover:underline">
+          <RotateCcw aria-hidden className="h-4 w-4" /> {t("sendAgain.button")}
+        </Link>
+      )}
     </li>
   );
 }

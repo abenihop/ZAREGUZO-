@@ -1983,5 +1983,14 @@
       "cta": "View bookings →"
     },
     "hide": "Hide"
+  },
+  "sendAgain": {
+    "button": "Send again",
+    "sendTo": "Send to {name} again",
+    "copied": "Details copied from your last booking. Change anything you need before posting.",
+    "photosHelper": "Remove or replace these photos, or add new ones (up to 10).",
+    "recipientTitle": "Who collects it (optional)",
+    "recipientHint": "We'll add them to the booking once a traveller accepts. You can change this any time.",
+    "saveRecipient": "Save this recipient"
   }
 }

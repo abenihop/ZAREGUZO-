@@ -1,3 +1,4 @@
+import { RotateCcw } from "lucide-react";
 import { BookingActionBar } from "@/components/match/BookingActionBar";
 import type { Metadata } from "next";
 import { PhotoGallery } from "@/components/photos/PhotoGallery";
@@ -172,6 +173,11 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
       <header className="mt-2 flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-extrabold sm:text-3xl">{t("match.title", { ref })}</h1>
         <span className={STATUS_BADGE[m.status]}>{t(`match.status.${m.status}`)}</span>
+        {isSender && m.status === "delivered" && (
+          <Link href={`/post/item?again=${m.id}`} data-testid="send-again" className="btn-secondary ml-auto w-full gap-2 sm:w-auto">
+            <RotateCcw aria-hidden className="h-4 w-4" /> {t("sendAgain.button")}
+          </Link>
+        )}
       </header>
       {m.trip && (
         <p className="mt-1 text-lg font-bold">

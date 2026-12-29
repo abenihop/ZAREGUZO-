@@ -34,6 +34,9 @@ export function SavedLists({ recipients, followed }: { recipients: Saved[]; foll
                     {r.phone}
                     {r.email ? ` · ${r.email}` : ""}
                   </p>
+                  <Link href={`/post/item?recipient=${r.id}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
+                    {t("sendAgain.sendTo", { name: r.full_name })} →
+                  </Link>
                 </div>
                 <button
                   type="button"

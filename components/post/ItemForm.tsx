@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { toast } from "@/lib/toast";
+import { setItemRecipient } from "@/lib/marketplace/recipient-actions";
 import { ImagePlus, Star, X } from "lucide-react";
 import { createItem, updateItem } from "@/lib/marketplace/actions";
 import type { ItemRow } from "@/types/database";
@@ -24,14 +26,28 @@ type Props = {
   tripId?: string;
   /** Editing an existing open item. */
   existing?: Pick<ItemRow, "id" | "description" | "weight_kg" | "departure_city" | "destination_city" | "preferred_date" | "declared_value" | "photo_urls" | "sender_note">;
+  /** "Send again": a fresh, fully editable draft copied from an earlier booking. */
+  prefill?: Pick<ItemRow, "description" | "weight_kg" | "departure_city" | "destination_city" | "declared_value" | "photo_urls" | "sender_note">;
+  /** "Send again": who collects it, plus the sender's saved recipients to pick from. */
+  recipient?: { name: string; phone: string; email: string } | null;
+  savedRecipients?: { id: string; full_name: string; phone: string; email: string | null }[];
 };
 
 type PhotoEntry = { file?: File; url?: string; preview: string };
 
-export function ItemForm({ userId, defaults, tripId, existing }: Props) {
+export function ItemForm({ userId, defaults, tripId, existing, prefill, recipient, savedRecipients }: Props) {
   const t = useT();
   const router = useRouter();
-  const [photos, setPhotos] = useState<PhotoEntry[]>(() => (existing?.photo_urls ?? []).map((url) => ({ url, preview: url })));
+  const src = existing ?? prefill;
+  const again = Boolean(prefill);
+  const [photos, setPhotos] = useState<PhotoEntry[]>(() => (src?.photo_urls ?? []).slice(0, MAX_PHOTOS).map((url) => ({ url, preview: url })));
+  const [rcpt, setRcpt] = useState(recipient ?? { name: "", phone: "", email: "" });
+  const [saveRcpt, setSaveRcpt] = useState(true);
+  const rcptSaved = (savedRecipients ?? []).some((s) => s.full_name.trim().toLowerCase() === rcpt.name.trim().toLowerCase() && s.phone.trim() === rcpt.phone.trim());
+  // Tell the sender once that the details were copied and are all theirs to change.
+  useEffect(() => {
+    if (again) toast("sendAgain.copied", "info");
+  }, [again]);
   const [error, setError] = useState<string>();
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<"idle" | "uploading" | "saving">("idle");
@@ -126,6 +142,10 @@ export function ItemForm({ userId, defaults, tripId, existing }: Props) {
         router.push("/dashboard?updated=item");
         return;
       }
+      // Optional "who collects it": copied onto the booking once it's booked.
+      if (again && rcpt.name.trim() && rcpt.phone.trim()) {
+        await setItemRecipient({ itemId: r.id, name: rcpt.name, phone: rcpt.phone, email: rcpt.email, save: saveRcpt && !rcptSaved }).catch(() => undefined);
+      }
       const params = new URLSearchParams({ item: r.id });
       if (tripId) {
         router.push(`/live-journeys/${tripId}?${params}#book`);
@@ -150,7 +170,7 @@ export function ItemForm({ userId, defaults, tripId, existing }: Props) {
         <textarea
           id="description"
           name="description"
-          defaultValue={existing?.description}
+          defaultValue={src?.description}
           required
           minLength={3}
           maxLength={2000}
@@ -177,7 +197,7 @@ export function ItemForm({ userId, defaults, tripId, existing }: Props) {
             step="0.1"
             required
             autoFocus={defaults.heavy}
-            defaultValue={existing ? String(existing.weight_kg) : defaults.heavy ? "" : defaults.kg}
+            defaultValue={src ? String(src.weight_kg) : defaults.heavy ? "" : defaults.kg}
             aria-describedby={defaults.heavy ? "weight-heavy-hint" : undefined}
             className="field-input"
             {...invalidProps(fieldErrors, "weightKg")}
@@ -193,14 +213,14 @@ export function ItemForm({ userId, defaults, tripId, existing }: Props) {
           <label htmlFor="departureCity" className="field-label">
             {t("post.item.departure")}
           </label>
-          <input id="departureCity" name="departureCity" list="item-cities" required placeholder={t("postForm.fromPlaceholder")} defaultValue={existing?.departure_city ?? defaults.from ?? ""} className="field-input" {...invalidProps(fieldErrors, "departureCity")} />
+          <input id="departureCity" name="departureCity" list="item-cities" required placeholder={t("postForm.fromPlaceholder")} defaultValue={src?.departure_city ?? defaults.from ?? ""} className="field-input" {...invalidProps(fieldErrors, "departureCity")} />
           <FieldError errors={fieldErrors} name="departureCity" />
         </div>
         <div>
           <label htmlFor="destinationCity" className="field-label">
             {t("post.item.destination")}
           </label>
-          <input id="destinationCity" name="destinationCity" list="item-cities" required defaultValue={existing?.destination_city ?? (defaults.to || "Addis Ababa")} className="field-input" {...invalidProps(fieldErrors, "destinationCity")} />
+          <input id="destinationCity" name="destinationCity" list="item-cities" required defaultValue={src?.destination_city ?? (defaults.to || "Addis Ababa")} className="field-input" {...invalidProps(fieldErrors, "destinationCity")} />
           <datalist id="item-cities">
             {CITIES.map((c) => (
               <option key={c.value} value={c.value}>{citySuggestion(c, t(c.label))}</option>
@@ -219,7 +239,7 @@ export function ItemForm({ userId, defaults, tripId, existing }: Props) {
           <label htmlFor="declaredValue" className="field-label">
             {t("post.item.declaredValue")}
           </label>
-          <input id="declaredValue" name="declaredValue" type="number" inputMode="decimal" min="0" step="1" defaultValue={existing?.declared_value ?? undefined} className="field-input" aria-describedby="declaredValue-hint" />
+          <input id="declaredValue" name="declaredValue" type="number" inputMode="decimal" min="0" step="1" defaultValue={src?.declared_value ?? undefined} className="field-input" aria-describedby="declaredValue-hint" />
           <span id="declaredValue-hint" className="field-hint">
             {t("post.item.declaredValueHint")}
           </span>
@@ -230,7 +250,7 @@ export function ItemForm({ userId, defaults, tripId, existing }: Props) {
         <label htmlFor="senderNote" className="field-label">
           {t("post.item.note")}
         </label>
-        <textarea id="senderNote" name="senderNote" defaultValue={existing?.sender_note ?? ""} maxLength={300} rows={2} placeholder={t("post.item.notePlaceholder")} className="field-input py-3" aria-describedby="senderNote-hint" {...invalidProps(fieldErrors, "senderNote")} />
+        <textarea id="senderNote" name="senderNote" defaultValue={src?.sender_note ?? ""} maxLength={300} rows={2} placeholder={t("post.item.notePlaceholder")} className="field-input py-3" aria-describedby="senderNote-hint" {...invalidProps(fieldErrors, "senderNote")} />
         <span id="senderNote-hint" className="field-hint">{t("post.noteHint")}</span>
         <FieldError errors={fieldErrors} name="senderNote" />
       </div>
@@ -285,9 +305,52 @@ export function ItemForm({ userId, defaults, tripId, existing }: Props) {
             </li>
           )}
         </ul>
-        <span className="field-hint">{t("post.item.photosHint")}</span>
+        <span className="field-hint">{t(again && photos.some((p) => p.url) ? "sendAgain.photosHelper" : "post.item.photosHint")}</span>
         <FieldError errors={fieldErrors} name="photoUrls" />
       </div>
+
+      {again && (
+        <fieldset className="rounded-card border border-line bg-surface p-4" data-testid="again-recipient">
+          <legend className="px-1 font-bold">{t("sendAgain.recipientTitle")}</legend>
+          <p className="text-sm text-ink-muted">{t("sendAgain.recipientHint")}</p>
+          {(savedRecipients ?? []).length > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {savedRecipients!.map((s) => {
+                const on = s.full_name === rcpt.name && s.phone === rcpt.phone;
+                return (
+                  <li key={s.id}>
+                    <button type="button" aria-pressed={on} onClick={() => setRcpt({ name: s.full_name, phone: s.phone, email: s.email ?? "" })} className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold ${on ? "border-brand-500 bg-brand-50 text-brand-700" : "border-line bg-white hover:border-brand-500"}`}>
+                      {s.full_name}
+                      {/* Same name twice? The last digits tell them apart. */}
+                      {savedRecipients!.filter((x) => x.full_name === s.full_name).length > 1 && <span className="ml-1 font-normal text-ink-muted">··{s.phone.replace(/\D/g, "").slice(-3)}</span>}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            <div>
+              <label htmlFor="r-name" className="field-label">{t("recipient.name")}</label>
+              <input id="r-name" value={rcpt.name} onChange={(e) => setRcpt({ ...rcpt, name: e.target.value })} maxLength={100} autoComplete="off" className="field-input" />
+            </div>
+            <div>
+              <label htmlFor="r-phone" className="field-label">{t("recipient.phone")}</label>
+              <input id="r-phone" type="tel" value={rcpt.phone} onChange={(e) => setRcpt({ ...rcpt, phone: e.target.value })} maxLength={30} autoComplete="off" className="field-input" />
+            </div>
+            <div>
+              <label htmlFor="r-email" className="field-label">{t("recipient.email")}</label>
+              <input id="r-email" type="email" value={rcpt.email} onChange={(e) => setRcpt({ ...rcpt, email: e.target.value })} maxLength={200} autoComplete="off" className="field-input" />
+            </div>
+          </div>
+          {rcpt.name.trim() && rcpt.phone.trim() && !rcptSaved && (
+            <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3">
+              <input type="checkbox" checked={saveRcpt} onChange={(e) => setSaveRcpt(e.target.checked)} className="h-5 w-5 accent-brand-600" />
+              <span className="text-sm font-semibold">{t("sendAgain.saveRecipient")}</span>
+            </label>
+          )}
+        </fieldset>
+      )}
 
       <div>
         <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-line bg-surface p-3">

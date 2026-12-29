@@ -3,7 +3,7 @@
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useT } from "@/components/i18n/LanguageProvider";
-import { TOAST_EVENT, type ToastDetail } from "@/lib/toast";
+import { TOAST_EVENT, toasterReady, type ToastDetail } from "@/lib/toast";
 
 type Item = ToastDetail & { id: number };
 const ICON = { success: [CheckCircle2, "text-success"], info: [Info, "text-brand-600"], error: [AlertCircle, "text-danger"] } as const;
@@ -28,7 +28,9 @@ export function Toaster() {
       timers.add(timer);
     };
     window.addEventListener(TOAST_EVENT, onToast);
+    const unready = toasterReady();
     return () => {
+      unready();
       window.removeEventListener(TOAST_EVENT, onToast);
       timers.forEach(clearTimeout);
     };
