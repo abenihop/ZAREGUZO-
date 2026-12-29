@@ -743,7 +743,66 @@
     "payNow": "Pay now",
     "open": "Open",
     "parcelsForTrip": "Parcels you could carry →",
-    "history": "Past bookings"
+    "history": "Past bookings",
+    "next": {
+      "label": "What happens next",
+      "pay": {
+        "title": "{n} booking waiting for you to pay into escrow|{n} bookings waiting for you to pay into escrow",
+        "body": "Unpaid bookings are cancelled 24 hours after booking.",
+        "cta": "Pay now"
+      },
+      "travellerDropOff": {
+        "title": "{n} parcel to collect from its sender|{n} parcels to collect from their senders",
+        "body": "Arrange the handover, check the parcel, then enter the sender's drop-off code.",
+        "cta": "Go to handover"
+      },
+      "senderHandover": {
+        "title": "{n} parcel to hand to your traveller|{n} parcels to hand to your travellers",
+        "body": "Payment is held in escrow. Contact your traveller and arrange the handover before the flight.",
+        "cta": "Contact traveller"
+      },
+      "depart": {
+        "title": "{n} parcel with you: tap \"I've departed\" when you fly|{n} parcels with you: tap \"I've departed\" when you fly",
+        "body": "This tells the sender and recipient the parcel is on its way.",
+        "cta": "Open booking"
+      },
+      "deliver": {
+        "title": "{n} parcel to deliver to its recipient|{n} parcels to deliver to their recipients",
+        "body": "Hand it over in exchange for the collection code, or leave it at the Addis Ababa hub.",
+        "cta": "Open booking"
+      },
+      "kyc": {
+        "title": "Verify your ID to start",
+        "body": "Your ID check must be approved before you can post or book.",
+        "cta": "Verify now"
+      },
+      "dispute": {
+        "title": "{n} dispute under review|{n} disputes under review",
+        "body": "Our team is looking at it and will email you. The payment stays in escrow until then.",
+        "cta": "Open booking"
+      },
+      "checkingPayment": {
+        "title": "We're checking {n} payment|We're checking {n} payments",
+        "body": "Thanks for paying. We'll email you as soon as it is held in escrow.",
+        "cta": "Open booking"
+      },
+      "waitingPayment": {
+        "title": "{n} booking waiting for the sender to pay|{n} bookings waiting for senders to pay",
+        "body": "Nothing to do yet. We'll email you when the payment is in escrow.",
+        "cta": "Message sender"
+      },
+      "onTheWay": {
+        "title": "{n} parcel on its way|{n} parcels on their way",
+        "body": "Your traveller has it. Follow each step on the booking page.",
+        "cta": "Track it"
+      },
+      "allClear": {
+        "title": "You're all caught up",
+        "body": "Nothing needs you today.",
+        "ctaTraveler": "Post a trip",
+        "ctaSender": "Send an item"
+      }
+    }
   },
   "match": {
     "title": "Booking {ref}",

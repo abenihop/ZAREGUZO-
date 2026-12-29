@@ -1,3 +1,5 @@
+import { NextActionBanner } from "@/components/dashboard/NextActionBanner";
+import { nextAction } from "@/lib/dashboard/next-action";
 import { SenderStars } from "@/components/reviews/SenderRating";
 import { CancelPostButton } from "@/components/post/CancelPostButton";
 import { PhotoGallery } from "@/components/photos/PhotoGallery";
@@ -50,9 +52,9 @@ function totals(rows: { amount: number; currency: CurrencyCode }[], locale: Loca
   return [...by].map(([c, n]) => formatMoney(Math.round(n * 100) / 100, c, locale)).join(" · ");
 }
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+function Section({ id, title, hint, children }: { id?: string; title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section>
+    <section id={id} className="min-w-0 scroll-mt-24">
       <h2 className="text-xl font-extrabold">{title}</h2>
       {hint && <p className="mt-1 text-sm text-ink-muted">{hint}</p>}
       <div className="mt-4">{children}</div>
@@ -182,6 +184,13 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       )}
       {sp.posted === "trip" && <p className="mt-6 rounded-lg border border-success/30 bg-success-bg px-4 py-3 font-medium text-success">{t("post.trip.success")}</p>}
 
+      {(isTraveler || p.role === "sender") && (
+        <NextActionBanner
+          action={nextAction({ role: isTraveler ? "traveler" : "sender", asSender, asTraveller, kycApproved: p.kyc_status === "approved", today })}
+          role={isTraveler ? "traveler" : "sender"}
+        />
+      )}
+
       {p.role === "admin" && (
         <Link href="/admin" className="btn-primary mt-6 w-full sm:w-auto">
           Open admin →
@@ -250,7 +259,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <div className="mt-10 grid gap-10 lg:grid-cols-2">
         {isTraveler ? (
           <>
-            <Section title={t("dashboard.requests")} hint={t("dashboard.requestsHint")}>
+            <Section id="requests" title={t("dashboard.requests")} hint={t("dashboard.requestsHint")}>
               {asTraveller.some((m) => m.status === "pending_payment") ? (
                 <ul className="space-y-3">
                   {asTraveller.filter((m) => m.status === "pending_payment").map((m) => (
@@ -261,7 +270,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                 <Empty>{t("dashboard.noRequests")}</Empty>
               )}
             </Section>
-            <Section title={t("dashboard.deliveries")}>
+            <Section id="bookings" title={t("dashboard.deliveries")}>
               {asTraveller.some((m) => ACTIVE.includes(m.status)) ? (
                 <ul className="space-y-3">
                   {asTraveller.filter((m) => ACTIVE.includes(m.status)).map((m) => (
@@ -345,7 +354,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           </>
         ) : (
           <>
-            <Section title={t("dashboard.myBookings")}>
+            <Section id="bookings" title={t("dashboard.myBookings")}>
               {asSender.some((m) => !DONE.includes(m.status)) ? (
                 <ul className="space-y-3">
                   {asSender.filter((m) => !DONE.includes(m.status)).map((m) => (
