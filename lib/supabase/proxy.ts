@@ -35,7 +35,8 @@ export async function updateSession(request: NextRequest) {
   const signedIn = Boolean(data?.claims?.sub);
 
   const path = request.nextUrl.pathname;
-  if (!signedIn && PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))) {
+  // "/post" alone only redirects to the homepage form; /post/item and /post/trip need an account.
+  if (!signedIn && path !== "/post" && PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;

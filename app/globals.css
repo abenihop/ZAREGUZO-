@@ -253,3 +253,13 @@ html[lang="am"] :is(p, li, dd, dt, label, td, th, summary) :is(h1, h2, h3, h4) {
 @media (prefers-reduced-motion: reduce) {
   .cta-slide { animation: none; display: none; }
 }
+
+/* While the mobile menu is open (Navbar sets data-drawer-open on <html>). */
+html[data-drawer-open] .hide-with-drawer {
+  display: none;
+}
+
+/* The search dialog has its own close button; hide the browser's clear "x". */
+.search-input::-webkit-search-cancel-button {
+  appearance: none;
+}

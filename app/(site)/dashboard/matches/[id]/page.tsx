@@ -1,3 +1,4 @@
+import { BookingActionBar } from "@/components/match/BookingActionBar";
 import type { Metadata } from "next";
 import { PhotoGallery } from "@/components/photos/PhotoGallery";
 import Link from "next/link";
@@ -182,7 +183,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
         <p className="mt-4 rounded-lg border border-success/30 bg-success-bg px-4 py-3 font-medium text-success">{t("tripParcels.offered")}</p>
       )}
 
-      <div className="mt-6 rounded-card border border-line bg-surface p-4 sm:p-6">
+      <div id="timeline" className="mt-6 scroll-mt-24 rounded-card border border-line bg-surface p-4 sm:p-6">
         <Timeline
           t={t}
           locale={locale}
@@ -628,6 +629,14 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
           )}
         </div>
       </div>
+      {(isSender || isTraveller) && (
+        <BookingActionBar
+          t={t}
+          matchId={m.id}
+          chat
+          primary={isSender && m.status === "pending_payment" && !m.payment?.sender_reported_paid_at ? "pay" : isTraveller && m.status === "paid_escrow" ? "handover" : null}
+        />
+      )}
     </section>
   );
 }

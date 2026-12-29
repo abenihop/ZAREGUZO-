@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
+import { openSearch } from "@/lib/search/open";
 import { Logo } from "./Logo";
 import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import { useT } from "@/components/i18n/LanguageProvider";
@@ -25,11 +26,14 @@ export function Navbar({ signedIn = false }: { signedIn?: boolean }) {
     const prev = [html.style.overflow, document.body.style.overflow];
     html.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
+    // Hides the bottom bar and support button while the menu is open (globals.css).
+    html.dataset.drawerOpen = "";
     closeButton.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => {
       [html.style.overflow, document.body.style.overflow] = prev;
+      delete html.dataset.drawerOpen;
       window.removeEventListener("keydown", onKey);
       trigger?.focus();
     };
@@ -71,6 +75,18 @@ export function Navbar({ signedIn = false }: { signedIn?: boolean }) {
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2">
+          <button
+            type="button"
+            onClick={openSearch}
+            aria-label={t("nav.search")}
+            aria-keyshortcuts="/"
+            data-testid="nav-search"
+            className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg text-ink hover:bg-surface hover:text-brand-600 max-[359px]:hidden xl:justify-start xl:border xl:border-line xl:px-3 xl:text-sm xl:text-ink-muted"
+          >
+            <Search aria-hidden className="h-5 w-5 xl:h-4 xl:w-4" />
+            <span className="hidden xl:inline">{t("nav.search")}</span>
+            <kbd className="hidden rounded border border-line bg-surface px-1.5 font-sans text-xs xl:inline">/</kbd>
+          </button>
           <LanguageToggle compact className="inline-flex sm:hidden" />
           <LanguageToggle className="hidden sm:inline-flex" />
           {!signedIn && (
@@ -137,6 +153,16 @@ export function Navbar({ signedIn = false }: { signedIn?: boolean }) {
               ))}
             </ul>
 
+            <button
+              type="button"
+              onClick={() => {
+                close();
+                openSearch();
+              }}
+              className="mt-4 flex min-h-12 w-full items-center gap-3 rounded-lg border border-line bg-surface px-4 text-left text-base text-ink-muted"
+            >
+              <Search aria-hidden className="h-5 w-5" /> {t("nav.searchPlaceholder")}
+            </button>
             <div className="mt-6">
               <LanguageToggle className="inline-flex text-base" />
             </div>

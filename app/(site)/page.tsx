@@ -10,12 +10,13 @@ import { UseCases } from "@/components/home/UseCases";
 import { Testimonials } from "@/components/home/Testimonials";
 import { BottomCta } from "@/components/home/BottomCta";
 
-export default function HomePage() {
+export default async function HomePage({ searchParams }: PageProps<"/">) {
+  const tab = (await searchParams).tab === "travel" ? "travel" : "send";
   return (
     <>
       <Hero />
       {/* Post straight after the headline, then the compact steps strip. */}
-      <QuickPost />
+      <QuickPost key={tab} initialMode={tab} />
       <TrustBar />
       <Comparison />
       <Story />

@@ -23,11 +23,11 @@ const SIZES = [
 const inputClass =
   "block min-h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink placeholder:text-ink-muted/70 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30";
 
-export function QuickPost() {
+export function QuickPost({ initialMode = "send" }: { initialMode?: Mode }) {
   const t = useT();
   const router = useRouter();
   const id = useId();
-  const [mode, setMode] = useState<Mode>("send");
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [pending, startTransition] = useTransition();
   const fromRef = useRef<HTMLInputElement>(null);
   const toRef = useRef<HTMLInputElement>(null);

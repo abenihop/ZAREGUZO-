@@ -23,7 +23,9 @@
     "skipToContent": "Skip to content",
     "mainMenu": "Main menu",
     "dashboard": "Dashboard",
-    "logout": "Log out"
+    "logout": "Log out",
+    "search": "Search",
+    "searchPlaceholder": "Search routes, cities, guides…"
   },
   "hero": {
     "title": "Sending home shouldn't cost a fortune and take a week.",
@@ -1879,5 +1881,29 @@
     "route": "Send parcels from {from} to {to} with Zareguzo — verified travellers, escrow protected:",
     "profile": "{name} is a verified Zareguzo traveller. See their trips and reviews:",
     "tracking": "Track your parcel and get your collection code:"
+  },
+  "mobileBar": {
+    "label": "Quick actions",
+    "send": "Send",
+    "travel": "Travel",
+    "search": "Search",
+    "bookingLabel": "Booking actions",
+    "timeline": "Timeline",
+    "chat": "Chat",
+    "pay": "Pay",
+    "handover": "Handover",
+    "help": "Help"
+  },
+  "search": {
+    "empty": "No results for '{query}'. Try a city name like London, Toronto, or Dubai.",
+    "routes": "Routes",
+    "journeys": "Live Journeys",
+    "guides": "Blog & Guides",
+    "popular": "Popular cities",
+    "routeSub": "Route · From {price}",
+    "kg": "kg",
+    "guideSub": "Guide · {n} min read",
+    "pageSub": "Page",
+    "hint": "Tip: press / anywhere to search. Esc to close."
   }
 }

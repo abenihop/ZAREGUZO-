@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useT } from "@/components/i18n/LanguageProvider";
 import { TelegramIcon, WhatsAppIcon } from "@/components/share/BrandIcons";
 import { SITE } from "@/lib/site";
+import { showsMobileBar } from "@/lib/mobile-bar";
 
 // Digits only (e.g. 447700000000) and a bare username. Missing: those buttons are hidden.
 const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
@@ -56,7 +57,7 @@ export function SupportWidget() {
   const row = "flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-sm font-bold";
 
   return (
-    <div ref={box} className="fixed bottom-4 right-4 z-40 print:hidden sm:bottom-6 sm:right-6" data-testid="support-widget">
+    <div ref={box} className={`hide-with-drawer fixed right-4 z-40 print:hidden sm:right-6 lg:bottom-6 ${showsMobileBar(pathname) ? "bottom-[calc(5rem+env(safe-area-inset-bottom))]" : "bottom-4 sm:bottom-6"}`} data-testid="support-widget">
       {open && (
         <div
           id={id}
