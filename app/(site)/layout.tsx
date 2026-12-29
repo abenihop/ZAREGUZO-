@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SupportWidget } from "@/components/support/SupportWidget";
@@ -22,7 +23,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         {children}
       </main>
       <Footer />
-      <MobileActionBar />
+      <Suspense fallback={null}>
+        <MobileActionBar />
+      </Suspense>
       <SupportWidget />
       <SearchDialog />
     </>

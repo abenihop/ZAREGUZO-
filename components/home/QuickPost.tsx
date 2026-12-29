@@ -75,7 +75,11 @@ export function QuickPost({ initialMode = "send" }: { initialMode?: Mode }) {
               <button
                 key={m}
                 type="button"
-                onClick={() => setMode(m)}
+                onClick={() => {
+                  setMode(m);
+                  // Keep the mobile bar highlight in step (no reload, form keeps what was typed).
+                  if (window.location.pathname === "/") window.history.replaceState(null, "", `/?tab=${m === "travel" ? "travel" : "send"}${window.location.hash}`);
+                }}
                 aria-pressed={mode === m}
                 className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition-colors sm:px-6 ${
                   mode === m ? "bg-brand-600 text-white" : "text-ink hover:bg-surface"

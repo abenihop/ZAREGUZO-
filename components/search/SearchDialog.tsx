@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useT } from "@/components/i18n/LanguageProvider";
 import { cityName } from "@/components/journeys/JourneyCard";
-import { SEARCH_EVENT } from "@/lib/search/open";
+import { SEARCH_EVENT, SEARCH_STATE_EVENT } from "@/lib/search/open";
 import type { SearchResults } from "@/lib/search/types";
 
 const CHIPS = ["London", "Manchester", "Washington DC", "New York", "Toronto", "Frankfurt", "Dubai", "Guangzhou", "Bangkok", "Addis Ababa"];
@@ -26,6 +26,7 @@ export function SearchDialog() {
       const d = ref.current;
       if (!d || d.open) return;
       d.showModal();
+      window.dispatchEvent(new CustomEvent(SEARCH_STATE_EVENT, { detail: true }));
       input.current?.focus();
       input.current?.select();
     };
@@ -81,6 +82,7 @@ export function SearchDialog() {
       ref={ref}
       aria-labelledby={`${id}-label`}
       onClick={(e) => e.target === ref.current && close()}
+      onClose={() => window.dispatchEvent(new CustomEvent(SEARCH_STATE_EVENT, { detail: false }))}
       className="m-0 h-dvh max-h-none w-screen max-w-none bg-white p-0 backdrop:bg-ink/40 lg:mx-auto lg:mt-[10vh] lg:h-fit lg:max-h-[75vh] lg:w-[min(40rem,calc(100vw-2rem))] lg:rounded-card lg:border lg:border-line lg:shadow-card-hover"
       data-testid="search-dialog"
     >
