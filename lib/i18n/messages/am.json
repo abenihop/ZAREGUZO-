@@ -1916,7 +1916,17 @@
     "liveJourneys": {
       "title": "ከፍለጋዎ ጋር የሚዛመድ ጉዞ አልተገኘም",
       "subtitle": "በአቅራቢያ ያለች ከተማ ይሞክሩ ወይም ጥያቄዎን ይለጥፉ፤ ተሳፋሪ እንዲያገኝዎት።",
-      "cta": "ጥያቄ ይለጥፉ"
+      "cta": "ጥያቄ ይለጥፉ",
+      "titleCity": "ከ{city} እስካሁን ጉዞ የለም",
+      "titleToCity": "ወደ {city} እስካሁን ጉዞ የለም",
+      "tryNearby": "በአቅራቢያ ያለች ከተማ ይሞክሩ፦",
+      "tryBusiest": "አሁን የሚበዙ መንገዶች፦",
+      "chipLabel": "{city} → አዲስ አበባ ({count} ተሳፋሪዎች)",
+      "chipLabelOne": "{city} → አዲስ አበባ (1 ተሳፋሪ)",
+      "chipLabelNoCount": "{city} → አዲስ አበባ",
+      "outboundChipLabel": "አዲስ አበባ → {city} ({count} ተሳፋሪዎች)",
+      "outboundChipLabelOne": "አዲስ አበባ → {city} (1 ተሳፋሪ)",
+      "outboundChipLabelNoCount": "አዲስ አበባ → {city}"
     },
     "myItems": {
       "title": "እስካሁን ምንም ዕቃ አልለጠፉም",

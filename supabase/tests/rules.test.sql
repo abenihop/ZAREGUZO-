@@ -1002,3 +1002,16 @@ select test.ok((select avatar_url is not null from public.public_profiles where 
 select test.expect_error($$update public.users set role = 'admin' where id = auth.uid()$$, 'role');
 update public.users set avatar_url = null where id = auth.uid();
 reset role;
+
+-- ── Nearby suggestions: route counts ─────────────────────────────────────────
+insert into public.trips (id, traveler_id, departure_city, destination_city, flight_date, available_kg, remaining_kg, price_per_kg, currency, status)
+values ('10000000-0000-0000-0000-00000000c0a1', :S, 'Leeds', 'Addis Ababa', current_date + 5, 10, 10, 12, 'GBP', 'open');
+select test.ok(exists (select 1 from public.open_route_counts() where departure_city = 'Leeds'), 'verified traveller counted');
+create temp table kyc_was as select kyc_status from public.users where id = :S;
+update public.users set kyc_status = 'pending' where id = :S;
+select test.ok(not exists (select 1 from public.open_route_counts() where departure_city = 'Leeds'), 'unverified traveller not counted');
+update public.users set kyc_status = (select kyc_status from kyc_was) where id = :S;
+set role anon;
+select test.ok((select count(*) from public.open_route_counts()) >= 0, 'visitors can read route counts');
+reset role;
+delete from public.trips where id = '10000000-0000-0000-0000-00000000c0a1';

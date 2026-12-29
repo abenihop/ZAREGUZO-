@@ -8,7 +8,9 @@ import { getTranslations } from "@/lib/i18n/server";
 import { searchJourneys } from "@/lib/journeys";
 import { CITIES, citySuggestion } from "@/lib/site";
 import { todayIso } from "@/lib/format";
-import { JourneyCard } from "@/components/journeys/JourneyCard";
+import { JourneyCard, cityName } from "@/components/journeys/JourneyCard";
+import { NearbyChips } from "@/components/journeys/NearbyChips";
+import { suggestNearby } from "@/lib/nearby";
 
 export const metadata: Metadata = {
   title: "Live Journeys",
@@ -37,6 +39,12 @@ export default async function LiveJourneysPage({ searchParams }: PageProps<"/liv
   const item = /^[0-9a-f-]{36}$/i.test(str(sp.item)) ? str(sp.item) : "";
 
   const [{ t, locale }, journeys] = await Promise.all([getTranslations(), searchJourneys({ from, to, date, kg })]);
+  // Nothing found: suggest nearby routes that do have travellers.
+  const nearby = journeys.length === 0 ? await suggestNearby(from, to) : null;
+  const emptyTitle =
+    nearby?.city && nearby.exactCount === 0
+      ? t(nearby.outbound ? "empty.liveJourneys.titleToCity" : "empty.liveJourneys.titleCity", { city: cityName(t, nearby.city) })
+      : t("empty.liveJourneys.title");
   // Keep the chosen item when opening a journey, so booking can preselect it.
   const cardQuery = item ? `?item=${item}` : "";
   const weightValue = kg ? String(WEIGHTS.find((w) => w.kg && Number(w.kg) >= kg)?.kg ?? kg) : "";
@@ -140,11 +148,21 @@ export default async function LiveJourneysPage({ searchParams }: PageProps<"/liv
           <EmptyState
             className="mt-6"
             icon={Plane}
-            title={t("empty.liveJourneys.title")}
+            title={emptyTitle}
             body={t("empty.liveJourneys.subtitle")}
             cta={item ? undefined : { href: postItemHref, label: t("empty.liveJourneys.cta") }}
             secondary={{ href: "/post/trip", label: t("journeys.postTrip") }}
-          />
+          >
+            {nearby && (
+              <NearbyChips
+                t={t}
+                chips={nearby.chips}
+                label={t(nearby.nearby ? "empty.liveJourneys.tryNearby" : "empty.liveJourneys.tryBusiest")}
+                extraQuery={item ? `&item=${item}` : ""}
+                className="mt-5"
+              />
+            )}
+          </EmptyState>
         )}
 
         <div className="mt-8 flex flex-col gap-4 rounded-card border border-brand-500/30 bg-tint-blue p-5 sm:flex-row sm:items-center sm:justify-between">

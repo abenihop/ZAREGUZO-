@@ -549,6 +549,7 @@ export type Database = {
       get_match_recipient: { Args: { p_match: string }; Returns: Json };
       notify: { Args: { p_user: string; p_type: string; p_title: string; p_body: string; p_link: string | null; p_meta?: Json; p_key?: string | null }; Returns: undefined };
       purge_old_notifications: { Args: Record<string, never>; Returns: number };
+      open_route_counts: { Args: Record<string, never>; Returns: { departure_city: string; destination_city: string; travellers: number }[] };
       set_item_recipient: { Args: { p_item: string; p_name: string; p_phone: string; p_email?: string | null; p_save?: boolean }; Returns: undefined };
       recipient_tracking: { Args: { p_token: string }; Returns: Json };
       purge_old_recipients: { Args: Record<string, never>; Returns: number };

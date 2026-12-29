@@ -1916,7 +1916,17 @@
     "liveJourneys": {
       "title": "No trips match your search yet",
       "subtitle": "Try a nearby city or post your request so a traveller can find you.",
-      "cta": "Post a request"
+      "cta": "Post a request",
+      "titleCity": "No trips from {city} yet",
+      "titleToCity": "No trips to {city} yet",
+      "tryNearby": "Try a nearby city:",
+      "tryBusiest": "Busy routes right now:",
+      "chipLabel": "{city} → Addis Ababa ({count} travellers)",
+      "chipLabelOne": "{city} → Addis Ababa (1 traveller)",
+      "chipLabelNoCount": "{city} → Addis Ababa",
+      "outboundChipLabel": "Addis Ababa → {city} ({count} travellers)",
+      "outboundChipLabelOne": "Addis Ababa → {city} (1 traveller)",
+      "outboundChipLabelNoCount": "Addis Ababa → {city}"
     },
     "myItems": {
       "title": "You haven't posted any items yet",

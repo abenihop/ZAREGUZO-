@@ -12,6 +12,9 @@ import { getTranslations } from "@/lib/i18n/server";
 import { ROUTES, routeBySlug, routeHref } from "@/lib/routes-data";
 import { formatMoney } from "@/lib/format";
 import { searchJourneys } from "@/lib/journeys";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { NearbyChips } from "@/components/journeys/NearbyChips";
+import { ADDIS, suggestNearby } from "@/lib/nearby";
 import { JourneyCard, cityName } from "@/components/journeys/JourneyCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbLd, siteUrl } from "@/lib/seo";
@@ -243,7 +246,26 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
 async function RouteJourneys({ from, to, searchHref }: { from: string; to: string; searchHref: string }) {
   const { t, locale } = await getTranslations();
   const journeys = (await searchJourneys({ from, to }, 3)).slice(0, 3);
-  if (journeys.length === 0) return null;
+  if (journeys.length === 0) {
+    // No travellers on this route yet: point to nearby routes that have some.
+    if (from !== ADDIS && to !== ADDIS) return null;
+    const nearby = await suggestNearby(from, to, 2);
+    const city = from === ADDIS ? to : from;
+    return (
+      <section className="container-page pt-12 lg:pt-16" aria-labelledby="route-journeys">
+        <h2 id="route-journeys" className="sr-only">{t("journeys.title")}</h2>
+        <EmptyState
+          compact
+          icon={Plane}
+          title={t(from === ADDIS ? "empty.liveJourneys.titleToCity" : "empty.liveJourneys.titleCity", { city: cityName(t, city) })}
+          body={t("empty.liveJourneys.subtitle")}
+          cta={{ href: `/post/item?${new URLSearchParams({ from, to })}`, label: t("empty.liveJourneys.cta") }}
+        >
+          <NearbyChips t={t} chips={nearby.chips} label={t(nearby.nearby ? "empty.liveJourneys.tryNearby" : "empty.liveJourneys.tryBusiest")} className="mt-5" />
+        </EmptyState>
+      </section>
+    );
+  }
   return (
     <section className="container-page pt-12 lg:pt-16" aria-labelledby="route-journeys">
       <div className="flex flex-wrap items-center justify-between gap-3">
