@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import { IconBox } from "@/components/ui/IconBox";
 import { Photo, type PhotoKey } from "@/components/ui/Photo";
 import Link from "next/link";
+import { CtaBackdrop } from "@/components/ui/CtaBackdrop";
 import { getTranslations } from "@/lib/i18n/server";
 
 /** Shared building blocks for content and legal pages. */
@@ -96,7 +97,8 @@ export function CtaBand({ title, body, href, label, secondary }: { title: string
   return (
     <section className="py-12 lg:py-16">
       <div className="container-page">
-        <div className="rounded-card bg-ink px-6 py-10 text-center text-white sm:px-10">
+        <div className="relative isolate overflow-hidden rounded-card bg-[#0B1220] px-6 py-10 text-center text-white sm:px-10">
+          <CtaBackdrop />
           <h2 className="text-2xl font-extrabold sm:text-3xl">{title}</h2>
           {body && <p className="mx-auto mt-3 max-w-xl text-white/80">{body}</p>}
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">

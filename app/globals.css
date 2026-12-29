@@ -228,3 +228,28 @@ html[lang="am"] :is(p, li, dd, dt, label, td, th, summary) :is(h1, h2, h3, h4) {
     margin: 12mm;
   }
 }
+
+/* Call-to-action photo crossfade (components/ui/CtaBackdrop.tsx).
+   6 slides x 7s = 42s cycle; 1.2s fade = 2.86% of the cycle. */
+.cta-slide {
+  opacity: 0;
+  animation: cta-fade-in 42s linear infinite both;
+}
+.cta-slide-last {
+  animation-name: cta-fade-last;
+}
+@keyframes cta-fade-in {
+  0% { opacity: 0; }
+  2.86% { opacity: 1; }
+  19.52% { opacity: 1; }
+  19.53%, 100% { opacity: 0; }
+}
+@keyframes cta-fade-last {
+  0% { opacity: 0; }
+  2.86% { opacity: 1; }
+  16.67% { opacity: 1; }
+  19.52%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-slide { animation: none; display: none; }
+}

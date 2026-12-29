@@ -1,5 +1,6 @@
 import { Globe2 } from "lucide-react";
 import Link from "next/link";
+import { CtaBackdrop } from "@/components/ui/CtaBackdrop";
 import { getTranslations } from "@/lib/i18n/server";
 
 export async function BottomCta() {
@@ -7,7 +8,8 @@ export async function BottomCta() {
 
   return (
     <section className="container-page py-12 lg:py-16" aria-labelledby="bottom-cta-title">
-      <div className="rounded-card bg-[#0c122a] px-6 py-10 text-center text-white sm:px-10 sm:py-14">
+      <div className="relative isolate overflow-hidden rounded-card bg-[#0B1220] px-6 py-10 text-center text-white sm:px-10 sm:py-14">
+        <CtaBackdrop />
         <h2 id="bottom-cta-title" className="text-2xl font-extrabold sm:text-3xl lg:text-4xl">
           {t("home.bottomCta.title")}
         </h2>

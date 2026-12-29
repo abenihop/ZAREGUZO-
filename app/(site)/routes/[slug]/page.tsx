@@ -1,6 +1,7 @@
 import { Photo, type PhotoKey } from "@/components/ui/Photo";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CtaBackdrop } from "@/components/ui/CtaBackdrop";
 import { notFound } from "next/navigation";
 import { ArrowRight, BadgeCheck, Banknote, CircleCheck, Coffee, FileText, Gift, Plane, ShieldCheck, Shirt, Smartphone, Stethoscope, TrainFront, type LucideIcon } from "lucide-react";
 import { IconBox } from "@/components/ui/IconBox";
@@ -238,7 +239,8 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
 
       {/* Final CTA */}
       <section className="container-page py-12 lg:py-16">
-        <div className="rounded-card bg-ink px-6 py-12 text-center text-white sm:px-12">
+        <div className="relative isolate overflow-hidden rounded-card bg-[#0B1220] px-6 py-12 text-center text-white sm:px-12">
+          <CtaBackdrop first={(route.kind === "outbound" ? route.to : route.from).toLowerCase().replace(/ /g, "-")} />
           <h2 className="text-2xl font-extrabold sm:text-3xl">{t("routes.finalTitle", { from, to })}</h2>
           <Link href={searchHref} className="btn-primary mt-6 w-full px-7 text-base sm:w-auto">
             {t("routes.finalButton")} <ArrowRight aria-hidden className="h-5 w-5" />
