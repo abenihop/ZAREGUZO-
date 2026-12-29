@@ -18,11 +18,11 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       {/* Post straight after the headline, then the compact steps strip. */}
       <QuickPost key={tab} initialMode={tab} />
       <TrustBar />
+      <ActiveCorridors />
       <Comparison />
       <Story />
       <HowItWorks />
       <RailCorridors />
-      <ActiveCorridors />
       <UseCases />
       <Testimonials />
       <BottomCta />
