@@ -21,6 +21,7 @@ import type { Locale } from "@/lib/i18n/config";
 import type { CurrencyCode, ItemRow, TripRow } from "@/types/database";
 import { cityName } from "@/components/journeys/JourneyCard";
 import { InviteCard } from "@/components/referrals/InviteCard";
+import { AccountShortcuts } from "@/components/dashboard/AccountShortcuts";
 import { publicEnv } from "@/lib/env";
 import { isMember as memberAccount } from "@/lib/auth/member";
 
@@ -478,21 +479,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         )}
       </div>
 
-      <p className="mt-8 flex flex-col gap-1 rounded-card border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-        <span>{t("alerts.dashboardLine")}</span>
-        <Link href="/dashboard/alerts" className="inline-flex min-h-11 items-center font-semibold text-brand-600">{t("alerts.dashboardLink")} →</Link>
-      </p>
-      <p className="mt-3 flex flex-col gap-1 rounded-card border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-        <span>{t("account.dashboardLine")}</span>
-        <Link href="/dashboard/support" className="inline-flex min-h-11 items-center font-semibold text-brand-600">{t("support.dashboardLink")} →</Link>
-        <Link href="/dashboard/account" className="inline-flex min-h-11 items-center font-semibold text-brand-600">{t("account.dashboardLink")} →</Link>
-      </p>
-      <p className="mt-3 flex flex-col gap-1 rounded-card border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-        <span>{t("emailSettings.dashboardLine")}</span>
-        <Link href="/dashboard/emails" className="inline-flex min-h-11 items-center font-semibold text-brand-600">{t("emailSettings.dashboardLink")} →</Link>
-        <Link href="/dashboard/saved" className="inline-flex min-h-11 items-center font-semibold text-brand-600">{t("saved.dashboardLink")} →</Link>
-        <Link href="/dashboard/emails#texts" className="inline-flex min-h-11 items-center font-semibold text-brand-600">{t("textSettings.dashboardLink")} →</Link>
-      </p>
+      <AccountShortcuts t={t} />
 
       {refCode && (
         <InviteCard

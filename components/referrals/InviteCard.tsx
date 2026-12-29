@@ -2,7 +2,8 @@
 
 import { toast } from "@/lib/toast";
 import { useState } from "react";
-import { Check, Copy, Gift, MessageCircle, Share2 } from "lucide-react";
+import { Check, Copy, Gift, Share2 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/share/BrandIcons";
 import { IconBox } from "@/components/ui/IconBox";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 
@@ -41,44 +42,57 @@ export function InviteCard({ link, stats }: { link: string; stats: Stats }) {
   }
 
   return (
-    <section aria-labelledby="invite-title" className="card mt-10 bg-white p-5 sm:p-6">
-      <h2 id="invite-title" className="flex items-center gap-3 text-xl font-extrabold"><IconBox icon={Gift} />{t("referral.card.title")}</h2>
-      <p className="mt-1 text-sm text-ink-muted">{t("referral.card.body")}</p>
+    <section aria-labelledby="invite-title" className="card mt-10 bg-white p-5 sm:p-8" data-testid="invite-card">
+      <div className="flex items-start gap-4">
+        <IconBox icon={Gift} size="lg" />
+        <div className="min-w-0">
+          <h2 id="invite-title" className="text-xl font-extrabold">{t("referral.card.title")}</h2>
+          <p className="mt-1 text-sm text-ink-muted">{t("referral.card.body")}</p>
+        </div>
+      </div>
 
-      <label htmlFor="invite-link" className="field-label mt-4">{t("referral.card.yourLink")}</label>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <input id="invite-link" readOnly value={link} onFocus={(e) => e.currentTarget.select()} className="field-input min-w-0 flex-1 font-mono text-sm" />
-        <button type="button" onClick={copy} className="btn-secondary w-full sm:w-auto" aria-live="polite">
+      <label htmlFor="invite-link" className="field-label mt-6">{t("referral.card.yourLink")}</label>
+      <div className="flex flex-col gap-2 rounded-full sm:flex-row sm:items-center sm:gap-0 sm:border sm:border-line sm:bg-surface sm:p-1 sm:focus-within:border-brand-500 sm:focus-within:ring-2 sm:focus-within:ring-brand-500/20">
+        <input
+          id="invite-link"
+          readOnly
+          value={link}
+          onFocus={(e) => e.currentTarget.select()}
+          className="field-input min-w-0 flex-1 truncate rounded-full bg-surface font-mono text-sm sm:border-0 sm:bg-transparent sm:shadow-none sm:ring-0 sm:focus:ring-0"
+        />
+        <button type="button" onClick={copy} className="btn-primary w-full shrink-0 gap-2 px-5 sm:w-auto" aria-live="polite" data-testid="invite-copy">
           {copied ? <Check aria-hidden className="h-4 w-4" /> : <Copy aria-hidden className="h-4 w-4" />}
           {copied ? t("referral.card.copied") : t("referral.card.copy")}
         </button>
       </div>
-      <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+      <div className="mt-3 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2 sm:flex">
         <a
           href={`https://wa.me/?text=${encodeURIComponent(message)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-secondary w-full sm:w-auto"
+          className="btn-secondary gap-2 border-[#25D366]/40 hover:border-[#25D366] hover:bg-[#25D366]/5"
+          data-testid="invite-whatsapp"
         >
-          <MessageCircle aria-hidden className="h-4 w-4" strokeWidth={2} /> {t("referral.card.whatsapp")}
+          <WhatsAppIcon className="h-5 w-5 text-[#1DA851]" /> {t("referral.card.whatsapp")}
         </a>
-        <button type="button" onClick={share} className="btn-secondary w-full sm:w-auto">
+        <button type="button" onClick={share} className="btn-secondary gap-2" data-testid="invite-share">
           <Share2 aria-hidden className="h-4 w-4" /> {t("referral.card.share")}
         </button>
       </div>
 
-      <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
+      <dl className="mt-6 grid grid-cols-3 gap-2 sm:gap-3" data-testid="invite-stats">
         {[
           [t("referral.card.joined"), stats.joined],
           [t("referral.card.verified"), stats.verified],
           [t("referral.card.booked"), stats.booked],
         ].map(([label, value]) => (
-          <div key={String(label)} className="rounded-lg bg-surface p-3">
-            <dt className="text-xs text-ink-muted">{label}</dt>
-            <dd className="text-2xl font-extrabold">{value}</dd>
+          <div key={String(label)} className="flex flex-col-reverse items-center rounded-card border border-line bg-surface px-2 py-3 text-center sm:py-4">
+            <dt className="mt-0.5 text-xs font-medium text-ink-muted sm:text-sm">{label}</dt>
+            <dd className="text-2xl font-extrabold sm:text-3xl">{value}</dd>
           </div>
         ))}
       </dl>
+      <p className="mt-3 text-sm text-ink-muted">{t("referral.card.note")}</p>
     </section>
   );
 }

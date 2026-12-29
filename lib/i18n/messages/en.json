@@ -138,7 +138,6 @@
     "email": "info@zareguzo.site",
     "contact": "Contact support",
     "hours": "Monday to Saturday, 09:00–19:00 (UK time)",
-    "dashboardLink": "Help and support",
     "intro": "Ask our team about a booking, a payment or your account. We usually reply within 1 working day, and we'll email you when we do.",
     "newTitle": "Ask for help",
     "topic": "What is it about?",
@@ -811,7 +810,19 @@
     "sending": "Sending",
     "travelling": "Travelling",
     "travelPrompt": "Flying soon? Post your trip and earn from your spare luggage space, from this same account.",
-    "sendPrompt": "Need to send something? Post an item and book a verified traveller, from this same account."
+    "sendPrompt": "Need to send something? Post an item and book a verified traveller, from this same account.",
+    "shortcuts": {
+      "heading": "Account & settings",
+      "alertsTitle": "Route alerts",
+      "alertsText": "Get an email when a traveller posts your route.",
+      "accountTitle": "Account & privacy",
+      "accountText": "Download your data, privacy settings or delete your account.",
+      "supportLink": "Help & support",
+      "prefsTitle": "Preferences & shortcuts",
+      "prefsText": "Emails, saved recipients, followed travellers and text reminders.",
+      "emailLink": "Email settings",
+      "savedLink": "Saved recipients & travellers"
+    }
   },
   "match": {
     "title": "Booking {ref}",
@@ -1464,7 +1475,8 @@
       "shareText": "I use Zareguzo to send parcels to Ethiopia with verified travellers. Join here: {link}",
       "joined": "Joined",
       "verified": "ID-verified",
-      "booked": "Booked"
+      "booked": "Booked",
+      "note": "Track who joins with your link, gets ID-verified and makes a first booking."
     }
   },
   "traveller": {
@@ -1521,7 +1533,6 @@
       "body": "Save this search as a route alert. We'll email you the moment a verified traveller posts a matching trip.",
       "button": "Create route alert"
     },
-    "dashboardLine": "Route alerts: get an email when a traveller posts your route.",
     "dashboardLink": "Manage alerts"
   },
   "install": {
@@ -1569,7 +1580,6 @@
       "body": "Thank you for using Zareguzo. We've sent a confirmation to your email. You're welcome back any time.",
       "home": "Back to the homepage"
     },
-    "dashboardLine": "Account and privacy: download your data or delete your account.",
     "dashboardLink": "Open"
   },
   "recipient": {
@@ -1663,9 +1673,7 @@
       "errorTitle": "This link isn't valid",
       "errorBody": "It may be incomplete. Log in to change your email settings.",
       "manage": "Email settings"
-    },
-    "dashboardLine": "Email settings: choose which optional emails you get.",
-    "dashboardLink": "Open"
+    }
   },
   "reviewTags": {
     "packed_well": "Packed well",
@@ -1703,7 +1711,6 @@
     }
   },
   "saved": {
-    "dashboardLink": "Saved recipients and travellers",
     "back": "Dashboard",
     "title": "Saved recipients and travellers",
     "intro": "People you've named to collect parcels, and travellers you follow.",
