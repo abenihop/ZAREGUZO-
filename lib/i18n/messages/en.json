@@ -1998,5 +1998,20 @@
     "recipientTitle": "Who collects it (optional)",
     "recipientHint": "We'll add them to the booking once a traveller accepts. You can change this any time.",
     "saveRecipient": "Save this recipient"
+  },
+  "chat": {
+    "sys": {
+      "bookingCreated": "Booking created.",
+      "paymentReceived": "Payment received into escrow.",
+      "handedToTraveller": "{name} has the parcel.",
+      "flying": "Traveller is flying to {city}.",
+      "arrivedHub": "Parcel arrived at {hub} hub.",
+      "delivered": "Delivered — recipient collected the parcel.",
+      "deliveredNamed": "Delivered — {name} collected the parcel.",
+      "paymentReleased": "Payment released to {name}.",
+      "disputeOpened": "Dispute opened. Our team will review.",
+      "disputeResolved": "Dispute resolved: {outcome}.",
+      "cancelled": "Booking cancelled."
+    }
   }
 }

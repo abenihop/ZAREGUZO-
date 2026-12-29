@@ -333,9 +333,12 @@ export type HubRow = {
 export type MessageRow = {
   id: string;
   match_id: string;
-  sender_id: string;
+  /** Null for system lines ("Booking created." etc.), written by the database. */
+  sender_id: string | null;
   body: string;
   contains_contact_info: boolean;
+  system_event?: string | null;
+  system_data?: Record<string, string> | null;
   sent_at: string;
   read_at: string | null;
   notified_at?: string | null;

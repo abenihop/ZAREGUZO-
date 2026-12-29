@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Send, ShieldAlert } from "lucide-react";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { cityName } from "@/components/journeys/JourneyCard";
+import type { MessageKey } from "@/lib/i18n/translate";
 import { fetchMessages, sendMessage } from "@/lib/marketplace/match-actions";
 import { createClient } from "@/lib/supabase/client";
 import type { MessageRow } from "@/types/database";
@@ -113,6 +115,24 @@ export function Chat({
     }
   }
 
+  // System lines are stored with an event name so each person reads them in their own language.
+  function systemText(m: MessageRow): string {
+    const d = m.system_data ?? {};
+    switch (m.system_event) {
+      case "booking_created": return t("chat.sys.bookingCreated");
+      case "payment_received": return t("chat.sys.paymentReceived");
+      case "handed": return t("chat.sys.handedToTraveller", { name: d.name ?? "" });
+      case "flying": return t("chat.sys.flying", { city: d.city ? cityName(t, d.city) : "" });
+      case "arrived_hub": return t("chat.sys.arrivedHub", { hub: d.hub ?? "" });
+      case "delivered": return d.name ? t("chat.sys.deliveredNamed", { name: d.name }) : t("chat.sys.delivered");
+      case "payment_released": return t("chat.sys.paymentReleased", { name: d.name ?? "" });
+      case "dispute_opened": return t("chat.sys.disputeOpened");
+      case "dispute_resolved": return t("chat.sys.disputeResolved", { outcome: t(`match.dispute.outcomes.${d.outcome ?? "closed"}` as MessageKey) });
+      case "cancelled": return t("chat.sys.cancelled");
+      default: return m.body;
+    }
+  }
+
   const time = (iso: string) =>
     new Intl.DateTimeFormat(locale === "am" ? "am-ET" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 
@@ -131,6 +151,15 @@ export function Chat({
       <ol ref={list} aria-live="polite" className="max-h-96 min-h-40 space-y-3 overflow-y-auto rounded-lg border border-line bg-surface p-3">
         {messages.length === 0 && <li className="py-8 text-center text-sm text-ink-muted">{t("match.chat.empty")}</li>}
         {messages.map((m) => {
+          if (m.system_event) {
+            return (
+              <li key={m.id} className="flex justify-center" data-testid="chat-system">
+                <span className="max-w-[90%] rounded-full bg-line px-3 py-1.5 text-center text-[13px] leading-snug text-ink-muted" title={time(m.sent_at)}>
+                  {systemText(m)}
+                </span>
+              </li>
+            );
+          }
           const mine = m.sender_id === me;
           return (
             <li key={m.id} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>

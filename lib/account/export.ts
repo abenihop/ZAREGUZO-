@@ -38,7 +38,7 @@ export async function buildAccountExport(userId: string) {
     one(admin.from("public_profiles").select("id, display_name").in("id", others.length ? others : none)),
   ]);
   const nameOf = new Map((names ?? []).map((n) => [n.id as string, n.display_name as string]));
-  const who = (id: string) => (id === userId ? "you" : nameOf.get(id) ?? "another member");
+  const who = (id: string | null) => (id === null ? "Zareguzo (automatic update)" : id === userId ? "you" : nameOf.get(id) ?? "another member");
 
   return {
     exported_at: new Date().toISOString(),

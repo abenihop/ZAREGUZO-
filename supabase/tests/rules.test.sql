@@ -951,3 +951,21 @@ set role authenticated;
 select test.act_as(:S);
 select test.expect_error($$select * from public.item_recipients$$, 'permission denied');
 reset role;
+
+-- ── Chat system messages ────────────────────────────────────────────
+reset role;
+select test.ok(exists (select 1 from public.messages where match_id = (select id from ma) and system_event = 'booking_created' and sender_id is null), 'booking created line in chat');
+set role authenticated;
+select test.act_as(:S);
+select test.ok(exists (select 1 from public.messages where match_id = (select id from ma) and system_event = 'booking_created'), 'sender sees the system line');
+select test.expect_error(format($$insert into public.messages (match_id, sender_id, body, system_event) values (%L, null, 'Payment received into escrow.', 'payment_received')$$, (select id from ma)), 'not part of this conversation');
+select test.expect_error(format($$update public.messages set body = 'edited' where match_id = %L and system_event = 'booking_created'$$, (select id from ma)), 'cannot be edited');
+select test.ok((select count(*) from public.messages where match_id = (select id from ma) and system_event is not null) = 1, 'member cannot add a system line');
+reset role;
+set session_replication_role = origin;
+update public.matches set status = 'paid_escrow' where id = (select id from ma);
+update public.matches set status = 'paid_escrow' where id = (select id from ma);
+select test.ok((select count(*) from public.messages where match_id = (select id from ma) and system_event = 'payment_received') = 1, 'payment line once, even if the change repeats');
+select test.ok(not exists (select 1 from public.messages where match_id = (select id from ma) and system_event is not null and (body ~ '[0-9]{6,}' or body ~ '@')), 'no phone or email in system lines');
+select test.ok((public.claim_unread_chat_emails(0, 0)::jsonb) = '[]'::jsonb or not exists (
+  select 1 from jsonb_array_elements(public.claim_unread_chat_emails(0, 0)) e where e->>'match_id' = (select id from ma)::text), 'system lines never trigger chat emails');

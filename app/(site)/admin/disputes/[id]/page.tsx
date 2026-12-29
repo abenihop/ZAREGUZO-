@@ -25,7 +25,7 @@ export default async function DisputeDetail({ params }: PageProps<"/admin/disput
   ]);
   if (!full) notFound();
   const m = { ...full.match, handovers: full.handovers };
-  const nameOf = (uid: string) => (uid === m.sender_id ? `${m.senderName} (sender)` : uid === m.traveler_id ? `${m.travellerName} (traveller)` : "Zareguzo");
+  const nameOf = (uid: string | null) => (uid === m.sender_id ? `${m.senderName} (sender)` : uid === m.traveler_id ? `${m.travellerName} (traveller)` : "Zareguzo");
   const resolved = !["open", "under_review"].includes(d.status);
 
   return (

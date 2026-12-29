@@ -1998,5 +1998,20 @@
     "recipientTitle": "የሚረከበው ሰው (አማራጭ)",
     "recipientHint": "ተሳፋሪ ሲቀበል ወደ ቦታ ማስያዣው እንጨምረዋለን። በማንኛውም ጊዜ መቀየር ይችላሉ።",
     "saveRecipient": "ይህን ተቀባይ አስቀምጥ"
+  },
+  "chat": {
+    "sys": {
+      "bookingCreated": "ቦታ ማስያዝ ተፈጥሯል።",
+      "paymentReceived": "ክፍያ በኤስክሮው ተቀብሏል።",
+      "handedToTraveller": "{name} ጥቅሉን ተረክቧል።",
+      "flying": "ተሳፋሪው ወደ {city} በረራ ላይ ነው።",
+      "arrivedHub": "ጥቅሉ በ{hub} ማዕከል ደርሷል።",
+      "delivered": "ተደርሷል — ተቀባዩ ጥቅሉን ተረክቧል።",
+      "deliveredNamed": "ተደርሷል — {name} ጥቅሉን ተረክቧል።",
+      "paymentReleased": "ክፍያው ለ{name} ተለቋል።",
+      "disputeOpened": "ክርክር ተከፍቷል። ቡድናችን ይገመግማል።",
+      "disputeResolved": "ክርክሩ ተፈትቷል፦ {outcome}።",
+      "cancelled": "ቦታ ማስያዝ ተሰርዟል።"
+    }
   }
 }
