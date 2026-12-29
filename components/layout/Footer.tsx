@@ -5,6 +5,7 @@ import { SocialIcons } from "./SocialIcons";
 import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import { getTranslations } from "@/lib/i18n/server";
 import { FOOTER_NAV, SITE } from "@/lib/site";
+import { CookieSettingsLink } from "@/components/consent/CookieSettingsLink";
 
 export async function Footer() {
   const { t } = await getTranslations();
@@ -48,6 +49,11 @@ export async function Footer() {
                   </Link>
                 </li>
               ))}
+              {group.title === "footer.legal" && (
+                <li>
+                  <CookieSettingsLink className="inline-flex min-h-11 items-center text-left text-sm hover:text-brand-600" />
+                </li>
+              )}
             </ul>
           </nav>
         ))}

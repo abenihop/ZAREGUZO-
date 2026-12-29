@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useConsent } from "@/lib/consent";
 import { usePathname } from "next/navigation";
 import { Share, X } from "lucide-react";
 import { useT } from "@/components/i18n/LanguageProvider";
@@ -34,6 +35,8 @@ export function InstallPrompt() {
   const pathname = usePathname();
   const [deferred, setDeferred] = useState<InstallEvent | null>(null);
   const [mode, setMode] = useState<"android" | "ios" | null>(null);
+  // Wait until the cookie banner has been answered, so the two never stack.
+  const consentDecided = Boolean(useConsent());
 
   useEffect(() => {
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
@@ -60,7 +63,7 @@ export function InstallPrompt() {
     };
   }, []);
 
-  if (!mode || pathname.startsWith("/admin") || pathname.startsWith("/hub")) return null;
+  if (!mode || !consentDecided || pathname.startsWith("/admin") || pathname.startsWith("/hub")) return null;
 
   const dismiss = () => {
     try {

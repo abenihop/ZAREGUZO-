@@ -2093,5 +2093,25 @@
       "invalid": "Please check your name and phone number."
     }
   },
-  "backToTop": "Back to top"
+  "backToTop": "Back to top",
+  "cookies": {
+    "title": "Cookies on Zareguzo",
+    "text": "We use essential cookies to keep you signed in, remember your English or Amharic choice, and protect your bookings and escrow payments. With your permission, we also use analytics cookies to understand how visitors use the site and improve Zareguzo.",
+    "accept": "Accept all",
+    "decline": "Decline optional",
+    "manage": "Manage settings",
+    "manageTitle": "Cookie settings",
+    "readPolicy": "Read our Cookie Policy",
+    "essentialLabel": "Essential cookies (always active)",
+    "essentialDesc": "Sign-in session, language (English/Amharic), booking security and escrow protection.",
+    "analyticsLabel": "Analytics cookies",
+    "analyticsDesc": "Helps us understand which routes, pages and guides visitors use, so we can improve Zareguzo. Never used for advertising.",
+    "alwaysOn": "Always on",
+    "on": "On",
+    "off": "Off",
+    "close": "Close",
+    "save": "Save preferences",
+    "settingsLink": "Cookie settings",
+    "policyLink": "Cookie Policy"
+  }
 }
