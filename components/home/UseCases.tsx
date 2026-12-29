@@ -8,7 +8,7 @@ const CASES = [
   { key: "handCarry", icon: Plane, photo: "couple" },
   { key: "legal", icon: FileText, photo: "documents" },
   { key: "medical", icon: Stethoscope, photo: "medical" },
-  { key: "parts", icon: Cog, photo: "electronics" },
+  { key: "parts", icon: Cog, photo: "parts" },
   { key: "retail", icon: ShoppingBag, photo: "shopPacking" },
 ] as const;
 
