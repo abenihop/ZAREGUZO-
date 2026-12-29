@@ -36,7 +36,7 @@ export async function Hero() {
               <Package aria-hidden className="h-5 w-5" strokeWidth={2} /> {t("hero.sendItem")}
             </Link>
             <Link
-              href="/signup?role=traveler"
+              href="/signup?role=traveler&next=/post/trip"
               className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-white/40 bg-white/10 px-7 text-base font-semibold text-white backdrop-blur transition-colors hover:bg-white/20 sm:w-auto"
             >
               <Plane aria-hidden className="mr-2 h-5 w-5" strokeWidth={2} /> {t("hero.earn")}

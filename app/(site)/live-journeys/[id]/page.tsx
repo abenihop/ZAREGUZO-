@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { isMember } from "@/lib/auth/member";
 import { notFound } from "next/navigation";
 import { BadgeCheck, ShieldCheck } from "lucide-react";
 import { getTranslations } from "@/lib/i18n/server";
@@ -30,7 +31,7 @@ export default async function JourneyPage({ params, searchParams }: PageProps<"/
   }
 
   let items: { id: string; description: string; weight_kg: number }[] = [];
-  if (profile?.role === "sender") {
+  if (profile && isMember(profile) && profile.id !== j.traveler_id) {
     const supabase = await createClient();
     const { data } = await supabase
       .from("items")
@@ -114,10 +115,10 @@ export default async function JourneyPage({ params, searchParams }: PageProps<"/
               </div>
             ) : profile?.id === j.traveler_id ? (
               <p className="text-ink-muted">{t("journeys.detail.ownTrip")}</p>
-            ) : profile?.role === "sender" ? (
+            ) : isMember(profile) ? (
               <BookingForm tripId={j.id} items={items} remainingKg={j.remaining_kg} pricePerKg={j.price_per_kg} currency={j.currency} preselect={preselect} />
             ) : (
-              <p className="text-ink-muted">{t("journeys.detail.travellerAccount")}</p>
+              <p className="text-ink-muted">{t("post.staff.body")}</p>
             )}
           </div>
           <p className="mt-5 flex gap-2 border-t border-line pt-4 text-sm text-ink-muted">

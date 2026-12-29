@@ -22,6 +22,7 @@ import type { CurrencyCode, ItemRow, TripRow } from "@/types/database";
 import { cityName } from "@/components/journeys/JourneyCard";
 import { InviteCard } from "@/components/referrals/InviteCard";
 import { publicEnv } from "@/lib/env";
+import { isMember as memberAccount } from "@/lib/auth/member";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false } };
 
@@ -69,6 +70,17 @@ const Empty = ({ children }: { children: React.ReactNode }) => (
   <p className="rounded-card border border-dashed border-line p-6 text-center text-ink-muted">{children}</p>
 );
 
+function SidePrompt({ text, href, cta, icon, testId }: { text: string; href: string; cta: string; icon: "plane" | "package"; testId: string }) {
+  const Icon = icon === "plane" ? Plane : Package;
+  return (
+    <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5 sm:flex-row sm:items-center lg:col-span-2" data-testid={testId}>
+      <Icon aria-hidden className="h-6 w-6 shrink-0 text-brand-500" strokeWidth={1.75} />
+      <p className="min-w-0 flex-1 font-medium">{text}</p>
+      <Link href={href} className="btn-secondary w-full sm:w-auto">{cta}</Link>
+    </div>
+  );
+}
+
 function MatchRowCard({ m, t, locale, role }: { m: MatchView; t: Translator; locale: Locale; role: "sender" | "traveler" }) {
   const who = role === "sender" ? m.travellerName : m.senderName;
   const needsPay = role === "sender" && m.status === "pending_payment";
@@ -112,21 +124,22 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const { t, locale } = await getTranslations();
   const p = user.profile;
   if (p.role === "hub_staff") redirect("/hub");
-  const isTraveler = p.role === "traveler";
+  const member = memberAccount(p);
+  // One account for both: the signup choice only decides which side comes first.
+  const travelFirst = p.role === "traveler";
   const supabase = await createClient();
 
   const [{ data: trips }, { data: items }, allMatches, { data: payout }, { data: payoutsMade }] = await Promise.all([
     supabase.from("trips").select("*").eq("traveler_id", p.id).order("flight_date", { ascending: false }).limit(20),
     supabase.from("items").select("*").eq("sender_id", p.id).order("created_at", { ascending: false }).limit(20),
     getMatches({ limit: 100 }),
-    isTraveler ? supabase.from("payout_details").select("method, currency").eq("user_id", p.id).maybeSingle() : Promise.resolve({ data: null }),
-    isTraveler
+    member ? supabase.from("payout_details").select("method, currency").eq("user_id", p.id).maybeSingle() : Promise.resolve({ data: null }),
+    member
       ? supabase.from("payouts").select("payment_id, paid_on, method, reference, amount, currency").eq("traveller_id", p.id).order("paid_on", { ascending: false }).limit(200)
       : Promise.resolve({ data: [] as { payment_id: string; paid_on: string; method: string; reference: string; amount: number; currency: CurrencyCode }[] }),
   ]);
   const payoutByPayment = new Map((payoutsMade ?? []).map((po) => [po.payment_id, po]));
-  const isMember = isTraveler || p.role === "sender";
-  const [{ data: refCode }, { data: refStats }] = isMember
+  const [{ data: refCode }, { data: refStats }] = member
     ? await Promise.all([supabase.rpc("my_referral_code"), supabase.rpc("my_referral_stats")])
     : [{ data: null }, { data: null }];
   const rs = (refStats ?? {}) as { joined?: number; verified?: number; booked?: number };
@@ -135,14 +148,15 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const liveTrips = new Set(mine.filter((m) => ["pending_payment", "paid_escrow", "handed_to_traveler", "in_transit", "disputed"].includes(m.status)).map((m) => m.trip_id));
   const asTraveller = mine.filter((m) => m.traveler_id === p.id);
   const asSender = mine.filter((m) => m.sender_id === p.id);
+  const travels = member && (travelFirst || (trips ?? []).length > 0 || asTraveller.length > 0);
+  const sends = member && (!travelFirst || (items ?? []).length > 0 || asSender.length > 0);
 
   const kycTone = { not_submitted: "badge-warning", pending: "badge-info", approved: "badge-success", rejected: "badge-danger" }[p.kyc_status];
   const firstName = p.full_name.split(" ")[0] || p.email;
   const today = todayIso();
   const onboardingHidden = (await cookies()).get(ONBOARDING_COOKIE)?.value === "1";
 
-  const stats = isTraveler
-    ? [
+  const travellerStats = [
         {
           label: t("dashboard.stats.inEscrow"),
           value: totals(
@@ -164,8 +178,8 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           value: totals((payoutsMade ?? []).map((po) => ({ amount: Number(po.amount), currency: po.currency })), locale),
         },
         { label: t("dashboard.stats.active"), value: String(asTraveller.filter((m) => ACTIVE.includes(m.status)).length) },
-      ]
-    : [
+      ];
+  const senderStats = [
         { label: t("dashboard.stats.toPay"), value: String(asSender.filter((m) => m.status === "pending_payment").length) },
         { label: t("dashboard.stats.active"), value: String(asSender.filter((m) => ACTIVE.includes(m.status)).length) },
         {
@@ -173,13 +187,18 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           value: totals(asSender.filter((m) => m.payment?.status === "held_in_escrow").map((m) => ({ amount: m.payment!.amount, currency: m.currency })), locale),
         },
       ];
+  const statGroups = [
+    ...(sends ? [{ key: "sending", stats: senderStats }] : []),
+    ...(travels ? [{ key: "travelling", stats: travellerStats }] : []),
+  ];
+  if (travelFirst) statGroups.reverse();
 
   return (
     <section className="container-page py-10 lg:py-14">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold sm:text-4xl">{t("dashboard.title", { name: firstName })}</h1>
-          <p className="mt-1 text-ink-muted">{isTraveler ? t("dashboard.roleTraveler") : t("dashboard.roleSender")}</p>
+          <p className="mt-1 text-ink-muted">{member ? t("dashboard.roleBoth") : null}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/dashboard/profile" className="btn-secondary gap-2" data-testid="profile-link">
@@ -204,19 +223,19 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       )}
       {sp.posted === "trip" && <p className="mt-6 rounded-lg border border-success/30 bg-success-bg px-4 py-3 font-medium text-success">{t("post.trip.success")}</p>}
 
-      {(isTraveler || p.role === "sender") && !onboardingHidden && (
+      {member && !onboardingHidden && (
         <OnboardingCard
           t={t}
-          role={isTraveler ? "traveler" : "sender"}
+          role={travelFirst ? "traveler" : "sender"}
           kycApproved={p.kyc_status === "approved"}
-          posted={isTraveler ? (trips ?? []).length > 0 : (items ?? []).length > 0}
+          posted={(trips ?? []).length > 0 || (items ?? []).length > 0}
           delivered={mine.some((m) => m.status === "delivered")}
         />
       )}
-      {(isTraveler || p.role === "sender") && (
+      {member && (
         <NextActionBanner
-          action={nextAction({ role: isTraveler ? "traveler" : "sender", asSender, asTraveller, kycApproved: p.kyc_status === "approved", today })}
-          role={isTraveler ? "traveler" : "sender"}
+          action={nextAction({ role: travelFirst ? "traveler" : "sender", asSender, asTraveller, kycApproved: p.kyc_status === "approved", today })}
+          role={travelFirst ? "traveler" : "sender"}
         />
       )}
 
@@ -226,7 +245,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         </Link>
       )}
 
-      {p.role !== "admin" && (isTraveler || p.kyc_status !== "not_submitted") && (
+      {member && (travels || p.kyc_status !== "not_submitted") && (
         <div className="mt-6 flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-4">
           <span className={kycTone}>KYC</span>
           <p className="flex-1 text-sm font-medium">
@@ -237,7 +256,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               {t("dashboard.kyc.verifyNow")}
             </Link>
           )}
-          {p.kyc_status === "approved" && isTraveler && (!p.visa_status_confirmed || !p.route_document_valid_confirmed) && (
+          {p.kyc_status === "approved" && travels && (!p.visa_status_confirmed || !p.route_document_valid_confirmed) && (
             <Link href="/dashboard/kyc" className="text-sm font-semibold text-brand-600">
               {t("dashboard.kyc.confirmDocs")}
             </Link>
@@ -245,7 +264,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         </div>
       )}
 
-      {isTraveler && (
+      {travels && (
         <div className="mt-3 flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-4">
           <span className={payout ? "badge-success" : "badge-warning"}>{t("payout.badge")}</span>
           <p className="min-w-0 flex-1 text-sm font-medium">
@@ -259,35 +278,40 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         </div>
       )}
 
-      <dl className={`mt-6 grid gap-3 ${stats.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-card border border-line bg-white p-4">
-            <dt className="text-sm text-ink-muted">{s.label}</dt>
-            <dd className="mt-1 text-2xl font-extrabold">{s.value}</dd>
-          </div>
-        ))}
-      </dl>
+      {statGroups.map((g) => (
+        <div key={g.key} className="mt-6" data-testid={`stats-${g.key}`}>
+          {statGroups.length > 1 && <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-ink-muted">{t(g.key === "sending" ? "dashboard.sending" : "dashboard.travelling")}</h2>}
+          <dl className={`grid gap-3 ${g.stats.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
+            {g.stats.map((st) => (
+              <div key={st.label} className="rounded-card border border-line bg-white p-4">
+                <dt className="text-sm text-ink-muted">{st.label}</dt>
+                <dd className="mt-1 text-2xl font-extrabold">{st.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        {isTraveler ? (
-          <Link href="/post/trip" className="btn-primary">
-            {t("dashboard.postTrip")}
+      {member && (
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row" data-testid="dashboard-actions">
+          <Link href="/post/item" className={`${travelFirst ? "btn-secondary sm:order-2" : "btn-primary"} gap-2`}>
+            <Package aria-hidden className="h-5 w-5" /> {t("dashboard.postItem")}
           </Link>
-        ) : (
-          <>
-            <Link href="/post/item" className="btn-primary">
-              {t("dashboard.postItem")}
-            </Link>
-            <Link href="/live-journeys" className="btn-secondary">
-              {t("dashboard.findTraveller")}
-            </Link>
-          </>
-        )}
-      </div>
+          <Link href="/post/trip" className={`${travelFirst ? "btn-primary sm:order-1" : "btn-secondary"} gap-2`}>
+            <Plane aria-hidden className="h-5 w-5" /> {t("dashboard.postTrip")}
+          </Link>
+          <Link href="/live-journeys" className="btn-secondary sm:order-3">
+            {t("dashboard.findTraveller")}
+          </Link>
+        </div>
+      )}
 
       <div className="mt-10 grid gap-10 lg:grid-cols-2">
-        {isTraveler ? (
-          <>
+        {(travelFirst ? (["travelling", "sending"] as const) : (["sending", "travelling"] as const)).map((side) =>
+          side === "travelling" ? (
+            travels ? (
+              <div key={side} className="contents" data-testid="side-travelling">
+                {sends && <h2 className="-mb-6 text-sm font-bold uppercase tracking-wide text-ink-muted lg:col-span-2">{t("dashboard.travelling")}</h2>}
             <Section id="requests" title={t("dashboard.requests")} hint={t("dashboard.requestsHint")}>
               {asTraveller.some((m) => m.status === "pending_payment") ? (
                 <ul className="space-y-3">
@@ -380,9 +404,13 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                 <Empty>{t("payout.sent.noEarnings")}</Empty>
               )}
             </Section>
-          </>
-        ) : (
-          <>
+              </div>
+            ) : member ? (
+              <SidePrompt key={side} testId="prompt-travel" text={t("dashboard.travelPrompt")} href="/post/trip" cta={t("dashboard.postTrip")} icon="plane" />
+            ) : null
+          ) : sends ? (
+            <div key={side} className="contents" data-testid="side-sending">
+              {travels && <h2 className="-mb-6 text-sm font-bold uppercase tracking-wide text-ink-muted lg:col-span-2">{t("dashboard.sending")}</h2>}
             <Section id="bookings" title={t("dashboard.myBookings")}>
               {asSender.some((m) => !DONE.includes(m.status)) ? (
                 <ul className="space-y-3">
@@ -433,7 +461,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                 <EmptyState compact icon={Package} title={t("empty.myItems.title")} body={t("empty.myItems.subtitle")} cta={{ href: "/post/item", label: t("empty.myItems.cta") }} />
               )}
             </Section>
-          </>
+            </div>
+          ) : member ? (
+            <SidePrompt key={side} testId="prompt-send" text={t("dashboard.sendPrompt")} href="/post/item" cta={t("dashboard.postItem")} icon="package" />
+          ) : null,
         )}
 
         {mine.some((m) => DONE.includes(m.status)) && (

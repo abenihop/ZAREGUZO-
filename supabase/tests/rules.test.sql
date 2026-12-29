@@ -67,7 +67,13 @@ select test.expect_error($$update public.users set account_status = 'active', st
 select test.ok((select count(*) from public.users) = 1, 'user sees only own row');
 select test.expect_error($$select * from public.match_codes$$, 'permission denied');
 
--- ── Trips: traveller must tick both confirmations ────────────────────
+-- ── Trips: an approved ID, then both confirmations ──────────────────
+select test.expect_error($$insert into public.trips (traveler_id, departure_city, flight_date, available_kg, price_per_kg) values (auth.uid(), 'London', current_date + 3, 10, 8)$$, 'Verify your ID|row-level security');
+-- Approved only to post the test trip; set back below so the matching gate can be tested.
+reset role;
+update public.users set kyc_status = 'approved' where id = :T;
+set role authenticated;
+select test.act_as(:T);
 select test.expect_error($$insert into public.trips (traveler_id, departure_city, flight_date, available_kg, price_per_kg) values (auth.uid(), 'London', current_date + 3, 10, 8)$$, 'confirm your visa');
 update public.users set visa_status_confirmed = true where id = auth.uid();
 select test.expect_error($$insert into public.trips (traveler_id, departure_city, flight_date, available_kg, price_per_kg) values (auth.uid(), 'London', current_date + 3, 10, 8)$$, 'confirm your visa');
@@ -76,13 +82,17 @@ insert into public.trips (id, traveler_id, departure_city, flight_date, airline,
 values ('10000000-0000-0000-0000-000000000001', auth.uid(), 'London', current_date + 3, 'Placeholder Air', 10, 99, 8, 'GBP');
 select test.ok((select remaining_kg from public.trips where id = '10000000-0000-0000-0000-000000000001') = 10, 'remaining_kg set from available_kg');
 select test.expect_error($$update public.trips set remaining_kg = 50 where id = '10000000-0000-0000-0000-000000000001'$$, 'cannot be edited directly');
+reset role;
+update public.users set kyc_status = 'not_submitted' where id = :T;
+set role authenticated;
 
--- Senders and hub staff cannot post trips (no posting on behalf of users).
+-- Members can't post before ID approval; hub staff can't post at all (no posting on behalf of users).
 select test.act_as(:S);
-select test.expect_error($$insert into public.trips (traveler_id, departure_city, flight_date, available_kg, price_per_kg) values (auth.uid(), 'London', current_date + 3, 10, 8)$$, 'row-level security|Only travellers');
+select test.expect_error($$insert into public.trips (traveler_id, departure_city, flight_date, available_kg, price_per_kg) values (auth.uid(), 'London', current_date + 3, 10, 8)$$, 'row-level security|Verify your ID');
 select test.act_as(:H);
-select test.expect_error($$insert into public.trips (traveler_id, departure_city, flight_date, available_kg, price_per_kg) values ('00000000-0000-0000-0000-0000000000a1', 'London', current_date + 3, 10, 8)$$, 'row-level security|Only travellers');
-select test.expect_error($$insert into public.items (sender_id, description, weight_kg, prohibited_items_ack) values ('00000000-0000-0000-0000-0000000000b1', 'Coffee', 2, true)$$, 'row-level security|Only senders');
+select test.expect_error($$insert into public.trips (traveler_id, departure_city, flight_date, available_kg, price_per_kg) values (auth.uid(), 'London', current_date + 3, 10, 8)$$, 'row-level security|Only members');
+select test.expect_error($$insert into public.trips (traveler_id, departure_city, flight_date, available_kg, price_per_kg) values ('00000000-0000-0000-0000-0000000000a1', 'London', current_date + 3, 10, 8)$$, 'row-level security|Only members');
+select test.expect_error($$insert into public.items (sender_id, description, weight_kg, prohibited_items_ack) values ('00000000-0000-0000-0000-0000000000b1', 'Coffee', 2, true)$$, 'row-level security|Only members');
 
 -- ── Items ───────────────────────────────────────────────────────────
 select test.act_as(:S);
@@ -1015,3 +1025,36 @@ set role anon;
 select test.ok((select count(*) from public.open_route_counts()) >= 0, 'visitors can read route counts');
 reset role;
 delete from public.trips where id = '10000000-0000-0000-0000-00000000c0a1';
+
+-- ── One account for sending and travelling ───────────────────────────────────
+-- The sender (signed up to send) posts a trip; the traveller (signed up to
+-- travel) posts an item. Both stay ID-verified; the role is only a preference.
+reset role;
+select test.ok((select role from public.users where id = :S) = 'sender' and (select role from public.users where id = :T) = 'traveler', 'sign-up choices kept');
+update public.users set visa_status_confirmed = false, route_document_valid_confirmed = false where id = :S;
+set role authenticated;
+select test.act_as(:S);
+select test.expect_error($$insert into public.trips (traveler_id, departure_city, flight_date, available_kg, price_per_kg) values (auth.uid(), 'Leeds', current_date + 6, 5, 9)$$, 'confirm your visa');
+update public.users set visa_status_confirmed = true, route_document_valid_confirmed = true where id = auth.uid();
+insert into public.trips (id, traveler_id, departure_city, flight_date, available_kg, remaining_kg, price_per_kg, currency)
+values ('10000000-0000-0000-0000-00000000ab01', auth.uid(), 'Leeds', current_date + 6, 5, 5, 9, 'GBP');
+select test.ok(exists (select 1 from public.trips where id = '10000000-0000-0000-0000-00000000ab01' and traveler_id = auth.uid()), 'a member who signed up to send can post a trip');
+insert into public.items (id, sender_id, description, weight_kg, prohibited_items_ack, destination_city)
+values ('20000000-0000-0000-0000-00000000ab01', auth.uid(), 'Own parcel', 1, true, 'Addis Ababa');
+select test.expect_error($$select public.create_match('10000000-0000-0000-0000-00000000ab01', '20000000-0000-0000-0000-00000000ab01')$$, 'cannot match with yourself');
+select test.ok(not exists (select 1 from public.open_items_for_trip('10000000-0000-0000-0000-00000000ab01') where item_id = '20000000-0000-0000-0000-00000000ab01'), 'own parcel not offered for own trip');
+select test.act_as(:T);
+insert into public.items (id, sender_id, description, weight_kg, prohibited_items_ack, destination_city)
+values ('20000000-0000-0000-0000-00000000ab02', auth.uid(), 'Books', 1, true, 'Addis Ababa');
+select test.ok(exists (select 1 from public.items where id = '20000000-0000-0000-0000-00000000ab02'), 'a member who signed up to travel can post an item');
+select test.ok(exists (select 1 from public.items where id = '20000000-0000-0000-0000-00000000ab01'), 'verified members can browse open parcels');
+create temp table ab_match as select public.create_match('10000000-0000-0000-0000-00000000ab01', '20000000-0000-0000-0000-00000000ab02') as id;
+select test.ok((select traveler_id = '00000000-0000-0000-0000-0000000000b1' and sender_id = '00000000-0000-0000-0000-0000000000a1' from public.matches where id = (select id from ab_match)), 'roles swap per booking');
+reset role;
+delete from public.payments where match_id = (select id from ab_match);
+delete from public.match_codes where match_id = (select id from ab_match);
+delete from public.messages where match_id = (select id from ab_match);
+delete from public.notifications where (metadata ->> 'match_id') = (select id::text from ab_match);
+delete from public.matches where id = (select id from ab_match);
+delete from public.items where id in ('20000000-0000-0000-0000-00000000ab01', '20000000-0000-0000-0000-00000000ab02');
+delete from public.trips where id = '10000000-0000-0000-0000-00000000ab01';

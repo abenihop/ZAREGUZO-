@@ -1,4 +1,5 @@
 "use server";
+import { isMember } from "@/lib/auth/member";
 
 import { REVIEW_TAGS } from "@/lib/reviews";
 import { trackEvent } from "@/lib/analytics/track";
@@ -38,7 +39,7 @@ function refresh(matchId: string) {
 export async function offerToCarry(input: { tripId: string; itemId: string }): Promise<ActionResult<string>> {
   if (!uuid.safeParse(input.tripId).success || !uuid.safeParse(input.itemId).success) return fail("invalid");
   const user = await activeUser();
-  if (user?.profile.role !== "traveler") return fail("wrong_role");
+  if (!isMember(user?.profile)) return fail("wrong_role");
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_match", { p_trip_id: input.tripId, p_item_id: input.itemId });
   if (error || !data) return fail(error);

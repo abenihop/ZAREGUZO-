@@ -1,4 +1,5 @@
 "use server";
+import { isMember } from "@/lib/auth/member";
 
 import { trackEvent } from "@/lib/analytics/track";
 import { CURRENCY_CODES } from "@/types/database";
@@ -47,7 +48,7 @@ const itemSchema = z.object({
 export async function createItem(input: z.input<typeof itemSchema>): Promise<PostResult> {
   const user = await activeUser();
   if (!user) return { ok: false, error: "signed_out" };
-  if (user.profile.role !== "sender") return { ok: false, error: "wrong_role" };
+  if (!isMember(user.profile)) return { ok: false, error: "wrong_role" };
 
   const parsed = itemSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid", fieldErrors: z.flattenError(parsed.error).fieldErrors };
@@ -103,7 +104,7 @@ const tripSchema = z.object({
 export async function createTrip(input: z.input<typeof tripSchema>): Promise<PostResult> {
   const user = await activeUser();
   if (!user) return { ok: false, error: "signed_out" };
-  if (user.profile.role !== "traveler") return { ok: false, error: "wrong_role" };
+  if (!isMember(user.profile)) return { ok: false, error: "wrong_role" };
 
   const parsed = tripSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid", fieldErrors: z.flattenError(parsed.error).fieldErrors };
@@ -153,27 +154,13 @@ export async function createTrip(input: z.input<typeof tripSchema>): Promise<Pos
   return { ok: true, id: data.id };
 }
 
-// ── Switch between sender and traveller accounts ────────────────────
-export async function switchRole(role: "sender" | "traveler"): Promise<{ ok: boolean; error?: string }> {
-  const user = await activeUser();
-  if (!user) return { ok: false, error: "signed_out" };
-  if (!["sender", "traveler"].includes(user.profile.role) || !["sender", "traveler"].includes(role)) {
-    return { ok: false, error: "wrong_role" };
-  }
-  const supabase = await createClient();
-  const { error } = await supabase.from("users").update({ role }).eq("id", user.id);
-  if (error) return { ok: false, error: error.message };
-  revalidatePath("/", "layout");
-  return { ok: true };
-}
-
 // ── Booking request: sender picks one of their items for a trip ─────
 export async function requestBooking(input: { tripId: string; itemId: string }): Promise<PostResult> {
   const ids = z.object({ tripId: z.guid(), itemId: z.guid() }).safeParse(input);
   if (!ids.success) return { ok: false, error: "invalid" };
   const user = await activeUser();
   if (!user) return { ok: false, error: "signed_out" };
-  if (user.profile.role !== "sender") return { ok: false, error: "wrong_role" };
+  if (!isMember(user.profile)) return { ok: false, error: "wrong_role" };
 
   // create_match enforces: KYC approved, documents confirmed, trip open,
   // remaining_kg > 0 and weight <= remaining_kg, own item only.

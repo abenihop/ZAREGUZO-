@@ -239,7 +239,8 @@
       "loginLink": "Log in",
       "terms": "By creating an account you agree to our Terms of Service and Privacy Policy.",
       "checkEmailTitle": "Check your email",
-      "checkEmailBody": "We sent an email to {email}. Open the link in it to activate your account. If you already have an account, the email tells you how to log in. Can't see it? Check your spam folder."
+      "checkEmailBody": "We sent an email to {email}. Open the link in it to activate your account. If you already have an account, the email tells you how to log in. Can't see it? Check your spam folder.",
+      "bothHint": "You can do both anytime from one account."
     },
     "forgot": {
       "title": "Reset your password",
@@ -499,7 +500,6 @@
       "docsHint": "Both are required. We may ask to see them.",
       "submit": "Post my trip →",
       "success": "Your trip is posted.",
-      "kycNote": "Your trip appears in Live Journeys once your ID is verified.",
       "priceHint": "Most travellers on this route charge {low}–{high} per kg.",
       "priceHintAll": "Across all routes, most travellers charge {low}–{high} per kg.",
       "priceHintOne": "Travellers on this route usually charge about {price} per kg.",
@@ -510,28 +510,27 @@
       "note": "Note for senders (optional)",
       "notePlaceholder": "e.g. Documents only. Can meet in central London before 3pm."
     },
-    "roleSwitch": {
-      "travelerTitle": "Your account is set up for sending",
-      "travelerBody": "To post a trip, switch your account to a traveller account. You can switch back any time.",
-      "senderTitle": "Your account is set up for travelling",
-      "senderBody": "To send an item, switch your account to a sender account. You can switch back any time.",
-      "button": "Switch my account"
-    },
     "errors": {
       "notAllowed": "Your account can't do this. Please contact support.",
       "photoUpload": "A photo could not be uploaded. Try a smaller JPG or PNG."
     },
     "kycGate": {
       "title": "Verify your ID first",
-      "not_submitted": "For everyone's safety, senders need an approved ID check before posting an item or booking a traveller. It takes about 2 minutes, and we usually review it within 1 working day.",
+      "not_submitted": "For everyone's safety, members need an approved ID check before posting an item or booking a traveller. It takes about 2 minutes, and we usually review it within 1 working day.",
       "pending": "Your ID is being reviewed. We'll email you as soon as it's approved, and then you can post your item.",
       "rejected": "Your ID could not be verified: {reason}. Please upload it again.",
       "button": "Verify my ID →",
-      "dashboard": "Back to my dashboard"
+      "dashboard": "Back to my dashboard",
+      "trip": {
+        "not_submitted": "Verify your ID to start posting trips and carrying parcels.",
+        "pending": "Your ID is being reviewed. We'll email you as soon as it's approved, and then you can post your trip.",
+        "rejected": "Your ID could not be verified: {reason}. Please upload it again to start posting trips."
+      },
+      "verifyId": "Verify ID →"
     },
     "staff": {
       "title": "You're signed in with a staff account",
-      "body": "Admin and hub staff accounts can't post items or trips, so nobody can post on a member's behalf. To try posting, log out and log in with a sender or traveller account.",
+      "body": "Admin and hub staff accounts can't post items or trips, so nobody can post on a member's behalf. To try posting, log out and log in with a member account.",
       "button": "Log out and switch account"
     },
     "noteHint": "Up to 300 characters. Don't add phone numbers or emails: they're hidden until a booking is paid.",
@@ -589,7 +588,6 @@
       "requestSent": "Booking request sent. Next: pay into escrow from your dashboard.",
       "signIn": "Log in to book",
       "signUp": "Create a free account",
-      "travellerAccount": "You're signed in with a traveller account. Switch to a sender account to book.",
       "ownTrip": "This is your trip.",
       "tooHeavy": "Too heavy for the space left",
       "protected": "Your payment is held in escrow and only released 24 hours after your parcel is collected."
@@ -705,8 +703,6 @@
   },
   "dashboard": {
     "title": "Hi {name}",
-    "roleTraveler": "Traveller account",
-    "roleSender": "Sender account",
     "kyc": {
       "not_submitted": "Verify your ID to start posting and booking. Every sender and traveller is ID-checked before they can use Zareguzo.",
       "pending": "Your ID is being reviewed. We'll email you when it's done.",
@@ -810,7 +806,12 @@
         "ctaTraveler": "Post a trip",
         "ctaSender": "Send an item"
       }
-    }
+    },
+    "roleBoth": "Send items and travel from one account.",
+    "sending": "Sending",
+    "travelling": "Travelling",
+    "travelPrompt": "Flying soon? Post your trip and earn from your spare luggage space, from this same account.",
+    "sendPrompt": "Need to send something? Post an item and book a verified traveller, from this same account."
   },
   "match": {
     "title": "Booking {ref}",

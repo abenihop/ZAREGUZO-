@@ -94,6 +94,7 @@ export function SignupForm({ initialRole, next, referralCode, inviter }: { initi
             </label>
           ))}
         </div>
+        <p className="mt-2 text-sm text-ink-muted" data-testid="both-hint">{t("auth.signup.bothHint")}</p>
       </fieldset>
 
       <div>

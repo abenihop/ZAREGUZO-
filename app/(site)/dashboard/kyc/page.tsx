@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { isMember } from "@/lib/auth/member";
 import { ArrowLeft } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
@@ -50,8 +51,8 @@ export default async function KycPage() {
         </div>
       )}
 
-      {p.role === "traveler" && (
-        <div className="card mt-8 bg-white p-5 sm:p-6">
+      {isMember(p) && (
+        <div className="card mt-8 bg-white p-5 sm:p-6" id="travel">
           <h2 className="text-xl font-extrabold">{t("post.trip.docsTitle")}</h2>
           <p className="mt-1 text-sm text-ink-muted">{t("post.trip.docsHint")}</p>
           <div className="mt-4">

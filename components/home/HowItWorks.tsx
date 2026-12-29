@@ -49,7 +49,7 @@ export async function HowItWorks() {
         <div className="mt-6 grid gap-4 md:grid-cols-2" data-reveal-stagger>
           {(
             [
-              { title: "howItWorks.forTravellers.title", body: "howItWorks.forTravellers.body", points: "home.how.travellerPoints", cta: "home.how.travellerCta", href: "/signup?role=traveler", icon: Plane, photo: "portraitTraveller", pos: "50% 30%" },
+              { title: "howItWorks.forTravellers.title", body: "howItWorks.forTravellers.body", points: "home.how.travellerPoints", cta: "home.how.travellerCta", href: "/signup?role=traveler&next=/post/trip", icon: Plane, photo: "portraitTraveller", pos: "50% 30%" },
               { title: "howItWorks.forSenders.title", body: "howItWorks.forSenders.body", points: "home.how.senderPoints", cta: "home.how.senderCta", href: "/live-journeys", icon: Package, photo: "portraitWoman", pos: "50% 25%" },
             ] as const
           ).map((card) => (

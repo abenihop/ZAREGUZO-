@@ -3,7 +3,8 @@ import { PhotoGallery } from "@/components/photos/PhotoGallery";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireRole } from "@/lib/auth/session";
+import { requireUser } from "@/lib/auth/session";
+import { isMember } from "@/lib/auth/member";
 import { getTranslations } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatKg, formatMoney } from "@/lib/format";
@@ -16,7 +17,8 @@ export const metadata: Metadata = { title: "Parcels for your trip", robots: { in
 export default async function TripParcelsPage({ params }: PageProps<"/dashboard/trips/[id]">) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const user = await requireRole("traveler", `/dashboard/trips/${id}`);
+  const user = await requireUser(`/dashboard/trips/${id}`);
+  if (!isMember(user.profile)) notFound();
   const { t, locale } = await getTranslations();
   const supabase = await createClient();
 
