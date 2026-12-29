@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 import { requestBooking } from "@/lib/marketplace/actions";
@@ -108,7 +109,7 @@ export function BookingForm({
         </ul>
       </fieldset>
       <button type="submit" disabled={pending || !itemId} className="btn-primary w-full text-base">
-        {pending ? t("home.quickPost.submitting") : t("journeys.detail.request")}
+        <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{t("journeys.detail.request")}</BusyText>
       </button>
       <Link href={postHref} className="btn-secondary w-full">
         {t("journeys.detail.postItem")}

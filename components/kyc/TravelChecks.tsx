@@ -1,5 +1,7 @@
 "use client";
 
+import { toast, toastError } from "@/lib/toast";
+import { BusyText } from "@/components/ui/BusyText";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { updateTravelConfirmations } from "@/lib/kyc/actions";
@@ -35,12 +37,15 @@ export function TravelChecks({ visa, routeDocument }: { visa: boolean; routeDocu
           start(async () => {
             const res = await updateTravelConfirmations({ visa: v, routeDocument: r });
             setMsg(res.ok ? { tone: "success", text: t("kycPage.checksSaved") } : { tone: "error", text: errorMessage(t, res.error) });
-            if (res.ok) router.refresh();
+            if (res.ok) {
+              toast("toast.saved");
+              router.refresh();
+            } else toastError();
           })
         }
         className="btn-secondary w-full sm:w-auto"
       >
-        {pending ? t("home.quickPost.submitting") : t("kycPage.saveChecks")}
+        <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{t("kycPage.saveChecks")}</BusyText>
       </button>
     </div>
   );

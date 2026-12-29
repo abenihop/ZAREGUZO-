@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { adminChangeEmail, adminResetPassword, reactivateUser, resetTwoStep, suspendUser } from "@/lib/admin/users";
@@ -61,7 +62,7 @@ function Action({
           }
           className={danger ? "btn-secondary w-full border-danger/40 text-danger sm:w-auto" : "btn-primary w-full sm:w-auto"}
         >
-          {pending ? "Working…" : button}
+          <BusyText busy={pending} busyText={"Working…"}>{button}</BusyText>
         </button>
       </div>
     </details>

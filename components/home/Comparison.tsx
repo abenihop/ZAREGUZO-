@@ -13,7 +13,7 @@ export async function Comparison() {
       </h2>
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
-        <div className="card p-6">
+        <div className="card p-6" data-reveal>
           <h3 className="text-lg font-bold">{t("home.comparison.courierTitle")}</h3>
           <ul className="mt-4 space-y-3">
             {t.list("home.comparison.courier").map((line) => (

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast, toastError } from "@/lib/toast";
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { deleteRouteAlert, setRouteAlertActive } from "@/lib/route-alerts/actions";
@@ -9,7 +10,13 @@ export function AlertActions({ id, active, expired }: { id: string; active: bool
   const t = useT();
   const router = useRouter();
   const [pending, start] = useTransition();
-  const run = (fn: () => Promise<unknown>) => start(async () => { await fn(); router.refresh(); });
+  const run = (fn: () => Promise<unknown>) =>
+    start(async () => {
+      const r = (await fn()) as { ok?: boolean } | undefined;
+      if (r && r.ok === false) toastError();
+      else toast("toast.saved");
+      router.refresh();
+    });
   return (
     <div className="mt-3 flex flex-col gap-2 sm:flex-row">
       {!expired && (

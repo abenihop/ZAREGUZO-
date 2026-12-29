@@ -1,5 +1,7 @@
 "use client";
 
+import { toast, toastError } from "@/lib/toast";
+import { BusyText } from "@/components/ui/BusyText";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { cancelPost } from "@/lib/marketplace/actions";
@@ -32,13 +34,18 @@ export function CancelPostButton({ kind, id }: { kind: "item" | "trip"; id: stri
           onClick={() =>
             startTransition(async () => {
               const r = await cancelPost(kind, id);
-              if (r.ok) router.refresh();
-              else setError(errorMessage(t, r.error));
+              if (r.ok) {
+                toast("toast.postCancelled");
+                router.refresh();
+              } else {
+                setError(errorMessage(t, r.error));
+                toastError();
+              }
             })
           }
           className="inline-flex min-h-11 items-center rounded-full bg-danger px-4 font-semibold text-white disabled:opacity-60"
         >
-          {pending ? t("editPost.cancelling") : t("editPost.yesCancel")}
+          <BusyText busy={pending} busyText={t("editPost.cancelling")}>{t("editPost.yesCancel")}</BusyText>
         </button>
         <button type="button" onClick={() => setConfirming(false)} className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 font-semibold">
           {t("editPost.keep")}

@@ -271,3 +271,51 @@ html[data-drawer-open] .hide-with-drawer {
 }
 .toast-in { animation: toast-in 0.18s ease-out; }
 @media (prefers-reduced-motion: reduce) { .toast-in { animation: none; } }
+
+/* ── Micro-interactions ───────────────────────────────────────────── */
+/* Button spinner (current text colour, so white on blue buttons). */
+.spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: zg-spin 0.7s linear infinite;
+}
+@keyframes zg-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 1.6s; } }
+
+/* Card lift: desktop pointers only, so it never sticks on phones. Plain
+   (unlayered) CSS so it wins over the card's own shadow transition. */
+.lift {
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgb(15 23 42 / 0.06);
+    border-color: rgb(59 130 246 / 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lift:hover { transform: none; }
+}
+
+/* Scroll reveal: only when the script has switched it on (JS available,
+   motion allowed). Hidden from the first paint, faded in once when seen;
+   the transition is dropped afterwards so hover effects stay quick. */
+html[data-reveal-on] [data-reveal]:not([data-in]),
+html[data-reveal-on] [data-reveal-stagger] > :not([data-in]) {
+  opacity: 0;
+  transform: translateY(12px);
+}
+html[data-reveal-on] [data-in]:not([data-done]) {
+  transition: opacity 400ms ease-out, transform 400ms ease-out;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+@media print {
+  html[data-reveal-on] [data-reveal],
+  html[data-reveal-on] [data-reveal-stagger] > * { opacity: 1 !important; transform: none !important; }
+}

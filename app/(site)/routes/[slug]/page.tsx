@@ -138,7 +138,7 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
         <h2 id="route-how" className="text-2xl font-extrabold sm:text-3xl">
           {t("routes.howTitle")}
         </h2>
-        <ol className="mt-6 grid gap-4 md:grid-cols-3">
+        <ol className="mt-6 grid gap-4 md:grid-cols-3" data-reveal-stagger>
           {(["one", "two", "three"] as const).map((k, i) => (
             <li key={k} className="card p-6">
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent-500 text-lg font-extrabold text-white">{i + 1}</span>
@@ -184,9 +184,9 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
         <h2 id="route-send" className="text-2xl font-extrabold sm:text-3xl">
           {t("routes.canSendTitle")}
         </h2>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
           {CAN_SEND.map(({ key, icon, photo }) => (
-            <li key={key} className="card overflow-hidden">
+            <li key={key} className="card lift overflow-hidden">
               {photo && (
                 <div className="relative aspect-[16/9] bg-tint-blue">
                   <Photo name={photo} />
@@ -214,10 +214,10 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
           <h2 id="route-related" className="text-2xl font-extrabold sm:text-3xl">
             {t("routes.relatedTitle")}
           </h2>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2" data-reveal-stagger>
             {related.map((r) => (
               <li key={r.slug}>
-                <Link href={routeHref(r)} className="card flex min-h-14 items-center justify-between gap-3 bg-white px-5 py-4 font-bold hover:text-brand-600">
+                <Link href={routeHref(r)} className="card lift flex min-h-14 items-center justify-between gap-3 bg-white px-5 py-4 font-bold hover:text-brand-600">
                   <span>
                     {cityName(t, r.from)} <span className="text-accent-500">→</span> {cityName(t, r.to)}
                   </span>

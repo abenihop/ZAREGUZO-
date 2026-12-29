@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FormAlert } from "@/components/auth/AuthShell";
@@ -50,7 +51,7 @@ export function EmailTester({ templates, defaultTo }: { templates: readonly stri
         <label htmlFor="to" className="field-label">Send to</label>
         <input id="to" name="to" type="email" defaultValue={defaultTo} className="field-input" />
       </div>
-      <button type="submit" disabled={pending} className="btn-primary w-full">{pending ? "Sending…" : "Send test email"}</button>
+      <button type="submit" disabled={pending} className="btn-primary w-full"><BusyText busy={pending} busyText={"Sending…"}>{"Send test email"}</BusyText></button>
     </form>
   );
 }

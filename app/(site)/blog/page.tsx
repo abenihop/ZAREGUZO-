@@ -38,9 +38,9 @@ export default async function BlogPage() {
         </>
       ) : (
         <Section title={t("blogPage.latest")}>
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
             {posts.map((p, i) => (
-              <li key={p.slug} className="card flex flex-col overflow-hidden transition-shadow hover:shadow-md">
+              <li key={p.slug} className="card lift flex flex-col overflow-hidden">
                 <Link href={`/blog/${p.slug}`} className="flex flex-1 flex-col">
                   {p.coverUrl ? (
                     <div className="relative aspect-[16/9] bg-surface">

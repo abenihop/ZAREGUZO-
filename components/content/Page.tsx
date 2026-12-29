@@ -62,7 +62,7 @@ export function Section({ id, title, intro, icon, children, className = "" }: { 
 
 export function CardGrid({ items, icons, tone = "blue" }: { items: { icon?: LucideIcon; title: string; body: string }[]; icons?: LucideIcon[]; tone?: "blue" | "green" }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
       {items.map((i, n) => {
         const Icon = i.icon ?? icons?.[n];
         return (

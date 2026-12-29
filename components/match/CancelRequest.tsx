@@ -1,5 +1,7 @@
 "use client";
 
+import { toast, toastError } from "@/lib/toast";
+import { BusyText } from "@/components/ui/BusyText";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "@/components/i18n/LanguageProvider";
@@ -15,15 +17,17 @@ function useRun() {
   const router = useRouter();
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
-  function run(action: () => Promise<{ ok: boolean; error?: string }>, onOk?: () => void) {
+  function run(action: () => Promise<{ ok: boolean; error?: string }>, onOk?: () => void, success: MessageKey = "toast.saved") {
     setError(undefined);
     start(async () => {
       const r = await action();
       if (r.ok) {
         onOk?.();
+        toast(success);
         router.refresh();
       } else {
         const code = ERR.has(r.error ?? "") ? r.error! : "generic";
+        if (code === "generic") toastError();
         setError(t(`cancel.errors.${code}` as MessageKey));
       }
     });
@@ -58,7 +62,7 @@ export function CancelRequestForm({ matchId, other, traveller = false }: { match
         e.preventDefault();
         if (needDetails) return;
         if (!window.confirm(t("cancel.confirm"))) return;
-        run(() => requestCancellation({ matchId, reason, details }), () => setSent(true));
+        run(() => requestCancellation({ matchId, reason, details }), () => setSent(true), "toast.requestSent");
       }}
     >
       {error && <FormAlert tone="error">{error}</FormAlert>}
@@ -84,7 +88,7 @@ export function CancelRequestForm({ matchId, other, traveller = false }: { match
       <p className="text-sm text-ink-muted">{t("cancel.refundHint")}</p>
       <div className="flex flex-wrap gap-3">
         <button type="submit" disabled={pending || needDetails} className="btn-primary min-h-11 disabled:opacity-60">
-          {pending ? t("home.quickPost.submitting") : t("cancel.submit")}
+          <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{t("cancel.submit")}</BusyText>
         </button>
         <button type="button" onClick={() => setOpen(false)} className="min-h-11 px-3 font-semibold text-ink-muted hover:text-ink">
           {t("cancel.keep")}

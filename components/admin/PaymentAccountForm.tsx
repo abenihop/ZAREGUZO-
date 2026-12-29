@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { savePaymentAccount } from "@/lib/admin/actions";
@@ -89,7 +90,7 @@ export function PaymentAccountForm({ account }: { account?: PaymentAccountRow })
         <span className="font-semibold">Active (shown to senders)</span>
       </label>
       <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto">
-        {pending ? "Saving…" : account ? "Save changes" : "Add payment details"}
+        <BusyText busy={pending} busyText={"Saving…"}>{account ? "Save changes" : "Add payment details"}</BusyText>
       </button>
     </form>
   );

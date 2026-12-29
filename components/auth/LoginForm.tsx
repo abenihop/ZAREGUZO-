@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 import { resendConfirmation, signIn } from "@/lib/auth/actions";
@@ -74,7 +75,7 @@ export function LoginForm({ next, initialError, notice }: { next?: string; initi
         <input id="password" name="password" type="password" autoComplete="current-password" required className="field-input" />
       </div>
       <button type="submit" disabled={pending} className="btn-primary w-full text-base">
-        {pending ? t("home.quickPost.submitting") : t("auth.login.submit")}
+        <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{t("auth.login.submit")}</BusyText>
       </button>
       <p className="text-center text-sm text-ink-muted">
         {t("auth.login.noAccount")}{" "}

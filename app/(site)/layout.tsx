@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SupportWidget } from "@/components/support/SupportWidget";
+import { BackToTop } from "@/components/layout/BackToTop";
 import { MobileActionBar } from "@/components/layout/MobileActionBar";
 import { SearchDialog } from "@/components/search/SearchDialog";
 import { getTranslations } from "@/lib/i18n/server";
@@ -20,13 +21,14 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         {t("nav.skipToContent")}
       </a>
       <Navbar signedIn={Boolean(user?.profile)} />
-      <main id="main" className="min-h-[60vh]">
+      <main id="main" tabIndex={-1} className="min-h-[60vh] outline-none">
         {children}
       </main>
       <Footer />
       <Suspense fallback={null}>
         <MobileActionBar />
       </Suspense>
+      <BackToTop />
       <SupportWidget />
       <SearchDialog />
       <Toaster />

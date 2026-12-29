@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { toast } from "@/lib/toast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -40,7 +41,7 @@ export function ForgotPasswordForm() {
             <input id="email" name="email" type="email" autoComplete="email" required className="field-input" />
           </div>
           <button type="submit" disabled={pending} className="btn-primary w-full text-base">
-            {pending ? t("home.quickPost.submitting") : t("auth.forgot.submit")}
+            <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{t("auth.forgot.submit")}</BusyText>
           </button>
         </>
       )}
@@ -80,7 +81,7 @@ export function ResetPasswordForm() {
         <span className="field-hint">{t("auth.signup.passwordHint")}</span>
       </div>
       <button type="submit" disabled={pending} className="btn-primary w-full text-base">
-        {pending ? t("home.quickPost.submitting") : t("auth.reset.submit")}
+        <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{t("auth.reset.submit")}</BusyText>
       </button>
     </form>
   );

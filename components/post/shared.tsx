@@ -1,5 +1,7 @@
 "use client";
 
+import { toast, toastError } from "@/lib/toast";
+import { BusyText } from "@/components/ui/BusyText";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { switchRole } from "@/lib/marketplace/actions";
@@ -49,13 +51,18 @@ export function RoleSwitchCard({ to }: { to: "sender" | "traveler" }) {
         onClick={() =>
           startTransition(async () => {
             const r = await switchRole(to);
-            if (r.ok) router.refresh();
-            else setError(r.error ?? "generic");
+            if (r.ok) {
+              toast("toast.saved");
+              router.refresh();
+            } else {
+              setError(r.error ?? "generic");
+              toastError();
+            }
           })
         }
         className="btn-primary w-full sm:w-auto"
       >
-        {pending ? t("home.quickPost.submitting") : t("post.roleSwitch.button")}
+        <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{t("post.roleSwitch.button")}</BusyText>
       </button>
     </div>
   );

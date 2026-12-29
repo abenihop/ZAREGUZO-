@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveHub } from "@/lib/admin/actions";
@@ -78,7 +79,7 @@ export function HubForm({ hub, staffEmails }: { hub?: HubRow; staffEmails?: stri
         <span className="field-hint">Accounts must already have the Hub staff role (Users → Change role).</span>
       </div>
       <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto">
-        {pending ? "Saving…" : hub ? "Save changes" : "Add hub"}
+        <BusyText busy={pending} busyText={"Saving…"}>{hub ? "Save changes" : "Add hub"}</BusyText>
       </button>
     </form>
   );

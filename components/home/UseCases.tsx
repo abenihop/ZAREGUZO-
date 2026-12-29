@@ -20,9 +20,9 @@ export async function UseCases() {
       <h2 id="usecases-title" className="text-2xl font-extrabold sm:text-3xl lg:text-4xl">
         {t("home.useCases.title")}
       </h2>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
         {CASES.map((c) => (
-          <li key={c.key} className="card overflow-hidden">
+          <li key={c.key} className="card lift overflow-hidden">
             <div className="relative aspect-[16/9] bg-tint-blue">
               <Photo name={c.photo} />
             </div>

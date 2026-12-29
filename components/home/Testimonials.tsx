@@ -26,7 +26,7 @@ export async function Testimonials() {
         </h2>
         {SITE.testimonialsAreExamples && <p className="mt-2 text-sm text-ink-muted">{t("home.testimonials.sampleNote")}</p>}
 
-        <ul className="mt-8 grid gap-4 md:grid-cols-3">
+        <ul className="mt-8 grid gap-4 md:grid-cols-3" data-reveal-stagger>
           {ITEMS.map((item) => (
             <li key={item.key}>
               <figure className="card flex h-full flex-col bg-white p-6">

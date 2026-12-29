@@ -1,5 +1,6 @@
 "use client";
 
+import { toast, toastError } from "@/lib/toast";
 import { Bell } from "lucide-react";
 
 import { useState, useTransition } from "react";
@@ -33,9 +34,13 @@ export function RouteAlertForm({ initial, today }: { initial: { from: string; to
       const r = await createRouteAlert({ from: v.from, to: v.to, dateFrom: v.dateFrom, dateTo: v.dateTo, minKg: v.kg || 0 });
       if (r.ok) {
         setMsg({ tone: "ok", text: t("alerts.saved") });
+        toast("toast.saved");
         setV({ ...initial, from: "", dateFrom: "", dateTo: "", kg: "" });
         router.refresh();
-      } else setMsg({ tone: "error", text: t(`alerts.errors.${r.error}` as MessageKey) || t("alerts.errors.generic") });
+      } else {
+        setMsg({ tone: "error", text: t(`alerts.errors.${r.error}` as MessageKey) || t("alerts.errors.generic") });
+        toastError();
+      }
     });
   };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/components/ui/BusyText";
 import { toast, toastError } from "@/lib/toast";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
@@ -190,8 +191,8 @@ export function Chat({
             autoComplete="off"
             className="field-input"
           />
-          <button type="submit" disabled={sending || !body.trim()} className="btn-primary shrink-0 px-4" aria-label={t("match.chat.send")}>
-            <Send aria-hidden className="h-5 w-5" />
+          <button type="submit" disabled={sending || !body.trim()} aria-busy={sending || undefined} className="btn-primary shrink-0 px-4" aria-label={t("match.chat.send")}>
+            {sending ? <Spinner className="h-5 w-5" /> : <Send aria-hidden className="h-5 w-5" />}
             <span className="hidden sm:inline">{t("match.chat.send")}</span>
           </button>
         </form>

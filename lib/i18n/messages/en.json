@@ -1971,7 +1971,12 @@
     "kycSubmitted": "ID submitted for review",
     "bookingCancelled": "Booking cancelled",
     "shareCopied": "Share link copied",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "requestSent": "Request sent",
+    "postCancelled": "Post cancelled",
+    "handoverConfirmed": "Handover confirmed",
+    "disputeOpened": "Dispute opened. Our team will review.",
+    "reviewSent": "Thanks for your review"
   },
   "onboarding": {
     "title": "Get started with Zareguzo",
@@ -2086,5 +2091,6 @@
       "photo": "We couldn't upload that photo. Please try a JPG or PNG.",
       "invalid": "Please check your name and phone number."
     }
-  }
+  },
+  "backToTop": "Back to top"
 }

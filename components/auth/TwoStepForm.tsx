@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { signOut } from "@/lib/auth/actions";
@@ -119,7 +120,7 @@ export function TwoStepForm({ mode, next }: { mode: "setup" | "verify"; next: st
           />
         </div>
         <button type="submit" className="btn-primary w-full" disabled={busy || waiting}>
-          {busy ? "Checking…" : mode === "setup" ? "Turn on two-step login" : "Continue"}
+          <BusyText busy={busy} busyText={"Checking…"}>{mode === "setup" ? "Turn on two-step login" : "Continue"}</BusyText>
         </button>
       </form>
 

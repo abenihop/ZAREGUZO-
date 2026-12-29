@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { toast } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { MessageCircle, Smartphone, BellOff } from "lucide-react";
@@ -72,7 +73,7 @@ export function TextSettingsForm({ initial, live }: { initial: { channel: Channe
           }
           className="btn-primary w-full sm:w-auto sm:px-8"
         >
-          {pending ? t("textSettings.saving") : t("textSettings.save")}
+          <BusyText busy={pending} busyText={t("textSettings.saving")}>{t("textSettings.save")}</BusyText>
         </button>
         {msg && (
           <p role="status" className={msg === "saved" ? "font-semibold text-success" : "font-semibold text-danger"}>

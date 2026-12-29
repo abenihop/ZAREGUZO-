@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { CheckCircle2 } from "lucide-react";
 
 import { useState, useTransition } from "react";
@@ -125,7 +126,7 @@ export function EnquiryForm() {
         </p>
       )}
       <div className="sm:col-span-2">
-        <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto">{pending ? c.sending : c.send}</button>
+        <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto"><BusyText busy={pending} busyText={c.sending}>{c.send}</BusyText></button>
         <p className="mt-3 text-sm text-ink-muted">
           {c.privacyBefore} <a href="/privacy" className="font-semibold text-brand-600">{c.privacy}</a>.
         </p>

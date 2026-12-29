@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { ArrowLeftRight, Building2, Package, Plane } from "lucide-react";
 import { IconBox } from "@/components/ui/IconBox";
 
@@ -177,7 +178,7 @@ export function QuickPost({ initialMode = "send" }: { initialMode?: Mode }) {
             <div className="md:col-span-2 xl:col-span-4">
               <PriceEstimate from={from} to={to} kg={mode === "send" ? kgForEstimate : null} className="mb-3" />
               <button type="submit" disabled={pending} className="btn-primary w-full text-base sm:w-auto sm:px-10">
-                {pending ? t("home.quickPost.submitting") : mode === "send" ? t("postForm.submit") : t("postForm.submitTraveller")}
+                <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{mode === "send" ? t("postForm.submit") : t("postForm.submitTraveller")}</BusyText>
               </button>
               <p className="mt-3 text-sm text-ink-muted">{t("postForm.note")}</p>
               <Link href="/business" className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">

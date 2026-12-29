@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera } from "lucide-react";
@@ -45,7 +46,7 @@ export function RecipientPhotoUpload({ token, count }: { token: string; count: n
       <p className="mt-1 text-ink-muted">{t("track.photoBody")}</p>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" className="sr-only" id="recipient-photo" onChange={(e) => onFile(e.target.files?.[0])} disabled={busy} />
       <label htmlFor="recipient-photo" className={`btn-primary mt-4 w-full cursor-pointer sm:w-auto sm:px-8 ${busy ? "pointer-events-none opacity-70" : ""}`}>
-        <Camera aria-hidden className="h-5 w-5" strokeWidth={2} /> {busy ? t("track.photoUploading") : t("track.photoButton")}
+        <BusyText busy={busy} busyText={t("track.photoUploading")}><Camera aria-hidden className="h-5 w-5" strokeWidth={2} /> {t("track.photoButton")}</BusyText>
       </label>
       <p className="mt-2 text-sm text-ink-muted">{t("track.photoCount", { n: String(count) })}</p>
       {msg && <p role="status" className={`mt-2 font-semibold ${msg.ok ? "text-success" : "text-danger"}`}>{msg.text}</p>}

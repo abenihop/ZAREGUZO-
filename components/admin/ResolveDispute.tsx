@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { resolveDispute } from "@/lib/admin/actions";
@@ -52,7 +53,7 @@ export function ResolveDispute({ disputeId, status }: { disputeId: string; statu
         <textarea id="notes" rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} className="field-input py-2" />
       </div>
       <button type="button" disabled={pending || notes.trim().length < 5} onClick={() => go(outcome)} className="btn-primary w-full">
-        {pending ? "Saving…" : "Resolve dispute"}
+        <BusyText busy={pending} busyText={"Saving…"}>{"Resolve dispute"}</BusyText>
       </button>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { toast } from "@/lib/toast";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -233,7 +234,7 @@ export function KycForm({ userId, types }: { userId: string; types: KycDocumentT
 
       {(!file || !selfie) && <p className="text-sm font-medium text-ink-muted">{t("kyc.selfie.missing_error")}</p>}
       <button type="submit" disabled={status !== "idle" || preparing || !file || !selfie} className="btn-primary w-full sm:w-auto">
-        {status === "uploading" ? t("kycPage.uploading") : status === "saving" ? t("home.quickPost.submitting") : t("kycPage.submit")}
+        <BusyText busy={status === "uploading" || status === "saving"} busyText={status === "uploading" ? t("kycPage.uploading") : t("home.quickPost.submitting")}>{t("kycPage.submit")}</BusyText>
       </button>
     </form>
   );

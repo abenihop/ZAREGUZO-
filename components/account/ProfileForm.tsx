@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { Camera, Info, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -157,7 +158,7 @@ export function ProfileForm({ userId, email, kycApproved, initial }: Props) {
       </div>
 
       <button type="submit" disabled={busy || form.fullName.trim().length < 2} className="btn-primary w-full sm:w-auto sm:px-10">
-        {busy ? t("home.quickPost.submitting") : t("profile.save")}
+        <BusyText busy={busy} busyText={t("home.quickPost.submitting")}>{t("profile.save")}</BusyText>
       </button>
     </form>
   );

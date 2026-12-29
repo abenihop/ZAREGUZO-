@@ -16,7 +16,7 @@ export async function RailCorridors() {
 
   return (
     <section className="container-page py-12 lg:py-16" aria-labelledby="rail-title">
-      <div className="card grid gap-6 overflow-hidden p-6 hover:shadow-none sm:p-8 lg:grid-cols-2 lg:items-center">
+      <div data-reveal className="card grid gap-6 overflow-hidden p-6 hover:shadow-none sm:p-8 lg:grid-cols-2 lg:items-center">
         <div>
           <div className="relative -mx-6 -mt-6 mb-6 aspect-[16/7] bg-tint-blue sm:-mx-8 sm:-mt-8 lg:hidden">
             <Photo name="motionTraveller" sizes="100vw" />

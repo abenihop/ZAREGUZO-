@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "@/components/i18n/LanguageProvider";
@@ -61,7 +62,7 @@ export function NewTicketForm({ bookings, defaultBooking }: { bookings: Booking[
         <textarea id="message" required minLength={2} maxLength={4000} rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t("support.messagePlaceholder")} className="field-input py-3" />
       </div>
       <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto sm:px-8">
-        {pending ? t("support.sending") : t("support.submit")}
+        <BusyText busy={pending} busyText={t("support.sending")}>{t("support.submit")}</BusyText>
       </button>
     </form>
   );

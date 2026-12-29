@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { recordPayout } from "@/lib/admin/actions";
@@ -91,7 +92,7 @@ export function AdminPayoutForm({
       </div>
       <div className="flex flex-wrap gap-3">
         <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto">
-          {pending ? "Saving…" : existing ? "Save correction" : "Record payout and email the traveller"}
+          <BusyText busy={pending} busyText={"Saving…"}>{existing ? "Save correction" : "Record payout and email the traveller"}</BusyText>
         </button>
         {existing && (
           <button type="button" onClick={() => setEditing(false)} className="btn-secondary w-full sm:w-auto">Cancel</button>

@@ -40,10 +40,10 @@ export default async function RoutesIndexPage() {
               <h2 id={`region-${region}`} className="text-2xl font-extrabold sm:text-3xl">
                 {t(`routes.index.regions.${region}`)}
               </h2>
-              <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
                 {routes.map((r) => (
                   <li key={r.slug}>
-                    <Link href={routeHref(r)} className={`card flex min-h-14 items-center justify-between gap-3 px-5 py-4 hover:text-brand-600 ${TINT[region]}`}>
+                    <Link href={routeHref(r)} className={`card lift flex min-h-14 items-center justify-between gap-3 px-5 py-4 hover:text-brand-600 ${TINT[region]}`}>
                       <span>
                         <span className="block font-bold">
                           {cityName(t, r.from)} <span className="text-accent-500">→</span> {cityName(t, r.to)}

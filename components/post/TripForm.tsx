@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { Lightbulb } from "lucide-react";
 
 import { useRouter } from "next/navigation";
@@ -249,7 +250,7 @@ export function TripForm({ defaults, existing, spaceOnly = false }: Props) {
       )}
 
       <button type="submit" disabled={pending} className="btn-primary w-full text-base sm:w-auto sm:px-10">
-        {pending ? t("home.quickPost.submitting") : t(existing ? "editPost.save" : "post.trip.submit")}
+        <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{t(existing ? "editPost.save" : "post.trip.submit")}</BusyText>
       </button>
     </form>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { deleteBlogPost, saveBlogPost } from "@/lib/blog/actions";
@@ -107,7 +108,7 @@ function BodyField({ lang, label, value, onChange, required }: { lang: "en" | "a
               }}
             />
             <label htmlFor={`img-${lang}`} className="btn-secondary cursor-pointer text-sm">
-              {busy ? "Uploading…" : "Insert image"}
+              <BusyText busy={busy} busyText={"Uploading…"}>{"Insert image"}</BusyText>
             </label>
             <span className="text-xs text-ink-muted">Formatting: ## heading, **bold**, *italic*, - bullet, [link](https://…)</span>
           </div>
@@ -255,7 +256,7 @@ export function BlogForm({ post }: { post?: BlogPostRow }) {
             }}
           />
           <label htmlFor="coverFile" className="btn-secondary cursor-pointer">
-            {coverBusy ? "Uploading…" : cover ? "Replace cover" : "Upload cover"}
+            <BusyText busy={coverBusy} busyText={"Uploading…"}>{cover ? "Replace cover" : "Upload cover"}</BusyText>
           </label>
           {cover && (
             <button type="button" className="btn-secondary" onClick={() => setCover("")}>
@@ -272,7 +273,7 @@ export function BlogForm({ post }: { post?: BlogPostRow }) {
       <div aria-live="polite">{msg && <FormAlert tone={msg.tone}>{msg.text}</FormAlert>}</div>
       <div className="-mx-4 flex flex-col sm:sticky sm:bottom-0 gap-3 border-t border-line bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:flex-row sm:flex-wrap sm:items-center sm:rounded-card sm:border">
         <button type="button" disabled={pending} className="btn-primary w-full sm:w-auto" onClick={(e) => submit(e.currentTarget.form!, true)}>
-          {pending ? "Saving…" : published ? "Update published article" : "Publish"}
+          <BusyText busy={pending} busyText={"Saving…"}>{published ? "Update published article" : "Publish"}</BusyText>
         </button>
         <button type="button" disabled={pending} className="btn-secondary w-full sm:w-auto" onClick={(e) => submit(e.currentTarget.form!, false)}>
           {published ? "Unpublish (back to draft)" : "Save draft"}

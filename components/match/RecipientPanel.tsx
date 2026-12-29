@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { toast } from "@/lib/toast";
 import { ShareButtons } from "@/components/share/ShareButtons";
 import { useState, useTransition } from "react";
@@ -79,7 +80,7 @@ export function RecipientPanel({ matchId, recipient, trackUrl, editable, paid, s
         </div>
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
         <div className="flex flex-col gap-2 sm:flex-row">
-          <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto">{pending ? t("recipient.saving") : t("recipient.save")}</button>
+          <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto"><BusyText busy={pending} busyText={t("recipient.saving")}>{t("recipient.save")}</BusyText></button>
           {recipient && <button type="button" onClick={() => setEditing(false)} className="btn-secondary w-full sm:w-auto">{t("recipient.cancel")}</button>}
         </div>
       </form>

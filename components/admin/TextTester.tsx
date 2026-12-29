@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { useState, useTransition } from "react";
 import { FormAlert } from "@/components/auth/AuthShell";
 import { sendTestText } from "@/lib/text/admin-actions";
@@ -39,7 +40,7 @@ export function TextTester({ live, providerLabel }: { live: boolean; providerLab
             <option value="whatsapp">WhatsApp</option>
           </select>
         </div>
-        <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto">{pending ? "Sending…" : "Send test text"}</button>
+        <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto"><BusyText busy={pending} busyText={"Sending…"}>{"Send test text"}</BusyText></button>
       </div>
     </form>
   );

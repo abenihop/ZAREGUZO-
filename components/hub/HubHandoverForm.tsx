@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera } from "lucide-react";
@@ -114,7 +115,7 @@ export function HubHandoverForm({
         <textarea id="notes" name="notes" rows={2} maxLength={1000} className="field-input py-2" placeholder={t("hub.notesHint")} />
       </div>
       <button type="submit" disabled={busy} className="btn-primary w-full">
-        {busy ? t("home.quickPost.submitting") : type === "drop_off" ? t("hub.confirmDropOff") : t("hub.confirmCollection")}
+        <BusyText busy={busy} busyText={t("home.quickPost.submitting")}>{type === "drop_off" ? t("hub.confirmDropOff") : t("hub.confirmCollection")}</BusyText>
       </button>
     </form>
   );

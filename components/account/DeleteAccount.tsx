@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { useState, useTransition } from "react";
 import { deleteMyAccount } from "@/lib/account/actions";
 import { useT } from "@/components/i18n/LanguageProvider";
@@ -35,7 +36,7 @@ export function DeleteAccount({ email, blocked }: { email: string; blocked: bool
       {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
       <div className="flex flex-col gap-2 sm:flex-row">
         <button type="button" disabled={pending || value.trim().toLowerCase() !== email.toLowerCase()} onClick={go} className="btn-primary w-full !bg-none bg-danger sm:w-auto">
-          {pending ? t("account.delete.deleting") : t("account.delete.confirm")}
+          <BusyText busy={pending} busyText={t("account.delete.deleting")}>{t("account.delete.confirm")}</BusyText>
         </button>
         <button type="button" onClick={() => setOpen(false)} className="btn-secondary w-full sm:w-auto">{t("account.delete.cancel")}</button>
       </div>

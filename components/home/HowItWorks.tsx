@@ -21,7 +21,7 @@ export async function HowItWorks() {
           {t("howItWorks.title")}
         </h2>
 
-        <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-reveal-stagger>
           {STEPS.map((s, i) => (
             <li key={s.key} className="card relative overflow-hidden bg-white">
               <div className="relative aspect-[16/10] bg-tint-blue">
@@ -46,7 +46,7 @@ export async function HowItWorks() {
           ))}
         </ol>
 
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <div className="mt-6 grid gap-4 md:grid-cols-2" data-reveal-stagger>
           {(
             [
               { title: "howItWorks.forTravellers.title", body: "howItWorks.forTravellers.body", points: "home.how.travellerPoints", cta: "home.how.travellerCta", href: "/signup?role=traveler", icon: Plane, photo: "portraitTraveller", pos: "50% 30%" },

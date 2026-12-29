@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { RevealScript } from "@/components/layout/RevealScript";
 import { Inter, Noto_Sans_Ethiopic } from "next/font/google";
 import { SITE } from "@/lib/site";
 import { LanguageProvider } from "@/components/i18n/LanguageProvider";
@@ -52,8 +53,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   }
 
   return (
-    <html lang={locale} className={`${inter.variable} ${notoEthiopic.variable}`}>
+    <html lang={locale} className={`${inter.variable} ${notoEthiopic.variable}`} suppressHydrationWarning>
       <body>
+        <RevealScript />
         <JsonLd data={[organizationLd(), websiteLd()]} />
         <LanguageProvider locale={locale} messages={clientMessages as typeof messages}>
           {children}

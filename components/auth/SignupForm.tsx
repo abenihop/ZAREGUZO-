@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { Gift, MailCheck, Package, Plane } from "lucide-react";
 import { IconBox } from "@/components/ui/IconBox";
 
@@ -141,7 +142,7 @@ export function SignupForm({ initialRole, next, referralCode, inviter }: { initi
       </div>
 
       <button type="submit" disabled={pending} className="btn-primary w-full text-base">
-        {pending ? t("home.quickPost.submitting") : t("auth.signup.submit")}
+        <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{t("auth.signup.submit")}</BusyText>
       </button>
       <p className="text-xs text-ink-muted">
         {t("auth.signup.terms")}

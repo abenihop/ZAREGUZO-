@@ -28,7 +28,7 @@ export function Rating({ t, avg, count }: { t: Translator; avg: number | null; c
 export function JourneyCard({ j, t, locale, query = "" }: { j: Journey; t: Translator; locale: Locale; query?: string }) {
   const href = `/live-journeys/${j.id}${query}`;
   return (
-    <li className="card flex flex-col bg-white p-5">
+    <li className="card lift flex flex-col bg-white p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <Link href={`/travellers/${j.traveler_id}`} className="block truncate text-lg font-extrabold hover:text-brand-600 hover:underline">

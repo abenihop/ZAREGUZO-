@@ -46,7 +46,7 @@ export async function ActiveCorridors() {
           </Link>
         </div>
 
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
           {HOME_CORRIDORS.map((c) => {
             const a = availabilityFor(availability, c);
             const travellers =
@@ -59,7 +59,7 @@ export async function ActiveCorridors() {
             const isLiveToday = when === t("home.corridors.today");
 
             return (
-              <li key={`${c.from}-${c.to}`} className={`flex flex-col rounded-card border border-line p-5 transition-shadow hover:shadow-card-hover ${TINTS[c.tint]}`}>
+              <li key={`${c.from}-${c.to}`} className={`lift flex flex-col rounded-card border border-line p-5 ${TINTS[c.tint]}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-ink ring-1 ring-line">{t(c.badge)}</span>
                   {when && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { toast } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -95,7 +96,7 @@ export function PayoutForm({ current, defaultCurrency }: { current: PayoutDetail
       </div>
       <p className="text-sm text-ink-muted">{t("payout.privacy")}</p>
       <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto">
-        {pending ? t("home.quickPost.submitting") : t("payout.save")}
+        <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{t("payout.save")}</BusyText>
       </button>
     </form>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { decideCancellation } from "@/lib/cancellations/actions";
@@ -75,7 +76,7 @@ export function DecideCancellation({ requestId, amount, currency }: { requestId:
         <textarea id={`note-${requestId}`} rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} className="field-input py-2" />
       </div>
       <button type="submit" disabled={pending || !partialOk || !noteOk} className={choice === "refuse" ? "btn-secondary w-full" : "btn-primary w-full"}>
-        {pending ? "Saving…" : choice === "refuse" ? "Refuse the request" : "Approve and refund"}
+        <BusyText busy={pending} busyText={"Saving…"}>{choice === "refuse" ? "Refuse the request" : "Approve and refund"}</BusyText>
       </button>
     </form>
   );

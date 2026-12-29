@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { useState } from "react";
 import { Star } from "lucide-react";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
@@ -125,7 +126,7 @@ export function PaymentChooser({
         </div>
       </fieldset>
       <button type="submit" disabled={!method || pending} className="btn-primary w-full sm:w-auto">
-        {pending ? t("home.quickPost.submitting") : t("match.payment.continue")}
+        <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{t("match.payment.continue")}</BusyText>
       </button>
     </form>
   );
@@ -143,7 +144,7 @@ export function CancelBookingButton({ matchId, label }: { matchId: string; label
         onClick={() => window.confirm(`${label}?`) && run(() => cancelBooking(matchId), undefined, "toast.bookingCancelled")}
         className="inline-flex min-h-11 items-center rounded-full border border-danger/40 px-5 text-sm font-semibold text-danger hover:bg-danger-bg"
       >
-        {pending ? t("home.quickPost.submitting") : label}
+        <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{label}</BusyText>
       </button>
     </div>
   );
@@ -159,7 +160,7 @@ export function HandoverCodeForm({ matchId, type }: { matchId: string; type: "dr
       className="space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
-        run(() => confirmHandoverWithCode({ matchId, type, code }), () => setCode(""));
+        run(() => confirmHandoverWithCode({ matchId, type, code }), () => setCode(""), "toast.handoverConfirmed");
       }}
     >
       <p className="text-sm">{type === "drop_off" ? t("match.handover.dropOffPrompt") : t("match.handover.collectionPrompt")}</p>
@@ -181,7 +182,7 @@ export function HandoverCodeForm({ matchId, type }: { matchId: string; type: "dr
           />
         </div>
         <button type="submit" disabled={pending || code.length !== 6} className="btn-primary">
-          {pending ? t("home.quickPost.submitting") : type === "drop_off" ? t("match.handover.confirmDropOff") : t("match.handover.confirmCollection")}
+          <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{type === "drop_off" ? t("match.handover.confirmDropOff") : t("match.handover.confirmCollection")}</BusyText>
         </button>
       </div>
     </form>
@@ -194,7 +195,7 @@ export function InTransitButton({ matchId }: { matchId: string }) {
   return (
     <div className="space-y-2">
       {error && <FormAlert tone="error">{error}</FormAlert>}
-      <button type="button" disabled={pending} onClick={() => run(() => markInTransit(matchId))} className="btn-secondary w-full sm:w-auto">
+      <button type="button" disabled={pending} onClick={() => run(() => markInTransit(matchId), undefined, "toast.saved")} className="btn-secondary w-full sm:w-auto">
         {t("match.handover.markInTransit")}
       </button>
     </div>
@@ -207,7 +208,7 @@ export function ShareContactButton({ matchId }: { matchId: string }) {
   return (
     <div className="space-y-2">
       {error && <FormAlert tone="error">{error}</FormAlert>}
-      <button type="button" disabled={pending} onClick={() => run(() => shareContactDetails(matchId))} className="btn-primary w-full sm:w-auto">
+      <button type="button" disabled={pending} onClick={() => run(() => shareContactDetails(matchId), undefined, "toast.saved")} className="btn-primary w-full sm:w-auto">
         {t("match.contact.share")}
       </button>
     </div>
@@ -257,7 +258,7 @@ export function DisputeForm({ matchId, userId }: { matchId: string; userId: stri
         const evidence = await upload();
         setUploading(false);
         if (!evidence) return setUploadError(t("match.dispute.uploadFailed"));
-        run(() => openDispute({ matchId, reason, evidence }));
+        run(() => openDispute({ matchId, reason, evidence }), undefined, "toast.disputeOpened");
       }}
     >
       {(error || uploadError) && <FormAlert tone="error">{uploadError ?? error}</FormAlert>}
@@ -288,7 +289,7 @@ export function DisputeForm({ matchId, userId }: { matchId: string; userId: stri
         <span className="field-hint">{t("match.dispute.evidenceHint")}</span>
       </div>
       <button type="submit" disabled={pending || uploading} className="inline-flex min-h-11 items-center rounded-full bg-danger px-6 font-bold text-white hover:brightness-110">
-        {pending || uploading ? t("home.quickPost.submitting") : t("match.dispute.submit")}
+        <BusyText busy={pending || uploading} busyText={t("home.quickPost.submitting")}>{t("match.dispute.submit")}</BusyText>
       </button>
     </form>
   );
@@ -319,7 +320,7 @@ export function ReviewForm({
       onSubmit={(e) => {
         e.preventDefault();
         const comment = String(new FormData(e.currentTarget).get("comment") ?? "");
-        run(() => leaveReview({ matchId, rating, comment, tags: picked }));
+        run(() => leaveReview({ matchId, rating, comment, tags: picked }), undefined, "toast.reviewSent");
       }}
     >
       <h3 className="font-bold">{t("match.review.title", { name })}</h3>
@@ -401,7 +402,7 @@ function ReportPaidForm({ matchId }: { matchId: string }) {
         <input id="paid-note" name="note" maxLength={200} placeholder={t("match.payment.report.notePlaceholder")} className="field-input" />
       </div>
       <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto">
-        {pending ? t("home.quickPost.submitting") : t("match.payment.report.button")}
+        <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{t("match.payment.report.button")}</BusyText>
       </button>
     </form>
   );
@@ -471,7 +472,7 @@ export function AdminMarkPaid({ paymentId, method, defaultReference }: { payment
         </div>
       </div>
       <button type="submit" disabled={pending} className="btn-primary">
-        {pending ? t("home.quickPost.submitting") : t("match.admin.submit")}
+        <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{t("match.admin.submit")}</BusyText>
       </button>
     </form>
   );

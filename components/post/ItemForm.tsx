@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
@@ -385,7 +386,7 @@ export function ItemForm({ userId, defaults, tripId, existing, prefill, recipien
       </div>
 
       <button type="submit" disabled={busy} className="btn-primary w-full text-base sm:w-auto sm:px-10">
-        {status === "uploading" ? t("post.item.uploading") : status === "saving" ? t("home.quickPost.submitting") : t(existing ? "editPost.save" : "post.item.submit")}
+        <BusyText busy={status === "uploading" || status === "saving"} busyText={status === "uploading" ? t("post.item.uploading") : t("home.quickPost.submitting")}>{t(existing ? "editPost.save" : "post.item.submit")}</BusyText>
       </button>
     </form>
   );

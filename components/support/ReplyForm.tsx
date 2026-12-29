@@ -1,5 +1,7 @@
 "use client";
 
+import { toast, toastError } from "@/lib/toast";
+import { BusyText } from "@/components/ui/BusyText";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "@/components/i18n/LanguageProvider";
@@ -21,8 +23,12 @@ export function ReplyForm({ ticketId, canClose }: { ticketId: string; canClose: 
     setError(null);
     start(async () => {
       const r = await replyTicket({ ticketId, message });
-      if (!r.ok) return setError(t(`support.errors.${r.error}` as MessageKey));
+      if (!r.ok) {
+        toastError();
+        return setError(t(`support.errors.${r.error}` as MessageKey));
+      }
       setMessage("");
+      toast("toast.messageSent");
       router.refresh();
     });
   }
@@ -35,7 +41,7 @@ export function ReplyForm({ ticketId, canClose }: { ticketId: string; canClose: 
         <textarea id="reply" required minLength={2} maxLength={4000} rows={4} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t("support.replyPlaceholder")} className="field-input py-3" />
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto sm:px-8">
-            {pending ? t("support.sending") : t("support.replySend")}
+            <BusyText busy={pending} busyText={t("support.sending")}>{t("support.replySend")}</BusyText>
           </button>
           {canClose && (
             <button

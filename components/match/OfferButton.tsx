@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { useRouter } from "next/navigation";
 import { offerToCarry } from "@/lib/marketplace/match-actions";
 import { useT } from "@/components/i18n/LanguageProvider";
@@ -20,7 +21,7 @@ export function OfferButton({ tripId, itemId, label }: { tripId: string; itemId:
         onClick={() => run(() => offerToCarry({ tripId, itemId }), (r) => r.ok && r.data && router.push(`/dashboard/matches/${r.data}?offered=1`))}
         className="btn-primary w-full"
       >
-        {pending ? t("home.quickPost.submitting") : label}
+        <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{label}</BusyText>
       </button>
     </div>
   );

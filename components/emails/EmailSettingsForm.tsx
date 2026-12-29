@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyText } from "@/components/ui/BusyText";
 import { toast, toastError } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { useT } from "@/components/i18n/LanguageProvider";
@@ -63,7 +64,7 @@ export function EmailSettingsForm({ initial, isAdmin = false }: { initial: Email
       ))}
       <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:items-center">
         <button type="button" onClick={save} disabled={pending} className="btn-primary w-full sm:w-auto">
-          {pending ? t("emailSettings.saving") : t("emailSettings.save")}
+          <BusyText busy={pending} busyText={t("emailSettings.saving")}>{t("emailSettings.save")}</BusyText>
         </button>
         {msg && (
           <p role="status" className={`font-medium ${msg === "saved" ? "text-success" : "text-danger"}`}>

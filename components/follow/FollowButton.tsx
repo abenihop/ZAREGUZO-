@@ -1,5 +1,6 @@
 "use client";
 
+import { toast, toastError } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
@@ -23,8 +24,13 @@ export function FollowButton({ travellerId, following, loggedIn, name }: { trave
     start(async () => {
       setError(undefined);
       const r = await setFollow(travellerId, !on);
-      if (r.ok) setOn(!on);
-      else setError(t(`follow.errors.${r.error ?? "failed"}` as MessageKey));
+      if (r.ok) {
+        setOn(!on);
+        toast("toast.saved");
+      } else {
+        setError(t(`follow.errors.${r.error ?? "failed"}` as MessageKey));
+        toastError();
+      }
     });
   };
 
