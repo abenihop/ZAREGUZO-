@@ -38,6 +38,10 @@ export async function buildAccountExport(userId: string) {
     one(admin.from("public_profiles").select("id, display_name").in("id", others.length ? others : none)),
     one(admin.from("notifications").select("type, title, body, is_read, created_at").eq("user_id", userId).order("created_at")),
   ]);
+  const myEmail = (user as { email?: string } | null)?.email?.toLowerCase();
+  const cityRequests = myEmail
+    ? await one(admin.from("city_requests").select("from_city, to_city, email, created_at, notified_at").or(`user_id.eq.${userId},email.eq.${myEmail}`).order("created_at"))
+    : await one(admin.from("city_requests").select("from_city, to_city, email, created_at, notified_at").eq("user_id", userId).order("created_at"));
   const nameOf = new Map((names ?? []).map((n) => [n.id as string, n.display_name as string]));
   const who = (id: string | null) => (id === null ? "Zareguzo (automatic update)" : id === userId ? "you" : nameOf.get(id) ?? "another member");
 
@@ -67,6 +71,7 @@ export async function buildAccountExport(userId: string) {
     reviews_you_gave: reviewsGiven ?? [],
     reviews_about_you: reviewsReceived ?? [],
     route_alerts: alerts ?? [],
+    city_requests: (cityRequests ?? []).map((c) => ({ route: `${c.from_city} → ${c.to_city}`, email: c.email, asked_at: c.created_at, route_open_email_sent_at: c.notified_at })),
     payout_details: payout,
     payouts_received: (payoutsReceived ?? []).map((x) => ({ booking: x.match_id, amount: x.amount, currency: x.currency, method: x.method, reference: x.reference, paid_on: x.paid_on })),
     cancellation_requests: (cancellations ?? []).map((c) => ({ booking: c.match_id, reason: c.reason, details: c.details, status: c.status, refund: c.refund_amount, team_note: c.decision_note, asked_at: c.created_at, decided_at: c.decided_at })),

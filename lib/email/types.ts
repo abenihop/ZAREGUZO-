@@ -39,6 +39,8 @@ export type EmailTemplateData = {
   followed_trip: { name: string; traveller: string; route: string; details: string; tripUrl: string; manageUrl: string };
   admin_daily_summary: { name: string; date: string; urgent: string; yesterday: string; waiting: string; adminUrl: string };
   enquiry_received: { name: string; company: string; liveUrl: string };
+  city_request_received: { route: string; liveUrl: string };
+  city_route_open: { route: string; routeUrl: string };
   recipient_tracking: { name: string; senderName: string; route: string; code: string; trackUrl: string };
   admin_email_changed: { name: string; oldEmail: string; newEmail: string; reason: string };
 };
@@ -84,6 +86,8 @@ export const EMAIL_TEMPLATES = [
   "recipient_tracking",
   "business_enquiry",
   "enquiry_received",
+  "city_request_received",
+  "city_route_open",
   "admin_daily_summary",
   "followed_trip",
   "admin_email_changed",

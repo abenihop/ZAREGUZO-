@@ -2120,5 +2120,30 @@
     "save": "Save preferences",
     "settingsLink": "Cookie settings",
     "policyLink": "Cookie Policy"
+  },
+  "cityRequest": {
+    "title": "Request my city",
+    "body": "Your city isn't on Zareguzo yet? Tell us, and we'll email you once when the route opens.",
+    "direction": "Direction",
+    "toAddis": "To Addis Ababa",
+    "fromAddis": "From Addis Ababa",
+    "cityTo": "Your city",
+    "cityFrom": "Where to?",
+    "cityPlaceholder": "For example Leeds",
+    "email": "Email",
+    "submit": "Notify me",
+    "sending": "Sending…",
+    "sentTitle": "Thanks, we've noted {route}",
+    "sentBody": "We'll email {email} once when this route opens. We've sent you a confirmation.",
+    "already": "You're already on the list for {route}. We'll email you when it opens.",
+    "exists": "Good news: we already cover {route}.",
+    "existsLink": "See the route →",
+    "another": "Request another city",
+    "invalid": "Please enter a city name (at least 2 letters, not Addis Ababa) and a valid email.",
+    "tooMany": "You've sent several requests today. Please try again tomorrow.",
+    "generic": "Something went wrong. Please try again.",
+    "privacy": "We use your email only for this update.",
+    "privacyLink": "Privacy Policy",
+    "notListed": "Can't find your city? Request it →"
   }
 }

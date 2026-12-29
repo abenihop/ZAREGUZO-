@@ -11,6 +11,9 @@ import { todayIso } from "@/lib/format";
 import { JourneyCard, cityName } from "@/components/journeys/JourneyCard";
 import { NearbyChips } from "@/components/journeys/NearbyChips";
 import { suggestNearby } from "@/lib/nearby";
+import { routeFor } from "@/lib/routes-data";
+import { getCurrentUser } from "@/lib/auth/session";
+import { CityRequestForm } from "@/components/city-requests/CityRequestForm";
 
 export const metadata: Metadata = {
   title: "Live Journeys",
@@ -41,6 +44,17 @@ export default async function LiveJourneysPage({ searchParams }: PageProps<"/liv
   const [{ t, locale }, journeys] = await Promise.all([getTranslations(), searchJourneys({ from, to, date, kg })]);
   // Nothing found: suggest nearby routes that do have travellers.
   const nearby = journeys.length === 0 ? await suggestNearby(from, to) : null;
+  // A city we have no route for: offer "Request my city", pre-filled.
+  const isAddis = (c: string) => c.toLowerCase() === "addis ababa";
+  const unlisted =
+    journeys.length > 0
+      ? null
+      : from && !isAddis(from) && (isAddis(to) || !to) && !routeFor(from, "Addis Ababa")
+        ? { city: from, direction: "to" as const }
+        : isAddis(from) && to && !isAddis(to) && !routeFor("Addis Ababa", to)
+          ? { city: to, direction: "from" as const }
+          : null;
+  const me = unlisted ? await getCurrentUser().catch(() => null) : null;
   const emptyTitle =
     nearby?.city && nearby.exactCount === 0
       ? t(nearby.outbound ? "empty.liveJourneys.titleToCity" : "empty.liveJourneys.titleCity", { city: cityName(t, nearby.city) })
@@ -163,6 +177,9 @@ export default async function LiveJourneysPage({ searchParams }: PageProps<"/liv
               />
             )}
           </EmptyState>
+        )}
+        {unlisted && (
+          <CityRequestForm compact className="mx-auto mt-6 max-w-2xl" defaultCity={unlisted.city} defaultDirection={unlisted.direction} defaultEmail={me?.profile?.email ?? ""} />
         )}
 
         <div className="mt-8 flex flex-col gap-4 rounded-card border border-brand-500/30 bg-tint-blue p-5 sm:flex-row sm:items-center sm:justify-between">

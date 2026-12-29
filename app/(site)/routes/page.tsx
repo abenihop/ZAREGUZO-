@@ -6,6 +6,8 @@ import { formatMoney } from "@/lib/format";
 import { ROUTES, ROUTE_REGIONS, routeHref, type RouteRegion } from "@/lib/routes-data";
 import { cityName } from "@/components/journeys/JourneyCard";
 import { PageHero } from "@/components/content/Page";
+import { getCurrentUser } from "@/lib/auth/session";
+import { CityRequestForm } from "@/components/city-requests/CityRequestForm";
 
 export const metadata: Metadata = {
   title: "All Delivery Routes",
@@ -27,7 +29,7 @@ const TINT: Record<RouteRegion, string> = {
 };
 
 export default async function RoutesIndexPage() {
-  const { t, locale } = await getTranslations();
+  const [{ t, locale }, me] = await Promise.all([getTranslations(), getCurrentUser().catch(() => null)]);
   return (
     <>
       <PageHero pill={t("routes.index.pill")} title={t("routes.index.title")} intro={t("routes.index.intro")} tint="bg-tint-orange" />
@@ -60,6 +62,9 @@ export default async function RoutesIndexPage() {
             </section>
           );
         })}
+        <div id="request" className="scroll-mt-24">
+          <CityRequestForm className="max-w-3xl" defaultEmail={me?.profile?.email ?? ""} />
+        </div>
         <p className="max-w-3xl text-ink-muted">
           {t("routes.index.otherCity")}{" "}
           <Link href="/live-journeys" className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">

@@ -1058,3 +1058,30 @@ delete from public.notifications where (metadata ->> 'match_id') = (select id::t
 delete from public.matches where id = (select id from ab_match);
 delete from public.items where id in ('20000000-0000-0000-0000-00000000ab01', '20000000-0000-0000-0000-00000000ab02');
 delete from public.trips where id = '10000000-0000-0000-0000-00000000ab01';
+
+-- ── Request my city ──────────────────────────────────────────────────────────
+-- Written by the server only; admins read them; members and visitors can't.
+reset role;
+insert into public.city_requests (id, from_city, email) values ('30000000-0000-0000-0000-00000000cc01', 'Leeds', 'visitor@example.com');
+select test.expect_error($$insert into public.city_requests (from_city, email) values ('Leeds', 'visitor@example.com')$$, 'duplicate key');
+select test.expect_error($$insert into public.city_requests (from_city, email) values ('L', 'not-an-email')$$, 'check constraint');
+set role anon;
+select test.expect_error($$select * from public.city_requests$$, 'permission denied');
+select test.expect_error($$insert into public.city_requests (from_city, email) values ('Oslo', 'a@b.co')$$, 'permission denied');
+set role authenticated;
+select test.act_as(:S);
+select test.ok(not exists (select 1 from public.city_requests), 'members cannot read city requests');
+select test.expect_error($$insert into public.city_requests (from_city, email) values ('Oslo', 'a@b.co')$$, 'permission denied');
+select test.act_as(:H);
+select test.ok(not exists (select 1 from public.city_requests), 'hub staff cannot read city requests');
+select test.act_as(:A);
+select test.ok(exists (select 1 from public.city_requests where id = '30000000-0000-0000-0000-00000000cc01'), 'admins can read city requests');
+select test.expect_error($$delete from public.city_requests$$, 'permission denied');
+reset role;
+update public.city_requests set notified_at = now() - interval '91 days' where id = '30000000-0000-0000-0000-00000000cc01';
+insert into public.city_requests (from_city, email) values ('Leeds', 'visitor@example.com');
+select test.ok((select count(*) from public.city_requests where lower(email) = 'visitor@example.com') = 2, 'a new request is allowed once the route email was sent');
+select test.ok(public.purge_old_city_requests() >= 1, 'purge removes something');
+select test.ok(not exists (select 1 from public.city_requests where id = '30000000-0000-0000-0000-00000000cc01'), 'old notified requests are purged');
+select test.ok(exists (select 1 from public.city_requests where lower(email) = 'visitor@example.com'), 'waiting requests are kept');
+delete from public.city_requests where lower(email) = 'visitor@example.com';

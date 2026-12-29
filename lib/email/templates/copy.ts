@@ -711,6 +711,52 @@ export const emailCopy: CopyBook = {
       }
 },
   },
+  city_request_received: {
+    en: {
+      subject: "We've noted your request: {route}",
+      preview: "We'll email you when this route opens on Zareguzo.",
+      heading: "Thanks for telling us 🌍",
+      paragraphs: [
+        "We've added your request for {route}. We'll email you once when travellers can post and book it on Zareguzo.",
+        "In the meantime, travellers sometimes post trips from cities we don't list yet, so it's worth a look on Live Journeys.",
+        "We'll use this email address only for this update. Reply to this email if you'd like us to remove your request.",
+      ],
+      cta: { label: "See Live Journeys", url: "liveUrl" },
+    },
+    am: {
+      subject: "ጥያቄዎን መዝግበናል፦ {route}",
+      preview: "ይህ መንገድ በዛሬጉዞ ሲከፈት ኢሜይል እንልክልዎታለን።",
+      heading: "ስለነገሩን እናመሰግናለን 🌍",
+      paragraphs: [
+        "የ{route} ጥያቄዎን መዝግበናል። ተጓዦች ይህን መንገድ በዛሬጉዞ መለጠፍና ማስያዝ ሲችሉ አንድ ጊዜ ኢሜይል እንልክልዎታለን።",
+        "እስከዚያው ተጓዦች አንዳንድ ጊዜ ገና ካልዘረዘርናቸው ከተሞች ጉዞ ይለጥፋሉ፤ በቀጥታ ጉዞዎች ገጽ ላይ ይመልከቱ።",
+        "ይህን ኢሜይል አድራሻ ለዚህ ማሳወቂያ ብቻ እንጠቀማለን። ጥያቄዎ እንዲወገድ ከፈለጉ ለዚህ ኢሜይል ይመልሱ።",
+      ],
+      cta: { label: "ቀጥታ ጉዞዎችን ይመልከቱ", url: "liveUrl" },
+    },
+  },
+  city_route_open: {
+    en: {
+      subject: "{route} is now open on Zareguzo ✈️",
+      preview: "The route you asked for is open: post or find a trip today.",
+      heading: "Good news: {route} is open",
+      paragraphs: [
+        "You asked us to tell you when {route} opens on Zareguzo. It's open now: travellers can post their trips and senders can book ID-verified travellers, with payment held in escrow.",
+        "This is the only email we'll send about your request.",
+      ],
+      cta: { label: "Open the route", url: "routeUrl" },
+    },
+    am: {
+      subject: "{route} አሁን በዛሬጉዞ ተከፍቷል ✈️",
+      preview: "የጠየቁት መንገድ ተከፍቷል፤ ዛሬ ጉዞ ይለጥፉ ወይም ያግኙ።",
+      heading: "የምስራች፦ {route} ተከፍቷል",
+      paragraphs: [
+        "{route} በዛሬጉዞ ሲከፈት እንድናሳውቅዎ ጠይቀውን ነበር። አሁን ተከፍቷል፤ ተጓዦች ጉዟቸውን መለጠፍ፣ ላኪዎችም ክፍያው በኤስክሮው ተይዞ መታወቂያቸው የተረጋገጠ ተጓዦችን ማስያዝ ይችላሉ።",
+        "ስለ ጥያቄዎ የምንልከው ኢሜይል ይህ ብቻ ነው።",
+      ],
+      cta: { label: "መንገዱን ይክፈቱ", url: "routeUrl" },
+    },
+  },
   recipient_tracking: {
     en: {
       subject: "{senderName} is sending you a parcel — {route}",

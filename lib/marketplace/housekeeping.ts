@@ -36,6 +36,7 @@ export async function runHousekeeping() {
   if (error) throw new Error(error.message);
   const r = data as unknown as Result;
   await createAdminClient().rpc("purge_old_enquiries").then(() => undefined, (e) => console.error("[housekeeping] enquiry purge failed", e));
+  await createAdminClient().rpc("purge_old_city_requests").then(() => undefined, (e) => console.error("[housekeeping] city request purge failed", e));
   await createAdminClient().rpc("purge_old_recipients").then(() => undefined, (e) => console.error("[housekeeping] recipient purge failed", e));
   await createAdminClient().rpc("purge_old_notifications").then(() => undefined, (e) => console.error("[housekeeping] notification purge failed", e));
   // Closed support requests are kept for 2 years, then deleted.

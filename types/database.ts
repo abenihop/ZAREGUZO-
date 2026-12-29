@@ -25,7 +25,7 @@ export type PaymentStatus = "pending" | "held_in_escrow" | "released" | "refunde
 export type DisputeStatus = "open" | "under_review" | "resolved_traveler" | "resolved_sender" | "resolved_split" | "closed";
 export type HubType = "partner_shop" | "owned_hub";
 export type HubStatus = "active" | "inactive";
-export type AuditEntityType = "user" | "trip" | "item" | "match" | "payment" | "dispute" | "handover" | "kyc_document" | "hub" | "payment_account" | "payout_details";
+export type AuditEntityType = "user" | "trip" | "item" | "match" | "payment" | "dispute" | "handover" | "kyc_document" | "hub" | "payment_account" | "payout_details" | "city_request";
 export type EmailStatus = "sent" | "failed";
 
 export type SavedRecipientRow = { id: string; user_id: string; full_name: string; phone: string; email: string | null; last_used_at: string; created_at: string };
@@ -159,6 +159,18 @@ export type BusinessEnquiryRow = {
   handled_by: string | null;
   handled_at: string | null;
   created_at: string;
+};
+
+export type CityRequestRow = {
+  id: string;
+  from_city: string;
+  to_city: string;
+  email: string;
+  user_id: string | null;
+  locale: "en" | "am";
+  created_at: string;
+  notified_at: string | null;
+  notified_by: string | null;
 };
 
 export type MatchRecipientRow = {
@@ -488,6 +500,7 @@ export type Database = {
       items: Table<ItemRow, Insertable<ItemRow, "sender_id" | "description" | "weight_kg" | "prohibited_items_ack">>;
       matches: Table<MatchRow, Insertable<MatchRow, "trip_id" | "item_id" | "traveler_id" | "sender_id" | "agreed_weight_kg" | "agreed_price" | "currency">>;
       business_enquiries: Table<BusinessEnquiryRow, Insertable<BusinessEnquiryRow, "company" | "contact_name" | "email">>;
+      city_requests: Table<CityRequestRow, Insertable<CityRequestRow, "from_city" | "email">>;
       match_recipients: Table<MatchRecipientRow, Insertable<MatchRecipientRow, "match_id" | "full_name" | "phone">>;
       match_codes: Table<MatchCodesRow, Insertable<MatchCodesRow, "match_id" | "drop_off_code" | "collection_code">>;
       handovers: Table<HandoverRow, Insertable<HandoverRow, "match_id" | "handover_type" | "confirmed_by_user_id">>;
@@ -567,6 +580,7 @@ export type Database = {
       route_price_stats: { Args: { p_from: string; p_to: string; p_currency: CurrencyCode }; Returns: Json };
       sender_profile: { Args: { p_id: string }; Returns: Json };
       purge_old_enquiries: { Args: Record<string, never>; Returns: number };
+      purge_old_city_requests: { Args: Record<string, never>; Returns: number };
       my_account_deletion_blockers: { Args: Record<string, never>; Returns: Json };
       claim_unread_chat_emails: { Args: { p_minutes?: number; p_throttle_minutes?: number }; Returns: Json };
       claim_route_alert_hits: { Args: { p_trip?: string | null }; Returns: Json };

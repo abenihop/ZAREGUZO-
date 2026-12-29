@@ -131,7 +131,12 @@ export function SearchDialog() {
               </ul>
             </div>
           ) : !shown ? null : total === 0 ? (
-            <p className="py-6 text-center text-ink-muted" data-testid="search-empty">{t("search.empty", { query: term })}</p>
+            <div className="py-6 text-center" data-testid="search-empty">
+              <p className="text-ink-muted">{t("search.empty", { query: term })}</p>
+              <Link href="/routes#request" onClick={close} className="mt-2 inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline" data-testid="search-request-city">
+                {t("cityRequest.notListed")}
+              </Link>
+            </div>
           ) : (
             <div className="space-y-5">
               {groups.map(([key, title, Icon, hits]) =>

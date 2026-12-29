@@ -47,16 +47,17 @@ export async function sendAdminDailySummary() {
     admin.from("payments").select("id").eq("status", "released").lte("released_at", new Date(Date.now() - 3 * 86_400_000).toISOString()).limit(500),
   ]);
   const toPay = Math.max(0, allReleased - payoutsMade);
-  const [cancelRequests, support, oldSupport] = await Promise.all([
+  const [cancelRequests, support, oldSupport, cityAsks] = await Promise.all([
     n(admin.from("cancellation_requests").select("id", head).eq("status", "pending")),
     n(admin.from("support_tickets").select("id", head).eq("status", "open")),
     n(admin.from("support_tickets").select("id", head).eq("status", "open").lte("last_message_at", since)),
+    n(admin.from("city_requests").select("id", head).gte("created_at", since)),
   ]);
   const oldIds = (oldReleased ?? []).map((p) => p.id);
   const oldPaid = oldIds.length ? await n(admin.from("payouts").select("id", head).in("payment_id", oldIds)) : 0;
   const oldToPay = oldIds.length - oldPaid;
 
-  const activity = signups + bookings + paid + delivered + released + cancelled;
+  const activity = signups + bookings + paid + delivered + released + cancelled + cityAsks;
   const waiting = kyc + toCheck + disputes + enquiries + toPay + support + cancelRequests;
   if (activity + waiting + unpaid === 0) return { sent: 0, skipped: "quiet_day" };
 
@@ -79,6 +80,7 @@ export async function sendAdminDailySummary() {
       line("Parcels collected", delivered),
       line("Payments released to travellers", released),
       line("Bookings cancelled", cancelled),
+      line("New city requests", cityAsks),
     ].join("\n"),
     waiting: [
       line("ID checks to review", kyc),

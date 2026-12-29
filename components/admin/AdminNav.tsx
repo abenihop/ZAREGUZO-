@@ -19,6 +19,7 @@ const LINKS = [
   { href: "/admin/hubs", label: "Hubs" },
   { href: "/admin/support", label: "Support" },
   { href: "/admin/enquiries", label: "Enquiries" },
+  { href: "/admin/city-requests", label: "City requests" },
   { href: "/admin/blog", label: "Blog" },
   { href: "/admin/audit", label: "Audit log" },
   { href: "/admin/emails", label: "Emails" },

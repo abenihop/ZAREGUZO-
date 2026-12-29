@@ -78,6 +78,8 @@ function sampleData<T extends EmailTemplate>(template: T, name: string): EmailTe
     followed_trip: { name, traveller: "Abebe K.", route: "London → Addis Ababa", details: "Fri 15 Jan · 10 kg · £8/kg", tripUrl: `${app}/live-journeys`, manageUrl: `${app}/dashboard/saved` },
     admin_daily_summary: { name, date: "Sun 27 Dec", urgent: "⚠️ Needs attention today:\n• 2 payments reported by senders and waiting to be checked", yesterday: "• New members: 4\n• Bookings made: 3", waiting: "• ID checks to review: 2\n• Payments to check: 2", adminUrl: `${app}/admin` },
     enquiry_received: { name, company: "Acme Pharma", liveUrl: `${app}/live-journeys` },
+    city_request_received: { route: "Leeds → Addis Ababa", liveUrl: `${app}/live-journeys` },
+    city_route_open: { route: "Leeds → Addis Ababa", routeUrl: `${app}/live-journeys?from=Leeds` },
     recipient_tracking: { name, senderName: "Abebe", route: "London → Addis Ababa", code: "482913", trackUrl: `${app}/track/sample` },
     account_deleted: { name },
     account_suspended: { name, reason: "Sample reason for testing" },
