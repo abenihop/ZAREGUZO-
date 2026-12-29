@@ -2013,5 +2013,43 @@
       "disputeResolved": "ክርክሩ ተፈትቷል፦ {outcome}።",
       "cancelled": "ቦታ ማስያዝ ተሰርዟል።"
     }
+  },
+  "notifications": {
+    "title": "ማሳወቂያዎች",
+    "markAllRead": "ሁሉንም እንደተነበበ ምልክት አድርግ",
+    "viewAll": "ሁሉንም ማሳወቂያዎች ይመልከቱ →",
+    "all": "ሁሉም",
+    "unread": "ያልተነበቡ",
+    "timeJustNow": "አሁን",
+    "timeMinutes": "ከ{n} ደቂቃ በፊት",
+    "timeHours": "ከ{n} ሰዓት በፊት",
+    "timeDays": "ከ{n} ቀን በፊት",
+    "types": {
+      "kycApproved": "መታወቂያዎ ተረጋግጧል",
+      "kycApprovedBody": "አሁን መለጠፍና ቦታ ማስያዝ ይችላሉ።",
+      "kycRejected": "የመታወቂያ ማረጋገጫዎ እንደገና መታየት አለበት",
+      "kycRejectedBody": "እባክዎ ሰነዶችዎን እንደገና ይስቀሉ።",
+      "newMatch": "ከ{name} ጋር አዲስ ቦታ ማስያዝ",
+      "newMatchPlain": "አዲስ ቦታ ማስያዝ",
+      "paymentHeld": "ክፍያ በኤስክሮው ተይዟል",
+      "paymentHeldBody": "{route} · አሁን ርክክቡን ማዘጋጀት ይችላሉ።",
+      "paymentHeldSender": "ክፍያዎ በኤስክሮው ተይዟል",
+      "paymentHeldSenderBody": "{route} · የመገናኛ መረጃ አሁን ይታያል።",
+      "handed": "{name} ጥቅልዎን ተረክቧል",
+      "delivered": "ጥቅልዎ ተረክቧል",
+      "collectionPhoto": "ተቀባዩ የጥቅልዎን ፎቶ አክሏል",
+      "paymentReleased": "ክፍያ ተለቆልዎታል",
+      "payoutPaid": "ክፍያዎ ተልኳል",
+      "payoutPaidBody": "ማጣቀሻ {reference}",
+      "newMessage": "ከ{name} አዲስ መልእክት",
+      "newMessages": "ከ{name} {n} አዲስ መልእክቶች",
+      "disputeOpened": "ክርክር ተከፍቷል",
+      "disputeOpenedBody": "{route} · ቡድናችን ይገመግማል።",
+      "disputeResolved": "ክርክሩ ተፈትቷል",
+      "bookingCancelled": "ቦታ ማስያዝ ተሰርዟል",
+      "tripPosted": "{name} አዲስ ጉዞ ለጥፏል",
+      "routeAlert": "በመንገድዎ ላይ አዲስ ጉዞ",
+      "routeAlerts": "በመንገዶችዎ ላይ {n} አዲስ ጉዞዎች"
+    }
   }
 }

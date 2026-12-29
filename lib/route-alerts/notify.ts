@@ -62,6 +62,18 @@ export async function notifyRouteAlerts(tripId?: string) {
         mine.length === 1
           ? `${app}/live-journeys/${first.id}`
           : `${app}/live-journeys?${new URLSearchParams({ from: first.departure_city, to: first.destination_city })}`;
+      // The bell too (one per alert run, per member).
+      await admin
+        .rpc("notify", {
+          p_user: u.id,
+          p_type: "route_alert",
+          p_title: mine.length > 1 ? `${mine.length} new trips on your routes` : "New trip on your route",
+          p_body: routes[0] ?? "",
+          p_link: searchUrl.replace(app, "") || "/live-journeys",
+          p_meta: { count: mine.length, route: routes[0] ?? "", trip_id: first.id },
+          p_key: `alert:${first.id}:${mine.length}`,
+        })
+        .then(() => undefined, () => undefined);
       const r = await sendEmail({
         template: "route_alert",
         to: u.email,

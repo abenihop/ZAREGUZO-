@@ -969,3 +969,24 @@ select test.ok((select count(*) from public.messages where match_id = (select id
 select test.ok(not exists (select 1 from public.messages where match_id = (select id from ma) and system_event is not null and (body ~ '[0-9]{6,}' or body ~ '@')), 'no phone or email in system lines');
 select test.ok((public.claim_unread_chat_emails(0, 0)::jsonb) = '[]'::jsonb or not exists (
   select 1 from jsonb_array_elements(public.claim_unread_chat_emails(0, 0)) e where e->>'match_id' = (select id from ma)::text), 'system lines never trigger chat emails');
+
+-- ── Notifications ───────────────────────────────────────────────────
+reset role;
+select test.ok((select count(*) from public.notifications where type = 'new_match' and metadata->>'match_id' = (select id from ma)::text) = 2, 'new booking notifies sender and traveller');
+select test.ok((select count(*) from public.notifications where type = 'payment_held' and metadata->>'match_id' = (select id from ma)::text) = 2, 'payment held: both told, once (status was set twice)');
+set role authenticated;
+select test.act_as(:S);
+select test.ok(not exists (select 1 from public.notifications where user_id <> auth.uid()), 'members only see their own notifications');
+insert into public.messages (match_id, body) values ((select id from ma), 'First message'), ((select id from ma), 'Second message');
+reset role;
+select test.ok((select count(*) from public.notifications where user_id = :T and type = 'new_message' and metadata->>'match_id' = (select id from ma)::text) = 1
+  and (select (metadata->>'count')::int from public.notifications where user_id = :T and type = 'new_message' and metadata->>'match_id' = (select id from ma)::text) = 2, 'two messages, one notification (count 2)');
+select test.ok(not exists (select 1 from public.notifications where user_id = :S and type = 'new_message' and metadata->>'match_id' = (select id from ma)::text), 'no notification for your own message');
+set role authenticated;
+select test.act_as(:T);
+select test.expect_error($$update public.notifications set title = 'hacked' where user_id = auth.uid()$$, 'permission denied');
+update public.notifications set is_read = true where user_id = auth.uid() and type = 'new_message';
+select test.ok(not exists (select 1 from public.notifications where user_id = auth.uid() and type = 'new_message' and not is_read), 'member can mark their own as read');
+select test.expect_error($$insert into public.notifications (user_id, type, title) values (auth.uid(), 'fake', 'Fake')$$, 'permission denied');
+select test.expect_error($$select public.notify(auth.uid(), 'fake', 'Fake', '', '/x')$$, 'permission denied');
+reset role;

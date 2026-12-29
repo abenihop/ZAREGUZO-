@@ -2013,5 +2013,43 @@
       "disputeResolved": "Dispute resolved: {outcome}.",
       "cancelled": "Booking cancelled."
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all as read",
+    "viewAll": "View all notifications →",
+    "all": "All",
+    "unread": "Unread",
+    "timeJustNow": "Just now",
+    "timeMinutes": "{n}m ago",
+    "timeHours": "{n}h ago",
+    "timeDays": "{n}d ago",
+    "types": {
+      "kycApproved": "Your ID is verified",
+      "kycApprovedBody": "You can now post and book.",
+      "kycRejected": "Your ID check needs another look",
+      "kycRejectedBody": "Please upload your documents again.",
+      "newMatch": "New booking with {name}",
+      "newMatchPlain": "New booking",
+      "paymentHeld": "Payment held in escrow",
+      "paymentHeldBody": "{route} · You can now arrange the handover.",
+      "paymentHeldSender": "Your payment is held in escrow",
+      "paymentHeldSenderBody": "{route} · Contact details are now shown.",
+      "handed": "{name} has your parcel",
+      "delivered": "Your parcel was collected",
+      "collectionPhoto": "Recipient added a photo of your parcel",
+      "paymentReleased": "Payment released to you",
+      "payoutPaid": "Payout sent",
+      "payoutPaidBody": "Ref {reference}",
+      "newMessage": "New message from {name}",
+      "newMessages": "{n} new messages from {name}",
+      "disputeOpened": "Dispute opened",
+      "disputeOpenedBody": "{route} · Our team will review.",
+      "disputeResolved": "Dispute resolved",
+      "bookingCancelled": "Booking cancelled",
+      "tripPosted": "{name} posted a new trip",
+      "routeAlert": "New trip on your route",
+      "routeAlerts": "{n} new trips on your routes"
+    }
   }
 }

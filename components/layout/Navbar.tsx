@@ -9,6 +9,7 @@ import { Logo } from "./Logo";
 import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import { useT } from "@/components/i18n/LanguageProvider";
 import { MAIN_NAV } from "@/lib/site";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 
 export function Navbar({ signedIn = false }: { signedIn?: boolean }) {
   const t = useT();
@@ -89,6 +90,7 @@ export function Navbar({ signedIn = false }: { signedIn?: boolean }) {
           </button>
           <LanguageToggle compact className="inline-flex sm:hidden" />
           <LanguageToggle className="hidden sm:inline-flex" />
+          {signedIn && <NotificationBell />}
           {!signedIn && (
           <Link
             href="/login"

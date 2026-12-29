@@ -5,6 +5,7 @@ import { trackEvent } from "@/lib/analytics/track";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { markChatNotificationsRead } from "@/lib/notifications/read";
 import { getCurrentUser, isAdminSession } from "@/lib/auth/session";
 import { getPaymentProvider, ManualPaymentProvider, type PaymentMethod } from "@/lib/payments";
 import { notifyBooking, notifyPaymentReported, sendPaymentInstructions, type PayToAccount } from "./notify";
@@ -267,8 +268,9 @@ export async function fetchMessages(matchId: string): Promise<ActionResult<Messa
   const { data, error } = await supabase.from("messages").select("*").eq("match_id", matchId).order("sent_at").limit(500);
   if (error) return fail(error);
   // Mark what the other person sent as read.
-  if (data?.some((m) => m.sender_id !== user.id && !m.read_at)) {
+  if (data?.some((m) => m.sender_id && m.sender_id !== user.id && !m.read_at)) {
     await supabase.from("messages").update({ read_at: new Date().toISOString() }).eq("match_id", matchId).neq("sender_id", user.id).is("read_at", null);
+    await markChatNotificationsRead(supabase, user.id, matchId);
   }
   return { ok: true, data: (data ?? []) as MessageRow[] };
 }
@@ -322,3 +324,4 @@ export async function leaveReview(input: { matchId: string; rating: number; comm
   refresh(parsed.data.matchId);
   return { ok: true };
 }
+

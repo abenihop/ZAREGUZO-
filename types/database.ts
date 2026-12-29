@@ -344,6 +344,19 @@ export type MessageRow = {
   notified_at?: string | null;
 };
 
+export type NotificationRow = {
+  id: string;
+  user_id: string;
+  type: string;
+  title: string;
+  body: string;
+  link: string | null;
+  is_read: boolean;
+  metadata: Record<string, unknown> | null;
+  dedupe_key: string | null;
+  created_at: string;
+};
+
 export type AuditLogRow = {
   id: string;
   entity_type: AuditEntityType;
@@ -491,6 +504,7 @@ export type Database = {
       cancellation_requests: Table<CancellationRequestRow, Insertable<CancellationRequestRow, "match_id" | "requested_by" | "reason">>;
       payouts: Table<PayoutRow, Insertable<PayoutRow, "payment_id" | "match_id" | "traveller_id" | "amount" | "currency" | "method" | "reference" | "paid_on">>;
       delivery_photos: Table<DeliveryPhotoRow, Insertable<DeliveryPhotoRow, "match_id" | "path">>;
+      notifications: Table<NotificationRow, Insertable<NotificationRow, "user_id" | "type" | "title">>;
       saved_recipients: Table<SavedRecipientRow, Insertable<SavedRecipientRow, "user_id" | "full_name" | "phone">>;
       traveller_follows: Table<TravellerFollowRow, Insertable<TravellerFollowRow, "follower_id" | "traveller_id">>;
       referral_codes: Table<ReferralCodeRow, Insertable<ReferralCodeRow, "user_id" | "code">>;
@@ -531,6 +545,8 @@ export type Database = {
       delete_account: { Args: { p_user: string }; Returns: Json };
       set_match_recipient: { Args: { p_match: string; p_name: string; p_phone: string; p_email?: string | null }; Returns: Json };
       get_match_recipient: { Args: { p_match: string }; Returns: Json };
+      notify: { Args: { p_user: string; p_type: string; p_title: string; p_body: string; p_link: string | null; p_meta?: Json; p_key?: string | null }; Returns: undefined };
+      purge_old_notifications: { Args: Record<string, never>; Returns: number };
       set_item_recipient: { Args: { p_item: string; p_name: string; p_phone: string; p_email?: string | null; p_save?: boolean }; Returns: undefined };
       recipient_tracking: { Args: { p_token: string }; Returns: Json };
       purge_old_recipients: { Args: Record<string, never>; Returns: number };

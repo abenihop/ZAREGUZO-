@@ -1,4 +1,5 @@
 import { RotateCcw } from "lucide-react";
+import { markChatNotificationsRead } from "@/lib/notifications/read";
 import { BookingActionBar } from "@/components/match/BookingActionBar";
 import type { Metadata } from "next";
 import { PhotoGallery } from "@/components/photos/PhotoGallery";
@@ -132,6 +133,8 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
     .order("created_at", { ascending: false })
     .limit(5)
     .then((r) => (r.data ?? []) as CancellationRequestRow[]);
+  // Opening the booking (and its chat) clears its "new message" notifications.
+  if (isSender || isTraveller) await markChatNotificationsRead(supabase, user.id, m.id);
   const [codes, contacts, messages, payMethods, travellerPayout, recipient, savedRecipients, following, payoutRecord, cancelRequests, destHub, originHub] = await Promise.all([
     isSender && paid ? supabase.rpc("get_match_codes", { p_match_id: m.id }).then((r) => r.data?.[0] ?? null) : null,
     m.contact_revealed_at ? supabase.rpc("get_match_contacts", { p_match_id: m.id }).then((r) => r.data ?? []) : [],
