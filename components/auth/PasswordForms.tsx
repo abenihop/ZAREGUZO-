@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
@@ -18,8 +19,10 @@ export function ForgotPasswordForm() {
     const email = String(new FormData(e.currentTarget).get("email"));
     startTransition(async () => {
       const r = await requestPasswordReset({ email });
-      if (r.ok) setSent(true);
-      else setError(r.error);
+      if (r.ok) {
+        setSent(true);
+        toast("toast.passwordResetSent");
+      } else setError(r.error);
     });
   }
 

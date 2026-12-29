@@ -140,7 +140,7 @@ export function CancelBookingButton({ matchId, label }: { matchId: string; label
       <button
         type="button"
         disabled={pending}
-        onClick={() => window.confirm(`${label}?`) && run(() => cancelBooking(matchId))}
+        onClick={() => window.confirm(`${label}?`) && run(() => cancelBooking(matchId), undefined, "toast.bookingCancelled")}
         className="inline-flex min-h-11 items-center rounded-full border border-danger/40 px-5 text-sm font-semibold text-danger hover:bg-danger-bg"
       >
         {pending ? t("home.quickPost.submitting") : label}
@@ -388,7 +388,7 @@ function ReportPaidForm({ matchId }: { matchId: string }) {
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
-        run(() => reportPaymentSent({ matchId, note: String(f.get("note") ?? "") }));
+        run(() => reportPaymentSent({ matchId, note: String(f.get("note") ?? "") }), undefined, "toast.paymentMarked");
       }}
     >
       <p className="font-bold">{t("match.payment.report.title")}</p>
@@ -446,7 +446,7 @@ export function AdminMarkPaid({ paymentId, method, defaultReference }: { payment
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
-        run(() => adminMarkPaid({ paymentId, method: f.get("method") as PaymentMethod, reference: String(f.get("reference") ?? "") }));
+        run(() => adminMarkPaid({ paymentId, method: f.get("method") as PaymentMethod, reference: String(f.get("reference") ?? "") }), undefined, "toast.paymentMarked");
       }}
     >
       {error && <FormAlert tone="error">{error}</FormAlert>}

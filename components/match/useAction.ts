@@ -1,5 +1,6 @@
 "use client";
 
+import { toast, toastError } from "@/lib/toast";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useT } from "@/components/i18n/LanguageProvider";
@@ -24,15 +25,17 @@ export function useAction() {
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
 
-  function run<R extends { ok: boolean; error?: string }>(action: () => Promise<R>, onOk?: (r: R) => void) {
+  function run<R extends { ok: boolean; error?: string }>(action: () => Promise<R>, onOk?: (r: R) => void, success?: MessageKey) {
     setError(undefined);
     startTransition(async () => {
       const r = await action();
       if (r.ok) {
         onOk?.(r);
+        if (success) toast(success);
         router.refresh();
       } else {
         const code = r.error ?? "generic";
+        if (!KNOWN[code] || code === "generic") toastError();
         setError(KNOWN[code] ? t(KNOWN[code]) : code);
       }
     });

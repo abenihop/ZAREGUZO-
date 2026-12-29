@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/EmptyState";
 import { NextActionBanner } from "@/components/dashboard/NextActionBanner";
 import { nextAction } from "@/lib/dashboard/next-action";
 import { SenderStars } from "@/components/reviews/SenderRating";
@@ -6,7 +7,7 @@ import { PhotoGallery } from "@/components/photos/PhotoGallery";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Package, Plane } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { signOut } from "@/lib/auth/actions";
 import { getTranslations } from "@/lib/i18n/server";
@@ -313,7 +314,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                   ))}
                 </ul>
               ) : (
-                <Empty>{t("dashboard.noTrips")}</Empty>
+                <EmptyState compact icon={Plane} title={t("empty.myTrips.title")} body={t("empty.myTrips.subtitle")} cta={{ href: "/post/trip", label: t("empty.myTrips.cta") }} />
               )}
             </Section>
             <Section title={t("payout.sent.earningsTitle")} hint={t("payout.sent.earningsHint")}>
@@ -401,7 +402,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                   ))}
                 </ul>
               ) : (
-                <Empty>{t("dashboard.noItems")}</Empty>
+                <EmptyState compact icon={Package} title={t("empty.myItems.title")} body={t("empty.myItems.subtitle")} cta={{ href: "/post/item", label: t("empty.myItems.cta") }} />
               )}
             </Section>
           </>

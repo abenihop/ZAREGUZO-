@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { MessageCircle, Smartphone, BellOff } from "lucide-react";
 import { useT } from "@/components/i18n/LanguageProvider";
@@ -66,6 +67,7 @@ export function TextSettingsForm({ initial, live }: { initial: { channel: Channe
             start(async () => {
               const r = await saveTextSettings({ channel, phone });
               setMsg(r.ok ? "saved" : r.error ?? "generic");
+              if (r.ok) toast("toast.saved");
             })
           }
           className="btn-primary w-full sm:w-auto sm:px-8"

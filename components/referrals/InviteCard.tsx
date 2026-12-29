@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useState } from "react";
 import { Check, Copy, Gift, MessageCircle, Share2 } from "lucide-react";
 import { IconBox } from "@/components/ui/IconBox";
@@ -22,6 +23,7 @@ export function InviteCard({ link, stats }: { link: string; stats: Stats }) {
       document.execCommand("copy");
     }
     setCopied(true);
+    toast("toast.linkCopied");
     setTimeout(() => setCopied(false), 2500);
   }
 

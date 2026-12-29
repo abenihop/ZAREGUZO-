@@ -1,5 +1,6 @@
 "use client";
 
+import { toast, toastError } from "@/lib/toast";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Send, ShieldAlert } from "lucide-react";
@@ -104,8 +105,12 @@ export function Chat({
     if (r.ok && r.data) {
       setMessages((m) => merge(m, [r.data!]));
       setBody("");
+      toast("toast.messageSent");
       channelRef.current?.send({ type: "broadcast", event: "new-message", payload: {} }).catch(() => undefined);
-    } else setError(t("auth.errors.generic"));
+    } else {
+      setError(t("auth.errors.generic"));
+      toastError();
+    }
   }
 
   const time = (iso: string) =>

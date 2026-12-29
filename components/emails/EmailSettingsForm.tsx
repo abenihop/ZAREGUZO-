@@ -1,5 +1,6 @@
 "use client";
 
+import { toast, toastError } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { useT } from "@/components/i18n/LanguageProvider";
 import { saveEmailSettings, type EmailSettings } from "@/lib/email/settings-actions";
@@ -20,6 +21,8 @@ export function EmailSettingsForm({ initial, isAdmin = false }: { initial: Email
     start(async () => {
       const r = await saveEmailSettings(s);
       setMsg(r.ok ? "saved" : "error");
+      if (r.ok) toast("toast.saved");
+      else toastError();
     });
 
   return (

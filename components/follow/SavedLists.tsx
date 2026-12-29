@@ -1,5 +1,8 @@
 "use client";
 
+import { toast, toastError } from "@/lib/toast";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Heart, UserPlus } from "lucide-react";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useT } from "@/components/i18n/LanguageProvider";
@@ -20,7 +23,7 @@ export function SavedLists({ recipients, followed }: { recipients: Saved[]; foll
         <h2 className="text-xl font-bold">{t("saved.recipientsTitle")}</h2>
         <p className="mt-1 text-sm text-ink-muted">{t("saved.recipientsHint")}</p>
         {rs.length === 0 ? (
-          <p className="mt-4 text-ink-muted">{t("saved.recipientsEmpty")}</p>
+          <EmptyState compact className="mt-4" icon={UserPlus} title={t("empty.savedRecipients.title")} body={t("empty.savedRecipients.subtitle")} cta={{ href: "/dashboard#bookings", label: t("empty.savedRecipients.cta") }} />
         ) : (
           <ul className="mt-4 divide-y divide-line">
             {rs.map((r) => (
@@ -35,7 +38,7 @@ export function SavedLists({ recipients, followed }: { recipients: Saved[]; foll
                 <button
                   type="button"
                   disabled={pending}
-                  onClick={() => start(async () => { if ((await deleteSavedRecipient(r.id)).ok) setRs(rs.filter((x) => x.id !== r.id)); })}
+                  onClick={() => start(async () => { if ((await deleteSavedRecipient(r.id)).ok) { setRs(rs.filter((x) => x.id !== r.id)); toast("toast.saved"); } else toastError(); })}
                   className="inline-flex min-h-11 items-center font-semibold text-danger"
                   aria-label={t("saved.removeLabel", { name: r.full_name })}
                 >
@@ -50,7 +53,7 @@ export function SavedLists({ recipients, followed }: { recipients: Saved[]; foll
         <h2 className="text-xl font-bold">{t("saved.followedTitle")}</h2>
         <p className="mt-1 text-sm text-ink-muted">{t("saved.followedHint")}</p>
         {fs.length === 0 ? (
-          <p className="mt-4 text-ink-muted">{t("saved.followedEmpty")}</p>
+          <EmptyState compact className="mt-4" icon={Heart} title={t("empty.favourites.title")} body={t("empty.favourites.subtitle")} cta={{ href: "/live-journeys", label: t("empty.favourites.cta") }} />
         ) : (
           <ul className="mt-4 divide-y divide-line">
             {fs.map((f) => (
@@ -59,7 +62,7 @@ export function SavedLists({ recipients, followed }: { recipients: Saved[]; foll
                 <button
                   type="button"
                   disabled={pending}
-                  onClick={() => start(async () => { if ((await setFollow(f.id, false)).ok) setFs(fs.filter((x) => x.id !== f.id)); })}
+                  onClick={() => start(async () => { if ((await setFollow(f.id, false)).ok) { setFs(fs.filter((x) => x.id !== f.id)); toast("toast.saved"); } else toastError(); })}
                   className="inline-flex min-h-11 items-center font-semibold text-danger"
                   aria-label={t("saved.unfollowLabel", { name: f.name })}
                 >

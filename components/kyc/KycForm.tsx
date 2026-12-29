@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Camera, FileText, FileUp, ImageUp, RotateCcw } from "lucide-react";
@@ -115,6 +116,7 @@ export function KycForm({ userId, types }: { userId: string; types: KycDocumentT
     setStatus("idle");
     if (r.ok) {
       setDone(true);
+      toast("toast.kycSubmitted");
       router.refresh();
     } else {
       setErrors(r.fieldErrors ?? {});

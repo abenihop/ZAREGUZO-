@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Newspaper, Package, Plane, ShieldCheck } from "lucide-react";
 import { IconBox } from "@/components/ui/IconBox";
 import type { Metadata } from "next";
@@ -27,9 +28,14 @@ export default async function BlogPage() {
     <>
       <PageHero pill={t("blogPage.pill")} title={t("blogPage.title")} intro={t("blogPage.intro")} tint="bg-tint-cyan" />
       {posts.length === 0 ? (
+        <>
+        <div className="container-page pt-12 lg:pt-16">
+          <EmptyState icon={Newspaper} title={t("empty.blog.title")} body={t("empty.blog.subtitle")} />
+        </div>
         <Section title={t("blogPage.comingTitle")} intro={t("blogPage.comingIntro")}>
           <CardGrid items={COMING} />
         </Section>
+        </>
       ) : (
         <Section title={t("blogPage.latest")}>
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

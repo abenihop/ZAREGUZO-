@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { Bone, JourneyGridSkeleton } from "@/components/ui/Skeleton";
 import { Photo, type PhotoKey } from "@/components/ui/Photo";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -52,7 +54,6 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
   const price = t("journeys.card.perKg", { price: formatMoney(route.priceFrom.amount, route.priceFrom.currency, locale) });
   const time = t("routes.hours", { h: route.hours });
   const searchHref = `/live-journeys?${new URLSearchParams({ from: route.from, to: route.to })}`;
-  const journeys = (await searchJourneys({ from: route.from, to: route.to }, 3)).slice(0, 3);
   const related = route.related.map(routeBySlug).filter((r) => r !== undefined);
   const isFeeder = route.kind === "feeder";
   const isOutbound = route.kind === "outbound";
@@ -124,24 +125,10 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
         </div>
       </section>
 
-      {/* Upcoming journeys on this route, when there are any */}
-      {journeys.length > 0 && (
-        <section className="container-page pt-12 lg:pt-16" aria-labelledby="route-journeys">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="route-journeys" className="text-2xl font-extrabold sm:text-3xl">
-              {t("journeys.title")}
-            </h2>
-            <Link href={searchHref} className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
-              {t("cta.viewAll")}
-            </Link>
-          </div>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {journeys.map((j) => (
-              <JourneyCard key={j.id} j={j} t={t} locale={locale} />
-            ))}
-          </ul>
-        </section>
-      )}
+      {/* Upcoming journeys on this route, when there are any (skeleton while they load) */}
+      <Suspense fallback={<RouteJourneysSkeleton />}>
+        <RouteJourneys from={route.from} to={route.to} searchHref={searchHref} />
+      </Suspense>
 
       {/* How it works */}
       <section className="container-page py-12 lg:py-16" aria-labelledby="route-how">
@@ -250,5 +237,37 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
         </div>
       </section>
     </>
+  );
+}
+
+async function RouteJourneys({ from, to, searchHref }: { from: string; to: string; searchHref: string }) {
+  const { t, locale } = await getTranslations();
+  const journeys = (await searchJourneys({ from, to }, 3)).slice(0, 3);
+  if (journeys.length === 0) return null;
+  return (
+    <section className="container-page pt-12 lg:pt-16" aria-labelledby="route-journeys">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="route-journeys" className="text-2xl font-extrabold sm:text-3xl">
+          {t("journeys.title")}
+        </h2>
+        <Link href={searchHref} className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+          {t("cta.viewAll")}
+        </Link>
+      </div>
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {journeys.map((j) => (
+          <JourneyCard key={j.id} j={j} t={t} locale={locale} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function RouteJourneysSkeleton() {
+  return (
+    <div aria-hidden className="container-page pt-12 lg:pt-16">
+      <Bone className="h-8 w-56" />
+      <JourneyGridSkeleton n={3} />
+    </div>
   );
 }

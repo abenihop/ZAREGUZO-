@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { Check, Link2, Share2 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useT } from "@/components/i18n/LanguageProvider";
@@ -53,6 +54,7 @@ export function ShareButtons({
       return;
     }
     setCopied(true);
+    toast("toast.shareCopied");
   }
 
   const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink transition-colors hover:border-brand-500 hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand-500";
@@ -80,9 +82,6 @@ export function ShareButtons({
       <button type="button" onClick={copy} className={btn} data-testid="share-copy">
         {copied ? <Check aria-hidden className="h-4 w-4 text-success" /> : <Link2 aria-hidden className="h-4 w-4" />} {t("share.copy")}
       </button>
-      <span role="status" aria-live="polite" className={`text-sm font-semibold text-success transition-opacity ${copied ? "opacity-100" : "opacity-0"}`}>
-        {copied ? t("share.copied") : ""}
-      </span>
     </div>
   );
 }

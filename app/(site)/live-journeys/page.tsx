@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Bell, Plane } from "lucide-react";
 import { IconBox } from "@/components/ui/IconBox";
 import { Photo } from "@/components/ui/Photo";
@@ -136,21 +137,14 @@ export default async function LiveJourneysPage({ searchParams }: PageProps<"/liv
             ))}
           </ul>
         ) : (
-          <div className="mt-6 rounded-card border border-dashed border-line bg-surface px-6 py-12 text-center">
-            <IconBox icon={Plane} size="xl" tone="white" className="mx-auto" />
-            <h2 className="mt-3 text-xl font-extrabold">{t("journeys.none")}</h2>
-            <p className="mx-auto mt-2 max-w-md text-ink-muted">{t("journeys.noneBody")}</p>
-            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-              {!item && (
-                <Link href={postItemHref} className="btn-primary">
-                  {t("journeys.postItem")}
-                </Link>
-              )}
-              <Link href="/post/trip" className="btn-secondary">
-                {t("journeys.postTrip")}
-              </Link>
-            </div>
-          </div>
+          <EmptyState
+            className="mt-6"
+            icon={Plane}
+            title={t("empty.liveJourneys.title")}
+            body={t("empty.liveJourneys.subtitle")}
+            cta={item ? undefined : { href: postItemHref, label: t("empty.liveJourneys.cta") }}
+            secondary={{ href: "/post/trip", label: t("journeys.postTrip") }}
+          />
         )}
 
         <div className="mt-8 flex flex-col gap-4 rounded-card border border-brand-500/30 bg-tint-blue p-5 sm:flex-row sm:items-center sm:justify-between">

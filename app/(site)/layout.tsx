@@ -1,3 +1,4 @@
+import { Toaster } from "@/components/ui/Toaster";
 import { Suspense } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -28,6 +29,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </Suspense>
       <SupportWidget />
       <SearchDialog />
+      <Toaster />
     </>
   );
 }

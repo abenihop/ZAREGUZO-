@@ -1905,5 +1905,56 @@
     "guideSub": "Guide · {n} min read",
     "pageSub": "Page",
     "hint": "Tip: press / anywhere to search. Esc to close."
+  },
+  "empty": {
+    "liveJourneys": {
+      "title": "No trips match your search yet",
+      "subtitle": "Try a nearby city or post your request so a traveller can find you.",
+      "cta": "Post a request"
+    },
+    "myItems": {
+      "title": "You haven't posted any items yet",
+      "subtitle": "Post your first parcel and match with a verified traveller.",
+      "cta": "Send an Item"
+    },
+    "myTrips": {
+      "title": "You haven't posted any trips yet",
+      "subtitle": "Post your next flight and earn from your spare luggage space.",
+      "cta": "Post a Trip"
+    },
+    "savedRecipients": {
+      "title": "No saved recipients yet",
+      "subtitle": "Save family or friends you send to often so you don't retype their details.",
+      "cta": "Add recipient"
+    },
+    "favourites": {
+      "title": "You aren't following any travellers yet",
+      "subtitle": "Follow trusted travellers to get notified when they post a new trip.",
+      "cta": "Browse travellers"
+    },
+    "blog": {
+      "title": "No articles published yet",
+      "subtitle": "Guides and updates will appear here soon."
+    },
+    "disputes": {
+      "title": "No disputes opened",
+      "subtitle": "If something goes wrong, you can open a dispute within 24 hours of collection."
+    },
+    "notifications": {
+      "title": "No notifications yet",
+      "subtitle": "Updates about matches, payments and deliveries will appear here."
+    }
+  },
+  "toast": {
+    "saved": "Saved",
+    "linkCopied": "Link copied",
+    "paymentMarked": "Payment marked as paid",
+    "messageSent": "Message sent",
+    "profileUpdated": "Profile updated",
+    "passwordResetSent": "Password reset email sent",
+    "kycSubmitted": "ID submitted for review",
+    "bookingCancelled": "Booking cancelled",
+    "shareCopied": "Share link copied",
+    "error": "Something went wrong. Please try again."
   }
 }

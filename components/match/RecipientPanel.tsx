@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { ShareButtons } from "@/components/share/ShareButtons";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -31,6 +32,7 @@ export function RecipientPanel({ matchId, recipient, trackUrl, editable, paid, s
       });
       if (r.ok) {
         setEditing(false);
+        toast("toast.saved");
         router.refresh();
       } else setError(t(`recipient.errors.${r.error}` as MessageKey));
     });

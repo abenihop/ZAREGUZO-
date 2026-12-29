@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { savePayoutDetails } from "@/lib/payouts/actions";
@@ -34,7 +35,10 @@ export function PayoutForm({ current, defaultCurrency }: { current: PayoutDetail
           });
           setFieldErrors(res.ok ? {} : (res.fieldErrors ?? {}));
           setMsg(res.ok ? { tone: "success", text: t("payout.saved") } : { tone: "error", text: errorMessage(t, res.error) });
-          if (res.ok) router.refresh();
+          if (res.ok) {
+            toast("toast.saved");
+            router.refresh();
+          }
         });
       }}
     >
