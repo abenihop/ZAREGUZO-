@@ -1956,5 +1956,32 @@
     "bookingCancelled": "Booking cancelled",
     "shareCopied": "Share link copied",
     "error": "Something went wrong. Please try again."
+  },
+  "onboarding": {
+    "title": "Get started with Zareguzo",
+    "subtitle": "3 quick steps to your first delivery.",
+    "progress": "{done} of 3 completed",
+    "step1": {
+      "title": "Verify your ID",
+      "helper": "Upload your ID and a quick selfie. Approved by our team.",
+      "cta": "Verify ID →"
+    },
+    "step2": {
+      "sender": {
+        "title": "Post an item",
+        "helper": "Tell us what you want to send to Ethiopia."
+      },
+      "traveller": {
+        "title": "Post a trip",
+        "helper": "Share your flight and earn from spare luggage space."
+      },
+      "cta": "Post now →"
+    },
+    "step3": {
+      "title": "Complete your first booking",
+      "helper": "Match, pay into escrow, and deliver.",
+      "cta": "View bookings →"
+    },
+    "hide": "Hide"
   }
 }

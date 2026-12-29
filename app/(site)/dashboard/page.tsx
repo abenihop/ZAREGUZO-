@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { OnboardingCard, ONBOARDING_COOKIE } from "@/components/onboarding/OnboardingCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { NextActionBanner } from "@/components/dashboard/NextActionBanner";
 import { nextAction } from "@/lib/dashboard/next-action";
@@ -132,6 +134,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const kycTone = { not_submitted: "badge-warning", pending: "badge-info", approved: "badge-success", rejected: "badge-danger" }[p.kyc_status];
   const firstName = p.full_name.split(" ")[0] || p.email;
   const today = todayIso();
+  const onboardingHidden = (await cookies()).get(ONBOARDING_COOKIE)?.value === "1";
 
   const stats = isTraveler
     ? [
@@ -185,6 +188,15 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       )}
       {sp.posted === "trip" && <p className="mt-6 rounded-lg border border-success/30 bg-success-bg px-4 py-3 font-medium text-success">{t("post.trip.success")}</p>}
 
+      {(isTraveler || p.role === "sender") && !onboardingHidden && (
+        <OnboardingCard
+          t={t}
+          role={isTraveler ? "traveler" : "sender"}
+          kycApproved={p.kyc_status === "approved"}
+          posted={isTraveler ? (trips ?? []).length > 0 : (items ?? []).length > 0}
+          delivered={mine.some((m) => m.status === "delivered")}
+        />
+      )}
       {(isTraveler || p.role === "sender") && (
         <NextActionBanner
           action={nextAction({ role: isTraveler ? "traveler" : "sender", asSender, asTraveller, kycApproved: p.kyc_status === "approved", today })}
