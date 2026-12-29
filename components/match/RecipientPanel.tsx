@@ -1,5 +1,6 @@
 "use client";
 
+import { ShareButtons } from "@/components/share/ShareButtons";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "@/components/i18n/LanguageProvider";
@@ -15,7 +16,6 @@ export function RecipientPanel({ matchId, recipient, trackUrl, editable, paid, s
   const router = useRouter();
   const [editing, setEditing] = useState(!recipient && editable);
   const [error, setError] = useState<string>();
-  const [copied, setCopied] = useState(false);
   const [pending, start] = useTransition();
   const [fields, setFields] = useState({ name: recipient?.full_name ?? "", phone: recipient?.phone ?? "", email: recipient?.email ?? "" });
   const pick = (s: Saved) => setFields({ name: s.full_name, phone: s.phone, email: s.email ?? "" });
@@ -85,7 +85,6 @@ export function RecipientPanel({ matchId, recipient, trackUrl, editable, paid, s
   }
 
   if (!recipient) return <p className="text-ink-muted">{t("recipient.none")}</p>;
-  const share = trackUrl ? `https://wa.me/?text=${encodeURIComponent(t("recipient.whatsapp", { name: recipient.full_name.split(" ")[0], url: trackUrl }))}` : null;
   return (
     <div className="space-y-3">
       <dl className="grid gap-2 sm:grid-cols-2">
@@ -98,16 +97,7 @@ export function RecipientPanel({ matchId, recipient, trackUrl, editable, paid, s
         <div className="rounded-lg border border-line bg-surface p-3">
           <p className="text-sm font-semibold">{t("recipient.shareTitle")}</p>
           <p className="mt-1 text-sm text-ink-muted">{t("recipient.shareHint")}</p>
-          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-            {share && <a href={share} target="_blank" rel="noreferrer" className="btn-primary w-full sm:w-auto">{t("recipient.shareWhatsapp")}</a>}
-            <button
-              type="button"
-              className="btn-secondary w-full sm:w-auto"
-              onClick={() => navigator.clipboard?.writeText(trackUrl).then(() => setCopied(true), () => undefined)}
-            >
-              {copied ? t("recipient.copied") : t("recipient.copy")}
-            </button>
-          </div>
+          <ShareButtons className="mt-2" url={trackUrl} text={t("recipient.whatsapp", { name: recipient.full_name.split(" ")[0], url: "" }).trim()} />
         </div>
       )}
       {editable && <button type="button" onClick={() => setEditing(true)} className="inline-flex min-h-11 items-center font-semibold text-brand-600">{t("recipient.change")}</button>}

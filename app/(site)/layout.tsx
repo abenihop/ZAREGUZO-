@@ -1,5 +1,6 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { SupportWidget } from "@/components/support/SupportWidget";
 import { getTranslations } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/auth/session";
 
@@ -19,6 +20,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         {children}
       </main>
       <Footer />
+      <SupportWidget />
     </>
   );
 }

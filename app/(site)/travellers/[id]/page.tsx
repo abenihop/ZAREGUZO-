@@ -1,6 +1,7 @@
 import type { MessageKey } from "@/lib/i18n/translate";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ShareButtons } from "@/components/share/ShareButtons";
 import { notFound } from "next/navigation";
 import { BadgeCheck, CalendarDays, Package, Plane, Star } from "lucide-react";
 import { getTranslations } from "@/lib/i18n/server";
@@ -87,6 +88,7 @@ export default async function TravellerPage({ params }: PageProps<"/travellers/[
             <FollowButton travellerId={id} following={following} loggedIn={Boolean(viewer?.profile)} name={p.display_name} />
           </div>
         )}
+        <ShareButtons className="mt-4" url={`/travellers/${id}`} text={t("share.profile", { name: p.display_name })} label={t("share.label")} />
 
         <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-lg border border-line bg-surface p-4">

@@ -1,6 +1,7 @@
 import { Photo, type PhotoKey } from "@/components/ui/Photo";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ShareButtons } from "@/components/share/ShareButtons";
 import { CtaBackdrop } from "@/components/ui/CtaBackdrop";
 import { notFound } from "next/navigation";
 import { ArrowRight, BadgeCheck, Banknote, CircleCheck, Coffee, FileText, Gift, Plane, ShieldCheck, Shirt, Smartphone, Stethoscope, TrainFront, type LucideIcon } from "lucide-react";
@@ -119,6 +120,7 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
           <Link href={searchHref} className="btn-primary mt-8 w-full px-7 text-base sm:w-auto">
             {t("routes.sendFrom", { from })}
           </Link>
+          <ShareButtons className="mt-6" url={`/routes/${route.slug}`} text={t("share.route", { from, to })} label={t("share.label")} />
         </div>
       </section>
 

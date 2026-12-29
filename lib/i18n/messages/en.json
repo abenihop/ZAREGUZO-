@@ -1856,5 +1856,28 @@
     "originTitle": "Dropping off: hand it directly to your traveller",
     "originBody": "Once your payment is held in escrow, you and your traveller see each other's contact details. Agree where to meet, ideally in a public place, let them check the parcel, and give your drop-off code only once they have it.",
     "originSoon": "UK and US drop-off points: coming soon"
+  },
+  "supportWidget": {
+    "open": "Get help from Zareguzo support",
+    "close": "Close",
+    "title": "Need help with Zareguzo?",
+    "subtitle": "Chat with our support team on WhatsApp or Telegram.",
+    "subtitleEmail": "Email our support team and we'll reply as soon as we can.",
+    "whatsapp": "Chat on WhatsApp",
+    "telegram": "Chat on Telegram",
+    "email": "Send an email instead",
+    "help": "Help & FAQs"
+  },
+  "share": {
+    "button": "Share",
+    "whatsapp": "WhatsApp",
+    "telegram": "Telegram",
+    "facebook": "Facebook",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "label": "Share:",
+    "route": "Send parcels from {from} to {to} with Zareguzo — verified travellers, escrow protected:",
+    "profile": "{name} is a verified Zareguzo traveller. See their trips and reviews:",
+    "tracking": "Track your parcel and get your collection code:"
   }
 }

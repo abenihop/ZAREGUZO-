@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ShareButtons } from "@/components/share/ShareButtons";
 import { notFound } from "next/navigation";
 import { Markdown } from "@/components/blog/Markdown";
 import { getLocale, getTranslations } from "@/lib/i18n/server";
@@ -63,6 +64,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
           <p className="mt-3 text-ink-muted">
             <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt, locale)}</time> · {t("blogPage.minRead", { n: readingMinutes(post.body) })}
           </p>
+          <ShareButtons className="mt-5" url={`/blog/${post.slug}`} text={post.title} networks={["whatsapp", "telegram", "facebook"]} />
         </div>
       </header>
       <div className="container-page max-w-3xl py-10">
@@ -76,6 +78,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
         )}
         <p className="text-xl font-medium text-ink-muted">{post.excerpt}</p>
         <Markdown>{post.body}</Markdown>
+        <ShareButtons className="mt-10 border-t border-line pt-6" url={`/blog/${post.slug}`} text={post.title} networks={["whatsapp", "telegram", "facebook"]} label={t("share.label")} />
 
         <aside className="card mt-12 p-6">
           <h2 className="text-xl font-bold">{t("blogPage.ctaTitle")}</h2>
