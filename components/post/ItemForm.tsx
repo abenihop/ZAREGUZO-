@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { toast } from "@/lib/toast";
 import { setItemRecipient } from "@/lib/marketplace/recipient-actions";
+import { PriceEstimate, RecentRouteChips, rememberRoute } from "./SmartPost";
 import { ImagePlus, Star, X } from "lucide-react";
 import { createItem, updateItem } from "@/lib/marketplace/actions";
 import type { ItemRow } from "@/types/database";
@@ -42,6 +43,10 @@ export function ItemForm({ userId, defaults, tripId, existing, prefill, recipien
   const again = Boolean(prefill);
   const [photos, setPhotos] = useState<PhotoEntry[]>(() => (src?.photo_urls ?? []).slice(0, MAX_PHOTOS).map((url) => ({ url, preview: url })));
   const [rcpt, setRcpt] = useState(recipient ?? { name: "", phone: "", email: "" });
+  // Mirrors for the live price line.
+  const [estFrom, setEstFrom] = useState(src?.departure_city ?? defaults.from ?? "");
+  const [estTo, setEstTo] = useState(src?.destination_city ?? (defaults.to || "Addis Ababa"));
+  const [estKg, setEstKg] = useState(src ? String(src.weight_kg) : defaults.heavy ? "" : (defaults.kg ?? ""));
   const [saveRcpt, setSaveRcpt] = useState(true);
   const rcptSaved = (savedRecipients ?? []).some((s) => s.full_name.trim().toLowerCase() === rcpt.name.trim().toLowerCase() && s.phone.trim() === rcpt.phone.trim());
   // Tell the sender once that the details were copied and are all theirs to change.
@@ -142,6 +147,7 @@ export function ItemForm({ userId, defaults, tripId, existing, prefill, recipien
         router.push("/dashboard?updated=item");
         return;
       }
+      rememberRoute(payload.departureCity ?? "", payload.destinationCity);
       // Optional "who collects it": copied onto the booking once it's booked.
       if (again && rcpt.name.trim() && rcpt.phone.trim()) {
         await setItemRecipient({ itemId: r.id, name: rcpt.name, phone: rcpt.phone, email: rcpt.email, save: saveRcpt && !rcptSaved }).catch(() => undefined);
@@ -182,6 +188,18 @@ export function ItemForm({ userId, defaults, tripId, existing, prefill, recipien
         <FieldError errors={fieldErrors} name="description" />
       </div>
 
+      {!existing && !again && (
+        <RecentRouteChips
+          onPick={(r) => {
+            const f = document.getElementById("departureCity") as HTMLInputElement | null;
+            const d = document.getElementById("destinationCity") as HTMLInputElement | null;
+            if (f) f.value = r.from;
+            if (d) d.value = r.to;
+            setEstFrom(r.from);
+            setEstTo(r.to);
+          }}
+        />
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="weightKg" className="field-label">
@@ -199,6 +217,7 @@ export function ItemForm({ userId, defaults, tripId, existing, prefill, recipien
             autoFocus={defaults.heavy}
             defaultValue={src ? String(src.weight_kg) : defaults.heavy ? "" : defaults.kg}
             aria-describedby={defaults.heavy ? "weight-heavy-hint" : undefined}
+            onInput={(e) => setEstKg(e.currentTarget.value)}
             className="field-input"
             {...invalidProps(fieldErrors, "weightKg")}
           />
@@ -213,14 +232,14 @@ export function ItemForm({ userId, defaults, tripId, existing, prefill, recipien
           <label htmlFor="departureCity" className="field-label">
             {t("post.item.departure")}
           </label>
-          <input id="departureCity" name="departureCity" list="item-cities" required placeholder={t("postForm.fromPlaceholder")} defaultValue={src?.departure_city ?? defaults.from ?? ""} className="field-input" {...invalidProps(fieldErrors, "departureCity")} />
+          <input id="departureCity" name="departureCity" list="item-cities" required placeholder={t("postForm.fromPlaceholder")} defaultValue={src?.departure_city ?? defaults.from ?? ""} onInput={(e) => setEstFrom(e.currentTarget.value)} className="field-input" {...invalidProps(fieldErrors, "departureCity")} />
           <FieldError errors={fieldErrors} name="departureCity" />
         </div>
         <div>
           <label htmlFor="destinationCity" className="field-label">
             {t("post.item.destination")}
           </label>
-          <input id="destinationCity" name="destinationCity" list="item-cities" required defaultValue={src?.destination_city ?? (defaults.to || "Addis Ababa")} className="field-input" {...invalidProps(fieldErrors, "destinationCity")} />
+          <input id="destinationCity" name="destinationCity" list="item-cities" required defaultValue={src?.destination_city ?? (defaults.to || "Addis Ababa")} onInput={(e) => setEstTo(e.currentTarget.value)} className="field-input" {...invalidProps(fieldErrors, "destinationCity")} />
           <datalist id="item-cities">
             {CITIES.map((c) => (
               <option key={c.value} value={c.value}>{citySuggestion(c, t(c.label))}</option>
@@ -245,6 +264,8 @@ export function ItemForm({ userId, defaults, tripId, existing, prefill, recipien
           </span>
         </div>
       </div>
+
+      <PriceEstimate from={estFrom} to={estTo} kg={Number(estKg) > 0 ? Number(estKg) : null} />
 
       <div>
         <label htmlFor="senderNote" className="field-label">

@@ -12,6 +12,7 @@ import { FormAlert } from "@/components/auth/AuthShell";
 import { getPriceSuggestion, type PriceSuggestion } from "@/lib/marketplace/price-actions";
 import { formatMoney } from "@/lib/format";
 import { errorMessage, FieldError, invalidProps, type FieldErrors } from "./shared";
+import { PriceEstimate, RecentRouteChips, rememberRoute } from "./SmartPost";
 
 type Currency = CurrencyCode;
 
@@ -72,6 +73,7 @@ export function TripForm({ defaults, existing, spaceOnly = false }: Props) {
         travellerNote: String(f.get("travellerNote") ?? ""),
       } as Parameters<typeof createTrip>[0];
       const r = existing ? await updateTrip(existing.id, payload, spaceOnly) : await createTrip(payload);
+      if (r.ok && !existing) rememberRoute(payload.departureCity, payload.destinationCity);
       if (r.ok) router.push(existing ? "/dashboard?updated=trip" : `/dashboard?posted=trip`);
       else {
         setError(errorMessage(t, r.error));
@@ -91,6 +93,19 @@ export function TripForm({ defaults, existing, spaceOnly = false }: Props) {
         ))}
       </datalist>
 
+      {!existing && (
+        <RecentRouteChips
+          onPick={(r) => {
+            const f = document.getElementById("departureCity") as HTMLInputElement | null;
+            const d = document.getElementById("destinationCity") as HTMLInputElement | null;
+            if (f) f.value = r.from;
+            if (d) d.value = r.to;
+            setFrom(r.from);
+            setTo(r.to);
+            if (!currencyTouched) setCurrency(currencyFor(r.from));
+          }}
+        />
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="departureCity" className="field-label">
@@ -195,6 +210,8 @@ export function TripForm({ defaults, existing, spaceOnly = false }: Props) {
               {unusual && <p className="mt-1 font-semibold text-warning">{t(unusual === "high" ? "post.trip.priceHigh" : "post.trip.priceLow")}</p>}
             </div>
           )}
+          {/* No trips on this route yet: fall back to the typical diaspora range. */}
+          {!suggestion && !spaceOnly && <PriceEstimate from={from} to={to} className="col-span-2" />}
         </div>
       </div>
 

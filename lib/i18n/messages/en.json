@@ -534,7 +534,13 @@
       "body": "Admin and hub staff accounts can't post items or trips, so nobody can post on a member's behalf. To try posting, log out and log in with a sender or traveller account.",
       "button": "Log out and switch account"
     },
-    "noteHint": "Up to 300 characters. Don't add phone numbers or emails: they're hidden until a booking is paid."
+    "noteHint": "Up to 300 characters. Don't add phone numbers or emails: they're hidden until a booking is paid.",
+    "recentCities": "Recent",
+    "weightSuggestion": "Suggested weight: {kg} kg",
+    "exactWeight": "Exact weight (kg)",
+    "priceEstimateRange": "Typical rate on this route: {range}/kg",
+    "priceEstimateTotal": "Estimated traveller price: {range}/kg → ~{total} for {kg} kg",
+    "priceEstimateNeutral": "Typical rates vary — travellers set their own price."
   },
   "journeys": {
     "title": "Live Journeys",
