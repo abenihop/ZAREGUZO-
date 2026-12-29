@@ -990,3 +990,15 @@ select test.ok(not exists (select 1 from public.notifications where user_id = au
 select test.expect_error($$insert into public.notifications (user_id, type, title) values (auth.uid(), 'fake', 'Fake')$$, 'permission denied');
 select test.expect_error($$select public.notify(auth.uid(), 'fake', 'Fake', '', '/x')$$, 'permission denied');
 reset role;
+
+-- ── Profile photos ──────────────────────────────────────────────────────────
+set role authenticated;
+select test.act_as(:T);
+select test.expect_error($$update public.users set avatar_url = 'https://evil.example/x.png' where id = auth.uid()$$, 'own folder');
+select test.expect_error($$update public.users set avatar_url = 'https://x.supabase.co/storage/v1/object/public/avatars/00000000-0000-0000-0000-0000000000b1/a.jpg' where id = auth.uid()$$, 'own folder');
+update public.users set avatar_url = 'https://x.supabase.co/storage/v1/object/public/avatars/' || auth.uid() || '/a.jpg' where id = auth.uid();
+select test.ok((select avatar_url like '%/avatars/' || auth.uid() || '/a.jpg' from public.users where id = auth.uid()), 'own photo saves');
+select test.ok((select avatar_url is not null from public.public_profiles where id = auth.uid()), 'photo on public profile');
+select test.expect_error($$update public.users set role = 'admin' where id = auth.uid()$$, 'role');
+update public.users set avatar_url = null where id = auth.uid();
+reset role;

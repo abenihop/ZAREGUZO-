@@ -75,21 +75,21 @@ export function Navbar({ signedIn = false }: { signedIn?: boolean }) {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center gap-0 min-[400px]:gap-1 sm:gap-2">
           <button
             type="button"
             onClick={openSearch}
             aria-label={t("nav.search")}
             aria-keyshortcuts="/"
             data-testid="nav-search"
-            className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg text-ink hover:bg-surface hover:text-brand-600 max-[359px]:hidden xl:justify-start xl:border xl:border-line xl:px-3 xl:text-sm xl:text-ink-muted"
+            className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg text-ink hover:bg-surface hover:text-brand-600 max-[399px]:hidden 2xl:justify-start 2xl:border 2xl:border-line 2xl:px-3 2xl:text-sm 2xl:text-ink-muted"
           >
-            <Search aria-hidden className="h-5 w-5 xl:h-4 xl:w-4" />
-            <span className="hidden xl:inline">{t("nav.search")}</span>
-            <kbd className="hidden rounded border border-line bg-surface px-1.5 font-sans text-xs xl:inline">/</kbd>
+            <Search aria-hidden className="h-5 w-5 2xl:h-4 2xl:w-4" />
+            <span className="hidden 2xl:inline">{t("nav.search")}</span>
+            <kbd className="hidden rounded border border-line bg-surface px-1.5 font-sans text-xs 2xl:inline">/</kbd>
           </button>
-          <LanguageToggle compact className="inline-flex sm:hidden" />
-          <LanguageToggle className="hidden sm:inline-flex" />
+          <LanguageToggle compact className="inline-flex sm:hidden lg:inline-flex xl:hidden" />
+          <LanguageToggle className="hidden sm:inline-flex lg:hidden xl:inline-flex" />
           {signedIn && <NotificationBell />}
           {!signedIn && (
           <Link

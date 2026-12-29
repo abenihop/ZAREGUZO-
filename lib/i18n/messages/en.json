@@ -2051,5 +2051,30 @@
       "routeAlert": "New trip on your route",
       "routeAlerts": "{n} new trips on your routes"
     }
+  },
+  "profile": {
+    "title": "Edit profile",
+    "subtitle": "Update your name, phone, language and photo.",
+    "fullName": "Full name (as on your ID)",
+    "email": "Email",
+    "emailHint": "Your email is used to log in. To change it,",
+    "emailLink": "send us a support request.",
+    "phone": "Phone (optional)",
+    "phoneHelper": "Never shown to other members until you agree.",
+    "country": "Country you live in",
+    "language": "Preferred language",
+    "photo": "Profile photo",
+    "photoHint": "Optional. Travellers' photos show on their public profile.",
+    "uploadPhoto": "Upload photo",
+    "removePhoto": "Remove",
+    "save": "Save changes",
+    "updatedToast": "Profile updated",
+    "nameKycNotice": "If you change your legal name, you may need to re-verify your ID.",
+    "dashboardLink": "Edit profile",
+    "errors": {
+      "phoneTaken": "That phone number is already used on another account.",
+      "photo": "We couldn't upload that photo. Please try a JPG or PNG.",
+      "invalid": "Please check your name and phone number."
+    }
   }
 }

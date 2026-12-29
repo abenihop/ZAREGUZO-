@@ -9,7 +9,7 @@ import { PhotoGallery } from "@/components/photos/PhotoGallery";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronRight, Package, Plane, RotateCcw } from "lucide-react";
+import { ChevronRight, Package, Plane, RotateCcw, UserRound } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { signOut } from "@/lib/auth/actions";
 import { getTranslations } from "@/lib/i18n/server";
@@ -181,11 +181,22 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           <h1 className="text-3xl font-extrabold sm:text-4xl">{t("dashboard.title", { name: firstName })}</h1>
           <p className="mt-1 text-ink-muted">{isTraveler ? t("dashboard.roleTraveler") : t("dashboard.roleSender")}</p>
         </div>
-        <form action={signOut}>
-          <button type="submit" className="btn-secondary">
-            {t("nav.logout")}
-          </button>
-        </form>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/dashboard/profile" className="btn-secondary gap-2" data-testid="profile-link">
+            {user.profile.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element -- the member's own small photo
+              <img src={user.profile.avatar_url} alt="" className="h-6 w-6 rounded-full object-cover" />
+            ) : (
+              <UserRound aria-hidden className="h-4 w-4" />
+            )}
+            {t("profile.dashboardLink")}
+          </Link>
+          <form action={signOut}>
+            <button type="submit" className="btn-secondary">
+              {t("nav.logout")}
+            </button>
+          </form>
+        </div>
       </div>
 
       {(sp.updated === "item" || sp.updated === "trip") && (

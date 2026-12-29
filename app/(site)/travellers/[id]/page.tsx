@@ -24,8 +24,13 @@ const UUID = /^[0-9a-f-]{36}$/i;
 
 async function load(id: string) {
   if (!UUID.test(id)) return null;
-  const { data } = await (await createClient()).rpc("traveller_profile", { p_id: id });
-  return (data as unknown as Profile | null) ?? null;
+  const supabase = await createClient();
+  const [{ data }, { data: pub }] = await Promise.all([
+    supabase.rpc("traveller_profile", { p_id: id }),
+    supabase.from("public_profiles").select("avatar_url").eq("id", id).maybeSingle(),
+  ]);
+  const p = (data as unknown as Profile | null) ?? null;
+  return p ? { ...p, avatar_url: (pub?.avatar_url as string | null | undefined) ?? null } : null;
 }
 
 export async function generateMetadata({ params }: PageProps<"/travellers/[id]">): Promise<Metadata> {
@@ -74,6 +79,10 @@ export default async function TravellerPage({ params }: PageProps<"/travellers/[
       <div className="mt-4 card bg-white p-6 hover:shadow-none">
         <p className="text-sm font-semibold text-ink-muted">{t("journeys.detail.traveller")}</p>
         <div className="mt-1 flex flex-wrap items-center gap-3">
+          {p.avatar_url && (
+            // eslint-disable-next-line @next/next/no-img-element -- member photo from our own storage
+            <img src={p.avatar_url} alt="" className="h-14 w-14 rounded-full border border-line object-cover" data-testid="traveller-avatar" />
+          )}
           <h1 className="text-3xl font-extrabold sm:text-4xl">{p.display_name}</h1>
           <span className="badge-success">
             <BadgeCheck aria-hidden className="h-3.5 w-3.5" /> {t("journeys.card.verified")}

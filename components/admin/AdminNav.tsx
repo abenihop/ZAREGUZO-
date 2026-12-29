@@ -22,6 +22,7 @@ const LINKS = [
   { href: "/admin/blog", label: "Blog" },
   { href: "/admin/audit", label: "Audit log" },
   { href: "/admin/emails", label: "Emails" },
+  { href: "/dashboard/profile", label: "My profile" },
 ];
 
 export function AdminNav() {

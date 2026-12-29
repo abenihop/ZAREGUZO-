@@ -8,25 +8,10 @@ import { useState, useTransition, type FormEvent } from "react";
 import { signUp } from "@/lib/auth/actions";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { FormAlert } from "./AuthShell";
+import { COUNTRIES } from "@/lib/countries";
 
 type Role = "sender" | "traveler";
-// Stored in English; shown in the visitor's language.
-const COUNTRIES: [string, string][] = [
-  ["United Kingdom", "ዩናይትድ ኪንግደም"],
-  ["United States", "አሜሪካ"],
-  ["Canada", "ካናዳ"],
-  ["Germany", "ጀርመን"],
-  ["Italy", "ጣሊያን"],
-  ["Sweden", "ስዊድን"],
-  ["Poland", "ፖላንድ"],
-  ["United Arab Emirates", "የተባበሩት አረብ ኤምሬቶች"],
-  ["Saudi Arabia", "ሳዑዲ አረቢያ"],
-  ["South Africa", "ደቡብ አፍሪካ"],
-  ["China", "ቻይና"],
-  ["Thailand", "ታይላንድ"],
-  ["Ethiopia", "ኢትዮጵያ"],
-  ["Other", "ሌላ"],
-];
+
 
 export function SignupForm({ initialRole, next, referralCode, inviter }: { initialRole: Role; next?: string; referralCode?: string; inviter?: string }) {
   const { t, locale } = useLanguage();

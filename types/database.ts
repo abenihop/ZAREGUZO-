@@ -38,6 +38,7 @@ export type UserRow = {
   full_name: string;
   role: UserRole;
   country: string | null;
+  avatar_url?: string | null;
   kyc_status: KycStatus;
   kyc_reviewed_by: string | null;
   kyc_reviewed_at: string | null;
@@ -463,6 +464,7 @@ export type PublicProfileRow = {
   avg_rating: number | null;
   review_count: number;
   member_since: string;
+  avatar_url?: string | null;
   sender_avg_rating: number | null;
   sender_review_count: number;
 };

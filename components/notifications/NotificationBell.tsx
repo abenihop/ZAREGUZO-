@@ -82,12 +82,12 @@ export function NotificationBell() {
     </span>
   );
   const label = unread > 0 ? `${t("notifications.title")} (${unread})` : t("notifications.title");
-  const iconClass = "relative inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink hover:bg-surface hover:text-brand-600";
+  const iconClass = "relative h-11 w-11 items-center justify-center rounded-lg text-ink hover:bg-surface hover:text-brand-600";
 
   return (
     <div ref={wrap} className="relative">
       {/* Phones and tablets: straight to the page. */}
-      <Link href="/dashboard/notifications" aria-label={label} className={`${iconClass} lg:hidden`} data-testid="bell-link">
+      <Link href="/dashboard/notifications" aria-label={label} className={`${iconClass} inline-flex lg:hidden`} data-testid="bell-link">
         <Bell aria-hidden className="h-5 w-5" />
         {badge}
       </Link>

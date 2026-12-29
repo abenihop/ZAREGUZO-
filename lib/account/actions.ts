@@ -27,6 +27,11 @@ export async function deleteMyAccount(confirmEmail: string): Promise<DeleteResul
     return { ok: false, error: "generic" };
   }
 
+  // Profile photo: the file and the link go.
+  const { data: photos } = await admin.storage.from("avatars").list(user.id, { limit: 100 });
+  if (photos?.length) await admin.storage.from("avatars").remove(photos.map((f) => `${user.id}/${f.name}`)).catch(() => undefined);
+  await admin.from("users").update({ avatar_url: null }).eq("id", user.id);
+
   // Goodbye email to the address they used (sent before it is replaced).
   await sendEmail({
     template: "account_deleted",
