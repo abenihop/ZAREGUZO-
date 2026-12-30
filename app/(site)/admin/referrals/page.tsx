@@ -70,7 +70,7 @@ export default async function ReferralsPage({ searchParams }: PageProps<"/admin/
         <Stat label="Members who invited" value={new Set(all.map((r) => r.referrer_id)).size} />
       </dl>
 
-      <h2 className="mt-8 text-lg font-bold">Top inviters</h2>
+      <h2 className="h3-card mt-8">Top inviters</h2>
       <div className="mt-3">
         {top.length === 0 ? (
           <EmptyRow>Nobody has joined through an invite link yet.</EmptyRow>
@@ -93,7 +93,7 @@ export default async function ReferralsPage({ searchParams }: PageProps<"/admin/
         )}
       </div>
 
-      <h2 className="mt-8 text-lg font-bold">Who invited whom</h2>
+      <h2 className="h3-card mt-8">Who invited whom</h2>
       <div className="mt-3">
         {rows.length === 0 ? (
           <EmptyRow>No referrals yet.</EmptyRow>

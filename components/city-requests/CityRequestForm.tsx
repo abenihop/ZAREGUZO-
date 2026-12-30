@@ -54,7 +54,7 @@ export function CityRequestForm({
         ) : (
           <p className="text-lg font-extrabold">
             {t("cityRequest.exists", { route: result.route })}{" "}
-            <Link href={result.href} className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">{t("cityRequest.existsLink")}</Link>
+            <Link href={result.href} className="btn-ghost">{t("cityRequest.existsLink")}</Link>
           </p>
         )}
         <button

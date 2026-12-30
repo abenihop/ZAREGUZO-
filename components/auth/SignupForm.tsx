@@ -52,7 +52,7 @@ export function SignupForm({ initialRole, next, referralCode, inviter }: { initi
     return (
       <div className="space-y-3 text-center">
         <IconBox icon={MailCheck} size="xl" tone="blue" className="mx-auto" />
-        <h2 className="text-xl font-extrabold">{t("auth.signup.checkEmailTitle")}</h2>
+        <h2 className="h3-card">{t("auth.signup.checkEmailTitle")}</h2>
         <p className="text-ink-muted">{t("auth.signup.checkEmailBody", { email: sentTo })}</p>
       </div>
     );
@@ -150,7 +150,7 @@ export function SignupForm({ initialRole, next, referralCode, inviter }: { initi
       </p>
       <p className="text-center text-sm text-ink-muted">
         {t("auth.signup.haveAccount")}{" "}
-        <Link href={`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+        <Link href={`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="btn-ghost">
           {t("auth.signup.loginLink")}
         </Link>
       </p>

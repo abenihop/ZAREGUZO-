@@ -43,11 +43,11 @@ export function CancelPostButton({ kind, id }: { kind: "item" | "trip"; id: stri
               }
             })
           }
-          className="inline-flex min-h-11 items-center rounded-full bg-danger px-4 font-semibold text-white disabled:opacity-60"
+          className="btn-danger-solid"
         >
           <BusyText busy={pending} busyText={t("editPost.cancelling")}>{t("editPost.yesCancel")}</BusyText>
         </button>
-        <button type="button" onClick={() => setConfirming(false)} className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 font-semibold">
+        <button type="button" onClick={() => setConfirming(false)} className="btn-secondary">
           {t("editPost.keep")}
         </button>
       </div>

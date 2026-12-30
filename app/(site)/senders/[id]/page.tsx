@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgeCheck, Star } from "lucide-react";
+import { BadgeCheck, Check, Star } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { getTranslations } from "@/lib/i18n/server";
@@ -39,9 +39,9 @@ export default async function SenderProfilePage({ params }: PageProps<"/senders/
   const tags = SENDER_TAGS.filter((k) => (p.tag_counts?.[k] ?? 0) > 0);
 
   return (
-    <section className="container-page max-w-3xl py-10 lg:py-14">
+    <section className="container-page max-w-3xl py-12 lg:py-16">
       <p className="text-sm font-semibold text-ink-muted">{t("senderProfile.kicker")}</p>
-      <h1 className="mt-1 flex flex-wrap items-center gap-3 text-3xl font-extrabold sm:text-4xl">
+      <h1 className="h1-page mt-1 flex flex-wrap items-center gap-3">
         {p.display_name}
         {p.kyc_verified && (
           <span className="badge-success inline-flex items-center gap-1 text-sm"><BadgeCheck aria-hidden className="h-4 w-4" /> {t("journeys.card.verified")}</span>
@@ -78,24 +78,24 @@ export default async function SenderProfilePage({ params }: PageProps<"/senders/
 
       {tags.length > 0 && (
         <div className="mt-6">
-          <h2 className="text-lg font-extrabold">{t("senderProfile.travellersSay")}</h2>
+          <h2 className="h3-card">{t("senderProfile.travellersSay")}</h2>
           <ul className="mt-3 flex flex-wrap gap-2">
             {tags.map((k) => (
-              <li key={k} className="rounded-full border border-success/30 bg-success-bg px-4 py-2 text-sm font-semibold text-success">
-                ✓ {t(`reviewTags.${k}` as MessageKey)} · {p.tag_counts[k]}
+              <li key={k} className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success-bg px-4 py-2 text-sm font-semibold text-success">
+                <Check aria-hidden className="h-4 w-4" strokeWidth={2.5} /> {t(`reviewTags.${k}` as MessageKey)} · {p.tag_counts[k]}
               </li>
             ))}
           </ul>
         </div>
       )}
 
-      <h2 className="mt-8 text-lg font-extrabold">{t("senderProfile.reviewsTitle")}</h2>
+      <h2 className="h3-card mt-8">{t("senderProfile.reviewsTitle")}</h2>
       {p.reviews.length === 0 ? (
         <p className="mt-3 rounded-card border border-dashed border-line p-6 text-center text-ink-muted">{t("senderProfile.noReviews")}</p>
       ) : (
         <ul className="mt-3 space-y-3">
           {p.reviews.map((r) => (
-            <li key={r.id} className="card bg-white p-4">
+            <li key={r.id} className="card p-4 sm:p-6 bg-white">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex" aria-label={t("match.review.star", { n: r.rating })}>
                   {[1, 2, 3, 4, 5].map((n) => (

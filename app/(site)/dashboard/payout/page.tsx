@@ -22,11 +22,11 @@ export default async function PayoutPage() {
   const current = (data as PayoutDetailsRow | null) ?? null;
 
   return (
-    <section className="container-page max-w-3xl py-10 lg:py-14">
-      <Link href="/dashboard" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-600">
+    <section className="container-page max-w-3xl py-12 lg:py-16">
+      <Link href="/dashboard" className="btn-ghost gap-2 text-sm">
         <ArrowLeft aria-hidden className="h-4 w-4" /> {t("match.back")}
       </Link>
-      <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{t("payout.title")}</h1>
+      <h1 className="h1-page mt-2">{t("payout.title")}</h1>
       <p className="mt-2 text-ink-muted">{t("payout.subtitle")}</p>
       {current ? (
         <p className="mt-6 rounded-lg border border-success/30 bg-success-bg px-4 py-3 text-sm font-medium text-success">
@@ -35,7 +35,7 @@ export default async function PayoutPage() {
       ) : (
         <p className="mt-6 rounded-lg border border-warning/40 bg-warning-bg px-4 py-3 text-sm font-medium text-warning">{t("payout.missing")}</p>
       )}
-      <div className="card mt-6 p-5">
+      <div className="card p-4 sm:p-6 mt-6">
         <PayoutForm current={current} defaultCurrency={COUNTRY_CURRENCY[user.profile.country ?? ""] ?? "GBP"} />
       </div>
     </section>

@@ -35,7 +35,7 @@ export function EscrowActions({ paymentId, canRelease, releaseNote }: { paymentI
           type="button"
           disabled={pending || reason.trim().length < 5}
           onClick={() => go(() => refundPayment({ paymentId, reason }))}
-          className="btn-secondary mt-2 w-full border-danger/40 text-danger sm:w-auto"
+          className="btn-danger mt-2 w-full sm:w-auto"
         >
           Refund
         </button>

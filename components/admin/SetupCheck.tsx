@@ -98,7 +98,7 @@ export async function SetupCheck() {
   const problems = checks.filter((c) => c.ok === false).length;
   return (
     <section className="mt-6 rounded-card border border-line bg-white p-4" aria-labelledby="setup-check">
-      <h2 id="setup-check" className="text-lg font-extrabold">
+      <h2 id="setup-check" className="h3-card">
         Setup check{" "}
         <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-bold ${problems ? "bg-warning-bg text-warning" : "bg-success-bg text-success"}`}>
           {problems ? `${problems} to fix` : "All good"}

@@ -33,7 +33,7 @@ export function AdminPayoutForm({
     return (
       <div className="space-y-2">
         {msg && <FormAlert tone={msg.tone}>{msg.text}</FormAlert>}
-        <button type="button" onClick={() => setEditing(true)} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600">
+        <button type="button" onClick={() => setEditing(true)} className="btn-ghost text-sm">
           Correct this payout
         </button>
       </div>

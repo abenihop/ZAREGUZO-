@@ -32,11 +32,11 @@ export default async function HubsPage() {
         {hubs.length === 0 ? (
           <p className="text-ink-muted">{t("hubs.none")}</p>
         ) : (
-          <ul className="grid gap-4 md:grid-cols-2" data-testid="hub-list">
+          <ul className="grid gap-4 lg:gap-6 md:grid-cols-2" data-testid="hub-list">
             {hubs.map((h) => (
-              <li key={h.id} className="card p-5">
+              <li key={h.id} className="card p-4 sm:p-6">
                 <p className="badge-success">{t("hubs.open")}</p>
-                <h3 className="mt-3 text-xl font-extrabold">{h.name}</h3>
+                <h3 className="h3-card mt-3">{h.name}</h3>
                 <p className="text-ink-muted">
                   {cityName(t, h.city)} · {h.country}
                 </p>

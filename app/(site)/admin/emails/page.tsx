@@ -24,7 +24,7 @@ export default async function EmailsPage() {
       <div className="mt-5">
         <EmailTester templates={EMAIL_TEMPLATES} defaultTo={me.profile.email} />
       </div>
-      <h2 className="mt-8 text-lg font-extrabold">Last 50 emails</h2>
+      <h2 className="h3-card mt-8">Last 50 emails</h2>
       <div className="mt-3">
         {(logs ?? []).length === 0 ? (
           <EmptyRow>No emails sent yet.</EmptyRow>
@@ -53,7 +53,7 @@ export default async function EmailsPage() {
           </table>
         )}
       </div>
-      <h2 id="texts" className="mt-10 text-lg font-extrabold">Text message reminders</h2>
+      <h2 id="texts" className="h3-card mt-10">Text message reminders</h2>
       <p className="mt-1 text-sm text-ink-muted">
         {optedIn ?? 0} members have turned on text reminders. Drop-off and payment reminders are texted to them as well as emailed. Numbers are masked in this log.
       </p>

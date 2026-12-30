@@ -14,11 +14,11 @@ type Step = { title: string; body: string };
 
 function Steps({ steps, tint }: { steps: Step[]; tint: string }) {
   return (
-    <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    <ol className="grid gap-4 lg:gap-6 sm:grid-cols-2 lg:grid-cols-5">
       {steps.map((s, i) => (
         <li key={s.title} className={`rounded-card border border-line p-5 ${tint}`}>
           <p className="text-sm font-extrabold text-brand-600">{String(i + 1).padStart(2, "0")}</p>
-          <h3 className="mt-1 text-lg font-bold">{s.title}</h3>
+          <h3 className="h3-card mt-1">{s.title}</h3>
           <p className="mt-1 text-ink-muted">{s.body}</p>
         </li>
       ))}
@@ -48,7 +48,7 @@ export default async function HowItWorksPage() {
         </ol>
         <p className="mt-4 max-w-3xl text-ink-muted">{t("escrow.disputeNote")}</p>
         <div className="mt-8 max-w-3xl rounded-card border border-line bg-surface p-5">
-          <h3 className="flex items-center gap-3 text-lg font-bold"><IconBox icon={KeyRound} tone="white" />{t("pages.how.codesTitle")}</h3>
+          <h3 className="h3-card flex items-center gap-3"><IconBox icon={KeyRound} tone="white" />{t("pages.how.codesTitle")}</h3>
           <p className="mt-1 text-ink-muted">{t("pages.how.codesBody")}</p>
         </div>
       </Section>

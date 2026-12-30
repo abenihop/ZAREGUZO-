@@ -24,10 +24,10 @@ export default async function EditTripPage({ params }: PageProps<"/dashboard/tri
   const editable = trip.status === "open" || trip.status === "matched";
 
   return (
-    <section className="container-page py-10 sm:py-14">
+    <section className="container-page py-12 lg:py-16">
       <div className="mx-auto max-w-2xl">
-        <Link href="/dashboard" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600">← {t("editPost.back")}</Link>
-        <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{t("editPost.editTripTitle")}</h1>
+        <Link href="/dashboard" className="btn-ghost text-sm">← {t("editPost.back")}</Link>
+        <h1 className="h1-page mt-2">{t("editPost.editTripTitle")}</h1>
         <p className="mt-2 text-ink-muted">{t("editPost.editTripSubtitle")}</p>
         <div className="mt-8 rounded-card border border-line bg-white p-5 sm:p-8">
           {editable ? (

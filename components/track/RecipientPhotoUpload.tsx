@@ -42,7 +42,7 @@ export function RecipientPhotoUpload({ token, count }: { token: string; count: n
 
   return (
     <div className="mt-6 rounded-card border border-line bg-surface p-5">
-      <h2 className="text-lg font-extrabold">{t("track.photoTitle")}</h2>
+      <h2 className="h3-card">{t("track.photoTitle")}</h2>
       <p className="mt-1 text-ink-muted">{t("track.photoBody")}</p>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" className="sr-only" id="recipient-photo" onChange={(e) => onFile(e.target.files?.[0])} disabled={busy} />
       <label htmlFor="recipient-photo" className={`btn-primary mt-4 w-full cursor-pointer sm:w-auto sm:px-8 ${busy ? "pointer-events-none opacity-70" : ""}`}>

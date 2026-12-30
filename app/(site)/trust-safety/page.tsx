@@ -56,10 +56,10 @@ export default async function TrustSafetyPage() {
       </Section>
 
       <Section title={t("pages.trust.kycTitle")} icon={IdCard} className="bg-surface">
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-4 lg:gap-6 lg:grid-cols-2">
           <p className="rounded-card border border-line bg-white p-5">{t("pages.trust.kycBody")}</p>
           <div className="rounded-card border border-line bg-white p-5">
-            <h3 className="flex items-center gap-3 text-lg font-bold"><IconBox icon={Plane} />{t("pages.trust.travellerTitle")}</h3>
+            <h3 className="h3-card flex items-center gap-3"><IconBox icon={Plane} />{t("pages.trust.travellerTitle")}</h3>
             <p className="mt-1 text-ink-muted">{t("pages.trust.travellerBody")}</p>
           </div>
         </div>

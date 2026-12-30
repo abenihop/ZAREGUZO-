@@ -26,9 +26,9 @@ export default async function JoinPage({ params }: PageProps<"/join/[code]">) {
 
   return (
     <section className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
-      <div className="card bg-white p-6 text-center sm:p-10">
+      <div className="card p-4 sm:p-6 bg-white text-center sm:p-10">
         <IconBox icon={Gift} size="xl" tone="blue" className="mx-auto" />
-        <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">
+        <h1 className="h1-page mt-4">
           {inviter ? t("referral.join.titleNamed", { name: inviter }) : t("referral.join.title")}
         </h1>
         <p className="mx-auto mt-3 max-w-lg text-ink-muted">{t("referral.join.body")}</p>

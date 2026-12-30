@@ -19,8 +19,8 @@ export function SavedLists({ recipients, followed }: { recipients: Saved[]; foll
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <section className="card bg-white p-5 hover:shadow-none">
-        <h2 className="text-xl font-bold">{t("saved.recipientsTitle")}</h2>
+      <section className="card p-4 sm:p-6 bg-white hover:shadow-none">
+        <h2 className="h3-card">{t("saved.recipientsTitle")}</h2>
         <p className="mt-1 text-sm text-ink-muted">{t("saved.recipientsHint")}</p>
         {rs.length === 0 ? (
           <EmptyState compact className="mt-4" icon={UserPlus} title={t("empty.savedRecipients.title")} body={t("empty.savedRecipients.subtitle")} cta={{ href: "/dashboard#bookings", label: t("empty.savedRecipients.cta") }} />
@@ -34,7 +34,7 @@ export function SavedLists({ recipients, followed }: { recipients: Saved[]; foll
                     {r.phone}
                     {r.email ? ` · ${r.email}` : ""}
                   </p>
-                  <Link href={`/post/item?recipient=${r.id}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
+                  <Link href={`/post/item?recipient=${r.id}`} className="btn-ghost text-sm">
                     {t("sendAgain.sendTo", { name: r.full_name })} →
                   </Link>
                 </div>
@@ -52,8 +52,8 @@ export function SavedLists({ recipients, followed }: { recipients: Saved[]; foll
           </ul>
         )}
       </section>
-      <section className="card bg-white p-5 hover:shadow-none">
-        <h2 className="text-xl font-bold">{t("saved.followedTitle")}</h2>
+      <section className="card p-4 sm:p-6 bg-white hover:shadow-none">
+        <h2 className="h3-card">{t("saved.followedTitle")}</h2>
         <p className="mt-1 text-sm text-ink-muted">{t("saved.followedHint")}</p>
         {fs.length === 0 ? (
           <EmptyState compact className="mt-4" icon={Heart} title={t("empty.favourites.title")} body={t("empty.favourites.subtitle")} cta={{ href: "/live-journeys", label: t("empty.favourites.cta") }} />
@@ -61,7 +61,7 @@ export function SavedLists({ recipients, followed }: { recipients: Saved[]; foll
           <ul className="mt-4 divide-y divide-line">
             {fs.map((f) => (
               <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                <Link href={`/travellers/${f.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">{f.name}</Link>
+                <Link href={`/travellers/${f.id}`} className="btn-ghost">{f.name}</Link>
                 <button
                   type="button"
                   disabled={pending}

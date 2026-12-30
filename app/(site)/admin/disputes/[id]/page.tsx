@@ -1,3 +1,4 @@
+import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -30,7 +31,7 @@ export default async function DisputeDetail({ params }: PageProps<"/admin/disput
 
   return (
     <>
-      <Link href="/admin/disputes" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600">← Dispute Centre</Link>
+      <Link href="/admin/disputes" className="btn-ghost text-sm">← Dispute Centre</Link>
       <PageTitle title={`Dispute · ${ManualPaymentProvider.referenceFor(m.id)}`}>
         <StatusBadge status={d.status} />
       </PageTitle>
@@ -53,7 +54,7 @@ export default async function DisputeDetail({ params }: PageProps<"/admin/disput
                   !s.signedUrl ? (
                     <li key={i} className="text-sm text-ink-muted">File no longer available (deleted 90 days after resolution).</li>
                   ) : s.path?.toLowerCase().endsWith(".pdf") ? (
-                    <li key={i}><a href={s.signedUrl} target="_blank" rel="noreferrer" className="btn-secondary w-full">Open PDF {i + 1} ↗</a></li>
+                    <li key={i}><a href={s.signedUrl} target="_blank" rel="noreferrer" className="btn-secondary w-full">Open PDF {i + 1} <ExternalLink aria-hidden className="h-4 w-4" /></a></li>
                   ) : (
                     <li key={i}>
                       <a href={s.signedUrl} target="_blank" rel="noreferrer">

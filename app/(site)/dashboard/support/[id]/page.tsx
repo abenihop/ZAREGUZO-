@@ -27,10 +27,10 @@ export default async function SupportTicketPage({ params }: PageProps<"/dashboar
   const closedLongAgo = tk.status === "closed" && tk.closed_at !== null && nowMs() - new Date(tk.closed_at).getTime() > 30 * 86400000;
 
   return (
-    <section className="container-page max-w-3xl py-8 lg:py-12">
-      <Link href="/dashboard/support" className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">← {t("support.back")}</Link>
+    <section className="container-page max-w-3xl py-12 lg:py-16">
+      <Link href="/dashboard/support" className="btn-ghost">← {t("support.back")}</Link>
       <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-2xl font-extrabold break-words sm:text-3xl">{tk.subject}</h1>
+        <h1 className="h1-page break-words">{tk.subject}</h1>
         <span className={BADGE[tk.status]} data-testid="ticket-status">{t(`support.status.${tk.status}` as MessageKey)}</span>
       </div>
       <p className="mt-1 text-sm text-ink-muted">

@@ -1,4 +1,5 @@
 "use client";
+import { ExternalLink } from "lucide-react";
 
 import { BusyText } from "@/components/ui/BusyText";
 import { useRef, useState, useTransition } from "react";
@@ -279,8 +280,8 @@ export function BlogForm({ post }: { post?: BlogPostRow }) {
           {published ? "Unpublish (back to draft)" : "Save draft"}
         </button>
         {published && post && (
-          <a href={`/blog/${post.slug}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center justify-center font-semibold text-brand-600">
-            View on the blog ↗
+          <a href={`/blog/${post.slug}`} target="_blank" rel="noopener" className="btn-ghost justify-center">
+            View on the blog <ExternalLink aria-hidden className="h-4 w-4" />
           </a>
         )}
         {post && (

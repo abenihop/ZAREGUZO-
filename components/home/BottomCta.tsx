@@ -10,7 +10,7 @@ export async function BottomCta() {
     <section className="container-page py-12 lg:py-16" aria-labelledby="bottom-cta-title">
       <div className="relative isolate overflow-hidden rounded-card bg-[#0B1220] px-6 py-10 text-center text-white sm:px-10 sm:py-14">
         <CtaBackdrop />
-        <h2 id="bottom-cta-title" className="text-2xl font-extrabold sm:text-3xl lg:text-4xl">
+        <h2 id="bottom-cta-title" className="h2-section">
           {t("home.bottomCta.title")}
         </h2>
         <p className="mt-3 text-lg text-white/85">{t("home.bottomCta.subtitle")}</p>

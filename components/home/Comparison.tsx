@@ -8,13 +8,13 @@ export async function Comparison() {
   return (
     <section className="container-page py-12 lg:py-16" aria-labelledby="comparison-title">
       <p className="text-sm font-bold uppercase tracking-wider text-brand-600">{t("home.comparison.eyebrow")}</p>
-      <h2 id="comparison-title" className="mt-2 text-2xl font-extrabold sm:text-3xl lg:text-4xl">
+      <h2 id="comparison-title" className="h2-section mt-2">
         {t("home.comparison.title")}
       </h2>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
-        <div className="card p-6" data-reveal>
-          <h3 className="text-lg font-bold">{t("home.comparison.courierTitle")}</h3>
+      <div className="mt-8 grid gap-4 lg:gap-6 md:grid-cols-2">
+        <div className="card p-4 sm:p-6" data-reveal>
+          <h3 className="h3-card">{t("home.comparison.courierTitle")}</h3>
           <ul className="mt-4 space-y-3">
             {t.list("home.comparison.courier").map((line) => (
               <li key={line} className="flex gap-3">
@@ -27,7 +27,7 @@ export async function Comparison() {
           </ul>
         </div>
         <div className="rounded-card border-2 border-brand-500 bg-white p-6 shadow-card-hover">
-          <h3 className="flex items-center gap-3 text-lg font-bold">
+          <h3 className="h3-card flex items-center gap-3">
             <IconBox icon={Plane} />
             {t("home.comparison.zareguzoTitle")}
           </h3>

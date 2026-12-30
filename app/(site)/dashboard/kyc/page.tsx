@@ -28,14 +28,14 @@ export default async function KycPage() {
   const canUpload = p.kyc_status === "not_submitted" || p.kyc_status === "rejected";
 
   return (
-    <section className="container-page max-w-3xl py-10 lg:py-14">
-      <Link href="/dashboard" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-600">
+    <section className="container-page max-w-3xl py-12 lg:py-16">
+      <Link href="/dashboard" className="btn-ghost gap-2 text-sm">
         <ArrowLeft aria-hidden className="h-4 w-4" /> {t("match.back")}
       </Link>
-      <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{t("kycPage.title")}</h1>
+      <h1 className="h1-page mt-2">{t("kycPage.title")}</h1>
       <p className="mt-2 text-ink-muted">{t("kycPage.subtitle")}</p>
 
-      <div className="card mt-6 flex flex-wrap items-center gap-3 p-4">
+      <div className="card p-4 sm:p-6 mt-6 flex flex-wrap items-center gap-3">
         <span className={TONE[p.kyc_status]}>{t(`kycPage.status.${p.kyc_status}`)}</span>
         <p className="min-w-0 flex-1 text-sm">
           {t(`dashboard.kyc.${p.kyc_status}`, { reason: p.kyc_rejection_reason ?? "" })}
@@ -43,8 +43,8 @@ export default async function KycPage() {
       </div>
 
       {canUpload && (
-        <div className="card mt-8 bg-white p-5 sm:p-6">
-          <h2 className="text-xl font-extrabold">{p.kyc_status === "rejected" ? t("kycPage.uploadAgain") : t("kycPage.upload")}</h2>
+        <div className="card p-4 sm:p-6 mt-8 bg-white">
+          <h2 className="h3-card">{p.kyc_status === "rejected" ? t("kycPage.uploadAgain") : t("kycPage.upload")}</h2>
           <div className="mt-4">
             <KycForm userId={p.id} types={kycTypesFor(p.country)} />
           </div>
@@ -52,8 +52,8 @@ export default async function KycPage() {
       )}
 
       {isMember(p) && (
-        <div className="card mt-8 bg-white p-5 sm:p-6" id="travel">
-          <h2 className="text-xl font-extrabold">{t("post.trip.docsTitle")}</h2>
+        <div className="card p-4 sm:p-6 mt-8 bg-white" id="travel">
+          <h2 className="h3-card">{t("post.trip.docsTitle")}</h2>
           <p className="mt-1 text-sm text-ink-muted">{t("post.trip.docsHint")}</p>
           <div className="mt-4">
             <TravelChecks visa={p.visa_status_confirmed} routeDocument={p.route_document_valid_confirmed} />
@@ -63,10 +63,10 @@ export default async function KycPage() {
 
       {docs && docs.length > 0 && (
         <div className="mt-8">
-          <h2 className="text-xl font-extrabold">{t("kycPage.history")}</h2>
+          <h2 className="h3-card">{t("kycPage.history")}</h2>
           <ul className="mt-3 space-y-2">
             {docs.map((d) => (
-              <li key={d.id} className="card p-4 text-sm">
+              <li key={d.id} className="card p-4 sm:p-6 text-sm">
                 <p className="font-bold">{t(`kycPage.types.${d.document_type}`)}</p>
                 <p className="mt-1 text-ink-muted">{t("kycPage.uploadedOn", { date: formatDate(d.uploaded_at.slice(0, 10), locale, false) })}</p>
               </li>

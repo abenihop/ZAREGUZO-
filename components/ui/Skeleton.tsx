@@ -53,7 +53,7 @@ export function RowSkeleton() {
 
 export function JourneyGridSkeleton({ n = 6 }: { n?: number }) {
   return (
-    <ul aria-hidden className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="skeleton">
+    <ul aria-hidden className="mt-6 grid gap-4 lg:gap-6 sm:grid-cols-2 lg:grid-cols-3" data-testid="skeleton">
       {Array.from({ length: n }, (_, i) => <JourneyCardSkeleton key={i} />)}
     </ul>
   );

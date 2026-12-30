@@ -76,19 +76,19 @@ export default async function TravellerPage({ params }: PageProps<"/travellers/[
   const avg = p.avg_rating === null ? null : Number(p.avg_rating);
 
   return (
-    <section className="container-page py-8 lg:py-12">
-      <Link href="/live-journeys" className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+    <section className="container-page py-12 lg:py-16">
+      <Link href="/live-journeys" className="btn-ghost">
         {t("traveller.back")}
       </Link>
 
-      <div className="mt-4 card bg-white p-6 hover:shadow-none">
+      <div className="mt-4 card p-4 sm:p-6 bg-white hover:shadow-none">
         <p className="text-sm font-semibold text-ink-muted">{t("journeys.detail.traveller")}</p>
         <div className="mt-1 flex flex-wrap items-center gap-3">
           {p.avatar_url && (
             // eslint-disable-next-line @next/next/no-img-element -- member photo from our own storage
             <img src={p.avatar_url} alt="" className="h-14 w-14 rounded-full border border-line object-cover" data-testid="traveller-avatar" />
           )}
-          <h1 className="text-3xl font-extrabold sm:text-4xl">{p.display_name}</h1>
+          <h1 className="h1-page">{p.display_name}</h1>
           <span className="badge-success">
             <BadgeCheck aria-hidden className="h-3.5 w-3.5" /> {t("journeys.card.verified")}
           </span>
@@ -130,8 +130,8 @@ export default async function TravellerPage({ params }: PageProps<"/travellers/[
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
-        <section aria-labelledby="reviews-title" className="card bg-white p-6 hover:shadow-none">
-          <h2 id="reviews-title" className="text-xl font-extrabold">{t("traveller.reviewsTitle")}</h2>
+        <section aria-labelledby="reviews-title" className="card p-4 sm:p-6 bg-white hover:shadow-none">
+          <h2 id="reviews-title" className="h3-card">{t("traveller.reviewsTitle")}</h2>
           {total > 0 && (
             <ul className="mt-4 space-y-1.5" aria-label={t("traveller.breakdown")}>
               {[5, 4, 3, 2, 1].map((n) => {
@@ -177,8 +177,8 @@ export default async function TravellerPage({ params }: PageProps<"/travellers/[
           <p className="mt-4 text-xs text-ink-muted">{t("traveller.reviewsNote")}</p>
         </section>
 
-        <section aria-labelledby="upcoming-title" className="card bg-white p-6 hover:shadow-none">
-          <h2 id="upcoming-title" className="text-xl font-extrabold">{t("traveller.upcoming")}</h2>
+        <section aria-labelledby="upcoming-title" className="card p-4 sm:p-6 bg-white hover:shadow-none">
+          <h2 id="upcoming-title" className="h3-card">{t("traveller.upcoming")}</h2>
           {p.upcoming.length === 0 ? (
             <p className="mt-4 rounded-lg bg-surface p-4 text-ink-muted">{t("traveller.noUpcoming")}</p>
           ) : (

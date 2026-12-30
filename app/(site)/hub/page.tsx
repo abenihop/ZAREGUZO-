@@ -44,8 +44,8 @@ export default async function HubPage({ searchParams }: PageProps<"/hub">) {
   const type = found?.status === "paid_escrow" ? "drop_off" : found && ["handed_to_traveler", "in_transit"].includes(found.status) ? "collection" : null;
 
   return (
-    <section className="container-page max-w-2xl py-10 lg:py-14">
-      <h1 className="text-3xl font-extrabold sm:text-4xl">{t("hub.title")}</h1>
+    <section className="container-page max-w-2xl py-12 lg:py-16">
+      <h1 className="h1-page">{t("hub.title")}</h1>
       <p className="mt-2 text-ink-muted">{t("hub.subtitle")}</p>
       <Link href="/hub/kyc" className="btn-secondary mt-4 w-full sm:w-auto">
         <IdCard aria-hidden className="h-5 w-5" strokeWidth={1.75} /> ID checks to review →
@@ -70,7 +70,7 @@ export default async function HubPage({ searchParams }: PageProps<"/hub">) {
           {found && (
             <div className="mt-6 rounded-card border border-line bg-white p-4 sm:p-5">
               <p className="font-mono text-sm font-bold text-ink-muted">{ManualPaymentProvider.referenceFor(found.id)}</p>
-              <h2 className="mt-1 text-xl font-extrabold">
+              <h2 className="h3-card mt-1">
                 {found.trip ? `${cityName(t, found.trip.departure_city)} → ${cityName(t, found.trip.destination_city)}` : "—"}
               </h2>
               <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
@@ -87,7 +87,7 @@ export default async function HubPage({ searchParams }: PageProps<"/hub">) {
               <div className="mt-5 border-t border-line pt-5">
                 {type ? (
                   <>
-                    <h3 className="mb-3 text-lg font-extrabold">{type === "drop_off" ? t("hub.dropOffTitle") : t("hub.collectionTitle")}</h3>
+                    <h3 className="h3-card mb-3">{type === "drop_off" ? t("hub.dropOffTitle") : t("hub.collectionTitle")}</h3>
                     {type === "collection" && recipient && (
                       <p className="mb-3 rounded-lg bg-warning-bg px-3 py-2 font-medium text-warning">{t("hub.checkRecipientId", { name: recipient.full_name })}</p>
                     )}

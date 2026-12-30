@@ -1,3 +1,4 @@
+import { IconBox } from "@/components/ui/IconBox";
 import { cookies } from "next/headers";
 import { OnboardingCard, ONBOARDING_COOKIE } from "@/components/onboarding/OnboardingCard";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -60,7 +61,7 @@ function totals(rows: { amount: number; currency: CurrencyCode }[], locale: Loca
 function Section({ id, title, hint, children }: { id?: string; title: string; hint?: string; children: React.ReactNode }) {
   return (
     <section id={id} className="min-w-0 scroll-mt-24">
-      <h2 className="text-xl font-extrabold">{title}</h2>
+      <h2 className="h3-card">{title}</h2>
       {hint && <p className="mt-1 text-sm text-ink-muted">{hint}</p>}
       <div className="mt-4">{children}</div>
     </section>
@@ -75,7 +76,7 @@ function SidePrompt({ text, href, cta, icon, testId }: { text: string; href: str
   const Icon = icon === "plane" ? Plane : Package;
   return (
     <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5 sm:flex-row sm:items-center lg:col-span-2" data-testid={testId}>
-      <Icon aria-hidden className="h-6 w-6 shrink-0 text-brand-500" strokeWidth={1.75} />
+      <IconBox icon={Icon} />
       <p className="min-w-0 flex-1 font-medium">{text}</p>
       <Link href={href} className="btn-secondary w-full sm:w-auto">{cta}</Link>
     </div>
@@ -87,7 +88,7 @@ function MatchRowCard({ m, t, locale, role }: { m: MatchView; t: Translator; loc
   const needsPay = role === "sender" && m.status === "pending_payment";
   return (
     <li>
-      <Link href={`/dashboard/matches/${m.id}`} className="card flex items-center gap-3 bg-white p-4">
+      <Link href={`/dashboard/matches/${m.id}`} className="card p-4 sm:p-6 flex items-center gap-3 bg-white">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-bold">
@@ -195,10 +196,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   if (travelFirst) statGroups.reverse();
 
   return (
-    <section className="container-page py-10 lg:py-14">
+    <section className="container-page py-12 lg:py-16">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold sm:text-4xl">{t("dashboard.title", { name: firstName })}</h1>
+          <h1 className="h1-page">{t("dashboard.title", { name: firstName })}</h1>
           <p className="mt-1 text-ink-muted">{member ? t("dashboard.roleBoth") : null}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -339,7 +340,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               {trips && trips.length > 0 ? (
                 <ul className="space-y-3">
                   {(trips as TripRow[]).map((trip) => (
-                    <li key={trip.id} className="card bg-white p-4">
+                    <li key={trip.id} className="card p-4 sm:p-6 bg-white">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="font-bold">
                           {cityName(t, trip.departure_city)} → {cityName(t, trip.destination_city)}
@@ -352,12 +353,12 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                       </p>
                       <div className="mt-2 flex flex-wrap items-center gap-x-5">
                         {trip.status === "open" && trip.flight_date >= today && Number(trip.remaining_kg) > 0 && (
-                          <Link href={`/dashboard/trips/${trip.id}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
+                          <Link href={`/dashboard/trips/${trip.id}`} className="btn-ghost text-sm">
                             {t("dashboard.parcelsForTrip")}
                           </Link>
                         )}
                         {(trip.status === "open" || trip.status === "matched") && trip.flight_date >= today && (
-                          <Link href={`/dashboard/trips/${trip.id}/edit`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
+                          <Link href={`/dashboard/trips/${trip.id}/edit`} className="btn-ghost text-sm">
                             {t("editPost.edit")}
                           </Link>
                         )}
@@ -382,7 +383,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                       const share = Number(m.payment!.amount) - Number(m.payment!.platform_fee);
                       return (
                         <li key={m.id}>
-                          <Link href={`/dashboard/matches/${m.id}`} className="card flex items-center gap-3 bg-white p-4">
+                          <Link href={`/dashboard/matches/${m.id}`} className="card p-4 sm:p-6 flex items-center gap-3 bg-white">
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-2">
                                 <p className="font-bold">{formatMoney(po ? Number(po.amount) : share, m.currency, locale)}</p>
@@ -427,7 +428,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               {items && items.length > 0 ? (
                 <ul className="space-y-3">
                   {(items as ItemRow[]).map((item) => (
-                    <li key={item.id} className="card bg-white p-4">
+                    <li key={item.id} className="card p-4 sm:p-6 bg-white">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="line-clamp-1 min-w-0 flex-1 font-bold">{item.description}</p>
                         <span className={STATUS_STYLE[item.status]}>{t(`dashboard.status.${item.status}`)}</span>
@@ -445,11 +446,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                         <div className="mt-2 flex flex-wrap items-center gap-x-5">
                           <Link
                             href={`/live-journeys?${new URLSearchParams({ ...(item.departure_city && { from: item.departure_city }), to: item.destination_city, kg: String(item.weight_kg), item: item.id })}`}
-                            className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline"
+                            className="btn-ghost text-sm"
                           >
                             {t("dashboard.findTraveller")} →
                           </Link>
-                          <Link href={`/dashboard/items/${item.id}/edit`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
+                          <Link href={`/dashboard/items/${item.id}/edit`} className="btn-ghost text-sm">
                             {t("editPost.edit")}
                           </Link>
                           <CancelPostButton kind="item" id={item.id} />

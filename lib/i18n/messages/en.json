@@ -1721,7 +1721,7 @@
     "removeLabel": "Remove {name}",
     "followedTitle": "Travellers you follow",
     "followedHint": "We email you when they post a new trip. Turn these emails off in Email settings (route alerts).",
-    "followedEmpty": "You're not following anyone yet. Tap ♥ Follow on a traveller's profile.",
+    "followedEmpty": "You're not following anyone yet. Tap Follow on a traveller's profile.",
     "unfollow": "Unfollow",
     "unfollowLabel": "Unfollow {name}"
   },

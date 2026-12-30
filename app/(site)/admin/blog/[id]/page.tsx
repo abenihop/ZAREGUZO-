@@ -19,7 +19,7 @@ export default async function EditBlogPostPage({ params }: PageProps<"/admin/blo
   }
   return (
     <>
-      <Link href="/admin/blog" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600">← All articles</Link>
+      <Link href="/admin/blog" className="btn-ghost text-sm">← All articles</Link>
       <PageTitle title={post ? "Edit article" : "New article"} />
       <BlogForm post={post ?? undefined} />
     </>

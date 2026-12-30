@@ -28,10 +28,10 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/da
     `inline-flex min-h-11 items-center justify-center rounded-full px-5 text-sm font-bold ${active ? "bg-brand-600 text-white" : "text-ink hover:bg-surface"}`;
 
   return (
-    <section className="container-page py-8 lg:py-12">
-      <Link href="/dashboard" className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">← {t("saved.back")}</Link>
+    <section className="container-page py-12 lg:py-16">
+      <Link href="/dashboard" className="btn-ghost">← {t("saved.back")}</Link>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-extrabold sm:text-4xl">{t("notifications.title")}</h1>
+        <h1 className="h1-page">{t("notifications.title")}</h1>
         {unread > 0 && <MarkAllRead />}
       </div>
       <nav aria-label={t("notifications.title")} className="mt-5 inline-grid grid-cols-2 gap-1 rounded-full border border-line bg-white p-1">

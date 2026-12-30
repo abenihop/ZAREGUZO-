@@ -28,7 +28,7 @@ export function ReviewModeration({ reviewId, userId, hidden }: { reviewId: strin
   }
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="btn-secondary mt-2 w-full border-danger/40 px-3 text-sm text-danger sm:w-auto">
+      <button type="button" onClick={() => setOpen(true)} className="btn-danger mt-2 w-full sm:w-auto">
         Hide from profile
       </button>
     );
@@ -39,7 +39,7 @@ export function ReviewModeration({ reviewId, userId, hidden }: { reviewId: strin
       <input id={`hide-${reviewId}`} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} className="field-input" placeholder="e.g. Contains a phone number" />
       {error && <p className="text-sm text-danger">{error}</p>}
       <div className="flex flex-col gap-2 sm:flex-row">
-        <button type="button" disabled={pending || reason.trim().length < 3} onClick={() => go(true)} className="btn-secondary w-full border-danger/40 px-3 text-sm text-danger sm:w-auto">
+        <button type="button" disabled={pending || reason.trim().length < 3} onClick={() => go(true)} className="btn-danger w-full sm:w-auto">
           Hide review
         </button>
         <button type="button" onClick={() => setOpen(false)} className="btn-secondary w-full px-3 text-sm sm:w-auto">Cancel</button>

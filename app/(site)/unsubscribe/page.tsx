@@ -24,18 +24,18 @@ export default async function UnsubscribePage({ searchParams }: PageProps<"/unsu
       {done ? (
         <>
           <IconBox icon={CheckCircle2} size="xl" tone="green" className="mx-auto" />
-          <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">{t("emailSettings.unsub.doneTitle")}</h1>
+          <h1 className="h1-page mt-4">{t("emailSettings.unsub.doneTitle")}</h1>
           <p className="mt-3 text-lg text-ink-muted">{t("emailSettings.unsub.doneBody", { kind: kind(done) })}</p>
         </>
       ) : sp.error || !KINDS.includes(c) ? (
         <>
-          <h1 className="text-3xl font-extrabold sm:text-4xl">{t("emailSettings.unsub.errorTitle")}</h1>
+          <h1 className="h1-page">{t("emailSettings.unsub.errorTitle")}</h1>
           <p className="mt-3 text-lg text-ink-muted">{t("emailSettings.unsub.errorBody")}</p>
         </>
       ) : (
         <>
           <IconBox icon={MailX} size="xl" tone="blue" className="mx-auto" />
-          <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">{t("emailSettings.unsub.title", { kind: kind(c) })}</h1>
+          <h1 className="h1-page mt-4">{t("emailSettings.unsub.title", { kind: kind(c) })}</h1>
           <p className="mt-3 text-lg text-ink-muted">{t("emailSettings.unsub.body")}</p>
           <form method="post" action={action} className="mt-8">
             <button type="submit" className="btn-primary w-full sm:w-auto">{t("emailSettings.unsub.button")}</button>

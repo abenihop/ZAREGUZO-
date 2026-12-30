@@ -4,7 +4,7 @@ export function PageTitle({ title, hint, children }: { title: string; hint?: str
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-extrabold sm:text-3xl">{title}</h1>
+        <h1 className="h2-section">{title}</h1>
         {hint && <p className="mt-1 text-sm text-ink-muted">{hint}</p>}
       </div>
       {children}

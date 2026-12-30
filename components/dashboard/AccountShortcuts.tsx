@@ -7,10 +7,10 @@ type Action = { href: string; label: string; testId?: string };
 
 function ShortcutCard({ icon, title, text, actions, chips = false }: { icon: LucideIcon; title: string; text: string; actions: Action[]; chips?: boolean }) {
   return (
-    <li className="card lift flex flex-col bg-white p-5 sm:p-6">
+    <li className="card p-4 sm:p-6 lift flex flex-col bg-white">
       <div className="flex items-center gap-3">
         <IconBox icon={icon} />
-        <h3 className="text-lg font-bold">{title}</h3>
+        <h3 className="h3-card">{title}</h3>
       </div>
       <p className="mt-3 text-sm text-ink-muted">{text}</p>
       <div className={`mt-auto pt-4 ${chips ? "flex flex-wrap gap-2" : "flex flex-wrap gap-x-5"}`}>
@@ -43,7 +43,7 @@ export function AccountShortcuts({ t }: { t: Translator }) {
       <h2 id="shortcuts-title" className="text-xs font-bold uppercase tracking-wider text-ink-muted">
         {t("dashboard.shortcuts.heading")}
       </h2>
-      <ul className="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1.45fr]" data-reveal-stagger>
+      <ul className="mt-3 grid gap-4 lg:gap-6 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1.45fr]" data-reveal-stagger>
         <ShortcutCard
           icon={BellRing}
           title={t("dashboard.shortcuts.alertsTitle")}

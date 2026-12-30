@@ -31,7 +31,7 @@ export function PageHero({
             {pill}
           </p>
         )}
-        <h1 className="mt-4 max-w-3xl text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">{title}</h1>
+        <h1 className="h1-page mt-4 max-w-3xl">{title}</h1>
         {intro && <p className="mt-4 max-w-2xl text-lg text-ink-muted">{intro}</p>}
         {children}
         </div>
@@ -49,7 +49,7 @@ export function Section({ id, title, intro, icon, children, className = "" }: { 
   return (
     <section id={id} className={`scroll-mt-24 py-12 lg:py-16 ${className}`}>
       <div className="container-page">
-        <h2 className="flex items-center gap-3 text-2xl font-extrabold sm:text-3xl">
+        <h2 className="h2-section flex items-center gap-3">
           {icon && <IconBox icon={icon} size="lg" />}
           {title}
         </h2>
@@ -62,11 +62,11 @@ export function Section({ id, title, intro, icon, children, className = "" }: { 
 
 export function CardGrid({ items, icons, tone = "blue" }: { items: { icon?: LucideIcon; title: string; body: string }[]; icons?: LucideIcon[]; tone?: "blue" | "green" }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
+    <ul className="grid gap-4 lg:gap-6 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
       {items.map((i, n) => {
         const Icon = i.icon ?? icons?.[n];
         return (
-        <li key={i.title} className="card p-5">
+        <li key={i.title} className="card p-4 sm:p-6">
           {Icon && <IconBox icon={Icon} tone={tone} />}
           <h3 className={`${Icon ? "mt-4" : "mt-0"} text-lg font-bold`}>{i.title}</h3>
           <p className="mt-1 text-ink-muted">{i.body}</p>
@@ -99,7 +99,7 @@ export function CtaBand({ title, body, href, label, secondary }: { title: string
       <div className="container-page">
         <div className="relative isolate overflow-hidden rounded-card bg-[#0B1220] px-6 py-10 text-center text-white sm:px-10">
           <CtaBackdrop />
-          <h2 className="text-2xl font-extrabold sm:text-3xl">{title}</h2>
+          <h2 className="h2-section">{title}</h2>
           {body && <p className="mx-auto mt-3 max-w-xl text-white/80">{body}</p>}
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
             <Link href={href} className="btn-primary w-full sm:w-auto">
@@ -136,12 +136,12 @@ export async function LegalPage({ title, updated, intro, sections }: { title: st
   return (
     <>
       {locale === "am" && (
-        <div className="container-page pt-6">
+        <div className="container-page pt-12 lg:pt-16">
           <p className="rounded-card border border-info/20 bg-info-bg px-4 py-3 text-sm font-medium text-info">{t("common.legalTranslation")}</p>
         </div>
       )}
-      <article className="container-page py-10 lg:py-14">
-        <h1 className="text-3xl font-extrabold sm:text-4xl lg:text-5xl">{title}</h1>
+      <article className={`container-page ${locale === "am" ? "pb-12 pt-8 lg:pb-16" : "py-12 lg:py-16"}`}>
+        <h1 className="h1-page">{title}</h1>
         <p className="mt-2 text-sm text-ink-muted">{t("common.lastUpdated", { date: updated })}</p>
         <div className="mt-8 grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
           <nav aria-label={t("common.contents")} className="lg:sticky lg:top-24 lg:self-start">

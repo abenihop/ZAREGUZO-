@@ -22,7 +22,7 @@ export async function Hero() {
 
       <div className="container-page py-16 sm:py-20 lg:py-28">
         <div className="max-w-3xl">
-          <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-6xl">{t("hero.title")}</h1>
+          <h1 className="h1-hero">{t("hero.title")}</h1>
           <p className="mt-5 text-lg text-white/90 sm:text-xl">{t("hero.subtitle")}</p>
           <p className="mt-3 text-base text-white/85">
             {t("hero.line")}{" "}

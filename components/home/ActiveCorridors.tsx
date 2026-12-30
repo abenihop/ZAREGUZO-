@@ -37,16 +37,16 @@ export async function ActiveCorridors() {
     <section className="bg-surface" aria-labelledby="corridors-title">
       <div className="container-page py-12 lg:py-16">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="corridors-title" className="inline-flex items-center gap-2 text-2xl font-extrabold sm:text-3xl">
+          <h2 id="corridors-title" className="h2-section inline-flex items-center gap-2">
             <span aria-hidden className="h-3 w-3 rounded-full bg-success" />
             {t("home.corridors.title")}
           </h2>
-          <Link href="/routes" className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+          <Link href="/routes" className="btn-ghost">
             {t("cta.viewAll")}
           </Link>
         </div>
 
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
+        <ul className="mt-8 grid gap-4 lg:gap-6 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
           {HOME_CORRIDORS.map((c) => {
             const a = availabilityFor(availability, c);
             const travellers =

@@ -1,3 +1,4 @@
+import { IconBox } from "@/components/ui/IconBox";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BellRing } from "lucide-react";
@@ -26,20 +27,20 @@ export default async function AlertsPage({ searchParams }: PageProps<"/dashboard
   const initial = { from: str(sp.from), to: str(sp.to) || "Addis Ababa", dateFrom: iso(str(sp.date)), dateTo: "", kg };
 
   return (
-    <div className="container-page max-w-3xl py-10 lg:py-12">
-      <Link href="/dashboard" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600">← {t("alerts.back")}</Link>
-      <h1 className="mt-2 flex items-center gap-2 text-3xl font-extrabold sm:text-4xl">
-        <BellRing aria-hidden className="h-8 w-8 text-brand-600" /> {t("alerts.title")}
+    <div className="container-page max-w-3xl py-12 lg:py-16">
+      <Link href="/dashboard" className="btn-ghost text-sm">← {t("alerts.back")}</Link>
+      <h1 className="h1-page mt-2 flex items-center gap-3">
+        <IconBox icon={BellRing} size="lg" /> {t("alerts.title")}
       </h1>
       <p className="mt-2 text-lg text-ink-muted">{t("alerts.subtitle")}</p>
 
       <section className="mt-8">
-        <h2 className="mb-3 text-lg font-extrabold">{t("alerts.newTitle")}</h2>
+        <h2 className="h3-card mb-3">{t("alerts.newTitle")}</h2>
         <RouteAlertForm initial={initial} today={today} />
       </section>
 
       <section className="mt-10">
-        <h2 className="text-lg font-extrabold">{t("alerts.yourAlerts")}</h2>
+        <h2 className="h3-card">{t("alerts.yourAlerts")}</h2>
         {(alerts ?? []).length === 0 ? (
           <p className="mt-3 rounded-card border border-dashed border-line bg-surface p-6 text-center text-ink-muted">{t("alerts.none")}</p>
         ) : (
@@ -51,7 +52,7 @@ export default async function AlertsPage({ searchParams }: PageProps<"/dashboard
                 : t("alerts.fromDate", { from: formatDate(a.date_from < today ? today : a.date_from, locale, false) });
               const searchHref = `/live-journeys?${new URLSearchParams({ from: a.departure_city, to: a.destination_city, ...(a.min_kg ? { kg: String(a.min_kg) } : {}) })}`;
               return (
-                <li key={a.id} className="card bg-white p-4">
+                <li key={a.id} className="card p-4 sm:p-6 bg-white">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-lg font-extrabold">{a.departure_city} → {a.destination_city}</p>
                     <span className={expired ? "badge-danger" : a.active ? "badge-success" : "badge-warning"}>
@@ -63,7 +64,7 @@ export default async function AlertsPage({ searchParams }: PageProps<"/dashboard
                     {a.min_kg ? ` · ${t("alerts.minKg", { kg: String(a.min_kg) })}` : ""}
                   </p>
                   <p className="mt-1 text-sm text-ink-muted">{t("alerts.sent", { n: String(a.notified_count) })}</p>
-                  <Link href={searchHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600">{t("alerts.seeNow")} →</Link>
+                  <Link href={searchHref} className="btn-ghost text-sm">{t("alerts.seeNow")} →</Link>
                   <AlertActions id={a.id} active={a.active} expired={expired} />
                 </li>
               );

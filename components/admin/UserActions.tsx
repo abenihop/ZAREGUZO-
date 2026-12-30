@@ -60,7 +60,7 @@ function Action({
               }
             })
           }
-          className={danger ? "btn-secondary w-full border-danger/40 text-danger sm:w-auto" : "btn-primary w-full sm:w-auto"}
+          className={danger ? "btn-danger w-full sm:w-auto" : "btn-primary w-full sm:w-auto"}
         >
           <BusyText busy={pending} busyText={"Working…"}>{button}</BusyText>
         </button>

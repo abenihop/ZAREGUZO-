@@ -54,7 +54,7 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/admin/
               <div className="grid gap-4 border-t border-line p-4 lg:grid-cols-2">
                 <dl className="grid gap-2 text-sm">
                   <div><dt className="text-ink-muted">Email</dt><dd><a href={`mailto:${r.email}?subject=${encodeURIComponent("Your Zareguzo enquiry")}`} className="inline-flex min-h-11 items-center break-all font-semibold text-brand-600">{r.email}</a></dd></div>
-                  {r.phone && <div><dt className="text-ink-muted">Phone</dt><dd><a href={`tel:${r.phone}`} className="inline-flex min-h-11 items-center font-semibold text-brand-600">{r.phone}</a></dd></div>}
+                  {r.phone && <div><dt className="text-ink-muted">Phone</dt><dd><a href={`tel:${r.phone}`} className="btn-ghost">{r.phone}</a></dd></div>}
                   {r.country && <div><dt className="text-ink-muted">Country</dt><dd>{r.country}</dd></div>}
                   {r.routes && <div><dt className="text-ink-muted">Routes</dt><dd>{r.routes}</dd></div>}
                   {r.frequency && <div><dt className="text-ink-muted">How often</dt><dd>{FREQ[r.frequency]}</dd></div>}

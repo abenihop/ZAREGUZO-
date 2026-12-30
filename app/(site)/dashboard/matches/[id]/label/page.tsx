@@ -60,10 +60,10 @@ export default async function ParcelLabelPage({ params }: PageProps<"/dashboard/
   return (
     <section className="container-page py-8 print:max-w-none print:p-0 lg:py-12">
       <div className="print:hidden">
-        <Link href={`/dashboard/matches/${m.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+        <Link href={`/dashboard/matches/${m.id}`} className="btn-ghost">
           ← {t("packing.back")}
         </Link>
-        <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">{t("packing.title")}</h1>
+        <h1 className="h2-section mt-2">{t("packing.title")}</h1>
         <p className="mt-2 max-w-2xl text-ink-muted">{t("packing.intro")}</p>
         <div className="mt-4">
           <PrintButton label={t("packing.print")} />
@@ -134,7 +134,7 @@ export default async function ParcelLabelPage({ params }: PageProps<"/dashboard/
       {/* Tips */}
       <div className="mt-10 grid gap-8 print:mt-6 print:gap-4 lg:grid-cols-[3fr_2fr]">
         <div>
-          <h2 className="flex items-center gap-2 text-xl font-extrabold">
+          <h2 className="h3-card flex items-center gap-2">
             <PackageCheck aria-hidden className="h-6 w-6 text-brand-600" /> {tips.tipsTitle}
           </h2>
           <ul className="mt-4 space-y-3 print:space-y-1.5 print:text-sm" data-testid="packing-tips">
@@ -150,7 +150,7 @@ export default async function ParcelLabelPage({ params }: PageProps<"/dashboard/
           </Link>
         </div>
         <div className="print:break-inside-avoid">
-          <h2 className="text-xl font-extrabold">{tips.handoverTitle}</h2>
+          <h2 className="h3-card">{tips.handoverTitle}</h2>
           <ol className="mt-4 list-decimal space-y-3 pl-5 print:space-y-1.5 print:text-sm">
             {tips.handover.map((h) => (
               <li key={h}>{h}</li>

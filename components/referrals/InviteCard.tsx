@@ -42,11 +42,11 @@ export function InviteCard({ link, stats }: { link: string; stats: Stats }) {
   }
 
   return (
-    <section aria-labelledby="invite-title" className="card mt-10 bg-white p-5 sm:p-8" data-testid="invite-card">
+    <section aria-labelledby="invite-title" className="card p-4 sm:p-6 mt-10 bg-white" data-testid="invite-card">
       <div className="flex items-start gap-4">
         <IconBox icon={Gift} size="lg" />
         <div className="min-w-0">
-          <h2 id="invite-title" className="text-xl font-extrabold">{t("referral.card.title")}</h2>
+          <h2 id="invite-title" className="h3-card">{t("referral.card.title")}</h2>
           <p className="mt-1 text-sm text-ink-muted">{t("referral.card.body")}</p>
         </div>
       </div>

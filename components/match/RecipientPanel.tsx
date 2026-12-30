@@ -103,7 +103,7 @@ export function RecipientPanel({ matchId, recipient, trackUrl, editable, paid, s
           <ShareButtons className="mt-2" url={trackUrl} text={t("recipient.whatsapp", { name: recipient.full_name.split(" ")[0], url: "" }).trim()} />
         </div>
       )}
-      {editable && <button type="button" onClick={() => setEditing(true)} className="inline-flex min-h-11 items-center font-semibold text-brand-600">{t("recipient.change")}</button>}
+      {editable && <button type="button" onClick={() => setEditing(true)} className="btn-ghost">{t("recipient.change")}</button>}
     </div>
   );
 }

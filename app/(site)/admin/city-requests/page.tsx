@@ -59,7 +59,7 @@ export default async function CityRequestsPage() {
         ))}
       </dl>
 
-      <h2 className="mt-8 text-lg font-extrabold">Most requested</h2>
+      <h2 className="h3-card mt-8">Most requested</h2>
       {list.length === 0 ? (
         <p className="mt-3 rounded-card border border-line bg-surface p-4 text-ink-muted">No one is waiting for a new route yet.</p>
       ) : (
@@ -96,7 +96,7 @@ export default async function CityRequestsPage() {
 
       {done.size > 0 && (
         <>
-          <h2 className="mt-10 text-lg font-extrabold">Emailed in the last 90 days</h2>
+          <h2 className="h3-card mt-10">Emailed in the last 90 days</h2>
           <ul className="mt-3 divide-y divide-line rounded-card border border-line bg-white">
             {[...done.values()].map((d) => (
               <li key={d.route + d.at} className="flex flex-wrap justify-between gap-2 px-4 py-3 text-sm">

@@ -4,7 +4,7 @@ import { BusyText } from "@/components/ui/BusyText";
 import { toast } from "@/lib/toast";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { Camera, FileText, FileUp, ImageUp, RotateCcw } from "lucide-react";
+import { Camera, Check, CheckCircle2, FileText, FileUp, ImageUp, RotateCcw } from "lucide-react";
 import { IconBox } from "@/components/ui/IconBox";
 import { createClient } from "@/lib/supabase/client";
 import { submitKycDocument } from "@/lib/kyc/actions";
@@ -188,17 +188,17 @@ export function KycForm({ userId, types }: { userId: string; types: KycDocumentT
         <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} onChange={pick} aria-label={t("kycPage.takePhoto")} />
         <input ref={fileInput} type="file" accept={KYC_MIME.join(",")} className="sr-only" tabIndex={-1} onChange={pick} aria-label={t("kycPage.chooseFile")} />
         {preparing && <p className="mt-2 text-sm text-ink-muted">{t("kycPage.preparing")}</p>}
-        {file && !preparing && <p className="mt-2 break-all text-sm font-semibold">✓ {file.name}</p>}
+        {file && !preparing && <p className="mt-2 flex items-center gap-1.5 break-all text-sm font-semibold"><CheckCircle2 aria-hidden className="h-4 w-4 shrink-0 text-success" />{file.name}</p>}
         <FieldError errors={errors} name="file" />
       </div>
 
       <section aria-labelledby="selfie-title" className="rounded-card border border-line bg-surface p-4 sm:p-5">
-        <h3 id="selfie-title" className="flex items-center gap-3 text-lg font-extrabold"><IconBox icon={Camera} tone="white" />{t("kyc.selfie.title")}</h3>
+        <h3 id="selfie-title" className="h3-card flex items-center gap-3"><IconBox icon={Camera} tone="white" />{t("kyc.selfie.title")}</h3>
         <p className="mt-1 text-sm text-ink-muted">{t("kyc.selfie.subtitle")}</p>
         <ul className="mt-3 space-y-1.5 text-sm">
           {(["instruction_1", "instruction_2", "instruction_3"] as const).map((k) => (
             <li key={k} className="flex gap-2">
-              <span aria-hidden className="font-bold text-success">✓</span>
+              <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-success" strokeWidth={2.5} />
               <span>{t(`kyc.selfie.${k}`)}</span>
             </li>
           ))}
@@ -218,7 +218,7 @@ export function KycForm({ userId, types }: { userId: string; types: KycDocumentT
       </section>
 
       {(file || selfie) && (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 lg:gap-6 sm:grid-cols-2">
           {fileUrl ? (
             <ZoomImage src={fileUrl} alt={t("kyc.selfie.preview_id")} label={t("kyc.selfie.preview_id")} zoomLabel={t("kyc.selfie.zoom")} closeLabel={t("kyc.selfie.close")} fit="contain" />
           ) : (

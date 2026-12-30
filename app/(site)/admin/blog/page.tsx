@@ -36,7 +36,7 @@ export default async function AdminBlogPage() {
             {posts.map((p) => (
               <tr key={p.id}>
                 <td data-label="Title">
-                  <Link href={`/admin/blog/${p.id}`} className="inline-flex min-h-11 items-center font-semibold text-brand-600">
+                  <Link href={`/admin/blog/${p.id}`} className="btn-ghost">
                     {p.title_en}
                   </Link>
                 </td>

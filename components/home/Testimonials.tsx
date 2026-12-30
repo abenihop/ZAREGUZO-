@@ -21,15 +21,15 @@ export async function Testimonials() {
   return (
     <section className="bg-surface" aria-labelledby="testimonials-title">
       <div className="container-page py-12 lg:py-16">
-        <h2 id="testimonials-title" className="text-2xl font-extrabold sm:text-3xl lg:text-4xl">
+        <h2 id="testimonials-title" className="h2-section">
           {t("home.testimonials.title")}
         </h2>
         {SITE.testimonialsAreExamples && <p className="mt-2 text-sm text-ink-muted">{t("home.testimonials.sampleNote")}</p>}
 
-        <ul className="mt-8 grid gap-4 md:grid-cols-3" data-reveal-stagger>
+        <ul className="mt-8 grid gap-4 lg:gap-6 md:grid-cols-3" data-reveal-stagger>
           {ITEMS.map((item) => (
             <li key={item.key}>
-              <figure className="card flex h-full flex-col bg-white p-6">
+              <figure className="card p-4 sm:p-6 flex h-full flex-col bg-white">
                 <div className="flex gap-0.5 text-accent-500" aria-label="5 / 5">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star key={i} aria-hidden className="h-5 w-5 fill-current" />

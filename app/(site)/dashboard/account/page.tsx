@@ -1,3 +1,4 @@
+import { IconBox } from "@/components/ui/IconBox";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Download, ShieldCheck } from "lucide-react";
@@ -17,23 +18,23 @@ export default async function AccountPage() {
   const active = Number(b.active_bookings ?? 0) + Number(b.open_disputes ?? 0);
 
   return (
-    <div className="container-page max-w-3xl py-10 lg:py-12">
-      <Link href="/dashboard" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600">← {t("alerts.back")}</Link>
-      <h1 className="mt-2 flex items-center gap-2 text-3xl font-extrabold sm:text-4xl">
-        <ShieldCheck aria-hidden className="h-8 w-8 text-brand-600" /> {t("account.title")}
+    <div className="container-page max-w-3xl py-12 lg:py-16">
+      <Link href="/dashboard" className="btn-ghost text-sm">← {t("alerts.back")}</Link>
+      <h1 className="h1-page mt-2 flex items-center gap-3">
+        <IconBox icon={ShieldCheck} size="lg" /> {t("account.title")}
       </h1>
       <p className="mt-2 text-lg text-ink-muted">{t("account.subtitle")}</p>
 
-      <section className="card mt-8 bg-white p-5 sm:p-6">
-        <h2 className="text-lg font-extrabold">{t("account.export.title")}</h2>
+      <section className="card p-4 sm:p-6 mt-8 bg-white">
+        <h2 className="h3-card">{t("account.export.title")}</h2>
         <p className="mt-2 text-ink-muted">{t("account.export.body")}</p>
         <a href="/api/account/export" download className="btn-primary mt-4 w-full sm:w-auto">
           <Download aria-hidden className="h-5 w-5" /> {t("account.export.button")}
         </a>
       </section>
 
-      <section className="card mt-6 bg-white p-5 sm:p-6">
-        <h2 className="text-lg font-extrabold">{t("account.delete.title")}</h2>
+      <section className="card p-4 sm:p-6 mt-6 bg-white">
+        <h2 className="h3-card">{t("account.delete.title")}</h2>
         <p className="mt-2 text-ink-muted">{t("account.delete.body")}</p>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-ink-muted">
           <li>{t("account.delete.removed")}</li>

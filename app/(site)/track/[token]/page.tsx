@@ -52,9 +52,9 @@ export default async function TrackPage({ params }: PageProps<"/track/[token]">)
   ];
 
   return (
-    <section className="container-page max-w-2xl py-10 lg:py-14">
+    <section className="container-page max-w-2xl py-12 lg:py-16">
       <p className="font-mono text-sm font-bold text-ink-muted">{ManualPaymentProvider.referenceFor(d.match_id)}</p>
-      <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">{t("track.title", { name: d.recipient })}</h1>
+      <h1 className="h1-page mt-1">{t("track.title", { name: d.recipient })}</h1>
       <p className="mt-2 text-lg text-ink-muted">
         {t("track.subtitle", { sender: d.sender, traveller: d.traveller })}
       </p>
@@ -89,7 +89,7 @@ export default async function TrackPage({ params }: PageProps<"/track/[token]">)
 
       {photoUrls.length > 0 && (
         <div className="mt-6">
-          <h2 className="text-lg font-extrabold">{t("track.photosTitle")}</h2>
+          <h2 className="h3-card">{t("track.photosTitle")}</h2>
           <div className="mt-3">
             <PhotoGallery urls={photoUrls} alt={t("track.photosTitle")} unoptimized coverBadge={false} />
           </div>

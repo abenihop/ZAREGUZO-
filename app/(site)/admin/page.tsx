@@ -25,7 +25,7 @@ function weekOf(iso: string) {
 function Breakdown({ title, col, rows }: { title: string; col: string; rows: { key: string; count: number; value: Money }[] }) {
   return (
     <section className="rounded-card border border-line bg-white p-4">
-      <h2 className="text-lg font-extrabold">{title}</h2>
+      <h2 className="h3-card">{title}</h2>
       {rows.length === 0 ? (
         <p className="mt-3 text-sm text-ink-muted">No paid bookings yet.</p>
       ) : (

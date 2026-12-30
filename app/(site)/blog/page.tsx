@@ -59,7 +59,7 @@ export default async function BlogPage() {
                   )}
                   <div className="flex flex-1 flex-col p-5">
                     <p className="text-sm text-ink-muted">{formatPostDate(p.publishedAt, locale)}</p>
-                    <h2 className="mt-1 text-xl font-bold">{p.title}</h2>
+                    <h2 className="h3-card mt-1">{p.title}</h2>
                     <p className="mt-2 flex-1 text-ink-muted">{p.excerpt}</p>
                     <span className="mt-4 inline-flex min-h-11 items-center font-semibold text-brand-600">{t("blogPage.readMore")}</span>
                   </div>

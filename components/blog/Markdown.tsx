@@ -5,9 +5,9 @@ import ReactMarkdown, { type Components } from "react-markdown";
  * rendered (it shows as plain text), so pasted code can't run on the site.
  */
 const components: Components = {
-  h1: ({ children }) => <h2 className="mt-10 text-2xl font-extrabold">{children}</h2>,
-  h2: ({ children }) => <h2 className="mt-10 text-2xl font-extrabold">{children}</h2>,
-  h3: ({ children }) => <h3 className="mt-8 text-xl font-bold">{children}</h3>,
+  h1: ({ children }) => <h2 className="h2-section mt-10">{children}</h2>,
+  h2: ({ children }) => <h2 className="h2-section mt-10">{children}</h2>,
+  h3: ({ children }) => <h3 className="h3-card mt-8">{children}</h3>,
   h4: ({ children }) => <h4 className="mt-6 text-lg font-bold">{children}</h4>,
   p: ({ children }) => <p className="mt-4">{children}</p>,
   ul: ({ children }) => <ul className="mt-4 list-disc space-y-1 pl-6">{children}</ul>,

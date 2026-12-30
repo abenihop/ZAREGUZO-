@@ -3,7 +3,7 @@
 import { BusyText } from "@/components/ui/BusyText";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Camera } from "lucide-react";
+import { Camera, CheckCircle2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { confirmHandoverWithCode } from "@/lib/marketplace/match-actions";
 import { useT } from "@/components/i18n/LanguageProvider";
@@ -107,7 +107,7 @@ export function HubHandoverForm({
             if (file && file.size <= 10 * 1024 * 1024) setPhoto(file);
           }}
         />
-        {photo && <p className="mt-2 break-all text-sm font-semibold">✓ {photo.name}</p>}
+        {photo && <p className="mt-2 flex items-center gap-1.5 break-all text-sm font-semibold"><CheckCircle2 aria-hidden className="h-4 w-4 shrink-0 text-success" />{photo.name}</p>}
       </div>
       <SignaturePad onChange={setSignature} label={type === "drop_off" ? t("hub.signDropOff") : t("hub.signCollection")} clearLabel={t("hub.clear")} />
       <div>

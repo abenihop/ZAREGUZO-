@@ -27,7 +27,7 @@ export async function NextActionBanner({ action, role }: { action: NextAction; r
       </span>
       <div className="min-w-0 flex-1">
         <p className={`text-xs font-bold uppercase tracking-wide ${amber ? "text-warning" : "text-info"}`}>{t("dashboard.next.label")}</p>
-        <h2 id="next-action-title" className="mt-0.5 text-lg font-extrabold leading-snug">{title}</h2>
+        <h2 id="next-action-title" className="h3-card mt-0.5">{title}</h2>
         <p className="mt-1 text-sm text-ink-muted">{t(k("body"))}</p>
       </div>
       <Link href={action.href} className="btn-primary w-full shrink-0 px-5 sm:w-auto">

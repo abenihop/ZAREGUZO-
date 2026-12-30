@@ -45,11 +45,11 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
     <article>
       <JsonLd data={[articleLd, breadcrumbLd([{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }, { name: post.title, path: `/blog/${post.slug}` }])]} />
       <header className="border-b border-line bg-tint-cyan">
-        <div className="container-page max-w-3xl py-10 lg:py-14">
-          <Link href="/blog" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600">
+        <div className="container-page max-w-3xl py-12 lg:py-16">
+          <Link href="/blog" className="btn-ghost text-sm">
             {t("blogPage.back")}
           </Link>
-          <h1 className="mt-2 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">{post.title}</h1>
+          <h1 className="h1-page mt-2">{post.title}</h1>
           <p className="mt-3 text-ink-muted">
             <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt, locale)}</time> · {t("blogPage.minRead", { n: readingMinutes(post.body) })}
           </p>
@@ -69,8 +69,8 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
         <Markdown>{post.body}</Markdown>
         <ShareButtons className="mt-10 border-t border-line pt-6" url={`/blog/${post.slug}`} text={post.title} networks={["whatsapp", "telegram", "facebook"]} label={t("share.label")} />
 
-        <aside className="card mt-12 p-6">
-          <h2 className="text-xl font-bold">{t("blogPage.ctaTitle")}</h2>
+        <aside className="card p-4 sm:p-6 mt-12">
+          <h2 className="h3-card">{t("blogPage.ctaTitle")}</h2>
           <p className="mt-2 text-ink-muted">{t("blogPage.ctaBody")}</p>
           <Link href="/signup" className="btn-primary mt-4 w-full sm:w-auto">
             {t("blogPage.ctaButton")}

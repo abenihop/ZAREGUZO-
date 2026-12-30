@@ -27,7 +27,7 @@ export default async function AdminSupportTicketPage({ params }: PageProps<"/adm
 
   return (
     <>
-      <Link href="/admin/support" className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">← All support requests</Link>
+      <Link href="/admin/support" className="btn-ghost">← All support requests</Link>
       <PageTitle title={tk.subject} />
       <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
         <span className={BADGE[tk.status]}>{LABEL[tk.status]}</span>

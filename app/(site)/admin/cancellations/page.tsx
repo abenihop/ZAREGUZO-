@@ -79,7 +79,7 @@ export default async function CancellationsPage() {
         <Stat label="Decided (last 30)" value={(recent ?? []).length} />
       </div>
 
-      <h2 className="mt-8 text-lg font-extrabold">Waiting for a decision</h2>
+      <h2 className="h3-card mt-8">Waiting for a decision</h2>
       {(pending ?? []).length === 0 ? (
         <p className="mt-3 rounded-card border border-line bg-surface p-4 text-ink-muted">No cancellation requests waiting.</p>
       ) : (
@@ -129,7 +129,7 @@ export default async function CancellationsPage() {
         </div>
       )}
 
-      <h2 className="mt-10 text-lg font-extrabold">Recently decided</h2>
+      <h2 className="h3-card mt-10">Recently decided</h2>
       {(recent ?? []).length === 0 ? (
         <p className="mt-3 text-ink-muted">Nothing yet.</p>
       ) : (

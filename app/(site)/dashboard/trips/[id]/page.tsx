@@ -28,11 +28,11 @@ export default async function TripParcelsPage({ params }: PageProps<"/dashboard/
   const verified = user.profile.kyc_status === "approved";
 
   return (
-    <section className="container-page py-8 lg:py-12">
-      <Link href="/dashboard" className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+    <section className="container-page py-12 lg:py-16">
+      <Link href="/dashboard" className="btn-ghost">
         {t("match.back")}
       </Link>
-      <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">{t("tripParcels.title")}</h1>
+      <h1 className="h1-page mt-2">{t("tripParcels.title")}</h1>
       <p className="mt-1 text-ink-muted">
         {t("tripParcels.subtitle", {
           from: cityName(t, trip.departure_city),
@@ -44,9 +44,9 @@ export default async function TripParcelsPage({ params }: PageProps<"/dashboard/
       {!verified && <p className="mt-4 rounded-lg border border-info/30 bg-info-bg px-4 py-3 text-sm font-medium text-info">{t("tripParcels.needsKyc")}</p>}
 
       {parcels && parcels.length > 0 ? (
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-6 grid gap-4 lg:gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {parcels.map((p) => (
-            <li key={p.item_id} className="card flex flex-col bg-white p-5">
+            <li key={p.item_id} className="card p-4 sm:p-6 flex flex-col bg-white">
               {p.photo_urls?.[0] && (
                 <div className="mb-4">
                   <PhotoGallery urls={p.photo_urls} alt={p.description} variant="cover" />

@@ -107,7 +107,7 @@ export function TripForm({ defaults, existing, spaceOnly = false }: Props) {
           }}
         />
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 lg:gap-6 sm:grid-cols-2">
         <div>
           <label htmlFor="departureCity" className="field-label">
             {t("post.trip.from")}

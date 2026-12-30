@@ -46,7 +46,7 @@ export function ForgotPasswordForm() {
         </>
       )}
       <p className="text-center">
-        <Link href="/login" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
+        <Link href="/login" className="btn-ghost text-sm">
           {t("auth.forgot.back")}
         </Link>
       </p>

@@ -33,20 +33,20 @@ export default async function SupportPage({ searchParams }: PageProps<"/dashboar
   const wanted = typeof sp.booking === "string" && bookings.some((b) => b.id === sp.booking) ? sp.booking : undefined;
 
   return (
-    <section className="container-page py-8 lg:py-12">
-      <Link href="/dashboard" className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">← {t("saved.back")}</Link>
-      <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{t("support.pageTitle")}</h1>
+    <section className="container-page py-12 lg:py-16">
+      <Link href="/dashboard" className="btn-ghost">← {t("saved.back")}</Link>
+      <h1 className="h1-page mt-2">{t("support.pageTitle")}</h1>
       <p className="mt-2 max-w-2xl text-ink-muted">{t("support.intro")}</p>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
-        <div className="card bg-white p-5 sm:p-6">
-          <h2 className="text-xl font-extrabold">{t("support.newTitle")}</h2>
+        <div className="card p-4 sm:p-6 bg-white">
+          <h2 className="h3-card">{t("support.newTitle")}</h2>
           <div className="mt-4">
             <NewTicketForm bookings={bookings} defaultBooking={wanted} />
           </div>
         </div>
         <div>
-          <h2 className="text-xl font-extrabold">{t("support.myRequests")}</h2>
+          <h2 className="h3-card">{t("support.myRequests")}</h2>
           {!tickets?.length ? (
             <p className="mt-3 text-ink-muted">{t("support.empty")}</p>
           ) : (

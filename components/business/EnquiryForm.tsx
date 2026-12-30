@@ -83,7 +83,7 @@ export function EnquiryForm() {
     });
 
   return (
-    <form action={submit} className="grid gap-4 rounded-card border border-line bg-white p-5 sm:grid-cols-2 sm:p-6" noValidate={false}>
+    <form action={submit} className="grid gap-4 lg:gap-6 rounded-card border border-line bg-white p-5 sm:grid-cols-2 sm:p-6" noValidate={false}>
       {FIELDS.map((f) => (
         <div key={f.name} className={f.name === "routes" || f.name === "items" ? "sm:col-span-2" : ""}>
           <label htmlFor={`enq-${f.name}`} className="field-label">{c.labels[f.name]}</label>

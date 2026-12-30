@@ -106,7 +106,7 @@ export function KycReviewPanel(props: {
             className="field-input mt-2 py-2"
           />
         )}
-        <button type="button" disabled={pending || reason.length < 5} onClick={() => decide("rejected")} className="btn-secondary mt-2 w-full border-danger/40 text-danger">
+        <button type="button" disabled={pending || reason.length < 5} onClick={() => decide("rejected")} className="btn-danger mt-2 w-full">
           {t("kyc.admin.reject")}
         </button>
       </div>

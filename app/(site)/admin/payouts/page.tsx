@@ -56,7 +56,7 @@ export default async function PayoutsPage() {
         <Stat label="Recorded (last 50)" value={(recent ?? []).length} />
       </div>
 
-      <h2 className="mt-8 text-lg font-extrabold">To pay</h2>
+      <h2 className="h3-card mt-8">To pay</h2>
       {due.length === 0 ? (
         <p className="mt-3 rounded-card border border-line bg-surface p-4 text-ink-muted">Nothing to pay. Every released payment has a payout recorded.</p>
       ) : (
@@ -103,7 +103,7 @@ export default async function PayoutsPage() {
         </div>
       )}
 
-      <h2 className="mt-10 text-lg font-extrabold">Recently paid</h2>
+      <h2 className="h3-card mt-10">Recently paid</h2>
       {(recent ?? []).length === 0 ? (
         <p className="mt-3 rounded-card border border-line bg-surface p-4 text-ink-muted">No payouts recorded yet.</p>
       ) : (

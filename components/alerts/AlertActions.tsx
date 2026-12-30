@@ -28,7 +28,7 @@ export function AlertActions({ id, active, expired }: { id: string; active: bool
         type="button"
         disabled={pending}
         onClick={() => confirm(t("alerts.deleteConfirm")) && run(() => deleteRouteAlert(id))}
-        className="btn-secondary w-full border-danger/40 px-3 text-sm text-danger sm:w-auto"
+        className="btn-danger w-full sm:w-auto"
       >
         {t("alerts.delete")}
       </button>

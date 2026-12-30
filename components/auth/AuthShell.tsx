@@ -5,14 +5,14 @@ import { Photo, type PhotoKey } from "@/components/ui/Photo";
 export function AuthShell({ title, subtitle, photo, photoPosition, quote, children }: { title: string; subtitle?: string; photo?: PhotoKey; photoPosition?: string; quote?: string; children: React.ReactNode }) {
   const card = (
     <div className="w-full max-w-md rounded-[20px] border border-line bg-white p-5 shadow-card-hover sm:p-8">
-      <h1 className="text-2xl font-extrabold sm:text-3xl">{title}</h1>
+      <h1 className="h2-section">{title}</h1>
       {subtitle && <p className="mt-2 text-ink-muted">{subtitle}</p>}
       <div className="mt-6">{children}</div>
     </div>
   );
-  if (!photo) return <section className="container-page flex justify-center py-10 sm:py-16">{card}</section>;
+  if (!photo) return <section className="container-page flex justify-center py-12 lg:py-16">{card}</section>;
   return (
-    <section className="container-page py-10 sm:py-16">
+    <section className="container-page py-12 lg:py-16">
       <div className="mx-auto grid max-w-5xl items-stretch gap-8 lg:grid-cols-2">
         <div className="relative hidden min-h-[520px] overflow-hidden rounded-[20px] bg-tint-blue lg:block">
           <Photo name={photo} priority sizes="(min-width: 1024px) 480px, 1px" position={photoPosition} />

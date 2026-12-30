@@ -17,11 +17,11 @@ export async function HowItWorks() {
   return (
     <section id="how-it-works" className="bg-surface" aria-labelledby="how-title">
       <div className="container-page py-12 lg:py-16">
-        <h2 id="how-title" className="text-2xl font-extrabold sm:text-3xl lg:text-4xl">
+        <h2 id="how-title" className="h2-section">
           {t("howItWorks.title")}
         </h2>
 
-        <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-reveal-stagger>
+        <ol className="mt-8 grid gap-4 lg:gap-6 sm:grid-cols-2 lg:grid-cols-4" data-reveal-stagger>
           {STEPS.map((s, i) => (
             <li key={s.key} className="card relative overflow-hidden bg-white">
               <div className="relative aspect-[16/10] bg-tint-blue">
@@ -32,7 +32,7 @@ export async function HowItWorks() {
                 <span className="text-sm font-extrabold text-brand-600">{String(i + 1).padStart(2, "0")}</span>
                 <IconBox icon={s.icon} size="lg" />
               </div>
-              <h3 className="mt-3 text-xl font-bold">
+              <h3 className="h3-card mt-3">
                 {t(`howItWorks.steps.${s.key}.title`)}
                 {i < STEPS.length - 1 && (
                   <span aria-hidden className="ml-2 hidden text-ink-muted lg:inline">
@@ -46,7 +46,7 @@ export async function HowItWorks() {
           ))}
         </ol>
 
-        <div className="mt-6 grid gap-4 md:grid-cols-2" data-reveal-stagger>
+        <div className="mt-6 grid gap-4 lg:gap-6 md:grid-cols-2" data-reveal-stagger>
           {(
             [
               { title: "howItWorks.forTravellers.title", body: "howItWorks.forTravellers.body", points: "home.how.travellerPoints", cta: "home.how.travellerCta", href: "/signup?role=traveler&next=/post/trip", icon: Plane, photo: "portraitTraveller", pos: "50% 30%" },
@@ -58,7 +58,7 @@ export async function HowItWorks() {
                 <Photo name={card.photo} position={card.pos} sizes="(min-width: 768px) 50vw, 100vw" />
               </div>
               <div className="flex flex-1 flex-col p-6 sm:p-8">
-              <h3 className="flex items-center gap-3 text-xl font-extrabold">
+              <h3 className="h3-card flex items-center gap-3">
                 <IconBox icon={card.icon} />
                 {t(card.title)}
               </h3>

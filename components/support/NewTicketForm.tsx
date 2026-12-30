@@ -34,7 +34,7 @@ export function NewTicketForm({ bookings, defaultBooking }: { bookings: Booking[
   return (
     <form onSubmit={submit} className="space-y-4" id="new-request">
       {error && <FormAlert tone="error">{error}</FormAlert>}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 lg:gap-6 sm:grid-cols-2">
         <div>
           <label htmlFor="topic" className="field-label">{t("support.topic")}</label>
           <select id="topic" value={topic} onChange={(e) => setTopic(e.target.value as typeof topic)} className="field-input">

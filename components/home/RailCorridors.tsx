@@ -16,13 +16,13 @@ export async function RailCorridors() {
 
   return (
     <section className="container-page py-12 lg:py-16" aria-labelledby="rail-title">
-      <div data-reveal className="card grid gap-6 overflow-hidden p-6 hover:shadow-none sm:p-8 lg:grid-cols-2 lg:items-center">
+      <div data-reveal className="card p-4 sm:p-6 grid gap-6 overflow-hidden hover:shadow-none lg:grid-cols-2 lg:items-center">
         <div>
           <div className="relative -mx-6 -mt-6 mb-6 aspect-[16/7] bg-tint-blue sm:-mx-8 sm:-mt-8 lg:hidden">
             <Photo name="motionTraveller" sizes="100vw" />
           </div>
           <p className="text-sm font-bold uppercase tracking-wider text-accent-500">{t("home.rail.eyebrow")}</p>
-          <h2 id="rail-title" className="mt-2 flex items-center gap-3 text-2xl font-extrabold sm:text-3xl">
+          <h2 id="rail-title" className="h2-section mt-2 flex items-center gap-3">
             <IconBox icon={TrainFront} size="lg" />
             {t("home.rail.title")}
           </h2>

@@ -40,10 +40,10 @@ export default async function RoutesIndexPage() {
           if (routes.length === 0) return null;
           return (
             <section key={region} aria-labelledby={`region-${region}`}>
-              <h2 id={`region-${region}`} className="text-2xl font-extrabold sm:text-3xl">
+              <h2 id={`region-${region}`} className="h2-section">
                 {t(`routes.index.regions.${region}`)}
               </h2>
-              <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
+              <ul className="mt-6 grid gap-4 lg:gap-6 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
                 {routes.map((r) => (
                   <li key={r.slug}>
                     <Link href={routeHref(r)} className={`card lift flex min-h-14 items-center justify-between gap-3 px-5 py-4 hover:text-brand-600 ${TINT[region]}`}>
@@ -68,7 +68,7 @@ export default async function RoutesIndexPage() {
         </div>
         <p className="max-w-3xl text-ink-muted">
           {t("routes.index.otherCity")}{" "}
-          <Link href="/live-journeys" className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+          <Link href="/live-journeys" className="btn-ghost">
             {t("nav.liveJourneys")} →
           </Link>
         </p>

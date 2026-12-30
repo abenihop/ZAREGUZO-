@@ -54,7 +54,7 @@ const STATUS_BADGE: Record<string, string> = {
 function Panel({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
   return (
     <section id={id} className="scroll-mt-24 rounded-card border border-line bg-white p-5 sm:p-6">
-      <h2 className="text-lg font-extrabold">{title}</h2>
+      <h2 className="h3-card">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -168,13 +168,13 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
   const reviewed = reviews.some((r) => r.reviewer_id === user.id);
 
   return (
-    <section className="container-page py-8 lg:py-12">
-      <Link href="/dashboard" className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+    <section className="container-page py-12 lg:py-16">
+      <Link href="/dashboard" className="btn-ghost">
         {t("match.back")}
       </Link>
 
       <header className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-extrabold sm:text-3xl">{t("match.title", { ref })}</h1>
+        <h1 className="h1-page">{t("match.title", { ref })}</h1>
         <span className={STATUS_BADGE[m.status]}>{t(`match.status.${m.status}`)}</span>
         {isSender && m.status === "delivered" && (
           <Link href={`/post/item?again=${m.id}`} data-testid="send-again" className="btn-secondary ml-auto w-full gap-2 sm:w-auto">

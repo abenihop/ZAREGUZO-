@@ -1,6 +1,6 @@
 import "server-only";
 import Link from "next/link";
-import { FileText } from "lucide-react";
+import { ExternalLink, FileText } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getTranslations } from "@/lib/i18n/server";
 import { formatDate, todayIso } from "@/lib/format";
@@ -69,7 +69,7 @@ export async function KycReviewQueue({ basePath, status, accountLinks }: { baseP
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-xs font-bold uppercase tracking-wide text-ink-muted">{t("kyc.admin.account_name")}</p>
-                  <h2 className="text-xl font-extrabold">{u.full_name || "(no name)"}</h2>
+                  <h2 className="h3-card">{u.full_name || "(no name)"}</h2>
                   <p className="break-all text-sm text-ink-muted">
                     {[u.email, u.country, u.role].filter(Boolean).join(" · ")}
                   </p>
@@ -77,7 +77,7 @@ export async function KycReviewQueue({ basePath, status, accountLinks }: { baseP
                 <div className="flex items-center gap-2">
                   <StatusBadge status={u.kyc_status} />
                   {accountLinks && (
-                    <Link href={`/admin/users/${u.id}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600">
+                    <Link href={`/admin/users/${u.id}`} className="btn-ghost text-sm">
                       Account →
                     </Link>
                   )}
@@ -102,7 +102,7 @@ export async function KycReviewQueue({ basePath, status, accountLinks }: { baseP
                       <div><dt className="text-ink-muted">{t("kyc.admin.uploaded")}</dt><dd>{date(doc.uploaded_at)}</dd></div>
                     </dl>
 
-                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div className="mt-4 grid gap-4 lg:gap-6 sm:grid-cols-2">
                       {idLink && !isPdf ? (
                         <ZoomImage src={idLink} alt={`${t("kyc.admin.id_document")}: ${u.full_name}`} label={t("kyc.admin.id_document")} zoomLabel={t("kyc.selfie.zoom")} closeLabel={t("kyc.selfie.close")} fit="contain" />
                       ) : (
@@ -110,7 +110,7 @@ export async function KycReviewQueue({ basePath, status, accountLinks }: { baseP
                           <figcaption className="mb-1.5 text-sm font-bold">{t("kyc.admin.id_document")}</figcaption>
                           <div className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-card border border-dashed border-line bg-surface p-3 text-center text-sm text-ink-muted">
                             {idLink && isPdf ? (
-                              <a href={idLink} target="_blank" rel="noreferrer" className="btn-secondary"><FileText aria-hidden className="h-5 w-5" /> Open PDF ↗</a>
+                              <a href={idLink} target="_blank" rel="noreferrer" className="btn-secondary"><FileText aria-hidden className="h-5 w-5" /> Open PDF <ExternalLink aria-hidden className="h-4 w-4" /></a>
                             ) : (
                               t("kyc.admin.file_missing")
                             )}

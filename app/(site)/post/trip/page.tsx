@@ -18,9 +18,9 @@ export default async function PostTripPage({ searchParams }: PageProps<"/post/tr
   const p = user.profile;
 
   return (
-    <section className="container-page py-10 sm:py-14">
+    <section className="container-page py-12 lg:py-16">
       <div className="mx-auto max-w-2xl">
-        <h1 className="text-3xl font-extrabold sm:text-4xl">{t("post.trip.title")}</h1>
+        <h1 className="h1-page">{t("post.trip.title")}</h1>
         <p className="mt-2 text-ink-muted">{t("post.trip.subtitle")}</p>
         <div className="mt-6 rounded-card border border-line bg-white p-5 sm:p-8">
           {isStaff ? (

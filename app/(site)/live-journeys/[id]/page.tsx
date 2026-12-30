@@ -48,17 +48,17 @@ export default async function JourneyPage({ params, searchParams }: PageProps<"/
   );
 
   return (
-    <section className="container-page py-8 lg:py-12">
-      <Link href={`/live-journeys${preselect ? `?item=${preselect}` : ""}`} className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+    <section className="container-page py-12 lg:py-16">
+      <Link href={`/live-journeys${preselect ? `?item=${preselect}` : ""}`} className="btn-ghost">
         {t("journeys.detail.back")}
       </Link>
 
       <div className="mt-4 grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
         <div className="space-y-6">
-          <div className="card bg-white p-6 hover:shadow-none">
+          <div className="card p-4 sm:p-6 bg-white hover:shadow-none">
             <p className="text-sm font-semibold text-ink-muted">{t("journeys.detail.traveller")}</p>
             <div className="mt-1 flex flex-wrap items-center gap-3">
-              <h1 className="text-3xl font-extrabold">{j.traveller.display_name}</h1>
+              <h1 className="h1-page">{j.traveller.display_name}</h1>
               <span className="badge-success">
                 <BadgeCheck aria-hidden className="h-3.5 w-3.5" />
                 {t("journeys.card.verified")}
@@ -78,11 +78,11 @@ export default async function JourneyPage({ params, searchParams }: PageProps<"/
             )}
           </div>
 
-          <div className="card bg-white p-6 hover:shadow-none">
+          <div className="card p-4 sm:p-6 bg-white hover:shadow-none">
             <p className="text-2xl font-extrabold">
               {cityName(t, j.departure_city)} <span className="text-accent-500">→</span> {cityName(t, j.destination_city)}
             </p>
-            <dl className="mt-5 grid gap-4 sm:grid-cols-2">
+            <dl className="mt-5 grid gap-4 lg:gap-6 sm:grid-cols-2">
               {[
                 [t("journeys.detail.flightDate"), formatDate(j.flight_date, locale)],
                 [t("journeys.detail.airline"), j.airline || t("journeys.detail.notSaid")],
@@ -102,7 +102,7 @@ export default async function JourneyPage({ params, searchParams }: PageProps<"/
         </div>
 
         <aside id="book" className="scroll-mt-24 rounded-card border-2 border-brand-500 bg-white p-6 lg:sticky lg:top-24">
-          <h2 className="text-xl font-extrabold">{t("journeys.detail.bookTitle")}</h2>
+          <h2 className="h3-card">{t("journeys.detail.bookTitle")}</h2>
           <div className="mt-4">
             {!user ? (
               <div className="space-y-3">

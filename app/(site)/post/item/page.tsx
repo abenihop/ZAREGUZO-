@@ -20,9 +20,9 @@ export default async function PostItemPage({ searchParams }: PageProps<"/post/it
   const again = !isStaff && user.profile.kyc_status === "approved" ? await loadSendAgain(user.id, str(sp.again), str(sp.recipient)) : null;
 
   return (
-    <section className="container-page py-10 sm:py-14">
+    <section className="container-page py-12 lg:py-16">
       <div className="mx-auto max-w-2xl">
-        <h1 className="text-3xl font-extrabold sm:text-4xl">{t("post.item.title")}</h1>
+        <h1 className="h1-page">{t("post.item.title")}</h1>
         <p className="mt-2 text-ink-muted">{t("post.item.subtitle")}</p>
         <div className="mt-8 rounded-card border border-line bg-white p-5 sm:p-8">
           {isStaff ? (

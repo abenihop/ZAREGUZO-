@@ -14,10 +14,10 @@ export default async function ProfilePage() {
   const home = ["admin", "hub_staff"].includes(user.profile.role) ? (user.profile.role === "admin" ? "/admin" : "/hub") : "/dashboard";
 
   return (
-    <section className="container-page py-8 lg:py-12">
+    <section className="container-page py-12 lg:py-16">
       <div className="mx-auto max-w-2xl">
-        <Link href={home} className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">← {t("saved.back")}</Link>
-        <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{t("profile.title")}</h1>
+        <Link href={home} className="btn-ghost">← {t("saved.back")}</Link>
+        <h1 className="h1-page mt-2">{t("profile.title")}</h1>
         <p className="mt-2 text-ink-muted">{t("profile.subtitle")}</p>
         <div className="mt-6 rounded-card border border-line bg-surface p-5 sm:p-8">
           <ProfileForm

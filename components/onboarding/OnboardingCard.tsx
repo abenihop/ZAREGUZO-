@@ -29,7 +29,7 @@ export function OnboardingCard({ t, role, kycApproved, posted, delivered }: { t:
     <section aria-labelledby="onboarding-title" data-testid="onboarding" className="mt-6 rounded-card border border-line bg-surface p-4 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 id="onboarding-title" className="text-lg font-extrabold sm:text-xl">{t("onboarding.title")}</h2>
+          <h2 id="onboarding-title" className="h3-card">{t("onboarding.title")}</h2>
           <p className="mt-1 text-ink-muted">{t("onboarding.subtitle")}</p>
         </div>
         <HideOnboarding label={t("onboarding.hide")} />

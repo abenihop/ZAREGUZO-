@@ -11,7 +11,7 @@ export async function Story() {
     <section className="bg-surface" aria-labelledby="story-title">
       <div className="container-page grid items-center gap-8 py-12 lg:grid-cols-[1.3fr_1fr] lg:gap-12 lg:py-16">
         <div>
-          <h2 id="story-title" className="text-2xl font-extrabold sm:text-3xl lg:text-4xl">
+          <h2 id="story-title" className="h2-section">
             {t("home.story.title")}
           </h2>
           {t.list("home.story.paragraphs").map((p) => (

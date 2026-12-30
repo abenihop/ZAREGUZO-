@@ -97,7 +97,7 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
           <p className="inline-flex rounded-full bg-white px-3 py-1.5 text-xs font-bold tracking-wide text-accent-700 ring-1 ring-accent-500/30">
             {isFeeder ? t("routes.pillDomestic") : t("routes.pill")}
           </p>
-          <h1 className="mt-5 max-w-3xl text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">{t("routes.h1", { from, to })}</h1>
+          <h1 className="h1-page mt-5 max-w-3xl">{t("routes.h1", { from, to })}</h1>
           <p className="mt-3 text-xl font-bold text-accent-700">{t("routes.priceFrom", { price })}</p>
           <p className="mt-4 max-w-2xl text-lg text-ink-muted">
             {isFeeder ? t("routes.bodyFeeder", { from }) : isOutbound ? t("routes.bodyOutbound", { to }) : t("routes.bodyInternational", { from })}
@@ -132,14 +132,14 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
 
       {/* How it works */}
       <section className="container-page py-12 lg:py-16" aria-labelledby="route-how">
-        <h2 id="route-how" className="text-2xl font-extrabold sm:text-3xl">
+        <h2 id="route-how" className="h2-section">
           {t("routes.howTitle")}
         </h2>
-        <ol className="mt-6 grid gap-4 md:grid-cols-3" data-reveal-stagger>
+        <ol className="mt-6 grid gap-4 lg:gap-6 md:grid-cols-3" data-reveal-stagger>
           {(["one", "two", "three"] as const).map((k, i) => (
-            <li key={k} className="card p-6">
+            <li key={k} className="card p-4 sm:p-6">
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent-500 text-lg font-extrabold text-white">{i + 1}</span>
-              <h3 className="mt-4 text-lg font-bold">{isOutbound && k === "three" ? t("routes.howOutbound.title") : t(`routes.how.${k}.title`)}</h3>
+              <h3 className="h3-card mt-4">{isOutbound && k === "three" ? t("routes.howOutbound.title") : t(`routes.how.${k}.title`)}</h3>
               <p className="mt-2 text-ink-muted">{isOutbound && k === "three" ? t("routes.howOutbound.body", { to }) : t(`routes.how.${k}.body`, { from })}</p>
             </li>
           ))}
@@ -149,7 +149,7 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
       {/* Why use Zareguzo */}
       <section className="bg-surface" aria-labelledby="route-why">
         <div className="container-page py-12 lg:py-16">
-          <h2 id="route-why" className="text-2xl font-extrabold sm:text-3xl">
+          <h2 id="route-why" className="h2-section">
             {t("routes.whyTitle")}
           </h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -178,10 +178,10 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
 
       {/* What can I send */}
       <section className="container-page py-12 lg:py-16" aria-labelledby="route-send">
-        <h2 id="route-send" className="text-2xl font-extrabold sm:text-3xl">
+        <h2 id="route-send" className="h2-section">
           {t("routes.canSendTitle")}
         </h2>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
+        <ul className="mt-6 grid gap-4 lg:gap-6 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
           {CAN_SEND.map(({ key, icon, photo }) => (
             <li key={key} className="card lift overflow-hidden">
               {photo && (
@@ -199,7 +199,7 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
         </ul>
         <p className="mt-4 text-sm text-ink-muted">
           {t("routes.prohibitedNote")}{" "}
-          <Link href="/trust-safety#prohibited-items" className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+          <Link href="/trust-safety#prohibited-items" className="btn-ghost">
             {t("routes.prohibitedLink")}
           </Link>
         </p>
@@ -208,7 +208,7 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
       {/* Related routes */}
       <section className="bg-surface" aria-labelledby="route-related">
         <div className="container-page py-12 lg:py-16">
-          <h2 id="route-related" className="text-2xl font-extrabold sm:text-3xl">
+          <h2 id="route-related" className="h2-section">
             {t("routes.relatedTitle")}
           </h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2" data-reveal-stagger>
@@ -230,7 +230,7 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
       <section className="container-page py-12 lg:py-16">
         <div className="relative isolate overflow-hidden rounded-card bg-[#0B1220] px-6 py-12 text-center text-white sm:px-12">
           <CtaBackdrop first={(route.kind === "outbound" ? route.to : route.from).toLowerCase().replace(/ /g, "-")} />
-          <h2 className="text-2xl font-extrabold sm:text-3xl">{t("routes.finalTitle", { from, to })}</h2>
+          <h2 className="h2-section">{t("routes.finalTitle", { from, to })}</h2>
           <Link href={searchHref} className="btn-primary mt-6 w-full px-7 text-base sm:w-auto">
             {t("routes.finalButton")} <ArrowRight aria-hidden className="h-5 w-5" />
           </Link>
@@ -266,14 +266,14 @@ async function RouteJourneys({ from, to, searchHref }: { from: string; to: strin
   return (
     <section className="container-page pt-12 lg:pt-16" aria-labelledby="route-journeys">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="route-journeys" className="text-2xl font-extrabold sm:text-3xl">
+        <h2 id="route-journeys" className="h2-section">
           {t("journeys.title")}
         </h2>
-        <Link href={searchHref} className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+        <Link href={searchHref} className="btn-ghost">
           {t("cta.viewAll")}
         </Link>
       </div>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-6 grid gap-4 lg:gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {journeys.map((j) => (
           <JourneyCard key={j.id} j={j} t={t} locale={locale} />
         ))}

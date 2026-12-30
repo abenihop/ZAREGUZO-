@@ -30,7 +30,7 @@ export default async function HubsPage() {
         ))}
       </div>
       <section className="mt-8 rounded-card border border-line bg-surface p-4 sm:p-5">
-        <h2 className="text-lg font-extrabold">Add a hub</h2>
+        <h2 className="h3-card">Add a hub</h2>
         <div className="mt-3">
           <HubForm />
         </div>

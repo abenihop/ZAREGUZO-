@@ -21,9 +21,9 @@ export default async function SavedPage() {
   const followed = ids.filter((id) => name.has(id)).map((id) => ({ id, name: name.get(id)! }));
 
   return (
-    <section className="container-page py-8 lg:py-12">
-      <Link href="/dashboard" className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">← {t("saved.back")}</Link>
-      <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{t("saved.title")}</h1>
+    <section className="container-page py-12 lg:py-16">
+      <Link href="/dashboard" className="btn-ghost">← {t("saved.back")}</Link>
+      <h1 className="h1-page mt-2">{t("saved.title")}</h1>
       <p className="mt-2 max-w-2xl text-ink-muted">{t("saved.intro")}</p>
       <div className="mt-6">
         <SavedLists recipients={recipients ?? []} followed={followed} />

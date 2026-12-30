@@ -118,7 +118,7 @@ export function NotificationBell() {
                   await markAllNotificationsRead();
                   load(true);
                 }}
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline"
+                className="btn-ghost text-sm"
               >
                 {t("notifications.markAllRead")}
               </button>

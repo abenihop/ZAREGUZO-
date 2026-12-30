@@ -79,7 +79,7 @@ export function LoginForm({ next, initialError, notice }: { next?: string; initi
       </button>
       <p className="text-center text-sm text-ink-muted">
         {t("auth.login.noAccount")}{" "}
-        <Link href={signupHref} className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
+        <Link href={signupHref} className="btn-ghost">
           {t("auth.login.signupLink")}
         </Link>
       </p>

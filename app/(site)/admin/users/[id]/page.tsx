@@ -28,13 +28,13 @@ export default async function UserDetail({ params }: PageProps<"/admin/users/[id
   const twoStep = u.role === "admin" ? await hasTwoStep(u.id) : false;
 
   const facts: [string, React.ReactNode][] = [
-    ["Email", <span key="e" className="break-all">{u.email}{u.email_verified ? " ✓" : " (unverified)"}</span>],
+    ["Email", <span key="e" className="break-all">{u.email}{u.email_verified ? " (verified)" : " (unverified)"}</span>],
     ["Phone", u.phone ?? "—"],
     ["Role", u.role],
     ["Country", u.country ?? "—"],
     ["Language", u.preferred_language === "am" ? "Amharic" : "English"],
     ["ID check", <StatusBadge key="k" status={u.kyc_status} />],
-    ["Travel documents", `Visa ${u.visa_status_confirmed ? "✓" : "✕"} · Route document ${u.route_document_valid_confirmed ? "✓" : "✕"}`],
+    ["Travel documents", `Visa ${u.visa_status_confirmed ? "confirmed" : "not confirmed"} · Route document ${u.route_document_valid_confirmed ? "confirmed" : "not confirmed"}`],
     ["Account", <StatusBadge key="a" status={u.account_status} />],
     ["Status reason", u.status_reason ?? "—"],
     ["Joined", when(u.created_at)],
@@ -43,7 +43,7 @@ export default async function UserDetail({ params }: PageProps<"/admin/users/[id
 
   return (
     <>
-      <Link href="/admin/users" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600">← All users</Link>
+      <Link href="/admin/users" className="btn-ghost text-sm">← All users</Link>
       <PageTitle title={u.full_name || "(no name)"} />
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
         <div className="space-y-6">
@@ -57,7 +57,7 @@ export default async function UserDetail({ params }: PageProps<"/admin/users/[id
           </dl>
 
           <section>
-            <h2 className="text-lg font-extrabold">Recent bookings</h2>
+            <h2 className="h3-card">Recent bookings</h2>
             <ul className="mt-2 space-y-2">
               {(matches ?? []).length === 0 && <li className="text-sm text-ink-muted">None.</li>}
               {(matches ?? []).map((m) => (
@@ -73,17 +73,16 @@ export default async function UserDetail({ params }: PageProps<"/admin/users/[id
           </section>
 
           <section>
-            <h2 className="text-lg font-extrabold">Reviews received</h2>
+            <h2 className="h3-card">Reviews received</h2>
             {u.kyc_status === "approved" && (u.role === "traveler" || u.role === "sender") && (
-              <Link href={`/travellers/${id}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600">Public profile →</Link>
+              <Link href={`/travellers/${id}`} className="btn-ghost text-sm">Public profile →</Link>
             )}
             <ul className="mt-2 space-y-2 text-sm">
               {(reviews ?? []).length === 0 && <li className="text-ink-muted">None.</li>}
               {(reviews ?? []).map((r) => (
                 <li key={r.id} className={`rounded-lg border border-line p-3 ${r.hidden_at ? "bg-danger-bg" : "bg-white"}`}>
                   <p className="font-semibold">
-                    {"★".repeat(r.rating)}
-                    <span className="text-line">{"★".repeat(5 - r.rating)}</span>
+                    {r.rating}/5
                     <span className="ml-2 font-normal text-ink-muted">{formatDate(r.created_at.slice(0, 10), "en", false)}</span>
                     {r.hidden_at && <span className="badge-danger ml-2">hidden</span>}
                   </p>
@@ -96,7 +95,7 @@ export default async function UserDetail({ params }: PageProps<"/admin/users/[id
           </section>
 
           <section>
-            <h2 className="text-lg font-extrabold">Audit trail</h2>
+            <h2 className="h3-card">Audit trail</h2>
             <ul className="mt-2 space-y-2 text-sm">
               {(audit ?? []).length === 0 && <li className="text-ink-muted">No entries.</li>}
               {(audit ?? []).map((a) => (
@@ -116,7 +115,7 @@ export default async function UserDetail({ params }: PageProps<"/admin/users/[id
               {twoStep ? <span className="badge-success">On</span> : <span className="badge-warning">Not set up yet</span>}
             </p>
           )}
-          <h2 className="mb-3 text-lg font-extrabold">Actions</h2>
+          <h2 className="h3-card mb-3">Actions</h2>
           <UserActions userId={u.id} status={u.account_status} role={u.role} isSelf={u.id === me.id} twoStep={twoStep} />
         </aside>
       </div>

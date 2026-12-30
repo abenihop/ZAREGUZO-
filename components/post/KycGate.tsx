@@ -13,7 +13,7 @@ export function KycGate({ t, kind, profile }: { t: Translator; kind: "item" | "t
       : t(`post.kycGate.${state}`, { reason: profile.kyc_rejection_reason ?? "" });
   return (
     <div className="space-y-4 rounded-card border border-warning/30 bg-warning-bg p-5" data-testid="kyc-gate">
-      <h2 className="flex items-center gap-3 text-lg font-bold"><IconBox icon={ShieldCheck} tone="white" />{t("post.kycGate.title")}</h2>
+      <h2 className="h3-card flex items-center gap-3"><IconBox icon={ShieldCheck} tone="white" />{t("post.kycGate.title")}</h2>
       <p className="text-ink-muted">{body}</p>
       <div className="flex flex-col gap-3 sm:flex-row">
         {state !== "pending" && (

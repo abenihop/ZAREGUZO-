@@ -16,7 +16,7 @@ export function DeleteAccount({ email, blocked }: { email: string; blocked: bool
   if (blocked) return null;
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="btn-secondary w-full border-danger/40 text-danger sm:w-auto">
+      <button type="button" onClick={() => setOpen(true)} className="btn-danger w-full sm:w-auto">
         {t("account.delete.start")}
       </button>
     );
@@ -35,7 +35,7 @@ export function DeleteAccount({ email, blocked }: { email: string; blocked: bool
       <input id="confirm-email" type="email" autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} className="field-input bg-white" />
       {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
       <div className="flex flex-col gap-2 sm:flex-row">
-        <button type="button" disabled={pending || value.trim().toLowerCase() !== email.toLowerCase()} onClick={go} className="btn-primary w-full !bg-none bg-danger sm:w-auto">
+        <button type="button" disabled={pending || value.trim().toLowerCase() !== email.toLowerCase()} onClick={go} className="btn-danger-solid w-full sm:w-auto">
           <BusyText busy={pending} busyText={t("account.delete.deleting")}>{t("account.delete.confirm")}</BusyText>
         </button>
         <button type="button" onClick={() => setOpen(false)} className="btn-secondary w-full sm:w-auto">{t("account.delete.cancel")}</button>

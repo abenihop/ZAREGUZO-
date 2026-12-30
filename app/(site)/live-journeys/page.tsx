@@ -69,10 +69,10 @@ export default async function LiveJourneysPage({ searchParams }: PageProps<"/liv
   return (
     <>
       <section className="border-b border-line bg-surface">
-        <div className="container-page py-10 lg:py-12">
+        <div className="container-page py-12 lg:py-16">
           <div className="lg:grid lg:grid-cols-[1fr_360px] lg:items-center lg:gap-10">
             <div>
-              <h1 className="text-3xl font-extrabold sm:text-4xl lg:text-5xl">{t("journeys.title")}</h1>
+              <h1 className="h1-page">{t("journeys.title")}</h1>
               <p className="mt-2 max-w-2xl text-lg text-ink-muted">{t("journeys.subtitle")}</p>
             </div>
             <div className="relative hidden aspect-[16/9] overflow-hidden rounded-[20px] bg-tint-blue lg:block">
@@ -147,14 +147,14 @@ export default async function LiveJourneysPage({ searchParams }: PageProps<"/liv
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-semibold">{journeys.length === 1 ? t("journeys.countOne") : t("journeys.count", { count: journeys.length })}</p>
           {(from || to !== "Addis Ababa" || date || kg) && (
-            <Link href={`/live-journeys${cardQuery}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
+            <Link href={`/live-journeys${cardQuery}`} className="btn-ghost text-sm">
               {t("journeys.filters.reset")}
             </Link>
           )}
         </div>
 
         {journeys.length > 0 ? (
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-6 grid gap-4 lg:gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {journeys.map((j) => (
               <JourneyCard key={j.id} j={j} t={t} locale={locale} query={cardQuery} />
             ))}
@@ -185,7 +185,7 @@ export default async function LiveJourneysPage({ searchParams }: PageProps<"/liv
 
         <div className="mt-8 flex flex-col gap-4 rounded-card border border-brand-500/30 bg-tint-blue p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="flex items-center gap-3 text-lg font-extrabold"><IconBox icon={Bell} tone="white" />{t("alerts.cta.title")}</h2>
+            <h2 className="h3-card flex items-center gap-3"><IconBox icon={Bell} tone="white" />{t("alerts.cta.title")}</h2>
             <p className="mt-1 max-w-xl text-ink-muted">{t("alerts.cta.body")}</p>
           </div>
           <Link href={alertHref} className="btn-primary w-full shrink-0 sm:w-auto">

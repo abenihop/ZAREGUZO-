@@ -39,7 +39,7 @@ export default async function PaymentDetailsPage() {
         ))}
       </div>
       <section className="mt-8 rounded-card border border-line bg-surface p-4 sm:p-5">
-        <h2 className="text-lg font-extrabold">Add payment details</h2>
+        <h2 className="h3-card">Add payment details</h2>
         <div className="mt-3">
           <PaymentAccountForm />
         </div>

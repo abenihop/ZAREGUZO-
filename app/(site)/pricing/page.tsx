@@ -41,7 +41,7 @@ export default async function PricingPage() {
             {ROUTES.map((r) => (
               <tr key={r.slug}>
                 <td data-label="">
-                  <Link href={routeHref(r)} className="inline-flex min-h-11 items-center font-semibold text-brand-600">
+                  <Link href={routeHref(r)} className="btn-ghost">
                     {cityName(t, r.from)} → {cityName(t, r.to)}
                   </Link>
                 </td>
@@ -57,10 +57,10 @@ export default async function PricingPage() {
       </Section>
 
       <Section title={t("pages.pricing.exampleTitle")} className="bg-surface">
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-4 lg:gap-6 lg:grid-cols-2">
           <p className="rounded-card border border-line bg-white p-5 text-lg">{t("pages.pricing.example", { fee, payout })}</p>
           <div className="rounded-card border border-accent-500/30 bg-tint-yellow p-5">
-            <h3 className="text-lg font-bold">{t(SITE.welcomeCreditActive ? "pages.pricing.creditTitle" : "pages.pricing.freeTitle")}</h3>
+            <h3 className="h3-card">{t(SITE.welcomeCreditActive ? "pages.pricing.creditTitle" : "pages.pricing.freeTitle")}</h3>
             <p className="mt-1 text-ink-muted">{t(SITE.welcomeCreditActive ? "pages.pricing.creditBody" : "pages.pricing.freeBody")}</p>
           </div>
         </div>

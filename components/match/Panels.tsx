@@ -2,7 +2,7 @@
 
 import { BusyText } from "@/components/ui/BusyText";
 import { useState } from "react";
-import { Star } from "lucide-react";
+import { Check, Star } from "lucide-react";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { FormAlert } from "@/components/auth/AuthShell";
 import {
@@ -81,7 +81,7 @@ export function PaymentChooser({
         </div>
         <p className="text-sm text-ink-muted">{t("match.payment.waiting")}</p>
         {accounts.length > 0 && <ReportPaidForm matchId={matchId} />}
-        <button type="button" onClick={() => setShowing(null)} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:underline">
+        <button type="button" onClick={() => setShowing(null)} className="btn-ghost text-sm">
           {t("match.payment.changeMethod")}
         </button>
       </div>
@@ -142,7 +142,7 @@ export function CancelBookingButton({ matchId, label }: { matchId: string; label
         type="button"
         disabled={pending}
         onClick={() => window.confirm(`${label}?`) && run(() => cancelBooking(matchId), undefined, "toast.bookingCancelled")}
-        className="inline-flex min-h-11 items-center rounded-full border border-danger/40 px-5 text-sm font-semibold text-danger hover:bg-danger-bg"
+        className="btn-danger"
       >
         <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{label}</BusyText>
       </button>
@@ -224,7 +224,7 @@ export function DisputeForm({ matchId, userId }: { matchId: string; userId: stri
   const [uploading, setUploading] = useState(false);
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-11 items-center rounded-full border border-danger/40 px-5 text-sm font-semibold text-danger hover:bg-danger-bg">
+      <button type="button" onClick={() => setOpen(true)} className="btn-danger">
         {t("match.dispute.button")}
       </button>
     );
@@ -288,7 +288,7 @@ export function DisputeForm({ matchId, userId }: { matchId: string; userId: stri
         />
         <span className="field-hint">{t("match.dispute.evidenceHint")}</span>
       </div>
-      <button type="submit" disabled={pending || uploading} className="inline-flex min-h-11 items-center rounded-full bg-danger px-6 font-bold text-white hover:brightness-110">
+      <button type="submit" disabled={pending || uploading} className="btn-danger-solid w-full sm:w-auto">
         <BusyText busy={pending || uploading} busyText={t("home.quickPost.submitting")}>{t("match.dispute.submit")}</BusyText>
       </button>
     </form>
@@ -354,7 +354,7 @@ export function ReviewForm({
                   onClick={() => setPicked(on ? picked.filter((x) => x !== tag) : [...picked, tag])}
                   className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold ${on ? "border-brand-600 bg-brand-50 text-brand-700" : "border-line bg-white"}`}
                 >
-                  {on ? "✓ " : ""}
+                  {on && <Check aria-hidden className="mr-1.5 h-4 w-4" strokeWidth={2.5} />}
                   {t(`reviewTags.${tag}` as Parameters<typeof t>[0])}
                 </button>
               );

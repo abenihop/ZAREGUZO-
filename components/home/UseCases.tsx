@@ -17,10 +17,10 @@ export async function UseCases() {
 
   return (
     <section className="container-page py-12 lg:py-16" aria-labelledby="usecases-title">
-      <h2 id="usecases-title" className="text-2xl font-extrabold sm:text-3xl lg:text-4xl">
+      <h2 id="usecases-title" className="h2-section">
         {t("home.useCases.title")}
       </h2>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
+      <ul className="mt-8 grid gap-4 lg:gap-6 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
         {CASES.map((c) => (
           <li key={c.key} className="card lift overflow-hidden">
             <div className="relative aspect-[16/9] bg-tint-blue">
@@ -31,7 +31,7 @@ export async function UseCases() {
               <IconBox icon={c.icon} />
               <span className="badge-info">{t(`home.useCases.items.${c.key}.tag`)}</span>
             </div>
-            <h3 className="mt-4 text-lg font-bold">{t(`home.useCases.items.${c.key}.title`)}</h3>
+            <h3 className="h3-card mt-4">{t(`home.useCases.items.${c.key}.title`)}</h3>
             <p className="mt-1 text-ink-muted">{t(`home.useCases.items.${c.key}.body`)}</p>
             </div>
           </li>

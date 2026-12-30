@@ -68,7 +68,7 @@ export function CookieConsent() {
             </button>
           </div>
           <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 text-sm">
-            <button type="button" onClick={openManage} className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline" data-testid="cookie-manage">
+            <button type="button" onClick={openManage} className="btn-ghost" data-testid="cookie-manage">
               {t("cookies.manage")}
             </button>
             <Link href="/cookies" className="inline-flex min-h-11 items-center text-ink-muted underline-offset-4 hover:text-brand-600 hover:underline">
@@ -138,7 +138,7 @@ function ManageDialog({
         className="max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-card border border-line bg-white p-5 shadow-card-hover sm:p-6"
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 id="cookie-settings-title" className="text-xl font-extrabold">
+          <h2 id="cookie-settings-title" className="h3-card">
             {t("cookies.manageTitle")}
           </h2>
           <button

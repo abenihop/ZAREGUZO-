@@ -86,8 +86,8 @@ export function QuickPost({ initialMode = "send" }: { initialMode?: Mode }) {
   return (
     <section id="post" className="container-page scroll-mt-20 py-12 lg:py-16" aria-labelledby={`${id}-title`}>
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <div className="card p-5 hover:shadow-none sm:p-8">
-          <h2 id={`${id}-title`} className="text-2xl font-extrabold sm:text-3xl">
+        <div className="card p-4 sm:p-6 hover:shadow-none">
+          <h2 id={`${id}-title`} className="h2-section">
             {t("postForm.title")}
           </h2>
 
@@ -113,7 +113,7 @@ export function QuickPost({ initialMode = "send" }: { initialMode?: Mode }) {
           </div>
 
           <RecentRouteChips onPick={pick} className="mt-5" />
-          <form onSubmit={onSubmit} className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <form onSubmit={onSubmit} className="mt-6 grid gap-4 lg:gap-6 md:grid-cols-2 xl:grid-cols-4">
             <div>
               <label htmlFor={`${id}-from`} className="mb-1.5 block text-sm font-semibold">
                 {t("postForm.from")}
@@ -188,10 +188,10 @@ export function QuickPost({ initialMode = "send" }: { initialMode?: Mode }) {
           </form>
         </div>
 
-        <aside className="card flex flex-col justify-between gap-4 bg-tint-blue p-6 sm:p-8">
+        <aside className="card p-4 sm:p-6 flex flex-col justify-between gap-4 bg-tint-blue">
           <div>
             <IconBox icon={Building2} tone="white" />
-            <h3 className="mt-4 text-xl font-extrabold">{t("home.quickPost.businessTitle")}</h3>
+            <h3 className="h3-card mt-4">{t("home.quickPost.businessTitle")}</h3>
             <p className="mt-2 text-ink-muted">{t("home.quickPost.businessBody")}</p>
           </div>
           <Link href="/business" className="btn-secondary w-full">
