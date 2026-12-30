@@ -1,3 +1,4 @@
+import { SHARE_DESCRIPTION, SHARE_IMAGE, SHARE_TITLE } from "@/lib/share-meta";
 import type { Metadata, Viewport } from "next";
 import { RevealScript } from "@/components/layout/RevealScript";
 import { Inter, Noto_Sans_Ethiopic } from "next/font/google";
@@ -27,8 +28,9 @@ export const metadata: Metadata = {
   description:
     "Peer-to-peer parcel delivery to and from Addis Ababa: the UK, US, Canada, Europe, the Gulf, Africa and Asia. Connect with ID-verified travellers already flying your route. Payment protected by escrow.",
   applicationName: "Zareguzo",
-  openGraph: { type: "website", siteName: "Zareguzo", locale: "en_GB", alternateLocale: ["am_ET"] },
-  twitter: { card: "summary_large_image" },
+  // Default share preview for every page that doesn't set its own.
+  openGraph: { type: "website", siteName: "Zareguzo", locale: "en_GB", alternateLocale: ["am_ET"], title: SHARE_TITLE, description: SHARE_DESCRIPTION, images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image", title: SHARE_TITLE, description: SHARE_DESCRIPTION, images: [SHARE_IMAGE.url] },
   appleWebApp: { capable: true, title: "Zareguzo", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };

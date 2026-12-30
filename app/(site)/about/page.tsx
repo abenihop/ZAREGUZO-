@@ -1,13 +1,14 @@
+import { withShare } from "@/lib/share-meta";
 import { Globe2, HeartHandshake, Scale, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { CardGrid, CtaBand, PageHero, Section } from "@/components/content/Page";
 import { getTranslations } from "@/lib/i18n/server";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare("/about", {
   title: "About Us",
   description: "Zareguzo — “today’s journey” in Amharic — connects the Ethiopian diaspora with travellers already flying home.",
-};
+});
 
 const COPY = {
   en: {

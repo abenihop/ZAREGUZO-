@@ -1,3 +1,4 @@
+import { withShare } from "@/lib/share-meta";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,7 +7,6 @@ import { notFound } from "next/navigation";
 import { Markdown } from "@/components/blog/Markdown";
 import { getLocale, getTranslations } from "@/lib/i18n/server";
 import { formatPostDate, getPublishedPost, readingMinutes } from "@/lib/blog/data";
-import { publicEnv } from "@/lib/env";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbLd, siteUrl } from "@/lib/seo";
 
@@ -14,20 +14,9 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
   const { slug } = await params;
   const post = await getPublishedPost(slug, await getLocale());
   if (!post) return { title: "Article not found" };
-  return {
-    title: post.title,
-    description: post.excerpt,
-    alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: {
-      type: "article",
-      title: post.title,
-      description: post.excerpt,
-      url: `${publicEnv.appUrl()}/blog/${post.slug}`,
-      siteName: "Zareguzo",
-      publishedTime: post.publishedAt,
-      modifiedTime: post.updatedAt || undefined,
-    },
-  };
+  // The picture comes from ./opengraph-image.tsx (the cover photo, or the airplane photo).
+  const m = withShare(`/blog/${post.slug}`, { title: post.title, description: post.excerpt }, { image: null, type: "article" });
+  return { ...m, openGraph: { ...m.openGraph, type: "article", publishedTime: post.publishedAt, modifiedTime: post.updatedAt || undefined } };
 }
 
 export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {

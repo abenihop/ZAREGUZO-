@@ -1,3 +1,4 @@
+import { withShare } from "@/lib/share-meta";
 import { Suspense } from "react";
 import { Bone, JourneyGridSkeleton } from "@/components/ui/Skeleton";
 import { Photo, type PhotoKey } from "@/components/ui/Photo";
@@ -29,12 +30,8 @@ export async function generateMetadata({ params }: PageProps<"/routes/[slug]">):
   if (!r) return {};
   const title = `${r.from} to ${r.to} Delivery`;
   const description = `Send parcels from ${r.from} to ${r.to} with an ID-verified traveller. Escrow-protected payment, from ${formatMoney(r.priceFrom.amount, r.priceFrom.currency)}/kg.`;
-  return {
-    title,
-    description,
-    alternates: { canonical: routeHref(r) },
-    openGraph: { type: "website", siteName: "Zareguzo", locale: "en_GB", title: `${title} · Zareguzo`, description, url: routeHref(r) },
-  };
+  // The picture comes from ./opengraph-image.tsx (the airplane photo with this route).
+  return withShare(routeHref(r), { title, description }, { image: null });
 }
 
 

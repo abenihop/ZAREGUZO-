@@ -1,3 +1,4 @@
+import { withShare } from "@/lib/share-meta";
 import { CheckCircle2, Scale, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,10 +10,10 @@ import { ROUTES, routeHref } from "@/lib/routes-data";
 import { cityName } from "@/components/journeys/JourneyCard";
 import { CardGrid, CtaBand, PageHero, Section } from "@/components/content/Page";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare("/pricing", {
   title: "Pricing",
   description: "Free to join, no subscription. Travellers set their price per kg; our deliveries are affordable price.",
-};
+});
 
 export default async function PricingPage() {
   const { t, locale } = await getTranslations();

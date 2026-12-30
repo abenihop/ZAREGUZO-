@@ -1,8 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 
-/** 1200×630 share card (WhatsApp, Facebook, LinkedIn, X, iMessage). Kept small: no photo. */
+/** 1200×630 share card (WhatsApp, Telegram, Facebook, LinkedIn, X, iMessage). */
 export const OG_SIZE = { width: 1200, height: 630 };
 
 let fonts: Promise<{ name: string; data: Buffer; weight: 500 | 800; style: "normal" }[]> | undefined;
@@ -30,43 +31,78 @@ function Mark({ size }: { size: number }) {
   );
 }
 
+let plane: Promise<string> | undefined;
+/** The airplane-and-luggage sunset photo, 1200×630, as a data URL. */
+function loadPlane() {
+  plane ??= readFile(join(process.cwd(), "assets/og/plane-luggage.jpg")).then((b) => `data:image/jpeg;base64,${b.toString("base64")}`);
+  return plane;
+}
+
+/**
+ * A remote photo (e.g. a blog cover) as a 1200×630 JPEG data URL, or
+ * undefined if it can't be fetched within 4 seconds or read, so the card
+ * falls back to the airplane photo instead of failing.
+ */
+export async function photoDataUrl(url: string | null | undefined): Promise<string | undefined> {
+  if (!url || !/^https?:\/\//.test(url)) return undefined;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+    if (!res.ok || !(res.headers.get("content-type") ?? "").startsWith("image/")) return undefined;
+    const jpeg = await sharp(Buffer.from(await res.arrayBuffer())).resize(1200, 630, { fit: "cover" }).jpeg({ quality: 82 }).toBuffer();
+    return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Share card: the airplane photo (or a given photo, e.g. a blog cover) under
+ * a dark navy fade, with the logo, a pill, a bold white headline and a strip.
+ */
 export async function ogCard({
   eyebrow,
   title,
   subtitle,
-  accent = "blue",
+  photo,
 }: {
   eyebrow: string;
   title: string;
   subtitle: string;
-  accent?: "blue" | "amber";
+  /** Background photo as a data URL (see photoDataUrl); the airplane photo when left out. */
+  photo?: string;
 }) {
-  const pill = accent === "amber" ? { bg: "#FFF7ED", fg: "#B45309" } : { bg: "#EFF6FF", fg: "#1D4ED8" };
-  const long = title.length > 48;
-  return new ImageResponse(
+  const bg = photo ?? (await loadPlane());
+  const size = title.length > 60 ? 54 : title.length > 40 ? 62 : 74;
+  const png = new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#FFFFFF", fontFamily: "Inter", position: "relative" }}>
-        {/* Route line decoration */}
-        <svg width="380" height="200" viewBox="0 0 380 200" style={{ position: "absolute", right: 0, top: 24 }}>
-          <path d="M20 170 C 120 160, 190 110, 240 80 S 330 30, 360 26" fill="none" stroke="#BFDBFE" strokeWidth="6" strokeDasharray="4 14" strokeLinecap="round" />
-          <circle cx="20" cy="170" r="11" fill="#F59E0B" />
-          <circle cx="360" cy="26" r="11" fill="#2563EB" />
-        </svg>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", fontFamily: "Inter", position: "relative", background: "#0B1220" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={bg} alt="" width={1200} height={630} style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, objectFit: "cover" }} />
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: 1200,
+            height: 630,
+            display: "flex",
+            background: "linear-gradient(90deg, rgba(10,18,35,0.92) 0%, rgba(10,18,35,0.74) 42%, rgba(10,18,35,0.18) 74%, rgba(10,18,35,0.05) 100%)",
+          }}
+        />
+        <div style={{ position: "absolute", left: 0, bottom: 0, width: 1200, height: 260, display: "flex", background: "linear-gradient(to bottom, rgba(10,18,35,0) 0%, rgba(10,18,35,0.75) 100%)" }} />
 
-        <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "64px 72px 0" }}>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "54px 72px 0", position: "relative" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <Mark size={56} />
-            <span style={{ fontSize: 40, fontWeight: 800, color: "#000000", letterSpacing: -1 }}>Zareguzo</span>
+            <span style={{ fontSize: 40, fontWeight: 800, color: "#FFFFFF", letterSpacing: -1 }}>Zareguzo</span>
           </div>
-          <div style={{ display: "flex", marginTop: 48 }}>
-            <span style={{ fontSize: 24, fontWeight: 800, color: pill.fg, background: pill.bg, padding: "10px 22px", borderRadius: 999, letterSpacing: 1 }}>
+          <div style={{ display: "flex", marginTop: 40 }}>
+            <span style={{ fontSize: 22, fontWeight: 800, color: "#0B1220", background: "#F59E0B", padding: "10px 22px", borderRadius: 999, letterSpacing: 1.5 }}>
               {eyebrow.toUpperCase()}
             </span>
           </div>
-          <div style={{ display: "flex", marginTop: 28, fontSize: long ? 56 : 72, fontWeight: 800, color: "#000000", lineHeight: 1.08, letterSpacing: -2, maxWidth: 1000 }}>
-            {title}
-          </div>
-          <div style={{ display: "flex", marginTop: 24, fontSize: 30, fontWeight: 500, color: "#4B5563", lineHeight: 1.35, maxWidth: 960 }}>{subtitle}</div>
+          <div style={{ display: "flex", marginTop: 26, fontSize: size, fontWeight: 800, color: "#FFFFFF", lineHeight: 1.06, letterSpacing: -2, maxWidth: 820 }}>{title}</div>
+          <div style={{ display: "flex", marginTop: 20, fontSize: 28, fontWeight: 500, color: "#E2E8F0", lineHeight: 1.35, maxWidth: 820 }}>{subtitle}</div>
         </div>
 
         <div
@@ -74,11 +110,12 @@ export async function ogCard({
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            padding: "26px 72px",
+            padding: "24px 72px",
             background: "linear-gradient(to right, #2563EB, #3B82F6)",
             color: "#FFFFFF",
             fontSize: 26,
             fontWeight: 500,
+            position: "relative",
           }}
         >
           <span style={{ display: "flex" }}>ID-verified travellers · Payment held in escrow</span>
@@ -88,4 +125,7 @@ export async function ogCard({
     ),
     { ...OG_SIZE, fonts: await loadFonts() },
   );
+  // A photo card is ~650 KB as PNG; as JPEG it's ~100 KB, so WhatsApp shows it quickly.
+  const jpeg = await sharp(Buffer.from(await png.arrayBuffer())).jpeg({ quality: 84, progressive: true, mozjpeg: true }).toBuffer();
+  return new Response(new Uint8Array(jpeg), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400, s-maxage=604800" } });
 }

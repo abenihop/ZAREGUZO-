@@ -1,3 +1,4 @@
+import { withShare } from "@/lib/share-meta";
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/content/Page";
 import { getTranslations } from "@/lib/i18n/server";
@@ -5,10 +6,10 @@ import { cookiesAm } from "@/components/content/am/short-legal";
 import { legalUpdatedAm } from "@/lib/site";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare("/cookies", {
   title: "Cookie Policy",
   description: "The essential cookies Zareguzo needs, the optional analytics you can allow or decline, and how to change your choice.",
-};
+});
 
 export default async function CookiesPage() {
   const { locale } = await getTranslations();

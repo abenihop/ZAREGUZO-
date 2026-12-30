@@ -1,3 +1,4 @@
+import { withShare } from "@/lib/share-meta";
 import type { Metadata } from "next";
 import { Cog, FileText, Mail, MessageSquare, Plane, ShieldCheck, ShoppingBag, Stethoscope, TrainFront, UserCheck } from "lucide-react";
 import { SITE } from "@/lib/site";
@@ -5,10 +6,10 @@ import { getTranslations } from "@/lib/i18n/server";
 import { CardGrid, Faq, PageHero, Section } from "@/components/content/Page";
 import { EnquiryForm } from "@/components/business/EnquiryForm";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare("/business", {
   title: "For Business",
   description: "Same-day hand-carry of documents, parts and goods to Ethiopia with ID-verified travellers.",
-};
+});
 
 const COPY = {
   en: {

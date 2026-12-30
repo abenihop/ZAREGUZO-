@@ -1,3 +1,4 @@
+import { withShare } from "@/lib/share-meta";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/content/Page";
@@ -6,10 +7,10 @@ import { carrierAm } from "@/components/content/am/short-legal";
 import { legalUpdatedAm } from "@/lib/site";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare("/carrier-agreement", {
   title: "Carrier Agreement",
   description: "The additional terms for travellers who carry items with Zareguzo.",
-};
+});
 
 export default async function CarrierAgreementPage() {
   const { locale } = await getTranslations();

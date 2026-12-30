@@ -1,3 +1,4 @@
+import { withShare } from "@/lib/share-meta";
 import type { MessageKey } from "@/lib/i18n/translate";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -36,10 +37,14 @@ async function load(id: string) {
 export async function generateMetadata({ params }: PageProps<"/travellers/[id]">): Promise<Metadata> {
   const p = await load((await params).id);
   if (!p) return { title: "Traveller" };
-  return {
+  const meta = {
     title: `${p.display_name}: verified Zareguzo traveller`,
     description: `${p.display_name} is an ID-verified traveller on Zareguzo with ${p.deliveries_completed} completed deliveries.`,
   };
+  // Their profile photo when they have one (a small square card), else the airplane photo.
+  return p.avatar_url
+    ? withShare(`/travellers/${p.id}`, meta, { image: { url: p.avatar_url, alt: p.display_name }, card: "summary" })
+    : withShare(`/travellers/${p.id}`, meta);
 }
 
 function Stars({ value, label }: { value: number; label: string }) {

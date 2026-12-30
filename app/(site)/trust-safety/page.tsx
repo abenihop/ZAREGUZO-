@@ -1,3 +1,4 @@
+import { withShare } from "@/lib/share-meta";
 import { Photo } from "@/components/ui/Photo";
 import type { Metadata } from "next";
 import { BadgeCheck, Ban, IdCard, KeyRound, Mail, MessageSquareLock, Plane, Scale, ShieldCheck, Star } from "lucide-react";
@@ -6,10 +7,10 @@ import { getTranslations } from "@/lib/i18n/server";
 import { SITE } from "@/lib/site";
 import { CardGrid, PageHero, Section } from "@/components/content/Page";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare("/trust-safety", {
   title: "Trust & Safety",
   description: "ID-verified members, escrow-protected payments, handover codes and the list of items travellers will not carry.",
-};
+});
 
 export default async function TrustSafetyPage() {
   const { t } = await getTranslations();

@@ -1,3 +1,4 @@
+import { withShare } from "@/lib/share-meta";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Clock, Languages, Mail, Phone, LifeBuoy } from "lucide-react";
@@ -7,10 +8,10 @@ import { Faq, PageHero, Section } from "@/components/content/Page";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare("/help", {
   title: "Help & Contact",
   description: "Answers to common questions about sending, travelling, payments and ID checks, and how to contact Zareguzo support.",
-};
+});
 
 export default async function HelpPage() {
   const { t } = await getTranslations();

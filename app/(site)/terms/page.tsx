@@ -1,3 +1,4 @@
+import { withShare } from "@/lib/share-meta";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/content/Page";
@@ -5,10 +6,10 @@ import { SITE, companyLine, legalUpdatedAm } from "@/lib/site";
 import { getTranslations } from "@/lib/i18n/server";
 import { termsAm } from "@/components/content/am/terms";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare("/terms", {
   title: "Terms of Service",
   description: "The terms for using Zareguzo as a sender or traveller.",
-};
+});
 
 const mail = <a href={`mailto:${SITE.email}`}>{SITE.email}</a>;
 
