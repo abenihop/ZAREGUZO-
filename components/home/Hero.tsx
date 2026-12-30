@@ -3,9 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "@/lib/i18n/server";
 import { SITE } from "@/lib/site";
+import { getCurrentUser } from "@/lib/auth/session";
 
 export async function Hero() {
-  const { t } = await getTranslations();
+  const [{ t }, user] = await Promise.all([getTranslations(), getCurrentUser().catch(() => null)]);
+  // Signed in: straight to the form. Signed out: sign up first, then the form.
+  const sendHref = user ? "/post/item" : "/signup?role=sender&next=/post/item";
 
   return (
     <section className="relative isolate overflow-hidden bg-[#0a1223] text-white">
@@ -51,7 +54,7 @@ export async function Hero() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/live-journeys" className="btn-primary w-full px-7 text-base sm:w-auto">
+            <Link href={sendHref} className="btn-primary w-full px-7 text-base sm:w-auto">
               <Package aria-hidden className="h-5 w-5" strokeWidth={2} /> {t("hero.sendItem")}
             </Link>
             <Link

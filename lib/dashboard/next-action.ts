@@ -12,6 +12,8 @@ export type NextActionKey =
   | "checkingPayment"
   | "waitingPayment"
   | "onTheWay"
+  | "collected"
+  | "completed"
   | "dispute"
   | "allClear";
 
@@ -48,6 +50,12 @@ export function nextAction(opts: {
   const checking = asSender.filter((m) => m.status === "pending_payment" && m.payment?.sender_reported_paid_at);
   const waiting = asTraveller.filter((m) => m.status === "pending_payment");
   const onTheWay = asSender.filter((m) => m.status === "handed_to_traveler" || m.status === "in_transit");
+  const all = [...asSender, ...asTraveller];
+  // Collected, payment still in escrow: the 24-hour dispute window is running.
+  const collected = all.filter((m) => m.status === "delivered" && m.payment?.status === "held_in_escrow");
+  // Paid out in the last 3 days: say so once, then the banner goes quiet.
+  const since = new Date(new Date(today).getTime() - 3 * DAY).toISOString().slice(0, 10);
+  const completed = all.filter((m) => m.status === "delivered" && m.payment?.status === "released" && (m.payment.released_at ?? "").slice(0, 10) >= since);
 
   // Things the member must do, most urgent first.
   if (toAnswer.length) return make("answerRequests", toAnswer, "review", "amber");
@@ -65,5 +73,7 @@ export function nextAction(opts: {
   if (waiting.length) return make("waitingPayment", waiting, "chat", "blue");
   if (depart.length) return make("depart", depart, "handover", "blue");
   if (onTheWay.length) return make("onTheWay", onTheWay, "handover", "blue");
+  if (collected.length) return make("collected", collected, "timeline", "blue");
+  if (completed.length) return make("completed", completed, "timeline", "blue");
   return { key: "allClear", n: 0, tone: "blue", href: role === "traveler" ? "/post/trip" : "/post/item" };
 }

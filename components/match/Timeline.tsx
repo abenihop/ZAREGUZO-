@@ -80,6 +80,20 @@ export function Timeline(p: TimelineProps) {
   ];
 
   const next = nextStep(p, current);
+  // One line on where the booking stands, whoever is looking.
+  const stage: string = p.requested
+    ? t("match.stage.requested")
+    : current === 1
+      ? t("timeline.acceptedAwaitingPayment")
+      : current === 2
+        ? t("match.stage.paid")
+        : current === 3
+          ? t("match.stage.handedOver")
+          : current === 4
+            ? t("match.stage.flying", { city: p.city })
+            : current === 5
+              ? t(p.hubCollection ? "match.stage.collected" : "match.stage.collectedDirect", { city: p.city })
+              : t("match.stage.released");
 
   return (
     <div className="space-y-5">
@@ -115,6 +129,11 @@ export function Timeline(p: TimelineProps) {
           );
         })}
       </ol>
+
+      <p className="text-sm" data-testid="timeline-stage">
+        <span className="font-semibold text-ink-muted">{t("match.stage.label")}: </span>
+        <span className="font-medium">{stage}</span>
+      </p>
 
       {next && (
         <div className={`rounded-lg border p-4 ${next.who === "you" ? "border-brand-500 bg-brand-50" : "border-line bg-white"}`} data-testid="timeline-next">

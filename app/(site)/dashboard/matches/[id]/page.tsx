@@ -376,7 +376,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
                     {t("match.request.changed", { askedKg: formatKg(askedKg), askedPrice: money(askedPrice), kg: formatKg(m.agreed_weight_kg), price: money(m.agreed_price) })}
                   </p>
                 )}
-              <PaymentChooser matchId={m.id} current={p.method} reference={ref} available={payMethods} currency={m.currency} />
+              <PaymentChooser matchId={m.id} current={p.method} reference={ref} available={payMethods} currency={m.currency} amount={money(Number(p.amount))} />
               </div>
             ) : (
               <p className="text-ink-muted">{p?.sender_reported_paid_at ? t("match.payment.report.travellerChecking") : t("match.payment.travellerWaiting")}</p>
@@ -680,6 +680,10 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
           {(isSender || isTraveller) && !closed && (
             <Panel title={t("match.contact.title")} id="contact">
               {m.contact_revealed_at ? (
+                <>
+                <p className="mb-3 flex items-start gap-2 rounded-lg bg-success-bg px-3 py-2 text-sm font-medium text-success" data-testid="contact-revealed-note">
+                  <ShieldCheck aria-hidden className="mt-0.5 h-4 w-4 shrink-0" /> {t("match.contact.revealedNote")}
+                </p>
                 <ul className="space-y-3">
                   {contacts
                     .filter((c) => c.user_id !== user.id)
@@ -701,6 +705,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
                       </li>
                     ))}
                 </ul>
+                </>
               ) : (
                 <div className="space-y-3">
                   <p className="text-sm text-ink-muted" data-testid="contact-locked">{t("match.contact.locked")}</p>

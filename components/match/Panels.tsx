@@ -3,7 +3,8 @@
 import { formatDateTime } from "@/lib/format";
 import { BusyText } from "@/components/ui/BusyText";
 import { useState } from "react";
-import { Check, Star } from "lucide-react";
+import { Check, Copy, Star } from "lucide-react";
+import { toast } from "@/lib/toast";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { FormAlert } from "@/components/auth/AuthShell";
 import {
@@ -32,10 +33,13 @@ export function PaymentChooser({
   reference,
   available,
   currency,
+  amount,
 }: {
   matchId: string;
   current: PaymentMethod | null;
   reference: string;
+  /** The agreed amount, formatted, e.g. "£50.00". */
+  amount: string;
   /** Methods with payment details set up for this booking's currency. */
   available: PaymentMethod[];
   currency: string;
@@ -43,7 +47,8 @@ export function PaymentChooser({
   const { t } = useLanguage();
   const { run, error, pending } = useAction();
   const usable = ENABLED.filter((m) => available.includes(m));
-  const [method, setMethod] = useState<PaymentMethod | null>(current && usable.includes(current) ? current : null);
+  // One way to pay: choose it already, so the sender has one tap less.
+  const [method, setMethod] = useState<PaymentMethod | null>(current && usable.includes(current) ? current : usable.length === 1 ? usable[0] : null);
   // Payments default to bank transfer in the database, so always let the sender choose first.
   const [showing, setShowing] = useState<PaymentMethod | null>(null);
   const [accounts, setAccounts] = useState<{ label: string; details: string; notes: string | null }[]>([]);
@@ -53,7 +58,12 @@ export function PaymentChooser({
       <div className="space-y-3">
         <div className="rounded-lg border border-line bg-white p-4">
           <p className="text-sm text-ink-muted">{t("match.payment.reference")}</p>
-          <p className="mt-1 font-mono text-2xl font-extrabold tracking-wider">{reference}</p>
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+            <p className="font-mono text-2xl font-extrabold tracking-wider" data-testid="pay-reference">{reference}</p>
+            <CopyButton text={reference} label={t("match.payment.copyReference")} done="toast.referenceCopied" testId="copy-reference" />
+          </div>
+          <p className="mt-3 text-sm text-ink-muted">{t("match.payment.amountLabel")}</p>
+          <p className="text-xl font-bold" data-testid="pay-amount">{amount}</p>
         </div>
         <div>
           <p className="font-bold">
@@ -68,6 +78,18 @@ export function PaymentChooser({
                   {a.notes && <p className="mt-2 text-sm text-ink-muted">{a.notes}</p>}
                 </div>
               ))}
+              <CopyButton
+                full
+                testId="copy-payment"
+                label={t("match.payment.copyDetails")}
+                done="toast.paymentCopied"
+                text={[
+                  `${t("match.payment.reference")}: ${reference}`,
+                  `${t("match.payment.amountLabel")}: ${amount}`,
+                  ...accounts.map((a) => `${a.label}\n${a.details}`),
+                  t("match.payment.howTo.quote", { ref: reference }),
+                ].join("\n\n")}
+              />
               <ul className="list-disc space-y-1 pl-5 text-sm">
                 <li className="font-semibold">{t("match.payment.howTo.quote", { ref: reference })}</li>
                 <li>{t("match.payment.emailed")}</li>
@@ -131,6 +153,36 @@ export function PaymentChooser({
         <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{t("match.payment.continue")}</BusyText>
       </button>
     </form>
+  );
+}
+
+/** Copies text to the clipboard (with a fallback for older phones) and shows a toast. */
+function CopyButton({ text, label, done, testId, full }: { text: string; label: string; done: MessageKey; testId: string; full?: boolean }) {
+  const { t } = useLanguage();
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const el = document.createElement("textarea");
+      el.value = text;
+      el.setAttribute("readonly", "");
+      el.style.position = "fixed";
+      el.style.opacity = "0";
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand("copy");
+      el.remove();
+    }
+    setCopied(true);
+    toast(done);
+    setTimeout(() => setCopied(false), 2500);
+  }
+  return (
+    <button type="button" onClick={copy} data-testid={testId} className={`btn-secondary text-sm ${full ? "w-full" : ""}`}>
+      {copied ? <Check aria-hidden className="h-4 w-4 text-success" /> : <Copy aria-hidden className="h-4 w-4" />}
+      {copied ? t("match.payment.copied") : label}
+    </button>
   );
 }
 

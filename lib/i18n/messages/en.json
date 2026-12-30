@@ -758,22 +758,22 @@
       "label": "What happens next",
       "pay": {
         "title": "{n} booking waiting for you to pay into escrow|{n} bookings waiting for you to pay into escrow",
-        "body": "Unpaid bookings are cancelled 24 hours after the traveller accepts.",
+        "body": "The traveller accepted. Pay into escrow to unlock contact details. Unpaid bookings are cancelled 24 hours after acceptance.",
         "cta": "Pay now"
       },
       "travellerDropOff": {
         "title": "{n} parcel to collect from its sender|{n} parcels to collect from their senders",
-        "body": "Arrange the handover, check the parcel, then enter the sender's drop-off code.",
+        "body": "Contact details are now shared. Arrange direct handover, check the parcel, then enter the sender's drop-off code.",
         "cta": "Go to handover"
       },
       "senderHandover": {
         "title": "{n} parcel to hand to your traveller|{n} parcels to hand to your travellers",
-        "body": "Payment is held in escrow. Contact your traveller and arrange the handover before the flight.",
+        "body": "Contact details are now shared. Arrange direct handover with your traveller before the flight.",
         "cta": "Contact traveller"
       },
       "depart": {
         "title": "{n} parcel with you: tap \"I've departed\" when you fly|{n} parcels with you: tap \"I've departed\" when you fly",
-        "body": "This tells the sender and recipient the parcel is on its way.",
+        "body": "Confirm you are flying, so the sender and recipient know the parcel is on its way.",
         "cta": "Open booking"
       },
       "deliver": {
@@ -814,13 +814,23 @@
       },
       "answerRequests": {
         "title": "{n} booking request waiting for your answer|{n} booking requests waiting for your answer",
-        "body": "Accept as asked, change the weight or price, or decline. Nobody pays until you accept.",
+        "body": "New request — review and accept or decline. Nobody pays until you accept.",
         "cta": "Review request"
       },
       "awaitingAcceptance": {
         "title": "{n} request waiting for the traveller|{n} requests waiting for travellers",
-        "body": "You pay only after the traveller accepts. We'll email you their answer.",
+        "body": "Waiting for the traveller to accept your request. You pay only after they accept.",
         "cta": "Open request"
+      },
+      "collected": {
+        "title": "{n} parcel collected: dispute window open (24h)|{n} parcels collected: dispute window open (24h)",
+        "body": "Recipient collected. If nothing is wrong, the payment is released to the traveller after 24 hours.",
+        "cta": "Open booking"
+      },
+      "completed": {
+        "title": "Completed — payment released to traveller|{n} bookings completed — payments released to travellers",
+        "body": "Thank you for using Zareguzo. A short review helps other members choose.",
+        "cta": "Open booking"
       }
     },
     "roleBoth": "Send items and travel from one account.",
@@ -925,7 +935,11 @@
       },
       "autoCancelled": "This booking was cancelled automatically because payment wasn't received within {hours} hours. The item is open again and can be booked.",
       "deadline": "Pay by {time}, or this booking is cancelled automatically and the space is offered to other senders.",
-      "deadlineTraveller": "The sender has until {time} to pay. If they don't, the booking is cancelled automatically and the space returns to your trip."
+      "deadlineTraveller": "The sender has until {time} to pay. If they don't, the booking is cancelled automatically and the space returns to your trip.",
+      "copyReference": "Copy reference",
+      "copyDetails": "Copy payment details",
+      "copied": "Copied",
+      "amountLabel": "Amount to pay"
     },
     "codes": {
       "title": "Your handover codes",
@@ -956,12 +970,13 @@
     },
     "contact": {
       "title": "Contact details",
-      "locked": "Contact details are shown once payment is confirmed and held in escrow.",
+      "locked": "Contact details are shared only after payment is held in escrow.",
       "share": "Share my contact details",
       "waiting": "You've agreed. Waiting for the other person.",
       "phone": "Phone",
       "email": "Email",
-      "notGiven": "Not given"
+      "notGiven": "Not given",
+      "revealedNote": "Contact details are now visible because payment is held in escrow."
     },
     "chat": {
       "title": "Messages",
@@ -1030,7 +1045,7 @@
       "none": "No photos yet."
     },
     "next": {
-      "title": "What happens next",
+      "title": "Next step",
       "you": "Your turn",
       "them": "Waiting for {name}",
       "team": "Waiting for our team",
@@ -1114,6 +1129,16 @@
         "changed": "You asked for {askedKg} kg for {askedPrice}; the traveller can take {kg} kg for {price}.",
         "reason": "Their note: “{reason}”"
       }
+    },
+    "stage": {
+      "label": "Where it stands",
+      "requested": "Request sent. Waiting for the traveller to accept.",
+      "paid": "Payment held in escrow. Contact details revealed.",
+      "handedOver": "Direct handover completed.",
+      "flying": "Traveller is flying to {city}.",
+      "collected": "Recipient collected at the {city} hub.",
+      "collectedDirect": "Recipient collected the parcel in {city}.",
+      "released": "Payment released to traveller."
     }
   },
   "tripParcels": {
@@ -2055,7 +2080,9 @@
     "reviewSent": "Thanks for your review",
     "requestAccepted": "Request accepted",
     "requestDeclined": "Request declined",
-    "requestWithdrawn": "Request withdrawn"
+    "requestWithdrawn": "Request withdrawn",
+    "paymentCopied": "Payment details copied",
+    "referenceCopied": "Reference copied"
   },
   "onboarding": {
     "title": "Get started with Zareguzo",
@@ -2437,5 +2464,8 @@
     "enterTheAccountDetails": "Enter the account details",
     "noValidPhoneNumberUseTheCountry": "No valid phone number (use the +country format)",
     "noTextProviderConnectedYet": "No text provider connected yet"
+  },
+  "timeline": {
+    "acceptedAwaitingPayment": "Traveller accepted. Sender needs to pay into escrow."
   }
 }

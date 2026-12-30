@@ -19,6 +19,8 @@ export default async function PostItemPage({ searchParams }: PageProps<"/post/it
   const { t } = await getTranslations();
   const tripId = str(sp.trip);
   const again = !isStaff && user.profile.kyc_status === "approved" ? await loadSendAgain(user.id, str(sp.again), str(sp.recipient)) : null;
+  // Posting from a traveller's trip: start from that trip's route and date, so the item fits it.
+  const trip = isId(tripId) && !again ? (await (await createClient()).from("trips").select("departure_city, destination_city, flight_date").eq("id", tripId!).maybeSingle()).data : null;
 
   return (
     <section className="container-page py-12 lg:py-16">
@@ -34,7 +36,7 @@ export default async function PostItemPage({ searchParams }: PageProps<"/post/it
             <ItemForm
               userId={user.id}
               tripId={tripId && /^[0-9a-f-]{36}$/i.test(tripId) ? tripId : undefined}
-              defaults={{ from: str(sp.from), to: str(sp.to), date: str(sp.date), kg: str(sp.kg), heavy: str(sp.size) === "xl" }}
+              defaults={{ from: str(sp.from) ?? trip?.departure_city, to: str(sp.to) ?? trip?.destination_city, date: str(sp.date) ?? trip?.flight_date, kg: str(sp.kg), heavy: str(sp.size) === "xl" }}
               prefill={again?.item}
               recipient={again?.recipient}
               savedRecipients={again?.saved}
