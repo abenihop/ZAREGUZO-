@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { IconBox } from "@/components/ui/IconBox";
 import { withShare } from "@/lib/share-meta";
 import Link from "next/link";
@@ -9,10 +10,10 @@ import { Faq, PageHero, Section } from "@/components/content/Page";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqLd } from "@/lib/seo";
 
-export const metadata: Metadata = withShare("/help", {
+export const generateMetadata = localizedMetadata(withShare("/help", {
   title: "Help & Contact",
   description: "Answers to common questions about sending, travelling, payments and ID checks, and how to contact Zareguzo support.",
-});
+}), "meta.titles.help");
 
 export default async function HelpPage() {
   const { t } = await getTranslations();

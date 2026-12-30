@@ -1,3 +1,4 @@
+import { formatLongDate } from "@/lib/format";
 import type { MessageKey } from "@/lib/i18n/translate";
 import type { CurrencyCode } from "@/types/database";
 
@@ -64,7 +65,7 @@ export function companyLineAm() {
 /** Last-updated date of the legal pages, in Amharic (Gregorian calendar). */
 export const legalUpdatedAm = () => {
   const d = new Date(`${SITE.legalUpdated} UTC`);
-  return Number.isNaN(d.getTime()) ? SITE.legalUpdated : new Intl.DateTimeFormat("am-ET", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+  return Number.isNaN(d.getTime()) ? SITE.legalUpdated : formatLongDate(d.toISOString(), "am");
 };
 
 export type NavItem = { href: string; label: MessageKey };

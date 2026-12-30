@@ -1,3 +1,4 @@
+import { formatLongDate } from "@/lib/format";
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -63,7 +64,7 @@ export const getPublishedPost = cache(async (slug: string, locale: Locale): Prom
 
 export function formatPostDate(iso: string, locale: Locale) {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString(locale === "am" ? "am-ET" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+  return formatLongDate(iso, locale);
 }
 
 /** Rough reading time in minutes. */

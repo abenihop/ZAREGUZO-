@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
@@ -6,7 +7,7 @@ import { PayoutForm } from "@/components/payout/PayoutForm";
 import type { CurrencyCode, PayoutDetailsRow } from "@/types/database";
 import { PageTrail } from "@/components/nav/PageTrail";
 
-export const metadata: Metadata = { title: "Payout details", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Payout details", robots: { index: false } }, "meta.titles.payout");
 
 const COUNTRY_CURRENCY: Record<string, CurrencyCode> = {
   "United Kingdom": "GBP", "United States": "USD", Canada: "CAD", Germany: "EUR", Italy: "EUR", Sweden: "SEK", Poland: "PLN",

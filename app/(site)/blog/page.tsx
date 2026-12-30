@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { withShare } from "@/lib/share-meta";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Newspaper, Package, Plane, ShieldCheck } from "lucide-react";
@@ -9,10 +10,10 @@ import { CardGrid, PageHero, Section } from "@/components/content/Page";
 import { getTranslations } from "@/lib/i18n/server";
 import { formatPostDate, listPublishedPosts } from "@/lib/blog/data";
 
-export const metadata: Metadata = withShare("/blog", {
+export const generateMetadata = localizedMetadata(withShare("/blog", {
   title: "Blog",
   description: "Guides and stories about sending parcels to Ethiopia and travelling with Zareguzo.",
-});
+}), "meta.titles.blog");
 
 /** Shown only until the first article is published. */
 const COMING = [

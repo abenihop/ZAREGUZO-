@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { withShare } from "@/lib/share-meta";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -7,10 +8,10 @@ import { carrierAm } from "@/components/content/am/short-legal";
 import { legalUpdatedAm } from "@/lib/site";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = withShare("/carrier-agreement", {
+export const generateMetadata = localizedMetadata(withShare("/carrier-agreement", {
   title: "Carrier Agreement",
   description: "The additional terms for travellers who carry items with Zareguzo.",
-});
+}), "meta.titles.carrier");
 
 export default async function CarrierAgreementPage() {
   const { locale } = await getTranslations();

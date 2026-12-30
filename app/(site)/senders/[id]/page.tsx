@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,7 +12,7 @@ import { SenderStars } from "@/components/reviews/SenderRating";
 import { SENDER_TAGS } from "@/lib/reviews";
 import type { MessageKey } from "@/lib/i18n/translate";
 
-export const metadata: Metadata = { title: "Sender profile", robots: { index: false, follow: false } };
+export const generateMetadata = localizedMetadata({ title: "Sender profile", robots: { index: false, follow: false } }, "meta.titles.senderProfile");
 
 type Profile = {
   id: string;

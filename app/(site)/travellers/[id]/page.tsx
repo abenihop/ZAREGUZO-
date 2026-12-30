@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import { BadgeCheck, CalendarDays, Package, Plane, Star } from "lucide-react";
 import { getTranslations } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate, formatKg, formatMoney } from "@/lib/format";
+import { formatDate, formatKg, formatMoney, formatMonthYear } from "@/lib/format";
 import { cityName } from "@/components/journeys/JourneyCard";
 import { FollowButton } from "@/components/follow/FollowButton";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -37,9 +37,10 @@ async function load(id: string) {
 
 export async function generateMetadata({ params }: PageProps<"/travellers/[id]">): Promise<Metadata> {
   const p = await load((await params).id);
-  if (!p) return { title: "Traveller" };
+  const { t, locale } = await getTranslations();
+  if (!p) return { title: locale === "am" ? t("meta.titles.traveller") : "Traveller" };
   const meta = {
-    title: `${p.display_name}: verified Zareguzo traveller`,
+    title: locale === "am" ? t("meta.titles.travellerTitle", { name: p.display_name }) : `${p.display_name}: verified Zareguzo traveller`,
     description: `${p.display_name} is an ID-verified traveller on Zareguzo with ${p.deliveries_completed} completed deliveries.`,
   };
   // Their profile photo when they have one (a small square card), else the airplane photo.
@@ -70,9 +71,8 @@ export default async function TravellerPage({ params }: PageProps<"/travellers/[
     const { data: f } = await supabase.from("traveller_follows").select("traveller_id").eq("traveller_id", id).maybeSingle();
     following = Boolean(f);
   }
-  const intl = locale === "am" ? "am-ET" : "en-GB";
-  const memberSince = new Intl.DateTimeFormat(intl, { month: "long", year: "numeric" }).format(new Date(p.member_since));
-  const month = (iso: string) => new Intl.DateTimeFormat(intl, { month: "long", year: "numeric" }).format(new Date(iso));
+  const memberSince = formatMonthYear(p.member_since, locale);
+  const month = (iso: string) => formatMonthYear(iso, locale);
   const total = Number(p.review_count);
   const avg = p.avg_rating === null ? null : Number(p.avg_rating);
 

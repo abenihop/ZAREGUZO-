@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
@@ -12,7 +13,7 @@ import type { MessageKey } from "@/lib/i18n/translate";
 import type { SupportStatus } from "@/types/database";
 import { PageTrail } from "@/components/nav/PageTrail";
 
-export const metadata: Metadata = { title: "Help and support", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Help and support", robots: { index: false } }, "meta.titles.support");
 
 const BADGE: Record<SupportStatus, string> = { open: "badge-warning", answered: "badge-info", closed: "badge-success" };
 

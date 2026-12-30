@@ -1,4 +1,5 @@
 import { Photo, type PhotoKey } from "@/components/ui/Photo";
+import { ServerText } from "@/components/i18n/ServerText";
 
 /** Card used by the log-in, sign-up and password pages. With a photo, it
  * becomes a split layout on large screens (photo left, form right). */
@@ -33,7 +34,7 @@ export function FormAlert({ tone, children }: { tone: "error" | "success" | "inf
   }[tone];
   return (
     <p role={tone === "error" ? "alert" : "status"} className={`rounded-lg border px-4 py-3 text-sm font-medium ${styles}`}>
-      {children}
+      {typeof children === "string" ? <ServerText text={children} /> : children}
     </p>
   );
 }

@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import type { Metadata } from "next";
 import { isMember } from "@/lib/auth/member";
 import { requireUser } from "@/lib/auth/session";
@@ -9,7 +10,7 @@ import { KycForm } from "@/components/kyc/KycForm";
 import { TravelChecks } from "@/components/kyc/TravelChecks";
 import { PageTrail } from "@/components/nav/PageTrail";
 
-export const metadata: Metadata = { title: "Verify your ID", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Verify your ID", robots: { index: false } }, "meta.titles.kyc");
 
 const TONE = { not_submitted: "badge-warning", pending: "badge-info", approved: "badge-success", rejected: "badge-danger" } as const;
 

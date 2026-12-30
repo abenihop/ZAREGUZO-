@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { withShare } from "@/lib/share-meta";
 import { KeyRound, Package, Plane, ShieldCheck } from "lucide-react";
 import { IconBox } from "@/components/ui/IconBox";
@@ -5,10 +6,10 @@ import type { Metadata } from "next";
 import { getTranslations } from "@/lib/i18n/server";
 import { CtaBand, Faq, PageHero, Section } from "@/components/content/Page";
 
-export const metadata: Metadata = withShare("/how-it-works", {
+export const generateMetadata = localizedMetadata(withShare("/how-it-works", {
   title: "How It Works",
   description: "Post your item, match with an ID-verified traveller on your route, hand over with a one-time code, and pay through escrow.",
-});
+}), "meta.titles.howItWorks");
 
 type Step = { title: string; body: string };
 

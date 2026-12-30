@@ -1,5 +1,6 @@
 "use client";
 
+import { ServerText } from "@/components/i18n/ServerText";
 import { BusyText } from "@/components/ui/BusyText";
 import { Gift, MailCheck, Package, Plane } from "lucide-react";
 import { IconBox } from "@/components/ui/IconBox";
@@ -61,7 +62,7 @@ export function SignupForm({ initialRole, next, referralCode, inviter }: { initi
   const fieldError = (name: string) =>
     fieldErrors[name]?.[0] ? (
       <span id={`${name}-error`} className="field-error">
-        {fieldErrors[name]![0]}
+        <ServerText text={fieldErrors[name]![0]} />
       </span>
     ) : null;
   const invalid = (name: string) => (fieldErrors[name] ? { "aria-invalid": true, "aria-describedby": `${name}-error` } : {});

@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { Bell } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import { MarkAllRead } from "@/components/notifications/MarkAllRead";
 import { notificationText, relativeTime, type NotificationView } from "@/lib/notifications/text";
 import { PageTrail } from "@/components/nav/PageTrail";
 
-export const metadata: Metadata = { title: "Notifications", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Notifications", robots: { index: false } }, "meta.titles.notifications");
 
 export default async function NotificationsPage({ searchParams }: PageProps<"/dashboard/notifications">) {
   const user = await requireUser("/dashboard/notifications");

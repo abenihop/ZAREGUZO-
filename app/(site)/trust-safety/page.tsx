@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { withShare } from "@/lib/share-meta";
 import { Photo } from "@/components/ui/Photo";
 import type { Metadata } from "next";
@@ -7,10 +8,10 @@ import { getTranslations } from "@/lib/i18n/server";
 import { SITE } from "@/lib/site";
 import { CardGrid, PageHero, Section } from "@/components/content/Page";
 
-export const metadata: Metadata = withShare("/trust-safety", {
+export const generateMetadata = localizedMetadata(withShare("/trust-safety", {
   title: "Trust & Safety",
   description: "ID-verified members, escrow-protected payments, handover codes and the list of items travellers will not carry.",
-});
+}), "meta.titles.trustSafety");
 
 export default async function TrustSafetyPage() {
   const { t } = await getTranslations();

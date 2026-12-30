@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
@@ -7,7 +8,7 @@ import { KycGate } from "@/components/post/KycGate";
 import { isMember } from "@/lib/auth/member";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Send an item", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Send an item", robots: { index: false } }, "meta.titles.postItem");
 
 const str = (v: string | string[] | undefined) => (typeof v === "string" ? v.slice(0, 80) : undefined);
 

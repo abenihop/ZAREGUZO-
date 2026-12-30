@@ -1,5 +1,6 @@
 "use client";
 
+import { ServerText } from "@/components/i18n/ServerText";
 import { BusyText } from "@/components/ui/BusyText";
 import { useState, useTransition } from "react";
 import { deleteMyAccount } from "@/lib/account/actions";
@@ -33,7 +34,7 @@ export function DeleteAccount({ email, blocked }: { email: string; blocked: bool
       <p className="font-semibold text-danger">{t("account.delete.warning")}</p>
       <label htmlFor="confirm-email" className="field-label">{t("account.delete.typeEmail", { email })}</label>
       <input id="confirm-email" type="email" autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} className="field-input bg-white" />
-      {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
+      {error && <p role="alert" className="text-sm font-medium text-danger"><ServerText text={error} /></p>}
       <div className="flex flex-col gap-2 sm:flex-row">
         <button type="button" disabled={pending || value.trim().toLowerCase() !== email.toLowerCase()} onClick={go} className="btn-danger-solid w-full sm:w-auto">
           <BusyText busy={pending} busyText={t("account.delete.deleting")}>{t("account.delete.confirm")}</BusyText>

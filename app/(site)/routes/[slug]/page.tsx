@@ -29,7 +29,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/routes/[slug]">): Promise<Metadata> {
   const r = routeBySlug((await params).slug);
   if (!r) return {};
-  const title = `${r.from} to ${r.to} Delivery`;
+  const { t, locale } = await getTranslations();
+  // English keeps the search-result title; Amharic visitors see it in Amharic.
+  const title = locale === "am" ? t("meta.titles.routeTitle", { from: cityName(t, r.from), to: cityName(t, r.to) }) : `${r.from} to ${r.to} Delivery`;
   const description = `Send parcels from ${r.from} to ${r.to} with an ID-verified traveller. Escrow-protected payment, from ${formatMoney(r.priceFrom.amount, r.priceFrom.currency)}/kg.`;
   // The picture comes from ./opengraph-image.tsx (the airplane photo with this route).
   return withShare(routeHref(r), { title, description }, { image: null });

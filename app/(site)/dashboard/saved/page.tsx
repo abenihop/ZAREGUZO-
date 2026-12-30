@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
@@ -5,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { SavedLists } from "@/components/follow/SavedLists";
 import { PageTrail } from "@/components/nav/PageTrail";
 
-export const metadata: Metadata = { title: "Saved recipients and travellers", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Saved recipients and travellers", robots: { index: false } }, "meta.titles.saved");
 
 export default async function SavedPage() {
   await requireUser("/dashboard/saved");

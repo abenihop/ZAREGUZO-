@@ -80,7 +80,7 @@ export async function notifyBooking(matchId: string, event: BookingEvent, extra:
               ...(p.id === ctx.sender.id ? [notifyRecipient(matchId)] : []),
             ];
           case "delivered": {
-            const releaseDate = formatDate((extra.releaseAt ?? new Date(Date.now() + 24 * 3600e3)).toISOString());
+            const releaseDate = formatDate((extra.releaseAt ?? new Date(Date.now() + 24 * 3600e3)).toISOString(), p.preferred_language === "am" ? "am" : "en");
             return [sendEmail({ ...common, template: "delivery_confirmed", data: { ...base, name, releaseDate } })];
           }
           case "dispute_opened":

@@ -1,5 +1,6 @@
 "use client";
 
+import { ServerText } from "@/components/i18n/ServerText";
 import { BusyText } from "@/components/ui/BusyText";
 import { toast } from "@/lib/toast";
 import { ShareButtons } from "@/components/share/ShareButtons";
@@ -78,7 +79,7 @@ export function RecipientPanel({ matchId, recipient, trackUrl, editable, paid, s
           <input id="r-email" name="email" type="email" value={fields.email} onChange={(e) => setFields({ ...fields, email: e.target.value })} autoComplete="off" className="field-input" />
           <p className="mt-1 text-sm text-ink-muted">{t("recipient.emailHint")}</p>
         </div>
-        {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
+        {error && <p role="alert" className="text-sm font-medium text-danger"><ServerText text={error} /></p>}
         <div className="flex flex-col gap-2 sm:flex-row">
           <button type="submit" disabled={pending} className="btn-secondary w-full sm:w-auto"><BusyText busy={pending} busyText={t("recipient.saving")}>{t("recipient.save")}</BusyText></button>
           {recipient && <button type="button" onClick={() => setEditing(false)} className="btn-secondary w-full sm:w-auto">{t("recipient.cancel")}</button>}

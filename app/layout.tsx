@@ -19,7 +19,7 @@ const notoEthiopic = Noto_Sans_Ethiopic({
   variable: "--font-noto-ethiopic",
 });
 
-export const metadata: Metadata = {
+const BASE_METADATA: Metadata = {
   metadataBase: new URL(publicEnv.appUrl()),
   title: {
     default: "Zareguzo — Send it with today's journey.",
@@ -34,6 +34,13 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Zareguzo", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };
+
+/** Tab titles follow the visitor's language: "Pricing · Zareguzo" / "ዋጋ · ዛሬጉዞ". */
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, locale } = await getTranslations();
+  if (locale !== "am") return BASE_METADATA;
+  return { ...BASE_METADATA, title: { default: t("meta.titles.home"), template: `%s · ${t("brand.name")}` } };
+}
 
 export const viewport: Viewport = {
   width: "device-width",

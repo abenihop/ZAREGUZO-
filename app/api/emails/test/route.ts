@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getActiveUserWithRole } from "@/lib/auth/session";
 import { sendEmail, EMAIL_TEMPLATES, type EmailTemplate, type EmailTemplateData } from "@/lib/email";
 import { publicEnv } from "@/lib/env";
+import { formatDate } from "@/lib/format";
 
 /**
  * Admin-only: send any template with sample data to check Resend and the
@@ -38,13 +39,14 @@ export async function POST(request: NextRequest) {
     to,
     userId: admin.id,
     locale: locale ?? admin.profile.preferred_language,
-    data: sampleData(template, admin.profile.full_name),
+    data: sampleData(template, admin.profile.full_name, (locale ?? admin.profile.preferred_language) === "am" ? "am" : "en"),
   });
 
   return NextResponse.json(result, { status: result.ok ? 200 : 502 });
 }
 
-function sampleData<T extends EmailTemplate>(template: T, name: string): EmailTemplateData[T] {
+function sampleData<T extends EmailTemplate>(template: T, name: string, locale: "en" | "am" = "en"): EmailTemplateData[T] {
+  const flightDate = formatDate("2026-12-28", locale, false);
   const app = publicEnv.appUrl();
   const matchUrl = `${app}/dashboard/matches/sample`;
   const route = "London → Addis Ababa";
@@ -69,13 +71,13 @@ function sampleData<T extends EmailTemplate>(template: T, name: string): EmailTe
     payment_reminder: { name, route, amount: "£24.00", reference: "ZG-3F2A9C1B", hoursLeft: "12", matchUrl: `${app}/dashboard` },
     booking_cancelled_sender: { name, route, reference: "ZG-3F2A9C1B", hours: "24", searchUrl: `${app}/live-journeys` },
     booking_cancelled_traveller: { name, route, reference: "ZG-3F2A9C1B", hours: "24", matchUrl: `${app}/dashboard` },
-    dropoff_reminder_sender: { name, route, reference: "ZG-3F2A9C1B", flightDate: "Mon 28 Dec", matchUrl: `${app}/dashboard` },
-    dropoff_reminder_traveller: { name, route, reference: "ZG-3F2A9C1B", flightDate: "Mon 28 Dec", matchUrl: `${app}/dashboard` },
+    dropoff_reminder_sender: { name, route, reference: "ZG-3F2A9C1B", flightDate, matchUrl: `${app}/dashboard` },
+    dropoff_reminder_traveller: { name, route, reference: "ZG-3F2A9C1B", flightDate, matchUrl: `${app}/dashboard` },
     chat_unread: { name, from: "Abebe", count: "2", route: "London → Addis Ababa", reference: "ZG-3F2A9C1B", matchUrl: `${app}/dashboard` },
     route_alert: { name, count: "1", route: "London → Addis Ababa", list: "Sat 3 Jan · London → Addis Ababa · 12 kg free · £8/kg · Abebe K. (sample)", searchUrl: `${app}/live-journeys`, manageUrl: `${app}/dashboard/alerts` },
     payouts_due: { name, count: "1", list: "ZG-3F2A9C1B · Abebe K. · £21.60 · London → Addis Ababa (sample)", adminUrl: `${app}/admin/matches?status=delivered` },
     handover_required: { name, route, handoverType: "drop-off", matchUrl },
-    delivery_confirmed: { name, route, releaseDate: "19 Dec 2026, 14:00", matchUrl },
+    delivery_confirmed: { name, route, releaseDate: formatDate("2026-12-19", locale), matchUrl },
     dispute_opened: { name, route, matchUrl },
     dispute_resolved: { name, route, outcome: "Resolved in favour of the sender", notes: "Refund issued (sample).", matchUrl },
     business_enquiry: { company: "Acme Pharma", contactName: "Liya T", email: "liya@acme.example", phone: "+44 20 0000 0000", country: "United Kingdom", routes: "London → Addis Ababa", frequency: "Every week", items: "Medical samples", message: "We need weekly deliveries.", adminUrl: `${app}/admin/enquiries` },

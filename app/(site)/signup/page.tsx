@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { withShare } from "@/lib/share-meta";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -8,7 +9,7 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { SignupForm } from "@/components/auth/SignupForm";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = withShare("/signup", { title: "Create your account" });
+export const generateMetadata = localizedMetadata(withShare("/signup", { title: "Create your account" }), "meta.titles.signup");
 
 export default async function SignupPage({ searchParams }: PageProps<"/signup">) {
   const sp = await searchParams;

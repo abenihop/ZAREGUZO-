@@ -11,7 +11,7 @@ import type { MessageKey } from "@/lib/i18n/translate";
 import { fetchMessages, sendMessage } from "@/lib/marketplace/match-actions";
 import { createClient } from "@/lib/supabase/client";
 import type { CurrencyCode, MessageRow } from "@/types/database";
-import { formatKg, formatMoney } from "@/lib/format";
+import { formatKg, formatMoney, formatShortDateTime } from "@/lib/format";
 
 /** Polling is only a safety net: fast while the live connection is down, slow once it's up. */
 const POLL_OFFLINE_MS = 5000;
@@ -142,7 +142,7 @@ export function Chat({
   }
 
   const time = (iso: string) =>
-    new Intl.DateTimeFormat(locale === "am" ? "am-ET" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+    formatShortDateTime(iso, locale);
 
   return (
     <div className="flex flex-col">

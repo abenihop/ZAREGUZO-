@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
@@ -5,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ProfileForm } from "@/components/account/ProfileForm";
 import { PageTrail } from "@/components/nav/PageTrail";
 
-export const metadata: Metadata = { title: "Edit profile", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Edit profile", robots: { index: false } }, "meta.titles.profile");
 
 export default async function ProfilePage() {
   const user = await requireUser("/dashboard/profile");

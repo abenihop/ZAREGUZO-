@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import type { Metadata } from "next";
 import { withShare } from "@/lib/share-meta";
 import { Hero } from "@/components/home/Hero";
@@ -12,7 +13,7 @@ import { UseCases } from "@/components/home/UseCases";
 import { Testimonials } from "@/components/home/Testimonials";
 import { BottomCta } from "@/components/home/BottomCta";
 
-export const metadata: Metadata = withShare("/", {});
+export const generateMetadata = localizedMetadata({ ...withShare("/", {}), title: { absolute: "Zareguzo — Send it with today's journey." } }, "meta.titles.home");
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const tab = (await searchParams).tab === "travel" ? "travel" : "send";

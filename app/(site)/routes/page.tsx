@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { withShare } from "@/lib/share-meta";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -10,11 +11,11 @@ import { PageHero } from "@/components/content/Page";
 import { getCurrentUser } from "@/lib/auth/session";
 import { CityRequestForm } from "@/components/city-requests/CityRequestForm";
 
-export const metadata: Metadata = withShare("/routes", {
+export const generateMetadata = localizedMetadata(withShare("/routes", {
   title: "All Delivery Routes",
   description: "Send parcels to and from Addis Ababa: the UK, US, Canada, Europe, the Gulf, Africa and Asia, with ID-verified travellers.",
   alternates: { canonical: "/routes" },
-});
+}), "meta.titles.routes");
 
 /** The same pastel tints as the homepage corridor cards, one per region. */
 const TINT: Record<RouteRegion, string> = {

@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { IconBox } from "@/components/ui/IconBox";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -11,7 +12,7 @@ import { RouteAlertForm } from "@/components/alerts/RouteAlertForm";
 import { AlertActions } from "@/components/alerts/AlertActions";
 import { PageTrail } from "@/components/nav/PageTrail";
 
-export const metadata: Metadata = { title: "Route alerts", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Route alerts", robots: { index: false } }, "meta.titles.alerts");
 
 const str = (v: string | string[] | undefined, max = 80) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 

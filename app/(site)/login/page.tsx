@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "@/lib/i18n/server";
@@ -6,7 +7,7 @@ import { safeNextPath } from "@/lib/auth/redirects";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { LoginForm } from "@/components/auth/LoginForm";
 
-export const metadata: Metadata = { title: "Log in", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Log in", robots: { index: false } }, "meta.titles.login");
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const sp = await searchParams;

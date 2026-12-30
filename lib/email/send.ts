@@ -7,6 +7,25 @@ import { getResend } from "./client";
 import { renderEmail } from "./templates";
 import type { EmailTemplate, EmailTemplateData } from "./types";
 import { EMAIL_CATEGORIES, categoryOf, manageEmailsUrl, unsubscribeUrl } from "./preferences";
+import { cityLabelKey } from "@/lib/site";
+import { createTranslator } from "@/lib/i18n/translate";
+import { getMessages } from "@/lib/i18n/dictionaries";
+
+/** Route and city fields ("London → Addis Ababa") in the reader's language. */
+function localizeCities<D>(data: D, locale: Locale): D {
+  if (locale === "en" || !data || typeof data !== "object") return data;
+  const t = createTranslator(getMessages(locale));
+  const city = (c: string) => {
+    const k = cityLabelKey(c.trim());
+    return k ? t(k) : c;
+  };
+  const out: Record<string, unknown> = { ...(data as Record<string, unknown>) };
+  for (const key of ["route", "city"]) {
+    const v = out[key];
+    if (typeof v === "string" && v) out[key] = v.split(" → ").map(city).join(" → ");
+  }
+  return out as D;
+}
 
 export type SendEmailInput<T extends EmailTemplate> = {
   template: T;
@@ -44,7 +63,7 @@ export async function sendEmail<T extends EmailTemplate>(input: SendEmailInput<T
 
   let result: SendEmailResult;
   try {
-    const { subject, react } = renderEmail(input.template, input.data, locale, optOut);
+    const { subject, react } = renderEmail(input.template, localizeCities(input.data, locale), locale, optOut);
     const { data, error } = await getResend().emails.send({
       from: serverEnv.emailFrom(),
       to: [input.to],

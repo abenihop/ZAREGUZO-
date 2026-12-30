@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
@@ -7,7 +8,7 @@ import { ItemForm } from "@/components/post/ItemForm";
 import type { ItemRow } from "@/types/database";
 import { PageTrail } from "@/components/nav/PageTrail";
 
-export const metadata: Metadata = { title: "Edit your item", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Edit your item", robots: { index: false } }, "meta.titles.editItem");
 
 export default async function EditItemPage({ params }: PageProps<"/dashboard/items/[id]/edit">) {
   const { id } = await params;

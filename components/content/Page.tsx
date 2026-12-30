@@ -143,7 +143,7 @@ export async function LegalPage({ title, updated, intro, sections }: { title: st
       <article className={`container-page ${locale === "am" ? "pb-12 pt-8 lg:pb-16" : "py-12 lg:py-16"}`}>
         <h1 className="h1-page">{title}</h1>
         <p className="mt-2 text-sm text-ink-muted">{t("common.lastUpdated", { date: updated })}</p>
-        <div className="mt-8 grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
           <nav aria-label={t("common.contents")} className="lg:sticky lg:top-24 lg:self-start">
             <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">{t("common.contents")}</p>
             <ol className="mt-2 space-y-0.5 text-sm">

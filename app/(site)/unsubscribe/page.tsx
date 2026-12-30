@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { CheckCircle2, MailX } from "lucide-react";
 import { IconBox } from "@/components/ui/IconBox";
 import type { Metadata } from "next";
@@ -5,7 +6,7 @@ import Link from "next/link";
 import { getTranslations } from "@/lib/i18n/server";
 import type { MessageKey } from "@/lib/i18n/translate";
 
-export const metadata: Metadata = { title: "Unsubscribe", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const generateMetadata = localizedMetadata({ title: "Unsubscribe", robots: { index: false, follow: false }, referrer: "no-referrer" }, "meta.titles.unsubscribe");
 
 const KINDS = ["route_alerts", "chat_reminders", "news"];
 

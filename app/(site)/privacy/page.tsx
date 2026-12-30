@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { withShare } from "@/lib/share-meta";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -6,10 +7,10 @@ import { SITE, companyLine, legalUpdatedAm } from "@/lib/site";
 import { getTranslations } from "@/lib/i18n/server";
 import { privacyAm } from "@/components/content/am/privacy";
 
-export const metadata: Metadata = withShare("/privacy", {
+export const generateMetadata = localizedMetadata(withShare("/privacy", {
   title: "Privacy Policy",
   description: "How Zareguzo collects, uses and protects personal data under UK GDPR and Ethiopia’s Personal Data Protection Proclamation No. 1321/2024.",
-});
+}), "meta.titles.privacy");
 
 const mail = <a href={`mailto:${SITE.email}`}>{SITE.email}</a>;
 

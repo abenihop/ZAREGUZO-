@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { withShare } from "@/lib/share-meta";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Bell, Plane } from "lucide-react";
@@ -16,10 +17,10 @@ import { routeFor } from "@/lib/routes-data";
 import { getCurrentUser } from "@/lib/auth/session";
 import { CityRequestForm } from "@/components/city-requests/CityRequestForm";
 
-export const metadata: Metadata = withShare("/live-journeys", {
+export const generateMetadata = localizedMetadata(withShare("/live-journeys", {
   title: "Live Journeys",
   description: "ID-verified travellers flying to and from Addis Ababa: the UK, US, Canada, Europe, the Gulf, Africa and Asia, with space for your parcel.",
-});
+}), "meta.titles.liveJourneys");
 
 const WEIGHTS = [
   { kg: "", label: "journeys.filters.anyWeight" },

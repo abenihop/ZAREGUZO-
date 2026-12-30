@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { isMember } from "@/lib/auth/member";
@@ -7,13 +8,13 @@ import { getTranslations } from "@/lib/i18n/server";
 import { getJourney } from "@/lib/journeys";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate, formatKg, formatMoney } from "@/lib/format";
+import { formatDate, formatKg, formatMoney, formatMonthYear } from "@/lib/format";
 import { cityName, Rating } from "@/components/journeys/JourneyCard";
 import { BookingForm } from "@/components/journeys/BookingForm";
 import { FollowButton } from "@/components/follow/FollowButton";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 
-export const metadata: Metadata = { title: "Journey details" };
+export const generateMetadata = localizedMetadata({ title: "Journey details" }, "meta.titles.journey");
 
 export default async function JourneyPage({ params, searchParams }: PageProps<"/live-journeys/[id]">) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
@@ -44,9 +45,7 @@ export default async function JourneyPage({ params, searchParams }: PageProps<"/
     items = data ?? [];
   }
 
-  const memberSince = new Intl.DateTimeFormat(locale === "am" ? "am-ET" : "en-GB", { month: "long", year: "numeric" }).format(
-    new Date(j.traveller.member_since),
-  );
+  const memberSince = formatMonthYear(j.traveller.member_since, locale);
 
   return (
     <section className="container-page py-12 lg:py-16">

@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireUser, isAdminSession } from "@/lib/auth/session";
@@ -6,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { TwoStepForm } from "@/components/auth/TwoStepForm";
 
-export const metadata: Metadata = { title: "Two-step login", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Two-step login", robots: { index: false } }, "meta.titles.twoStep");
 
 /**
  * Admins confirm each login with a 6-digit code from an authenticator app.

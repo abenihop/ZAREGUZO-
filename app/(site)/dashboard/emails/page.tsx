@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { IconBox } from "@/components/ui/IconBox";
 import type { Metadata } from "next";
 import { Mail } from "lucide-react";
@@ -8,7 +9,7 @@ import { TextSettingsForm } from "@/components/emails/TextSettingsForm";
 import { textRemindersLive } from "@/lib/text/send";
 import { PageTrail } from "@/components/nav/PageTrail";
 
-export const metadata: Metadata = { title: "Email settings", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Email settings", robots: { index: false } }, "meta.titles.emails");
 
 export default async function EmailSettingsPage() {
   const user = await requireUser("/dashboard/emails");

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/lib/format";
 import { BusyText } from "@/components/ui/BusyText";
 import { useState } from "react";
 import { Check, Star } from "lucide-react";
@@ -412,7 +413,7 @@ function ReportPaidForm({ matchId }: { matchId: string }) {
 /** Shown to the sender after they've said they paid, until an admin confirms it. */
 export function PaymentReported({ reference, method, reportedAt, note }: { reference: string; method: PaymentMethod; reportedAt: string; note: string | null }) {
   const { t, locale } = useLanguage();
-  const when = new Intl.DateTimeFormat(locale === "am" ? "am-ET" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: locale === "am" ? "Africa/Addis_Ababa" : "Europe/London" }).format(new Date(reportedAt));
+  const when = formatDateTime(reportedAt, locale, locale === "am" ? "Africa/Addis_Ababa" : "Europe/London");
   return (
     <div className="space-y-3">
       <div className="rounded-lg bg-success-bg px-4 py-3 text-success">

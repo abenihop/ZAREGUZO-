@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
@@ -6,7 +7,7 @@ import { StaffNotice } from "@/components/post/StaffNotice";
 import { KycGate } from "@/components/post/KycGate";
 import { isMember } from "@/lib/auth/member";
 
-export const metadata: Metadata = { title: "Post your trip", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Post your trip", robots: { index: false } }, "meta.titles.postTrip");
 
 const str = (v: string | string[] | undefined) => (typeof v === "string" ? v.slice(0, 80) : undefined);
 

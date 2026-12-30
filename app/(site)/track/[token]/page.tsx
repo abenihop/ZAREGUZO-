@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { CheckCircle2, Clock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -11,7 +12,7 @@ import { cityName } from "@/components/journeys/JourneyCard";
 import { formatDate, nowMs } from "@/lib/format";
 import { ManualPaymentProvider } from "@/lib/payments/manual-provider";
 
-export const metadata: Metadata = { title: "Track your parcel", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const generateMetadata = localizedMetadata({ title: "Track your parcel", robots: { index: false, follow: false }, referrer: "no-referrer" }, "meta.titles.track");
 export const dynamic = "force-dynamic";
 
 type Tracking = {

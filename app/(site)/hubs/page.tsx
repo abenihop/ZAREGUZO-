@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { withShare } from "@/lib/share-meta";
 import { Clock, Handshake, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
@@ -6,11 +7,11 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHero, Section } from "@/components/content/Page";
 import { cityName } from "@/components/journeys/JourneyCard";
 
-export const metadata: Metadata = withShare("/hubs", {
+export const generateMetadata = localizedMetadata(withShare("/hubs", {
   title: "Zareguzo hubs",
   description: "Where recipients collect parcels: the Zareguzo hub in Addis Ababa. Senders hand parcels directly to their verified traveller.",
   alternates: { canonical: "/hubs" },
-});
+}), "meta.titles.hubs");
 
 export const revalidate = 300;
 

@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Gift, Package, Plane, ShieldCheck } from "lucide-react";
@@ -6,11 +7,11 @@ import { getTranslations } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = {
+export const generateMetadata = localizedMetadata({
   title: "You're invited to Zareguzo",
   description: "Send parcels to Ethiopia with ID-verified travellers already flying your route. Payment protected by escrow.",
   robots: { index: false },
-};
+}, "meta.titles.join");
 
 const CODE = /^[A-HJ-NP-Z2-9]{8}$/;
 

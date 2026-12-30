@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { RotateCcw } from "lucide-react";
 import { markChatNotificationsRead } from "@/lib/notifications/read";
 import { BookingActionBar } from "@/components/match/BookingActionBar";
@@ -41,7 +42,7 @@ import { PageTrail } from "@/components/nav/PageTrail";
 
 const closedStatus = (s: MatchStatus) => s === "delivered" || s === "cancelled" || s === "refunded";
 
-export const metadata: Metadata = { title: "Booking", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Booking", robots: { index: false } }, "meta.titles.booking");
 
 const STATUS_BADGE: Record<string, string> = {
   pending_traveller_approval: "badge-warning",
@@ -618,7 +619,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
               {p.sender_reported_paid_at && (
                 <p className="mt-3 rounded-lg border border-warning bg-white px-3 py-2 text-sm">
                   <strong>Sender says they&apos;ve paid</strong> by {t(`match.payment.methods.${p.method}`)} on{" "}
-                  {new Date(p.sender_reported_paid_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/London" })}
+                  {formatDateTime(p.sender_reported_paid_at, "en", "Europe/London")}
                   {p.sender_payment_note ? <> · note: <span className="break-words">{p.sender_payment_note}</span></> : null}. Check the account for {ref} before marking it paid.
                 </p>
               )}

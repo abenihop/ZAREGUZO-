@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import { Users } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "@/lib/i18n/server";
@@ -21,9 +22,7 @@ function dayLabel(date: string, locale: Locale, labels: { today: string; tomorro
   tomorrow.setUTCDate(today.getUTCDate() + 1);
   if (date === todayStr) return labels.today;
   if (date === tomorrow.toISOString().slice(0, 10)) return labels.tomorrow;
-  return new Intl.DateTimeFormat(locale === "am" ? "am-ET" : "en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(
-    new Date(`${date}T00:00:00Z`),
-  );
+  return formatDate(date, locale, false);
 }
 
 export async function ActiveCorridors() {

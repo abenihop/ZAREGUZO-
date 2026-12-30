@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { IconBox } from "@/components/ui/IconBox";
 import { cookies } from "next/headers";
 import { OnboardingCard, ONBOARDING_COOKIE } from "@/components/onboarding/OnboardingCard";
@@ -26,7 +27,7 @@ import { AccountShortcuts } from "@/components/dashboard/AccountShortcuts";
 import { publicEnv } from "@/lib/env";
 import { isMember as memberAccount } from "@/lib/auth/member";
 
-export const metadata: Metadata = { title: "Dashboard", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Dashboard", robots: { index: false } }, "meta.titles.dashboard");
 
 const STATUS_STYLE: Record<string, string> = {
   open: "badge-info",
@@ -264,7 +265,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
 
       {member && (travels || p.kyc_status !== "not_submitted") && (
         <div className="mt-6 flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-4">
-          <span className={kycTone}>KYC</span>
+          <span className={kycTone}>{t("dashboard.kycLabel")}</span>
           <p className="flex-1 text-sm font-medium">
             {t(`dashboard.kyc.${p.kyc_status}`, { reason: p.kyc_rejection_reason ?? "" })}
           </p>

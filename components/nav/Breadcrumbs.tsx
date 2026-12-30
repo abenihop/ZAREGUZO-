@@ -16,7 +16,7 @@ export function Breadcrumbs({ items, label, className = "" }: { items: Crumb[]; 
           <li key={i} className={`min-w-0 items-center gap-1 ${i < last - 1 ? "hidden sm:flex" : "flex"} ${i === last ? "flex-1" : "shrink-0"}`}>
             {i > 0 && <ChevronRight aria-hidden className={`h-3.5 w-3.5 shrink-0 text-ink-muted/70 ${i === last - 1 ? "hidden sm:block" : ""}`} />}
             {i === last || !c.href ? (
-              <span aria-current={i === last ? "page" : undefined} className={`block truncate ${i === last ? "font-medium text-ink" : ""}`}>
+              <span aria-current={i === last ? "page" : undefined} className={`block ${i === last ? "line-clamp-2 font-medium leading-snug text-ink" : "truncate"}`}>
                 {c.label}
               </span>
             ) : (

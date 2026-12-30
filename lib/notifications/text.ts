@@ -1,3 +1,4 @@
+import { formatRelative } from "@/lib/format";
 import type { Translator } from "@/lib/i18n/translate";
 import type { MessageKey } from "@/lib/i18n/translate";
 import { cityName } from "@/components/journeys/JourneyCard";
@@ -75,14 +76,7 @@ export function notificationText(t: Translator, n: NotificationView): { title: s
 
 /** "Just now", "5m ago", "3h ago", "2d ago", then the date. */
 export function relativeTime(t: Translator, iso: string, locale: string, now = Date.now()) {
-  const mins = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60000));
-  if (mins < 1) return t("notifications.timeJustNow");
-  if (mins < 60) return t("notifications.timeMinutes", { n: String(mins) });
-  const hours = Math.round(mins / 60);
-  if (hours < 24) return t("notifications.timeHours", { n: String(hours) });
-  const days = Math.round(hours / 24);
-  if (days < 7) return t("notifications.timeDays", { n: String(days) });
-  return new Intl.DateTimeFormat(locale === "am" ? "am-ET" : "en-GB", { day: "numeric", month: "short" }).format(new Date(iso));
+  return formatRelative(t, iso, locale === "am" ? "am" : "en", now);
 }
 
 /** Fired after marking things read, so the bell updates at once. */

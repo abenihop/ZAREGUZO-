@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { IconBox } from "@/components/ui/IconBox";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -8,7 +9,7 @@ import { getTranslations } from "@/lib/i18n/server";
 import { DeleteAccount } from "@/components/account/DeleteAccount";
 import { PageTrail } from "@/components/nav/PageTrail";
 
-export const metadata: Metadata = { title: "Account and privacy", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Account and privacy", robots: { index: false } }, "meta.titles.account");
 
 export default async function AccountPage() {
   const user = await requireUser("/dashboard/account");

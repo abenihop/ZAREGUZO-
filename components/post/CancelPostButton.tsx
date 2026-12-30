@@ -1,5 +1,6 @@
 "use client";
 
+import { ServerText } from "@/components/i18n/ServerText";
 import { toast, toastError } from "@/lib/toast";
 import { BusyText } from "@/components/ui/BusyText";
 import { useRouter } from "next/navigation";
@@ -26,7 +27,7 @@ export function CancelPostButton({ kind, id }: { kind: "item" | "trip"; id: stri
   return (
     <div className="w-full rounded-lg border border-danger/30 bg-danger-bg p-3 text-sm">
       <p className="font-semibold text-danger">{t(kind === "item" ? "editPost.confirmItem" : "editPost.confirmTrip")}</p>
-      {error && <p className="mt-1 text-danger" role="alert">{error}</p>}
+      {error && <p className="mt-1 text-danger" role="alert"><ServerText text={error} /></p>}
       <div className="mt-2 flex flex-wrap gap-2">
         <button
           type="button"

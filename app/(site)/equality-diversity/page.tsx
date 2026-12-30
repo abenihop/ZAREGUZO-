@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { withShare } from "@/lib/share-meta";
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/content/Page";
@@ -6,10 +7,10 @@ import { equalityAm } from "@/components/content/am/short-legal";
 import { legalUpdatedAm } from "@/lib/site";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = withShare("/equality-diversity", {
+export const generateMetadata = localizedMetadata(withShare("/equality-diversity", {
   title: "Equality & Diversity",
   description: "Zareguzo’s commitment to treating every member fairly.",
-});
+}), "meta.titles.equality");
 
 const mail = <a href={`mailto:${SITE.email}`}>{SITE.email}</a>;
 

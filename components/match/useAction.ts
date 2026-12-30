@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useT } from "@/components/i18n/LanguageProvider";
 import type { MessageKey } from "@/lib/i18n/translate";
+import { localizeError } from "@/lib/i18n/server-errors";
 
 const KNOWN: Record<string, MessageKey> = {
   invalid_code: "match.errors.invalid_code",
@@ -36,7 +37,7 @@ export function useAction() {
       } else {
         const code = r.error ?? "generic";
         if (!KNOWN[code] || code === "generic") toastError();
-        setError(KNOWN[code] ? t(KNOWN[code]) : code);
+        setError(KNOWN[code] ? t(KNOWN[code]) : localizeError(t, code));
       }
     });
   }

@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import { SenderStars } from "@/components/reviews/SenderRating";
 import { PhotoGallery } from "@/components/photos/PhotoGallery";
 import type { Metadata } from "next";
@@ -12,7 +13,7 @@ import { cityName } from "@/components/journeys/JourneyCard";
 import { OfferButton } from "@/components/match/OfferButton";
 import { PageTrail } from "@/components/nav/PageTrail";
 
-export const metadata: Metadata = { title: "Parcels for your trip", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Parcels for your trip", robots: { index: false } }, "meta.titles.tripParcels");
 
 /** "Traveller accepts an item": open parcels that fit one of the traveller's trips. */
 export default async function TripParcelsPage({ params }: PageProps<"/dashboard/trips/[id]">) {

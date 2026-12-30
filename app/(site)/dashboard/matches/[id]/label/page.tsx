@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/i18n/metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -14,7 +15,7 @@ import { cityLabelKey } from "@/lib/site";
 import { PrintButton } from "@/components/match/PrintButton";
 import { PageTrail } from "@/components/nav/PageTrail";
 
-export const metadata: Metadata = { title: "Parcel label", robots: { index: false } };
+export const generateMetadata = localizedMetadata({ title: "Parcel label", robots: { index: false } }, "meta.titles.label");
 
 const PAID = ["paid_escrow", "handed_to_traveler", "in_transit", "delivered", "disputed"];
 
