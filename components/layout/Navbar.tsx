@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Menu, Search, X } from "lucide-react";
+import { Bell, Menu, Search, X } from "lucide-react";
 import { openSearch } from "@/lib/search/open";
 import { Logo } from "./Logo";
 import { LanguageToggle } from "@/components/i18n/LanguageToggle";
@@ -155,21 +155,32 @@ export function Navbar({ signedIn = false }: { signedIn?: boolean }) {
               ))}
             </ul>
 
+            <hr className="my-6 border-line" />
             <button
               type="button"
               onClick={() => {
                 close();
                 openSearch();
               }}
-              className="mt-4 flex min-h-12 w-full items-center gap-3 rounded-lg border border-line bg-surface px-4 text-left text-base text-ink-muted"
+              className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-line bg-surface px-4 text-left text-base text-ink-muted"
+              data-testid="drawer-search"
             >
               <Search aria-hidden className="h-5 w-5" /> {t("nav.searchPlaceholder")}
             </button>
-            <div className="mt-6">
+            {signedIn && (
+              <Link
+                href="/dashboard/notifications"
+                onClick={close}
+                data-testid="drawer-notifications"
+                className="mt-3 flex min-h-12 items-center gap-3 rounded-xl border border-line px-4 text-base font-semibold text-ink"
+              >
+                <Bell aria-hidden className="h-5 w-5 text-ink-muted" /> {t("nav.notifications")}
+              </Link>
+            )}
+            <div className="mt-4">
               <LanguageToggle className="inline-flex text-base" />
             </div>
-            <hr className="my-6 border-line" />
-            <div className="flex flex-col gap-3 pb-8">
+            <div className="mt-6 flex flex-col gap-3 pb-8">
               {!signedIn && (
                 <Link href="/login" onClick={close} className="btn-secondary w-full">
                   {t("nav.login")}

@@ -1,12 +1,12 @@
 import { IconBox } from "@/components/ui/IconBox";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Mail } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
 import { EmailSettingsForm } from "@/components/emails/EmailSettingsForm";
 import { TextSettingsForm } from "@/components/emails/TextSettingsForm";
 import { textRemindersLive } from "@/lib/text/send";
+import { PageTrail } from "@/components/nav/PageTrail";
 
 export const metadata: Metadata = { title: "Email settings", robots: { index: false } };
 
@@ -16,7 +16,7 @@ export default async function EmailSettingsPage() {
   const p = user.profile;
   return (
     <div className="container-page max-w-3xl py-12 lg:py-16">
-      <Link href="/dashboard" className="btn-ghost text-sm">← {t("alerts.back")}</Link>
+      <PageTrail back={"/dashboard"} crumbs={[{ label: t("crumbs.dashboard"), href: "/dashboard" }, { label: t("emailSettings.title") }]} />
       <h1 className="h1-page mt-2 flex items-center gap-3">
         <IconBox icon={Mail} size="lg" /> {t("emailSettings.title")}
       </h1>

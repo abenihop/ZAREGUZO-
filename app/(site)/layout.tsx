@@ -4,6 +4,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SupportWidget } from "@/components/support/SupportWidget";
 import { BackToTop } from "@/components/layout/BackToTop";
+import { NavHistory } from "@/components/nav/BackButton";
 import { CookieConsent } from "@/components/consent/CookieConsent";
 import { MobileActionBar } from "@/components/layout/MobileActionBar";
 import { SearchDialog } from "@/components/search/SearchDialog";
@@ -30,6 +31,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <MobileActionBar />
       </Suspense>
       <BackToTop />
+      <NavHistory />
       <SupportWidget />
       <SearchDialog />
       <CookieConsent />

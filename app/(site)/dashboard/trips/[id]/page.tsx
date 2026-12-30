@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatKg, formatMoney } from "@/lib/format";
 import { cityName } from "@/components/journeys/JourneyCard";
 import { OfferButton } from "@/components/match/OfferButton";
+import { PageTrail } from "@/components/nav/PageTrail";
 
 export const metadata: Metadata = { title: "Parcels for your trip", robots: { index: false } };
 
@@ -29,9 +30,7 @@ export default async function TripParcelsPage({ params }: PageProps<"/dashboard/
 
   return (
     <section className="container-page py-12 lg:py-16">
-      <Link href="/dashboard" className="btn-ghost">
-        {t("match.back")}
-      </Link>
+      <PageTrail back={"/dashboard#trips"} crumbs={[{ label: t("crumbs.dashboard"), href: "/dashboard" }, { label: t("crumbs.trips"), href: "/dashboard#trips" }, { label: t("tripParcels.title") }]} />
       <h1 className="h1-page mt-2">{t("tripParcels.title")}</h1>
       <p className="mt-1 text-ink-muted">
         {t("tripParcels.subtitle", {

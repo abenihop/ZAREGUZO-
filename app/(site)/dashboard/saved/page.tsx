@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { SavedLists } from "@/components/follow/SavedLists";
+import { PageTrail } from "@/components/nav/PageTrail";
 
 export const metadata: Metadata = { title: "Saved recipients and travellers", robots: { index: false } };
 
@@ -22,7 +22,7 @@ export default async function SavedPage() {
 
   return (
     <section className="container-page py-12 lg:py-16">
-      <Link href="/dashboard" className="btn-ghost">← {t("saved.back")}</Link>
+      <PageTrail back={"/dashboard"} crumbs={[{ label: t("crumbs.dashboard"), href: "/dashboard" }, { label: t("saved.title") }]} />
       <h1 className="h1-page mt-2">{t("saved.title")}</h1>
       <p className="mt-2 max-w-2xl text-ink-muted">{t("saved.intro")}</p>
       <div className="mt-6">

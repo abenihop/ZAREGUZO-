@@ -9,6 +9,7 @@ import { getLocale, getTranslations } from "@/lib/i18n/server";
 import { formatPostDate, getPublishedPost, readingMinutes } from "@/lib/blog/data";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbLd, siteUrl } from "@/lib/seo";
+import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -46,9 +47,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
       <JsonLd data={[articleLd, breadcrumbLd([{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }, { name: post.title, path: `/blog/${post.slug}` }])]} />
       <header className="border-b border-line bg-tint-cyan">
         <div className="container-page max-w-3xl py-12 lg:py-16">
-          <Link href="/blog" className="btn-ghost text-sm">
-            {t("blogPage.back")}
-          </Link>
+          <Breadcrumbs label={t("crumbs.label")} items={[{ label: t("crumbs.home"), href: "/" }, { label: t("crumbs.blog"), href: "/blog" }, { label: post.title }]} />
           <h1 className="h1-page mt-2">{post.title}</h1>
           <p className="mt-3 text-ink-muted">
             <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt, locale)}</time> · {t("blogPage.minRead", { n: readingMinutes(post.body) })}

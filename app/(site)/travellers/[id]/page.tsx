@@ -12,6 +12,7 @@ import { cityName } from "@/components/journeys/JourneyCard";
 import { FollowButton } from "@/components/follow/FollowButton";
 import { getCurrentUser } from "@/lib/auth/session";
 import type { CurrencyCode } from "@/types/database";
+import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 
 type Review = { id: string; rating: number; comment: string | null; created_at: string; reviewer: string; from: string; to: string; tags?: string[] };
 type Upcoming = { id: string; from: string; to: string; flight_date: string; remaining_kg: number; price_per_kg: number; currency: CurrencyCode };
@@ -77,9 +78,7 @@ export default async function TravellerPage({ params }: PageProps<"/travellers/[
 
   return (
     <section className="container-page py-12 lg:py-16">
-      <Link href="/live-journeys" className="btn-ghost">
-        {t("traveller.back")}
-      </Link>
+      <Breadcrumbs label={t("crumbs.label")} items={[{ label: t("crumbs.home"), href: "/" }, { label: t("crumbs.travellers"), href: "/live-journeys" }, { label: p.display_name }]} />
 
       <div className="mt-4 card p-4 sm:p-6 bg-white hover:shadow-none">
         <p className="text-sm font-semibold text-ink-muted">{t("journeys.detail.traveller")}</p>

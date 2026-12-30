@@ -60,7 +60,7 @@ export function InviteCard({ link, stats }: { link: string; stats: Stats }) {
           onFocus={(e) => e.currentTarget.select()}
           className="field-input min-w-0 flex-1 truncate rounded-full bg-surface font-mono text-sm sm:border-0 sm:bg-transparent sm:shadow-none sm:ring-0 sm:focus:ring-0"
         />
-        <button type="button" onClick={copy} className="btn-primary w-full shrink-0 gap-2 px-5 sm:w-auto" aria-live="polite" data-testid="invite-copy">
+        <button type="button" onClick={copy} className="btn-secondary w-full shrink-0 gap-2 px-5 sm:w-auto" aria-live="polite" data-testid="invite-copy">
           {copied ? <Check aria-hidden className="h-4 w-4" /> : <Copy aria-hidden className="h-4 w-4" />}
           {copied ? t("referral.card.copied") : t("referral.card.copy")}
         </button>

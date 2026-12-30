@@ -91,7 +91,7 @@ export function AdminPayoutForm({
         <input id={`po-note-${paymentId}`} name="note" maxLength={500} defaultValue={existing?.note ?? ""} className="field-input" />
       </div>
       <div className="flex flex-wrap gap-3">
-        <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto">
+        <button type="submit" disabled={pending} className={`${existing ? "btn-secondary" : "btn-primary"} w-full sm:w-auto`}>
           <BusyText busy={pending} busyText={"Saving…"}>{existing ? "Save correction" : "Record payout and email the traveller"}</BusyText>
         </button>
         {existing && (

@@ -25,7 +25,8 @@
     "dashboard": "Dashboard",
     "logout": "Log out",
     "search": "Search",
-    "searchPlaceholder": "Search routes, cities, guides…"
+    "searchPlaceholder": "Search routes, cities, guides…",
+    "notifications": "Notifications"
   },
   "hero": {
     "title": "Sending home shouldn't cost a fortune and take a week.",
@@ -2145,5 +2146,23 @@
     "privacy": "We use your email only for this update.",
     "privacyLink": "Privacy Policy",
     "notListed": "Can't find your city? Request it →"
+  },
+  "crumbs": {
+    "label": "Breadcrumb",
+    "home": "Home",
+    "routes": "Routes",
+    "blog": "Blog",
+    "travellers": "Travellers",
+    "liveJourneys": "Live Journeys",
+    "dashboard": "Dashboard",
+    "bookings": "Bookings",
+    "deliveries": "Deliveries",
+    "items": "My items",
+    "trips": "My trips",
+    "support": "Support",
+    "packing": "Packing guide",
+    "editItem": "Edit item",
+    "editTrip": "Edit trip",
+    "back": "Back"
   }
 }

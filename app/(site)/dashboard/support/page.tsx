@@ -10,6 +10,7 @@ import { bookingRef } from "@/lib/support/topics";
 import { NewTicketForm } from "@/components/support/NewTicketForm";
 import type { MessageKey } from "@/lib/i18n/translate";
 import type { SupportStatus } from "@/types/database";
+import { PageTrail } from "@/components/nav/PageTrail";
 
 export const metadata: Metadata = { title: "Help and support", robots: { index: false } };
 
@@ -34,7 +35,7 @@ export default async function SupportPage({ searchParams }: PageProps<"/dashboar
 
   return (
     <section className="container-page py-12 lg:py-16">
-      <Link href="/dashboard" className="btn-ghost">← {t("saved.back")}</Link>
+      <PageTrail back={"/dashboard"} crumbs={[{ label: t("crumbs.dashboard"), href: "/dashboard" }, { label: t("support.pageTitle") }]} />
       <h1 className="h1-page mt-2">{t("support.pageTitle")}</h1>
       <p className="mt-2 max-w-2xl text-ink-muted">{t("support.intro")}</p>
 

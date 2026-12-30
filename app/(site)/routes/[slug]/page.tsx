@@ -19,6 +19,7 @@ import { ADDIS, suggestNearby } from "@/lib/nearby";
 import { JourneyCard, cityName } from "@/components/journeys/JourneyCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbLd, siteUrl } from "@/lib/seo";
+import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -94,6 +95,7 @@ export default async function RoutePage({ params }: PageProps<"/routes/[slug]">)
       {/* Hero */}
       <section className="border-b border-line bg-tint-orange">
         <div className="container-page py-12 lg:py-16">
+          <Breadcrumbs label={t("crumbs.label")} className="mb-6" items={[{ label: t("crumbs.home"), href: "/" }, { label: t("crumbs.routes"), href: "/routes" }, { label: `${from} → ${to}` }]} />
           <p className="inline-flex rounded-full bg-white px-3 py-1.5 text-xs font-bold tracking-wide text-accent-700 ring-1 ring-accent-500/30">
             {isFeeder ? t("routes.pillDomestic") : t("routes.pill")}
           </p>

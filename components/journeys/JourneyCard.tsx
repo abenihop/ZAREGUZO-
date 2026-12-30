@@ -67,10 +67,10 @@ export function JourneyCard({ j, t, locale, query = "" }: { j: Journey; t: Trans
       </dl>
 
       <div className="mt-5 grid grid-cols-2 gap-2">
-        <Link href={href} className="btn-secondary px-3 text-sm">
+        <Link href={href} className="btn-ghost justify-center px-3 text-sm">
           {t("journeys.card.details")}
         </Link>
-        <Link href={`${href}#book`} className="btn-primary px-3 text-sm">
+        <Link href={`${href}#book`} className="btn-secondary border-brand-500 px-3 text-sm text-brand-700">
           {t("journeys.card.book")}
         </Link>
       </div>

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { isMember } from "@/lib/auth/member";
-import { ArrowLeft } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -9,6 +7,7 @@ import { formatDate } from "@/lib/format";
 import { kycTypesFor } from "@/lib/kyc/types";
 import { KycForm } from "@/components/kyc/KycForm";
 import { TravelChecks } from "@/components/kyc/TravelChecks";
+import { PageTrail } from "@/components/nav/PageTrail";
 
 export const metadata: Metadata = { title: "Verify your ID", robots: { index: false } };
 
@@ -29,9 +28,7 @@ export default async function KycPage() {
 
   return (
     <section className="container-page max-w-3xl py-12 lg:py-16">
-      <Link href="/dashboard" className="btn-ghost gap-2 text-sm">
-        <ArrowLeft aria-hidden className="h-4 w-4" /> {t("match.back")}
-      </Link>
+      <PageTrail back={"/dashboard"} crumbs={[{ label: t("crumbs.dashboard"), href: "/dashboard" }, { label: t("kycPage.title") }]} />
       <h1 className="h1-page mt-2">{t("kycPage.title")}</h1>
       <p className="mt-2 text-ink-muted">{t("kycPage.subtitle")}</p>
 

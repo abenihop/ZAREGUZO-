@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { PayoutForm } from "@/components/payout/PayoutForm";
 import type { CurrencyCode, PayoutDetailsRow } from "@/types/database";
+import { PageTrail } from "@/components/nav/PageTrail";
 
 export const metadata: Metadata = { title: "Payout details", robots: { index: false } };
 
@@ -23,9 +22,7 @@ export default async function PayoutPage() {
 
   return (
     <section className="container-page max-w-3xl py-12 lg:py-16">
-      <Link href="/dashboard" className="btn-ghost gap-2 text-sm">
-        <ArrowLeft aria-hidden className="h-4 w-4" /> {t("match.back")}
-      </Link>
+      <PageTrail back={"/dashboard"} crumbs={[{ label: t("crumbs.dashboard"), href: "/dashboard" }, { label: t("payout.title") }]} />
       <h1 className="h1-page mt-2">{t("payout.title")}</h1>
       <p className="mt-2 text-ink-muted">{t("payout.subtitle")}</p>
       {current ? (

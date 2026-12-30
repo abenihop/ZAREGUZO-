@@ -9,6 +9,7 @@ import { getTranslations } from "@/lib/i18n/server";
 import { formatDate, todayIso } from "@/lib/format";
 import { RouteAlertForm } from "@/components/alerts/RouteAlertForm";
 import { AlertActions } from "@/components/alerts/AlertActions";
+import { PageTrail } from "@/components/nav/PageTrail";
 
 export const metadata: Metadata = { title: "Route alerts", robots: { index: false } };
 
@@ -28,7 +29,7 @@ export default async function AlertsPage({ searchParams }: PageProps<"/dashboard
 
   return (
     <div className="container-page max-w-3xl py-12 lg:py-16">
-      <Link href="/dashboard" className="btn-ghost text-sm">← {t("alerts.back")}</Link>
+      <PageTrail back={"/dashboard"} crumbs={[{ label: t("crumbs.dashboard"), href: "/dashboard" }, { label: t("alerts.title") }]} />
       <h1 className="h1-page mt-2 flex items-center gap-3">
         <IconBox icon={BellRing} size="lg" /> {t("alerts.title")}
       </h1>

@@ -25,7 +25,8 @@
     "dashboard": "ዳሽቦርድ",
     "logout": "ውጣ",
     "search": "ፈልግ",
-    "searchPlaceholder": "መንገዶችን፣ ከተሞችን፣ መመሪያዎችን ይፈልጉ…"
+    "searchPlaceholder": "መንገዶችን፣ ከተሞችን፣ መመሪያዎችን ይፈልጉ…",
+    "notifications": "ማሳወቂያዎች"
   },
   "hero": {
     "title": "ወደ ቤት መላክ ከፍተኛ ወጪ ማስወጣትና አንድ ሳምንት መውሰድ የለበትም።",
@@ -2145,5 +2146,23 @@
     "privacy": "ኢሜይልዎን ለዚህ ማሳወቂያ ብቻ እንጠቀማለን።",
     "privacyLink": "የግላዊነት ፖሊሲ",
     "notListed": "ከተማዎን አላገኙም? ይጠይቁ →"
+  },
+  "crumbs": {
+    "label": "የገጽ መንገድ",
+    "home": "መነሻ",
+    "routes": "መንገዶች",
+    "blog": "ብሎግ",
+    "travellers": "ተጓዦች",
+    "liveJourneys": "ወቅታዊ ጉዞዎች",
+    "dashboard": "ዳሽቦርድ",
+    "bookings": "ማስያዣዎች",
+    "deliveries": "ማድረሶች",
+    "items": "የእኔ እቃዎች",
+    "trips": "የእኔ ጉዞዎች",
+    "support": "ድጋፍ",
+    "packing": "የማሸጊያ መመሪያ",
+    "editItem": "እቃ አስተካክል",
+    "editTrip": "ጉዞ አስተካክል",
+    "back": "ተመለስ"
   }
 }

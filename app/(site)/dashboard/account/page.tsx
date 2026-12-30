@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { getTranslations } from "@/lib/i18n/server";
 import { DeleteAccount } from "@/components/account/DeleteAccount";
+import { PageTrail } from "@/components/nav/PageTrail";
 
 export const metadata: Metadata = { title: "Account and privacy", robots: { index: false } };
 
@@ -19,7 +20,7 @@ export default async function AccountPage() {
 
   return (
     <div className="container-page max-w-3xl py-12 lg:py-16">
-      <Link href="/dashboard" className="btn-ghost text-sm">← {t("alerts.back")}</Link>
+      <PageTrail back={"/dashboard"} crumbs={[{ label: t("crumbs.dashboard"), href: "/dashboard" }, { label: t("account.title") }]} />
       <h1 className="h1-page mt-2 flex items-center gap-3">
         <IconBox icon={ShieldCheck} size="lg" /> {t("account.title")}
       </h1>

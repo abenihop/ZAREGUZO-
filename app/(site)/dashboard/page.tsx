@@ -107,7 +107,7 @@ function MatchRowCard({ m, t, locale, role }: { m: MatchView; t: Translator; loc
           )}
         </div>
         {needsPay ? (
-          <span className="btn-primary shrink-0 px-4 text-sm">{t("dashboard.payNow")}</span>
+          <span className="btn-secondary shrink-0 px-4 text-sm">{t("dashboard.payNow")}</span>
         ) : (
           <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-ink-muted" />
         )}
@@ -195,6 +195,14 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   ];
   if (travelFirst) statGroups.reverse();
 
+  // One blue button per screen: the "what happens next" banner if there is one,
+  // otherwise ID check, then payout details, then the main post button.
+  const next = member ? nextAction({ role: travelFirst ? "traveler" : "sender", asSender, asTraveller, kycApproved: p.kyc_status === "approved", today }) : null;
+  const kycAsk = member && (travels || p.kyc_status !== "not_submitted") && p.kyc_status !== "approved" && p.kyc_status !== "pending";
+  const kycPrimary = !next && kycAsk;
+  const payoutPrimary = !next && !kycPrimary && travels && !payout;
+  const postPrimary = !next && !kycPrimary && !payoutPrimary;
+
   return (
     <section className="container-page py-12 lg:py-16">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -234,9 +242,9 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           delivered={mine.some((m) => m.status === "delivered")}
         />
       )}
-      {member && (
+      {member && next && (
         <NextActionBanner
-          action={nextAction({ role: travelFirst ? "traveler" : "sender", asSender, asTraveller, kycApproved: p.kyc_status === "approved", today })}
+          action={next}
           role={travelFirst ? "traveler" : "sender"}
         />
       )}
@@ -254,12 +262,12 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
             {t(`dashboard.kyc.${p.kyc_status}`, { reason: p.kyc_rejection_reason ?? "" })}
           </p>
           {p.kyc_status !== "approved" && p.kyc_status !== "pending" && (
-            <Link href="/dashboard/kyc" className="btn-primary w-full px-4 text-sm sm:w-auto">
+            <Link href="/dashboard/kyc" className={`${kycPrimary ? "btn-primary" : "btn-secondary"} w-full px-4 text-sm sm:w-auto`}>
               {t("dashboard.kyc.verifyNow")}
             </Link>
           )}
           {p.kyc_status === "approved" && travels && (!p.visa_status_confirmed || !p.route_document_valid_confirmed) && (
-            <Link href="/dashboard/kyc" className="text-sm font-semibold text-brand-600">
+            <Link href="/dashboard/kyc" className="btn-ghost text-sm">
               {t("dashboard.kyc.confirmDocs")}
             </Link>
           )}
@@ -274,7 +282,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               ? t("payout.current", { method: t(`match.payment.methods.${payout.method as "bank_transfer"}`), currency: payout.currency })
               : t("payout.missing")}
           </p>
-          <Link href="/dashboard/payout" className={payout ? "inline-flex min-h-11 items-center text-sm font-semibold text-brand-600" : "btn-primary w-full px-4 text-sm sm:w-auto"}>
+          <Link href="/dashboard/payout" className={payout ? "btn-ghost text-sm" : `${payoutPrimary ? "btn-primary" : "btn-secondary"} w-full px-4 text-sm sm:w-auto`}>
             {payout ? t("payout.edit") : t("payout.add")}
           </Link>
         </div>
@@ -296,10 +304,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
 
       {member && (
         <div className="mt-6 flex flex-col gap-3 sm:flex-row" data-testid="dashboard-actions">
-          <Link href="/post/item" className={`${travelFirst ? "btn-secondary sm:order-2" : "btn-primary"} gap-2`}>
+          <Link href="/post/item" className={`${!travelFirst && postPrimary ? "btn-primary" : "btn-secondary"} ${travelFirst ? "sm:order-2" : ""} gap-2`}>
             <Package aria-hidden className="h-5 w-5" /> {t("dashboard.postItem")}
           </Link>
-          <Link href="/post/trip" className={`${travelFirst ? "btn-primary sm:order-1" : "btn-secondary"} gap-2`}>
+          <Link href="/post/trip" className={`${travelFirst && postPrimary ? "btn-primary" : "btn-secondary"} ${travelFirst ? "sm:order-1" : ""} gap-2`}>
             <Plane aria-hidden className="h-5 w-5" /> {t("dashboard.postTrip")}
           </Link>
           <Link href="/live-journeys" className="btn-secondary sm:order-3">
@@ -325,7 +333,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                 <Empty>{t("dashboard.noRequests")}</Empty>
               )}
             </Section>
-            <Section id="bookings" title={t("dashboard.deliveries")}>
+            <Section id="deliveries" title={t("dashboard.deliveries")}>
               {asTraveller.some((m) => ACTIVE.includes(m.status)) ? (
                 <ul className="space-y-3">
                   {asTraveller.filter((m) => ACTIVE.includes(m.status)).map((m) => (
@@ -336,7 +344,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                 <Empty>{t("dashboard.noDeliveries")}</Empty>
               )}
             </Section>
-            <Section title={t("dashboard.myTrips")}>
+            <Section id="trips" title={t("dashboard.myTrips")}>
               {trips && trips.length > 0 ? (
                 <ul className="space-y-3">
                   {(trips as TripRow[]).map((trip) => (
@@ -424,7 +432,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                 <Empty>{t("dashboard.noBookings")}</Empty>
               )}
             </Section>
-            <Section title={t("dashboard.myItems")}>
+            <Section id="items" title={t("dashboard.myItems")}>
               {items && items.length > 0 ? (
                 <ul className="space-y-3">
                   {(items as ItemRow[]).map((item) => (

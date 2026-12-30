@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { NotificationIcon } from "@/components/notifications/NotificationIcon";
 import { MarkAllRead } from "@/components/notifications/MarkAllRead";
 import { notificationText, relativeTime, type NotificationView } from "@/lib/notifications/text";
+import { PageTrail } from "@/components/nav/PageTrail";
 
 export const metadata: Metadata = { title: "Notifications", robots: { index: false } };
 
@@ -29,7 +30,7 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/da
 
   return (
     <section className="container-page py-12 lg:py-16">
-      <Link href="/dashboard" className="btn-ghost">← {t("saved.back")}</Link>
+      <PageTrail back={"/dashboard"} crumbs={[{ label: t("crumbs.dashboard"), href: "/dashboard" }, { label: t("notifications.title") }]} />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
         <h1 className="h1-page">{t("notifications.title")}</h1>
         {unread > 0 && <MarkAllRead />}

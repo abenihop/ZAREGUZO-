@@ -78,7 +78,7 @@ export function HubForm({ hub, staffEmails }: { hub?: HubRow; staffEmails?: stri
         <textarea id={`${id}-staff`} name="staffEmails" rows={2} defaultValue={staffEmails} className="field-input py-2" placeholder="one@example.com, two@example.com" />
         <span className="field-hint">Accounts must already have the Hub staff role (Users → Change role).</span>
       </div>
-      <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto">
+      <button type="submit" disabled={pending} className={`${hub ? "btn-secondary" : "btn-primary"} w-full sm:w-auto`}>
         <BusyText busy={pending} busyText={"Saving…"}>{hub ? "Save changes" : "Add hub"}</BusyText>
       </button>
     </form>

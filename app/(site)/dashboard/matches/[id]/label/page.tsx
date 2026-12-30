@@ -12,6 +12,7 @@ import { formatDate, formatKg } from "@/lib/format";
 import { cityName } from "@/components/journeys/JourneyCard";
 import { cityLabelKey } from "@/lib/site";
 import { PrintButton } from "@/components/match/PrintButton";
+import { PageTrail } from "@/components/nav/PageTrail";
 
 export const metadata: Metadata = { title: "Parcel label", robots: { index: false } };
 
@@ -60,9 +61,7 @@ export default async function ParcelLabelPage({ params }: PageProps<"/dashboard/
   return (
     <section className="container-page py-8 print:max-w-none print:p-0 lg:py-12">
       <div className="print:hidden">
-        <Link href={`/dashboard/matches/${m.id}`} className="btn-ghost">
-          ← {t("packing.back")}
-        </Link>
+        <PageTrail back={`/dashboard/matches/${m.id}`} crumbs={[{ label: t("crumbs.dashboard"), href: "/dashboard" }, { label: ref, href: `/dashboard/matches/${m.id}` }, { label: t("crumbs.packing") }]} />
         <h1 className="h2-section mt-2">{t("packing.title")}</h1>
         <p className="mt-2 max-w-2xl text-ink-muted">{t("packing.intro")}</p>
         <div className="mt-4">

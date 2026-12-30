@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
 import { getTranslations } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { ProfileForm } from "@/components/account/ProfileForm";
+import { PageTrail } from "@/components/nav/PageTrail";
 
 export const metadata: Metadata = { title: "Edit profile", robots: { index: false } };
 
@@ -16,7 +16,7 @@ export default async function ProfilePage() {
   return (
     <section className="container-page py-12 lg:py-16">
       <div className="mx-auto max-w-2xl">
-        <Link href={home} className="btn-ghost">← {t("saved.back")}</Link>
+        <PageTrail back={home} crumbs={[{ label: t("crumbs.dashboard"), href: home }, { label: t("profile.title") }]} />
         <h1 className="h1-page mt-2">{t("profile.title")}</h1>
         <p className="mt-2 text-ink-muted">{t("profile.subtitle")}</p>
         <div className="mt-6 rounded-card border border-line bg-surface p-5 sm:p-8">

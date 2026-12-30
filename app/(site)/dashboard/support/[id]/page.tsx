@@ -10,6 +10,7 @@ import { Thread } from "@/components/support/Thread";
 import { ReplyForm } from "@/components/support/ReplyForm";
 import type { MessageKey } from "@/lib/i18n/translate";
 import type { SupportStatus } from "@/types/database";
+import { PageTrail } from "@/components/nav/PageTrail";
 
 export const metadata: Metadata = { title: "Support request", robots: { index: false } };
 
@@ -28,7 +29,7 @@ export default async function SupportTicketPage({ params }: PageProps<"/dashboar
 
   return (
     <section className="container-page max-w-3xl py-12 lg:py-16">
-      <Link href="/dashboard/support" className="btn-ghost">← {t("support.back")}</Link>
+      <PageTrail back={"/dashboard/support"} crumbs={[{ label: t("crumbs.dashboard"), href: "/dashboard" }, { label: t("crumbs.support"), href: "/dashboard/support" }, { label: tk.subject }]} />
       <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
         <h1 className="h1-page break-words">{tk.subject}</h1>
         <span className={BADGE[tk.status]} data-testid="ticket-status">{t(`support.status.${tk.status}` as MessageKey)}</span>

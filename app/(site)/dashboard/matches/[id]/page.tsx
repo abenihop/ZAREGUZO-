@@ -35,6 +35,7 @@ import {
   ReviewForm,
 } from "@/components/match/Panels";
 import type { CancellationRequestRow, MatchStatus, MessageRow } from "@/types/database";
+import { PageTrail } from "@/components/nav/PageTrail";
 
 const closedStatus = (s: MatchStatus) => s === "delivered" || s === "cancelled" || s === "refunded";
 
@@ -169,9 +170,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
 
   return (
     <section className="container-page py-12 lg:py-16">
-      <Link href="/dashboard" className="btn-ghost">
-        {t("match.back")}
-      </Link>
+      <PageTrail back={isTraveller ? "/dashboard#deliveries" : "/dashboard#bookings"} crumbs={[{ label: t("crumbs.dashboard"), href: "/dashboard" }, { label: isTraveller ? t("crumbs.deliveries") : t("crumbs.bookings"), href: isTraveller ? "/dashboard#deliveries" : "/dashboard#bookings" }, { label: ref }]} />
 
       <header className="mt-2 flex flex-wrap items-center gap-3">
         <h1 className="h1-page">{t("match.title", { ref })}</h1>

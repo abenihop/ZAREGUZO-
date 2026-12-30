@@ -11,6 +11,7 @@ import { formatDate, formatKg, formatMoney } from "@/lib/format";
 import { cityName, Rating } from "@/components/journeys/JourneyCard";
 import { BookingForm } from "@/components/journeys/BookingForm";
 import { FollowButton } from "@/components/follow/FollowButton";
+import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 
 export const metadata: Metadata = { title: "Journey details" };
 
@@ -49,9 +50,10 @@ export default async function JourneyPage({ params, searchParams }: PageProps<"/
 
   return (
     <section className="container-page py-12 lg:py-16">
-      <Link href={`/live-journeys${preselect ? `?item=${preselect}` : ""}`} className="btn-ghost">
-        {t("journeys.detail.back")}
-      </Link>
+      <Breadcrumbs
+        label={t("crumbs.label")}
+        items={[{ label: t("crumbs.home"), href: "/" }, { label: t("crumbs.liveJourneys"), href: `/live-journeys${preselect ? `?item=${preselect}` : ""}` }, { label: j.traveller.display_name }]}
+      />
 
       <div className="mt-4 grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
         <div className="space-y-6">
