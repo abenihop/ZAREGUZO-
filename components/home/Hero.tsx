@@ -8,17 +8,36 @@ export async function Hero() {
   const { t } = await getTranslations();
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#0c122a] text-white">
-      {/* Wing above the clouds at sunset, supplied by the Zareguzo team (1280×562). A 2400px-wide version would look sharper on large screens. */}
-      <Image
-        src="/images/hero-wing-sunset.jpg"
-        alt=""
-        fill
-        preload
-        sizes="100vw"
-        className="-z-20 object-cover object-[72%_center]"
+    <section className="relative isolate overflow-hidden bg-[#0a1223] text-white">
+      {/* Airliner and suitcases at sunset: the same photo as the share preview (626×417 as supplied). */}
+      {/* Phones: full width. Desktop: the right two-thirds, so the plane and suitcases sit beside the
+          headline rather than behind it, and the small photo is stretched less. */}
+      <div aria-hidden className="absolute inset-0 -z-20 lg:left-[34%]">
+        <Image
+          src="/images/photo_2026-12-29_00-07-10.jpg"
+          alt=""
+          fill
+          preload
+          sizes="(min-width: 1024px) 66vw, 100vw"
+          className="object-cover object-[65%_center] lg:object-[75%_center]"
+        />
+        <div className="absolute inset-y-0 left-0 hidden w-1/3 bg-gradient-to-r from-[#0a1223] to-transparent lg:block" />
+      </div>
+      {/* Phones: an even, darker wash so text reads over the plane at 320–430px. */}
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 lg:hidden"
+        style={{ backgroundImage: "linear-gradient(to bottom, rgba(10,18,35,0.78) 0%, rgba(10,18,35,0.72) 50%, rgba(10,18,35,0.84) 100%)" }}
       />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-black/60 via-black/45 to-black/65 lg:bg-gradient-to-r lg:from-black/65 lg:via-black/35 lg:to-transparent" />
+      {/* Desktop: dark on the left behind the text, clear on the right over the plane, plus a bottom fade under the buttons and pill. */}
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 hidden lg:block"
+        style={{
+          backgroundImage:
+            "linear-gradient(to top, rgba(10,18,35,0.65) 0%, rgba(10,18,35,0) 40%), linear-gradient(to right, rgba(10,18,35,0.88) 0%, rgba(10,18,35,0.55) 45%, rgba(10,18,35,0.18) 75%, rgba(10,18,35,0.10) 100%)",
+        }}
+      />
 
       <div className="container-page py-16 sm:py-20 lg:py-28">
         <div className="max-w-3xl">
