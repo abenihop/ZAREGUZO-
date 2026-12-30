@@ -17,6 +17,7 @@ import {
   shareContactDetails,
 } from "@/lib/marketplace/match-actions";
 import type { PaymentMethod } from "@/types/database";
+import type { MessageKey } from "@/lib/i18n/translate";
 import { useAction } from "./useAction";
 import { createClient } from "@/lib/supabase/client";
 
@@ -132,7 +133,7 @@ export function PaymentChooser({
   );
 }
 
-export function CancelBookingButton({ matchId, label }: { matchId: string; label: string }) {
+export function CancelBookingButton({ matchId, label, success = "toast.bookingCancelled" }: { matchId: string; label: string; success?: MessageKey }) {
   const { t } = useLanguage();
   const { run, error, pending } = useAction();
   return (
@@ -141,7 +142,7 @@ export function CancelBookingButton({ matchId, label }: { matchId: string; label
       <button
         type="button"
         disabled={pending}
-        onClick={() => window.confirm(`${label}?`) && run(() => cancelBooking(matchId), undefined, "toast.bookingCancelled")}
+        onClick={() => window.confirm(`${label}?`) && run(() => cancelBooking(matchId), undefined, success)}
         className="btn-danger"
       >
         <BusyText busy={pending} busyText={t("home.quickPost.submitting")}>{label}</BusyText>

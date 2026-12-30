@@ -23,6 +23,16 @@ begin
 end $$;
 grant execute on all functions in schema test to anon, authenticated;
 
+-- The traveller accepts a booking request (optionally adjusted), then the sender acts again.
+create function test.accept(p_match uuid, p_kg numeric default null, p_price numeric default null) returns void language plpgsql as $$
+declare v_prev text := current_setting('request.jwt.claim.sub', true); v_t uuid;
+begin
+  select traveler_id into v_t from public.matches where id = p_match;
+  perform set_config('request.jwt.claim.sub', v_t::text, false);
+  perform public.respond_to_booking_request(p_match, true, p_kg, p_price);
+  perform set_config('request.jwt.claim.sub', coalesce(v_prev, ''), false);
+end $$;
+
 -- Act as a user (null = anon) / as superuser.
 create function test.act_as(p_uid uuid, p_aal text default 'aal2') returns void language plpgsql as $$
 begin
@@ -142,18 +152,55 @@ select test.expect_error($$select public.admin_review_kyc('00000000-0000-0000-00
 select public.admin_review_kyc(:T, 'approved');
 select test.ok((select count(*) from public.audit_log where action in ('kyc_check_ticked', 'kyc_approved')) >= 3, 'ticks and decision are audited');
 
--- ── Matching rules ──────────────────────────────────────────────────
+-- ── Matching rules: request → accept → pay ───────────────────────────
 select test.act_as(:S);
-select test.expect_error($$select public.create_match('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000003')$$, 'exceeds the space left');
 select test.expect_error($$insert into public.matches (trip_id, item_id, traveler_id, sender_id, agreed_weight_kg, agreed_price, currency) values ('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000a1', auth.uid(), 1, 1, 'GBP')$$, 'permission denied');
+-- A sender may ask for more than is left: the traveller decides. Withdrawing reopens the item.
+create temp table m_big as select public.create_match('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000003') as id;
+select test.ok((select status = 'pending_traveller_approval' and requested_weight_kg = 12 and accepted_at is null from public.matches where id = (select id from m_big)), 'over-space request waits for the traveller');
+select test.ok((select remaining_kg from public.trips where id = '10000000-0000-0000-0000-000000000001') = 10, 'a request reserves no space');
+update public.matches set status = 'cancelled' where id = (select id from m_big);
+select test.ok((select status from public.items where id = '20000000-0000-0000-0000-000000000003') = 'open', 'withdrawn request reopens the item');
+select test.ok((select remaining_kg from public.trips where id = '10000000-0000-0000-0000-000000000001') = 10, 'withdrawing gives back no space it never had');
+reset role;
+select test.ok(exists (select 1 from public.audit_log where entity_id = (select id from m_big) and action = 'request_withdrawn'), 'withdrawal audited');
+select test.ok(exists (select 1 from public.notifications where user_id = :T and type = 'request_withdrawn'), 'traveller told about the withdrawal');
+set role authenticated;
+select test.act_as(:S);
 create temp table m1 as select public.create_match('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001') as id;
-select test.ok((select remaining_kg from public.trips where id = '10000000-0000-0000-0000-000000000001') = 7, 'remaining_kg reserved');
+select test.ok((select status from public.items where id = '20000000-0000-0000-0000-000000000001') = 'matched', 'item held while the request waits');
+select test.expect_error($$select public.create_match('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001')$$, 'no longer open');
+-- Nobody pays before the traveller accepts.
+select test.expect_error($$update public.payments set method = 'telebirr' where match_id = (select id from m1)$$, 'not accepted');
+select test.expect_error($$select public.report_payment_sent((select id from m1), 'early')$$, 'not found');
+select test.expect_error($$select public.respond_to_booking_request((select id from m1), true)$$, 'not found');
+select test.ok((select count(*) from public.get_match_contacts((select id from m1))) = 0, 'no contacts while requested');
+select test.act_as(:A);
+select test.expect_error($$select public.admin_mark_payment_held((select id from public.payments where match_id = (select id from m1)), 'telebirr', 'X')$$, 'not accepted');
+select test.act_as(:T);
+select test.ok((select description from public.items where id = '20000000-0000-0000-0000-000000000001') = 'Gifts for family', 'traveller can read the requested item');
+select test.ok((select count(*) from public.get_match_contacts((select id from m1))) = 0, 'traveller sees no contacts before payment');
+select test.expect_error($$update public.matches set status = 'pending_payment' where id = (select id from m1)$$, 'not allowed');
+select test.expect_error($$update public.matches set agreed_price = 1 where id = (select id from m1)$$, 'cannot be edited');
+select test.expect_error($$select public.respond_to_booking_request((select id from m1), true, 0)$$, 'between 0.1');
+select public.respond_to_booking_request((select id from m1), true);
+select test.ok((select status = 'pending_payment' and agreed_weight_kg = 3 and agreed_price = 24 and accepted_at is not null from public.matches where id = (select id from m1)), 'accepted as requested');
+select test.expect_error($$select public.respond_to_booking_request((select id from m1), false)$$, 'already been answered');
+select test.act_as(:S);
+select test.ok((select remaining_kg from public.trips where id = '10000000-0000-0000-0000-000000000001') = 7, 'remaining_kg reserved on acceptance');
 select test.ok((select status from public.items where id = '20000000-0000-0000-0000-000000000001') = 'matched', 'item matched');
 select test.ok((select amount = 24 and platform_fee = 2.40 and status = 'pending' from public.payments where match_id = (select id from m1)), 'payment pending, 3kg × £8, 10% fee');
 select test.ok((select count(*) from public.get_match_codes((select id from m1))) = 0, 'codes hidden before payment');
-select test.expect_error($$select public.create_match('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001')$$, 'no longer open');
+reset role;
+select test.ok(exists (select 1 from public.audit_log where entity_id = (select id from m1) and action = 'booking_requested'), 'request audited');
+select test.ok(exists (select 1 from public.audit_log where entity_id = (select id from m1) and action = 'request_accepted'), 'acceptance audited');
+select test.ok(exists (select 1 from public.notifications where user_id = :T and type = 'booking_request'), 'traveller notified of the request');
+select test.ok(exists (select 1 from public.notifications where user_id = :S and type = 'request_accepted'), 'sender notified of the acceptance');
+select test.ok((select string_agg(system_event, ',' order by sent_at) from public.messages where match_id = (select id from m1)) = 'request_sent,request_accepted', 'chat shows request and acceptance');
+set role authenticated;
+select test.act_as(:S);
 
--- Sender can pick a method on a pending payment but nothing else.
+-- Once accepted, the sender can pick a method on the pending payment but nothing else.
 update public.payments set method = 'telebirr' where match_id = (select id from m1);
 select test.expect_error($$update public.payments set status = 'held_in_escrow' where match_id = (select id from m1)$$, 'cannot be edited directly');
 select test.expect_error($$update public.matches set status = 'paid_escrow' where id = (select id from m1)$$, 'not allowed');
@@ -250,6 +297,7 @@ select test.ok((select avg_rating = 5 and kyc_verified from public.public_profil
 
 -- ── Dispute → refund restores capacity ──────────────────────────────
 create temp table m2 as select public.create_match('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000002') as id;
+select test.accept((select id from m2));
 select test.ok((select remaining_kg from public.trips where id = '10000000-0000-0000-0000-000000000001') = 6, 'second reservation');
 select test.act_as(:A);
 select public.admin_mark_payment_held((select id from public.payments where match_id = (select id from m2)), 'bank_transfer', 'BT-002');
@@ -936,6 +984,7 @@ select test.ok(not exists (select 1 from public.open_items_for_trip('10000000-00
                where item_id = '20000000-0000-0000-0000-0000000000e2'), 'parcel leaving another city is hidden');
 select test.act_as(:S);
 create temp table mo as select public.create_match('10000000-0000-0000-0000-0000000000e1', '20000000-0000-0000-0000-0000000000e1') as id;
+select test.accept((select id from mo));
 select test.ok((select status from public.matches where id = (select id from mo)) = 'pending_payment', 'outbound booking created');
 select test.ok((select currency from public.payments where match_id = (select id from mo)) = 'ETB', 'outbound booking priced in ETB');
 select test.expect_error($$update public.items set departure_city = 'Dubai' where id = '20000000-0000-0000-0000-0000000000e1'$$, 'can no longer be edited');
@@ -954,6 +1003,7 @@ values ('20000000-0000-0000-0000-00000000a9a1', auth.uid(), 'Clothes for mum', 3
 select public.set_item_recipient('20000000-0000-0000-0000-00000000a9a1', 'Almaz Bekele', '+251 911 222 333', 'almaz@example.com', true);
 select test.ok(exists (select 1 from public.saved_recipients where user_id = auth.uid() and full_name = 'Almaz Bekele'), 'Save this recipient saves it');
 create temp table ma as select public.create_match('10000000-0000-0000-0000-00000000a9a1', '20000000-0000-0000-0000-00000000a9a1') as id;
+select test.accept((select id from ma));
 reset role;
 select test.ok((select full_name from public.match_recipients where match_id = (select id from ma)) = 'Almaz Bekele', 'booking starts with the recipient named on the item');
 select test.ok(not exists (select 1 from public.item_recipients where item_id = '20000000-0000-0000-0000-0000000000e2'), 'other members cannot name a recipient on your item');
@@ -964,13 +1014,13 @@ reset role;
 
 -- ── Chat system messages ────────────────────────────────────────────
 reset role;
-select test.ok(exists (select 1 from public.messages where match_id = (select id from ma) and system_event = 'booking_created' and sender_id is null), 'booking created line in chat');
+select test.ok(exists (select 1 from public.messages where match_id = (select id from ma) and system_event = 'request_sent' and sender_id is null), 'request line in chat');
 set role authenticated;
 select test.act_as(:S);
-select test.ok(exists (select 1 from public.messages where match_id = (select id from ma) and system_event = 'booking_created'), 'sender sees the system line');
+select test.ok(exists (select 1 from public.messages where match_id = (select id from ma) and system_event = 'request_sent'), 'sender sees the system line');
 select test.expect_error(format($$insert into public.messages (match_id, sender_id, body, system_event) values (%L, null, 'Payment received into escrow.', 'payment_received')$$, (select id from ma)), 'not part of this conversation');
-select test.expect_error(format($$update public.messages set body = 'edited' where match_id = %L and system_event = 'booking_created'$$, (select id from ma)), 'cannot be edited');
-select test.ok((select count(*) from public.messages where match_id = (select id from ma) and system_event is not null) = 1, 'member cannot add a system line');
+select test.expect_error(format($$update public.messages set body = 'edited' where match_id = %L and system_event = 'request_sent'$$, (select id from ma)), 'cannot be edited');
+select test.ok((select count(*) from public.messages where match_id = (select id from ma) and system_event is not null) = 2, 'member cannot add a system line');
 reset role;
 set session_replication_role = origin;
 update public.matches set status = 'paid_escrow' where id = (select id from ma);
@@ -982,7 +1032,8 @@ select test.ok((public.claim_unread_chat_emails(0, 0)::jsonb) = '[]'::jsonb or n
 
 -- ── Notifications ───────────────────────────────────────────────────
 reset role;
-select test.ok((select count(*) from public.notifications where type = 'new_match' and metadata->>'match_id' = (select id from ma)::text) = 2, 'new booking notifies sender and traveller');
+select test.ok((select count(*) from public.notifications where type = 'booking_request' and metadata->>'match_id' = (select id from ma)::text) = 1, 'a request notifies the traveller');
+select test.ok((select count(*) from public.notifications where type = 'request_accepted' and metadata->>'match_id' = (select id from ma)::text) = 1, 'acceptance notifies the sender');
 select test.ok((select count(*) from public.notifications where type = 'payment_held' and metadata->>'match_id' = (select id from ma)::text) = 2, 'payment held: both told, once (status was set twice)');
 set role authenticated;
 select test.act_as(:S);
@@ -1049,6 +1100,7 @@ values ('20000000-0000-0000-0000-00000000ab02', auth.uid(), 'Books', 1, true, 'A
 select test.ok(exists (select 1 from public.items where id = '20000000-0000-0000-0000-00000000ab02'), 'a member who signed up to travel can post an item');
 select test.ok(exists (select 1 from public.items where id = '20000000-0000-0000-0000-00000000ab01'), 'verified members can browse open parcels');
 create temp table ab_match as select public.create_match('10000000-0000-0000-0000-00000000ab01', '20000000-0000-0000-0000-00000000ab02') as id;
+select test.accept((select id from ab_match));
 select test.ok((select traveler_id = '00000000-0000-0000-0000-0000000000b1' and sender_id = '00000000-0000-0000-0000-0000000000a1' from public.matches where id = (select id from ab_match)), 'roles swap per booking');
 reset role;
 delete from public.payments where match_id = (select id from ab_match);
@@ -1085,3 +1137,81 @@ select test.ok(public.purge_old_city_requests() >= 1, 'purge removes something')
 select test.ok(not exists (select 1 from public.city_requests where id = '30000000-0000-0000-0000-00000000cc01'), 'old notified requests are purged');
 select test.ok(exists (select 1 from public.city_requests where lower(email) = 'visitor@example.com'), 'waiting requests are kept');
 delete from public.city_requests where lower(email) = 'visitor@example.com';
+
+-- ── Booking requests: several senders, adjust, over-space, decline, expiry ──
+reset role;
+insert into public.trips (id, traveler_id, departure_city, destination_city, flight_date, available_kg, remaining_kg, price_per_kg, currency)
+values ('10000000-0000-0000-0000-0000000bb001', :T, 'London', 'Addis Ababa', current_date + 5, 5, 5, 10, 'GBP');
+insert into public.items (id, sender_id, description, weight_kg, prohibited_items_ack) values
+  ('20000000-0000-0000-0000-0000000bb001', :S, 'Coffee gift box', 4, true),
+  ('20000000-0000-0000-0000-0000000bb002', :S, 'Winter coats', 3, true),
+  ('20000000-0000-0000-0000-0000000bb003', :S, 'Books', 2, true),
+  ('20000000-0000-0000-0000-0000000bb004', :S, 'Shoes', 2, true);
+set role authenticated;
+select test.act_as(:S);
+create temp table rq1 as select public.create_match('10000000-0000-0000-0000-0000000bb001', '20000000-0000-0000-0000-0000000bb001') as id;
+create temp table rq2 as select public.create_match('10000000-0000-0000-0000-0000000bb001', '20000000-0000-0000-0000-0000000bb002') as id;
+create temp table rq3 as select public.create_match('10000000-0000-0000-0000-0000000bb001', '20000000-0000-0000-0000-0000000bb003') as id;
+create temp table rq4 as select public.create_match('10000000-0000-0000-0000-0000000bb001', '20000000-0000-0000-0000-0000000bb004') as id;
+select test.ok((select count(*) from public.matches where trip_id = '10000000-0000-0000-0000-0000000bb001' and status = 'pending_traveller_approval') = 4, 'four requests on one 5 kg trip (9 kg asked)');
+select test.act_as(:T);
+-- The traveller can't change the price or cancel the trip while requests wait.
+select test.expect_error($$update public.trips set price_per_kg = 20 where id = '10000000-0000-0000-0000-0000000bb001'$$, 'only the spare space');
+select test.expect_error($$update public.trips set status = 'cancelled' where id = '10000000-0000-0000-0000-0000000bb001'$$, 'Decline the requests');
+-- Accept the first with a lower weight and a custom price.
+select public.respond_to_booking_request((select id from rq1), true, 3.5, 30);
+select test.ok((select agreed_weight_kg = 3.5 and agreed_price = 30 and requested_weight_kg = 4 and requested_price = 40 from public.matches where id = (select id from rq1)), 'accepted with a different weight and price');
+select test.ok((select amount = 30 and platform_fee = 3 from public.payments where match_id = (select id from rq1)), 'payment follows the agreed price');
+select test.ok((select remaining_kg = 1.5 and status = 'open' from public.trips where id = '10000000-0000-0000-0000-0000000bb001'), 'space left stays open for others');
+-- Weight only: price follows the trip's rate.
+select public.respond_to_booking_request((select id from rq3), true, 1.5);
+select test.ok((select agreed_price from public.matches where id = (select id from rq3)) = 15, 'weight changed: price is kg × rate');
+select test.ok((select remaining_kg = 0 and status = 'matched' from public.trips where id = '10000000-0000-0000-0000-0000000bb001'), 'full trip is closed to new requests');
+-- More than is left: the trip grows to fit.
+select public.respond_to_booking_request((select id from rq2), true);
+select test.ok((select available_kg = 8 and remaining_kg = 0 from public.trips where id = '10000000-0000-0000-0000-0000000bb001'), 'accepting over the space left grows the trip');
+-- Decline with a reason; contact details in it are hidden.
+select test.expect_error($$select public.respond_to_booking_request((select id from rq4), false, null, null, repeat('x', 301))$$, 'under 300');
+select public.respond_to_booking_request((select id from rq4), false, null, null, 'No room for shoes, text me on 07700 900123');
+select test.ok((select status = 'cancelled' and declined_at is not null and decline_reason = 'No room for shoes, text me on [phone hidden]' from public.matches where id = (select id from rq4)), 'declined, reason masked');
+select test.ok((select available_kg = 8 and remaining_kg = 0 from public.trips where id = '10000000-0000-0000-0000-0000000bb001'), 'a declined request gives back no space');
+-- Cancelling an accepted, unpaid booking gives its space back.
+update public.matches set status = 'cancelled' where id = (select id from rq3);
+select test.ok((select remaining_kg = 1.5 and status = 'open' from public.trips where id = '10000000-0000-0000-0000-0000000bb001'), 'cancelled booking returns its space');
+select test.act_as(:S);
+select test.ok((select status from public.items where id = '20000000-0000-0000-0000-0000000bb004') = 'open', 'declined item can be booked again');
+select test.ok((select decline_reason is not null from public.matches where id = (select id from rq4)), 'sender sees the reason');
+reset role;
+select test.ok(exists (select 1 from public.audit_log where entity_id = (select id from rq1) and action = 'request_accepted_adjusted'
+               and (metadata->>'agreed_kg')::numeric = 3.5), 'adjusted acceptance audited with both amounts');
+select test.ok(exists (select 1 from public.audit_log where entity_id = (select id from rq4) and action = 'request_declined'), 'decline audited');
+select test.ok(exists (select 1 from public.notifications where user_id = :S and type = 'request_declined' and metadata->>'match_id' = (select id from rq4)::text), 'sender told about the decline');
+select test.ok((select system_event from public.messages where match_id = (select id from rq4) order by sent_at desc limit 1) = 'request_declined', 'decline line in chat');
+select test.ok(not exists (select 1 from public.messages where match_id = (select id from rq4) and body like '%07700%'), 'reason never reaches the chat');
+
+-- Housekeeping: unanswered requests expire after 48 h; the payment clock starts at acceptance.
+update public.matches set created_at = now() - interval '50 hours' where id = (select id from rq4);
+insert into public.items (id, sender_id, description, weight_kg, prohibited_items_ack) values
+  ('20000000-0000-0000-0000-0000000bb005', :S, 'Old request', 1, true);
+set role authenticated;
+select test.act_as(:S);
+create temp table rq5 as select public.create_match('10000000-0000-0000-0000-0000000bb001', '20000000-0000-0000-0000-0000000bb005') as id;
+reset role;
+update public.matches set created_at = now() - interval '49 hours' where id = (select id from rq5);
+-- rq1 was asked 30 h ago but only accepted now: not due for cancellation.
+update public.matches set created_at = now() - interval '30 hours' where id = (select id from rq1);
+create temp table hk2 as select public.run_housekeeping(24) as r;
+select test.ok((select r->'expired_requests' from hk2) ? (select id from rq5)::text, 'unanswered request expires');
+select test.ok((select status = 'cancelled' and auto_cancelled_at is not null and declined_at is null from public.matches where id = (select id from rq5)), 'expired, not declined');
+select test.ok((select status from public.items where id = '20000000-0000-0000-0000-0000000bb005') = 'open', 'expired request reopens the item');
+select test.ok(not ((select r->'cancelled' from hk2) ? (select id from rq1)::text), 'payment window counts from acceptance');
+select test.ok((select status from public.matches where id = (select id from rq1)) = 'pending_payment', 'recently accepted booking kept');
+select test.ok(exists (select 1 from public.notifications where user_id = :S and type = 'request_expired'), 'sender told the request expired');
+select test.ok(exists (select 1 from public.audit_log where entity_id = (select id from rq5) and action = 'request_expired'), 'expiry audited');
+-- Contact reveal is audited when payment is held.
+set role authenticated;
+select test.act_as(:A);
+select public.admin_mark_payment_held((select id from public.payments where match_id = (select id from rq1)), 'bank_transfer', 'BT-RQ1');
+reset role;
+select test.ok((select contact_revealed_at is not null from public.matches where id = (select id from rq1)), 'contacts revealed once paid');
+select test.ok((select count(*) from public.audit_log where entity_id = (select id from rq1) and action in ('payment_held', 'contact_revealed')) = 2, 'payment held and contact reveal audited');

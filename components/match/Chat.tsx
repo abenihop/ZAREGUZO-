@@ -10,7 +10,8 @@ import { cityName } from "@/components/journeys/JourneyCard";
 import type { MessageKey } from "@/lib/i18n/translate";
 import { fetchMessages, sendMessage } from "@/lib/marketplace/match-actions";
 import { createClient } from "@/lib/supabase/client";
-import type { MessageRow } from "@/types/database";
+import type { CurrencyCode, MessageRow } from "@/types/database";
+import { formatKg, formatMoney } from "@/lib/format";
 
 /** Polling is only a safety net: fast while the live connection is down, slow once it's up. */
 const POLL_OFFLINE_MS = 5000;
@@ -121,6 +122,12 @@ export function Chat({
     const d = m.system_data ?? {};
     switch (m.system_event) {
       case "booking_created": return t("chat.sys.bookingCreated");
+      case "request_sent": return t("chat.sys.requestSent");
+      case "request_accepted":
+        return t("chat.sys.requestAccepted", { kg: formatKg(Number(d.kg ?? 0)), price: d.currency ? formatMoney(Number(d.amount ?? 0), d.currency as CurrencyCode, locale) : String(d.amount ?? "") });
+      case "request_declined": return t("chat.sys.requestDeclined");
+      case "request_expired": return t("chat.sys.requestExpired");
+      case "request_withdrawn": return t("chat.sys.requestWithdrawn");
       case "payment_received": return t("chat.sys.paymentReceived");
       case "handed": return t("chat.sys.handedToTraveller", { name: d.name ?? "" });
       case "flying": return t("chat.sys.flying", { city: d.city ? cityName(t, d.city) : "" });

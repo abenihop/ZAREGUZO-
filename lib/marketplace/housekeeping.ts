@@ -4,15 +4,15 @@ import { sendEmail } from "@/lib/email";
 import { publicEnv } from "@/lib/env";
 import { formatDate } from "@/lib/format";
 import { ManualPaymentProvider } from "@/lib/payments/manual-provider";
-import { loadContext } from "./notify";
+import { loadContext, REQUEST_WINDOW_HOURS } from "./notify";
 import { notifyRouteAlerts } from "@/lib/route-alerts/notify";
 import { notifyUnreadChats } from "./chat-emails";
 import { sendText } from "@/lib/text/send";
 
-/** Unpaid bookings are cancelled this many hours after they're made; the reminder goes at half time. */
+/** Unpaid bookings are cancelled this many hours after the traveller accepts; the reminder goes at half time. */
 export const PAYMENT_WINDOW_HOURS = 24;
 
-type Result = { trips_completed: number; cancelled: string[]; payment_reminders: string[]; dropoff_reminders: string[]; payment_hours: number };
+type Result = { trips_completed: number; cancelled: string[]; expired_requests?: string[]; payment_reminders: string[]; dropoff_reminders: string[]; payment_hours: number };
 
 const first = (name: string) => name.split(" ")[0] || name;
 
@@ -32,7 +32,7 @@ async function purgeDeliveryPhotos() {
  * database picks each booking once; emails are sent here and never throw.
  */
 export async function runHousekeeping() {
-  const { data, error } = await createAdminClient().rpc("run_housekeeping", { p_payment_hours: PAYMENT_WINDOW_HOURS });
+  const { data, error } = await createAdminClient().rpc("run_housekeeping", { p_payment_hours: PAYMENT_WINDOW_HOURS, p_request_hours: REQUEST_WINDOW_HOURS });
   if (error) throw new Error(error.message);
   const r = data as unknown as Result;
   await createAdminClient().rpc("purge_old_enquiries").then(() => undefined, (e) => console.error("[housekeeping] enquiry purge failed", e));
@@ -73,6 +73,9 @@ export async function runHousekeeping() {
     sendEmail({ template: "booking_cancelled_sender", to: ctx.sender.email, userId: ctx.sender.id, data: { name: first(ctx.sender.full_name), route: ctx.route, reference, hours, searchUrl: `${app}/live-journeys` } }),
     sendEmail({ template: "booking_cancelled_traveller", to: ctx.traveller.email, userId: ctx.traveller.id, data: { name: first(ctx.traveller.full_name), route: ctx.route, reference, hours, matchUrl: ctx.matchUrl } }),
   ]);
+  await each(r.expired_requests ?? [], (ctx) => [
+    sendEmail({ template: "request_expired", to: ctx.sender.email, userId: ctx.sender.id, data: { name: first(ctx.sender.full_name), route: ctx.route, hours: String(REQUEST_WINDOW_HOURS), searchUrl: `${app}/live-journeys` } }),
+  ]);
   await each(r.dropoff_reminders, (ctx, reference) => [
     sendEmail({ template: "dropoff_reminder_sender", to: ctx.sender.email, userId: ctx.sender.id, data: { name: first(ctx.sender.full_name), route: ctx.route, reference, flightDate: formatDate(ctx.flightDate, ctx.sender.preferred_language === "am" ? "am" : "en"), matchUrl: ctx.matchUrl } }),
     sendEmail({ template: "dropoff_reminder_traveller", to: ctx.traveller.email, userId: ctx.traveller.id, data: { name: first(ctx.traveller.full_name), route: ctx.route, reference, flightDate: formatDate(ctx.flightDate, ctx.traveller.preferred_language === "am" ? "am" : "en"), matchUrl: ctx.matchUrl } }),
@@ -110,6 +113,7 @@ export async function runHousekeeping() {
     chatEmails,
     tripsCompleted: r.trips_completed,
     cancelled: r.cancelled.length,
+    expiredRequests: (r.expired_requests ?? []).length,
     paymentReminders: r.payment_reminders.length,
     dropoffReminders: r.dropoff_reminders.length,
     emails,

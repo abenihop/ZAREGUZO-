@@ -29,7 +29,7 @@ export default async function ReferralsPage({ searchParams }: PageProps<"/admin/
     const { data } = await supabase
       .from("matches")
       .select("sender_id, traveler_id")
-      .not("status", "in", "(pending_payment,cancelled)")
+      .not("status", "in", "(pending_traveller_approval,pending_payment,cancelled)")
       .or(`sender_id.in.(${ids.join(",")}),traveler_id.in.(${ids.join(",")})`);
     for (const m of data ?? []) { booked.add(m.sender_id); booked.add(m.traveler_id); }
   }

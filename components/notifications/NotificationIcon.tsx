@@ -1,9 +1,14 @@
-import { BadgeCheck, Banknote, Bell, Camera, MessageSquare, Package, Plane, Scale, ShieldCheck, Users, XCircle, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Banknote, Bell, Camera, CheckCircle2, ClipboardCheck, Clock, MessageSquare, Package, Plane, Scale, ShieldCheck, Users, XCircle, type LucideIcon } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
   kyc_approved: BadgeCheck,
   kyc_rejected: BadgeCheck,
   new_match: Users,
+  booking_request: ClipboardCheck,
+  request_accepted: CheckCircle2,
+  request_declined: XCircle,
+  request_expired: Clock,
+  request_withdrawn: XCircle,
   payment_held: ShieldCheck,
   payment_released: ShieldCheck,
   payout_paid: Banknote,

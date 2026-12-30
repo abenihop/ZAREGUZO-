@@ -38,6 +38,7 @@ const STATUS_STYLE: Record<string, string> = {
   disputed: "badge-danger",
 };
 const MATCH_STYLE: Record<string, string> = {
+  pending_traveller_approval: "badge-warning",
   pending_payment: "badge-warning",
   paid_escrow: "badge-info",
   handed_to_traveler: "badge-info",
@@ -47,6 +48,8 @@ const MATCH_STYLE: Record<string, string> = {
   cancelled: "badge-danger",
   refunded: "badge-danger",
 };
+/** Traveller's requests: waiting for their answer first, then accepted and waiting for payment. */
+const REQUESTS: string[] = ["pending_traveller_approval", "pending_payment"];
 const ACTIVE = ["paid_escrow", "handed_to_traveler", "in_transit", "disputed"];
 const DONE = ["delivered", "cancelled", "refunded"];
 
@@ -86,9 +89,10 @@ function SidePrompt({ text, href, cta, icon, testId }: { text: string; href: str
 function MatchRowCard({ m, t, locale, role }: { m: MatchView; t: Translator; locale: Locale; role: "sender" | "traveler" }) {
   const who = role === "sender" ? m.travellerName : m.senderName;
   const needsPay = role === "sender" && m.status === "pending_payment";
+  const needsAnswer = role === "traveler" && m.status === "pending_traveller_approval";
   return (
     <li>
-      <Link href={`/dashboard/matches/${m.id}`} className="card p-4 sm:p-6 flex items-center gap-3 bg-white">
+      <Link href={`/dashboard/matches/${m.id}${needsAnswer ? "#review" : ""}`} className="card p-4 sm:p-6 flex items-center gap-3 bg-white">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-bold">
@@ -106,7 +110,9 @@ function MatchRowCard({ m, t, locale, role }: { m: MatchView; t: Translator; loc
             </p>
           )}
         </div>
-        {needsPay ? (
+        {needsAnswer ? (
+          <span className="btn-secondary shrink-0 px-4 text-sm">{t("dashboard.requestsReview")}</span>
+        ) : needsPay ? (
           <span className="btn-secondary shrink-0 px-4 text-sm">{t("dashboard.payNow")}</span>
         ) : (
           <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-ink-muted" />
@@ -147,7 +153,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const rs = (refStats ?? {}) as { joined?: number; verified?: number; booked?: number };
   // Admins can read every booking; the dashboard shows only their own.
   const mine = allMatches.filter((m) => m.sender_id === p.id || m.traveler_id === p.id);
-  const liveTrips = new Set(mine.filter((m) => ["pending_payment", "paid_escrow", "handed_to_traveler", "in_transit", "disputed"].includes(m.status)).map((m) => m.trip_id));
+  const liveTrips = new Set(mine.filter((m) => ["pending_traveller_approval", "pending_payment", "paid_escrow", "handed_to_traveler", "in_transit", "disputed"].includes(m.status)).map((m) => m.trip_id));
   const asTraveller = mine.filter((m) => m.traveler_id === p.id);
   const asSender = mine.filter((m) => m.sender_id === p.id);
   const travels = member && (travelFirst || (trips ?? []).length > 0 || asTraveller.length > 0);
@@ -182,6 +188,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         { label: t("dashboard.stats.active"), value: String(asTraveller.filter((m) => ACTIVE.includes(m.status)).length) },
       ];
   const senderStats = [
+        { label: t("dashboard.stats.awaiting"), value: String(asSender.filter((m) => m.status === "pending_traveller_approval").length) },
         { label: t("dashboard.stats.toPay"), value: String(asSender.filter((m) => m.status === "pending_payment").length) },
         { label: t("dashboard.stats.active"), value: String(asSender.filter((m) => ACTIVE.includes(m.status)).length) },
         {
@@ -323,9 +330,12 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               <div key={side} className="contents" data-testid="side-travelling">
                 {sends && <h2 className="-mb-6 text-sm font-bold uppercase tracking-wide text-ink-muted lg:col-span-2">{t("dashboard.travelling")}</h2>}
             <Section id="requests" title={t("dashboard.requests")} hint={t("dashboard.requestsHint")}>
-              {asTraveller.some((m) => m.status === "pending_payment") ? (
+              {asTraveller.some((m) => REQUESTS.includes(m.status)) ? (
                 <ul className="space-y-3">
-                  {asTraveller.filter((m) => m.status === "pending_payment").map((m) => (
+                  {asTraveller
+                    .filter((m) => REQUESTS.includes(m.status))
+                    .sort((a, b) => REQUESTS.indexOf(a.status) - REQUESTS.indexOf(b.status))
+                    .map((m) => (
                     <MatchRowCard key={m.id} m={m} t={t} locale={locale} role="traveler" />
                   ))}
                 </ul>

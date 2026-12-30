@@ -17,7 +17,7 @@ export type CurrencyCode = (typeof CURRENCY_CODES)[number];
 export type TripStatus = "open" | "matched" | "completed" | "cancelled";
 export type ItemStatus = "open" | "matched" | "in_transit" | "delivered" | "cancelled" | "disputed";
 export type MatchStatus =
-  | "pending_payment" | "paid_escrow" | "handed_to_traveler" | "in_transit"
+  | "pending_traveller_approval" | "pending_payment" | "paid_escrow" | "handed_to_traveler" | "in_transit"
   | "delivered" | "disputed" | "cancelled" | "refunded";
 export type HandoverType = "drop_off" | "collection";
 export type PaymentMethod = "telebirr" | "chapa" | "paypal" | "card" | "bank_transfer" | "cash";
@@ -139,6 +139,11 @@ export type MatchRow = {
   payment_reminder_sent_at: string | null;
   dropoff_reminder_sent_at: string | null;
   auto_cancelled_at: string | null;
+  requested_weight_kg: number | null;
+  requested_price: number | null;
+  accepted_at: string | null;
+  declined_at: string | null;
+  decline_reason: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -584,7 +589,11 @@ export type Database = {
       my_account_deletion_blockers: { Args: Record<string, never>; Returns: Json };
       claim_unread_chat_emails: { Args: { p_minutes?: number; p_throttle_minutes?: number }; Returns: Json };
       claim_route_alert_hits: { Args: { p_trip?: string | null }; Returns: Json };
-      run_housekeeping: { Args: { p_payment_hours?: number }; Returns: Json };
+      run_housekeeping: { Args: { p_payment_hours?: number; p_request_hours?: number }; Returns: Json };
+      respond_to_booking_request: {
+        Args: { p_match_id: string; p_accept: boolean; p_weight_kg?: number | null; p_price?: number | null; p_reason?: string | null };
+        Returns: MatchRow;
+      };
       kyc_set_check: { Args: { p_document_id: string; p_check: KycCheck; p_value: boolean }; Returns: KycDocumentRow };
       kyc_set_review_notes: { Args: { p_document_id: string; p_notes: string }; Returns: undefined };
       kyc_review_queue: { Args: { p_status: KycStatus; p_limit?: number }; Returns: Json };

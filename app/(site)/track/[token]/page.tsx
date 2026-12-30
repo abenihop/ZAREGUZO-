@@ -45,7 +45,7 @@ export default async function TrackPage({ params }: PageProps<"/track/[token]">)
   const cancelled = d.status === "cancelled" || d.status === "refunded";
   const steps = [
     { label: t("track.steps.booked"), done: true, when: null },
-    { label: t("track.steps.paid"), done: !["pending_payment", "cancelled", "refunded"].includes(d.status), when: null },
+    { label: t("track.steps.paid"), done: !["pending_traveller_approval", "pending_payment", "cancelled", "refunded"].includes(d.status), when: null },
     { label: t("track.steps.withTraveller"), done: Boolean(d.dropped_off_at), when: d.dropped_off_at },
     { label: t("track.steps.flight", { date: formatDate(d.flight_date, locale, false) }), done: ["in_transit", "delivered"].includes(d.status) || Boolean(d.collected_at), when: null },
     { label: t("track.steps.collected"), done: Boolean(d.collected_at), when: d.collected_at },

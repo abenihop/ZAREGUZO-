@@ -8,6 +8,10 @@ export type EmailTemplateData = {
   kyc_approved: { name: string; dashboardUrl: string };
   kyc_rejected: { name: string; reason: string; kycUrl: string };
   match_created: { name: string; route: string; weightKg: string; price: string; matchUrl: string };
+  booking_request: { name: string; sender: string; route: string; weightKg: string; price: string; spaceNote: string; hours: string; matchUrl: string };
+  request_accepted: { name: string; traveller: string; route: string; weightKg: string; price: string; changeNote: string; hours: string; matchUrl: string };
+  request_declined: { name: string; traveller: string; route: string; reasonLine: string; searchUrl: string };
+  request_expired: { name: string; route: string; hours: string; searchUrl: string };
   payment_instructions: { name: string; route: string; amount: string; method: string; reference: string; details: string; matchUrl: string };
   match_paid_escrow: { name: string; route: string; amount: string; matchUrl: string; labelUrl: string };
   payment_reported: { name: string; reference: string; route: string; amount: string; method: string; sender: string; note: string; matchUrl: string };
@@ -56,6 +60,10 @@ export const EMAIL_TEMPLATES = [
   "kyc_approved",
   "kyc_rejected",
   "match_created",
+  "booking_request",
+  "request_accepted",
+  "request_declined",
+  "request_expired",
   "payment_instructions",
   "match_paid_escrow",
   "payment_reported",

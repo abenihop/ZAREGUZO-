@@ -47,7 +47,7 @@ export function FilterBar({ children }: { children: React.ReactNode }) {
 const TONE: Record<string, string> = {
   approved: "badge-success", active: "badge-success", delivered: "badge-success", released: "badge-success", sent: "badge-success",
   resolved_traveler: "badge-success", resolved_sender: "badge-success", resolved_split: "badge-success", closed: "badge-info",
-  pending: "badge-warning", pending_payment: "badge-warning", open: "badge-warning", under_review: "badge-info", not_submitted: "badge-warning",
+  pending: "badge-warning", pending_traveller_approval: "badge-warning", pending_payment: "badge-warning", open: "badge-warning", under_review: "badge-info", not_submitted: "badge-warning",
   paid_escrow: "badge-info", held_in_escrow: "badge-info", handed_to_traveler: "badge-info", in_transit: "badge-info", inactive: "badge-warning",
   rejected: "badge-danger", suspended: "badge-danger", banned: "badge-danger", disputed: "badge-danger", cancelled: "badge-danger",
   refunded: "badge-danger", failed: "badge-danger",

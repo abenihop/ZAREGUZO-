@@ -94,7 +94,8 @@ Today each endpoint: reads the raw body â†’ returns 503 if the secret is unset â
 
 | Step | Who | Payment status | Match status | Enforced by |
 |---|---|---|---|---|
-| Sender books a traveller | `create_match()` | `pending` (amount = agreed price, platform_fee calculated) | `pending_payment` | database function |
+| Sender requests a traveller | `create_match()` | `pending` (amount = requested price, platform_fee calculated) | `pending_traveller_approval` | database function; the payment can't be marked or its method changed yet |
+| Traveller accepts | `respond_to_booking_request()` | `pending` (amount = agreed price, fee recalculated) | `pending_payment` | database function |
 | Sender chooses a method | `initiate()` | `pending` (method saved) | `pending_payment` | |
 | Money arrives | `confirmHeldInEscrow()` (admin today, webhook later) | `held_in_escrow` | `paid_escrow` | `payments_guard` trigger |
 | Drop-off with the sender's code | traveller or hub staff | | `handed_to_traveler` | `confirm_handover()` |

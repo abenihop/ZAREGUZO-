@@ -125,7 +125,7 @@
     "title": "Your payment is protected",
     "body": "When you book, your payment is held securely in escrow by Zareguzo. It is not paid to the traveller until your parcel is collected.",
     "steps": [
-      "You pay into escrow once the match is confirmed.",
+      "You pay into escrow once the traveller accepts your request.",
       "You hand the parcel directly to the traveller and give them your drop-off code.",
       "The recipient collects at the Zareguzo Addis Ababa Hub with their ID and the collection code.",
       "Payment is released to the traveller 24 hours after collection, if no dispute is opened."
@@ -585,12 +585,16 @@
       "noItems": "You have no open items yet.",
       "postItem": "Post a new item",
       "request": "Send booking request →",
-      "requestSent": "Booking request sent. Next: pay into escrow from your dashboard.",
+      "requestSent": "Request sent. Waiting for the traveller to accept your request.",
       "signIn": "Log in to book",
       "signUp": "Create a free account",
       "ownTrip": "This is your trip.",
       "tooHeavy": "Too heavy for the space left",
-      "protected": "Your payment is held in escrow and only released 24 hours after your parcel is collected."
+      "protected": "Your payment is held in escrow and only released 24 hours after your parcel is collected.",
+      "overSpace": "This traveller has only {remaining} kg left. You can still send a request—the traveller will decide.",
+      "viewRequest": "View your request",
+      "howRequests": "You pay only after the traveller accepts. Contact details are shared only after payment is held in escrow.",
+      "overSpaceTag": "More than the space left"
     },
     "itemBanner": "Your item is posted. Open a journey below and send a booking request.",
     "direction": {
@@ -735,10 +739,12 @@
       "paidOut": "Paid out",
       "active": "Active deliveries",
       "toPay": "Waiting for you to pay",
-      "released": "Released, on its way"
+      "released": "Released, on its way",
+      "requests": "Requests to answer",
+      "awaiting": "Waiting for the traveller"
     },
     "requests": "New booking requests",
-    "requestsHint": "The sender has booked your space and will pay next. Decline if you can't carry it.",
+    "requestsHint": "Senders who'd like you to carry their parcel. Nobody pays until you accept.",
     "noRequests": "No new requests.",
     "deliveries": "Deliveries",
     "noDeliveries": "No active deliveries.",
@@ -752,7 +758,7 @@
       "label": "What happens next",
       "pay": {
         "title": "{n} booking waiting for you to pay into escrow|{n} bookings waiting for you to pay into escrow",
-        "body": "Unpaid bookings are cancelled 24 hours after booking.",
+        "body": "Unpaid bookings are cancelled 24 hours after the traveller accepts.",
         "cta": "Pay now"
       },
       "travellerDropOff": {
@@ -805,6 +811,16 @@
         "body": "Nothing needs you today.",
         "ctaTraveler": "Post a trip",
         "ctaSender": "Send an item"
+      },
+      "answerRequests": {
+        "title": "{n} booking request waiting for your answer|{n} booking requests waiting for your answer",
+        "body": "Accept as asked, change the weight or price, or decline. Nobody pays until you accept.",
+        "cta": "Review request"
+      },
+      "awaitingAcceptance": {
+        "title": "{n} request waiting for the traveller|{n} requests waiting for travellers",
+        "body": "You pay only after the traveller accepts. We'll email you their answer.",
+        "cta": "Open request"
       }
     },
     "roleBoth": "Send items and travel from one account.",
@@ -823,20 +839,22 @@
       "prefsText": "Emails, saved recipients, followed travellers and text reminders.",
       "emailLink": "Email settings",
       "savedLink": "Saved recipients & travellers"
-    }
+    },
+    "requestsReview": "Review request"
   },
   "match": {
     "title": "Booking {ref}",
     "back": "← Dashboard",
     "status": {
-      "pending_payment": "Waiting for payment",
+      "pending_payment": "Accepted — waiting for sender to pay into escrow",
       "paid_escrow": "Paid · in escrow",
       "handed_to_traveler": "With the traveller",
       "in_transit": "In transit",
       "delivered": "Delivered",
       "disputed": "In dispute",
       "cancelled": "Cancelled",
-      "refunded": "Refunded"
+      "refunded": "Refunded",
+      "pending_traveller_approval": "Waiting for traveller to accept"
     },
     "steps": {
       "booked": "Booked",
@@ -844,7 +862,8 @@
       "droppedOff": "Handed to traveller",
       "inTransit": "In transit",
       "delivered": "Collected",
-      "released": "Payment released"
+      "released": "Payment released",
+      "requested": "Requested"
     },
     "summary": {
       "item": "Item",
@@ -1041,13 +1060,59 @@
         "disputeView": "View the dispute",
         "review": "Leave a review",
         "chat": "Message {name}",
-        "contact": "See contact details"
+        "contact": "See contact details",
+        "answer": "Review request"
       },
       "flight": "Flight {date}",
       "releaseOn": "From {date}",
       "onHold": "On hold",
       "collectSenderHub": "The recipient collects at the Zareguzo {city} Hub with their ID or Fayda and the collection code.",
-      "collectTravellerHub": "Bring the parcel to the Zareguzo {city} Hub. Hub staff hand it to the recipient after checking their ID and collection code."
+      "collectTravellerHub": "Bring the parcel to the Zareguzo {city} Hub. Hub staff hand it to the recipient after checking their ID and collection code.",
+      "requestTraveller": "{name} asked you to carry {kg} kg for {price}. Accept, change it or decline by {deadline}.",
+      "requestSender": "Waiting for {name} to accept your request (by {deadline}). You pay only after they accept."
+    },
+    "request": {
+      "title": "Review request",
+      "senderTitle": "Your request",
+      "intro": "{name} would like you to carry this parcel. Check the item, its photos and note, then answer.",
+      "asked": "Asked for",
+      "askedValue": "{kg} kg for {price}",
+      "spaceLeft": "You have {remaining} kg left on this trip.",
+      "overSpace": "This is more than the {remaining} kg you have left. If you accept, the extra space is added to your trip.",
+      "acceptAsRequested": "Accept as requested",
+      "acceptAdjusted": "Accept with different kg or price",
+      "decline": "Decline",
+      "weight": "Weight you'll carry (kg)",
+      "price": "Total price ({currency})",
+      "priceHint": "At your rate of {rate}/kg: {price}",
+      "confirmAdjusted": "Accept {kg} kg for {price}",
+      "back": "Back",
+      "reasonLabel": "Reason (optional — the sender sees this)",
+      "reasonPlaceholder": "e.g. My bag is full this time.",
+      "confirmDecline": "Decline request",
+      "answerBy": "Answer by {deadline}, or the request closes.",
+      "senderWaiting": "Waiting for the traveller to accept your request.",
+      "senderWaitingBody": "{name} has until {deadline} to answer. They can accept, change the weight or price, or decline. You pay only after they accept.",
+      "senderOverSpace": "You asked for more than the {remaining} kg this traveller has left. They will decide.",
+      "withdraw": "Withdraw request",
+      "payAfterAccept": "The traveller accepted. Pay into escrow to unlock contact details.",
+      "changed": "You asked for {askedKg} kg for {askedPrice}. The traveller accepted {kg} kg for {price}.",
+      "payLater": "You pay only after the traveller accepts.",
+      "travellerPayLater": "The sender pays into escrow after you accept.",
+      "declined": "{name} declined this request.",
+      "declinedYou": "You declined this request.",
+      "reason": "Their note: “{reason}”",
+      "yourReason": "Your note: “{reason}”",
+      "expired": "This request expired before the traveller answered. Nothing was paid.",
+      "withdrawn": "The sender withdrew this request.",
+      "withdrawnYou": "You withdrew this request. Nothing was paid.",
+      "findAnother": "Find another traveller",
+      "email": {
+        "spaceLeft": "You have {remaining} kg left on this trip.",
+        "overSpace": "They asked for more than the {remaining} kg you have left. You can still accept, accept less, or decline.",
+        "changed": "You asked for {askedKg} kg for {askedPrice}; the traveller can take {kg} kg for {price}.",
+        "reason": "Their note: “{reason}”"
+      }
     }
   },
   "tripParcels": {
@@ -1165,11 +1230,11 @@
         },
         {
           "title": "Choose a traveller",
-          "body": "Browse Live Journeys for verified travellers on your route and date, and send a booking request."
+          "body": "Browse Live Journeys for verified travellers on your route and date, and send a booking request. The traveller accepts it as asked, changes the weight or price, or declines."
         },
         {
           "title": "Pay into escrow",
-          "body": "Your payment is held by Zareguzo. The traveller is not paid until your parcel is collected."
+          "body": "Once the traveller accepts, you pay into escrow. Your payment is held by Zareguzo, and the traveller is not paid until your parcel is collected."
         },
         {
           "title": "Hand it directly to your traveller",
@@ -1217,7 +1282,7 @@
         },
         {
           "q": "Can I talk to the traveller?",
-          "a": "Yes, in the booking chat. Phone numbers and emails stay hidden until payment is in escrow and you both agree to share them."
+          "a": "Yes, in the booking chat. Phone numbers and emails stay hidden until your payment is held in escrow."
         },
         {
           "q": "What if something goes wrong?",
@@ -1318,7 +1383,7 @@
         },
         {
           "q": "How do I pay?",
-          "a": "Open your booking and choose a payment method. You'll see a payment reference. Your money is held in escrow until collection."
+          "a": "Once the traveller accepts your request, open your booking and choose a payment method. You'll see a payment reference. Your money is held in escrow until collection."
         },
         {
           "q": "Where do I find my handover codes?",
@@ -1326,7 +1391,7 @@
         },
         {
           "q": "How do I cancel a booking?",
-          "a": "You can cancel from the booking page before payment. After payment, write to us and we'll help."
+          "a": "You can withdraw a request, or cancel an accepted booking, from the booking page before payment. After payment, write to us and we'll help."
         },
         {
           "q": "When do travellers get paid?",
@@ -1907,7 +1972,8 @@
     "chat": "Chat",
     "pay": "Pay",
     "handover": "Handover",
-    "help": "Help"
+    "help": "Help",
+    "review": "Review"
   },
   "search": {
     "empty": "No results for '{query}'. Try a city name like London, Toronto, or Dubai.",
@@ -1985,7 +2051,10 @@
     "postCancelled": "Post cancelled",
     "handoverConfirmed": "Handover confirmed",
     "disputeOpened": "Dispute opened. Our team will review.",
-    "reviewSent": "Thanks for your review"
+    "reviewSent": "Thanks for your review",
+    "requestAccepted": "Request accepted",
+    "requestDeclined": "Request declined",
+    "requestWithdrawn": "Request withdrawn"
   },
   "onboarding": {
     "title": "Get started with Zareguzo",
@@ -2009,7 +2078,7 @@
     },
     "step3": {
       "title": "Complete your first booking",
-      "helper": "Match, pay into escrow, and deliver.",
+      "helper": "Send a request, pay into escrow once it's accepted, and deliver.",
       "cta": "View bookings →"
     },
     "hide": "Hide"
@@ -2035,7 +2104,12 @@
       "paymentReleased": "Payment released to {name}.",
       "disputeOpened": "Dispute opened. Our team will review.",
       "disputeResolved": "Dispute resolved: {outcome}.",
-      "cancelled": "Booking cancelled."
+      "cancelled": "Booking cancelled.",
+      "requestSent": "Booking request sent.",
+      "requestAccepted": "Request accepted: {kg} kg for {price}.",
+      "requestDeclined": "Request declined.",
+      "requestExpired": "Request expired — the traveller didn't answer in time.",
+      "requestWithdrawn": "Request withdrawn."
     }
   },
   "notifications": {
@@ -2073,7 +2147,15 @@
       "bookingCancelled": "Booking cancelled",
       "tripPosted": "{name} posted a new trip",
       "routeAlert": "New trip on your route",
-      "routeAlerts": "{n} new trips on your routes"
+      "routeAlerts": "{n} new trips on your routes",
+      "bookingRequest": "New booking request from {name}",
+      "bookingRequestBody": "{route} · {kg} kg · Accept, change or decline.",
+      "requestAccepted": "{name} accepted your request",
+      "requestAcceptedBody": "{route} · Pay into escrow to unlock contact details.",
+      "requestDeclined": "{name} declined your request",
+      "requestDeclinedBody": "{route} · Your parcel is open for other travellers.",
+      "requestExpired": "A booking request expired",
+      "requestWithdrawn": "{name} withdrew their request"
     }
   },
   "profile": {
@@ -2164,5 +2246,8 @@
     "editItem": "Edit item",
     "editTrip": "Edit trip",
     "back": "Back"
+  },
+  "trust": {
+    "contactHiddenUntilPaid": "Contact details are shared only after payment is held in escrow."
   }
 }

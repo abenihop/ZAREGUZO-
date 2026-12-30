@@ -1,11 +1,13 @@
-import { ListChecks, MessageSquare, Wallet, PackageCheck, LifeBuoy } from "lucide-react";
+import { ListChecks, MessageSquare, Wallet, PackageCheck, LifeBuoy, ClipboardCheck } from "lucide-react";
 import type { Translator } from "@/lib/i18n/translate";
 
 const item = "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-semibold";
 
 /** Phone-only bar on a booking page: jump to the timeline, chat, and the one action due. */
-export function BookingActionBar({ t, matchId, primary, chat }: { t: Translator; matchId: string; primary: "pay" | "handover" | null; chat: boolean }) {
-  const main = primary === "pay"
+export function BookingActionBar({ t, matchId, primary, chat }: { t: Translator; matchId: string; primary: "pay" | "handover" | "review" | null; chat: boolean }) {
+  const main = primary === "review"
+    ? { href: "#review", Icon: ClipboardCheck, label: t("mobileBar.review") }
+    : primary === "pay"
     ? { href: "#payment", Icon: Wallet, label: t("mobileBar.pay") }
     : primary === "handover"
       ? { href: "#handover", Icon: PackageCheck, label: t("mobileBar.handover") }

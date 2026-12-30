@@ -7,6 +7,10 @@ import { formatDate, formatKg, formatMoney } from "@/lib/format";
 import { isLocale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/dictionaries";
 import { createTranslator } from "@/lib/i18n/translate";
+import type { MatchRow } from "@/types/database";
+
+/** Hours a traveller has to answer a booking request, and a sender to pay once accepted. */
+export const REQUEST_WINDOW_HOURS = 48;
 
 type Party = { id: string; email: string; full_name: string; preferred_language: string };
 
@@ -20,6 +24,9 @@ export type MatchContext = {
   matchUrl: string;
   sender: Party;
   traveller: Party;
+  /** The booking row and the trip's space left, for request emails. */
+  match: MatchRow;
+  remainingKg: number;
 };
 
 /** Loads what the booking emails need, with the service role (server only). */
@@ -28,7 +35,7 @@ export async function loadContext(matchId: string): Promise<MatchContext | null>
   const { data: m } = await admin.from("matches").select("*").eq("id", matchId).maybeSingle();
   if (!m) return null;
   const [{ data: trip }, { data: users }] = await Promise.all([
-    admin.from("trips").select("departure_city, destination_city, flight_date").eq("id", m.trip_id).maybeSingle(),
+    admin.from("trips").select("departure_city, destination_city, flight_date, remaining_kg").eq("id", m.trip_id).maybeSingle(),
     admin.from("users").select("id, email, full_name, preferred_language").in("id", [m.sender_id, m.traveler_id]),
   ]);
   const sender = users?.find((u) => u.id === m.sender_id);
@@ -43,6 +50,8 @@ export async function loadContext(matchId: string): Promise<MatchContext | null>
     matchUrl: `${publicEnv.appUrl()}/dashboard/matches/${matchId}`,
     sender,
     traveller,
+    match: m,
+    remainingKg: Number(trip.remaining_kg),
   };
 }
 
@@ -154,5 +163,83 @@ export async function notifyPaymentReported(input: { matchId: string; method: st
     );
   } catch (err) {
     console.error("[notifyPaymentReported]", err);
+  }
+}
+
+export type RequestEvent = "requested" | "accepted" | "declined";
+
+/**
+ * Booking request emails: the traveller hears about a new request; the
+ * sender hears the answer. In each reader's language. Never throws.
+ */
+export async function notifyRequest(matchId: string, event: RequestEvent, paymentHours: number) {
+  try {
+    const ctx = await loadContext(matchId);
+    if (!ctx) return;
+    const m = ctx.match;
+    const to = event === "requested" ? ctx.traveller : ctx.sender;
+    const locale = isLocale(to.preferred_language) ? to.preferred_language : "en";
+    const t = createTranslator(getMessages(locale));
+    const first = (p: Party) => p.full_name.split(" ")[0] || p.full_name;
+    const kg = (n: number | null) => formatKg(Number(n ?? 0));
+    const money = (n: number | null) => formatMoney(Number(n ?? 0), m.currency);
+    const base = { to: to.email, userId: to.id, locale };
+    if (event === "requested") {
+      const asked = Number(m.requested_weight_kg ?? m.agreed_weight_kg);
+      await sendEmail({
+        ...base,
+        template: "booking_request",
+        data: {
+          name: first(to),
+          sender: first(ctx.sender),
+          route: ctx.route,
+          weightKg: kg(asked),
+          price: money(m.requested_price ?? m.agreed_price),
+          spaceNote:
+            asked > ctx.remainingKg
+              ? t("match.request.email.overSpace", { remaining: formatKg(ctx.remainingKg) })
+              : t("match.request.email.spaceLeft", { remaining: formatKg(ctx.remainingKg) }),
+          hours: String(REQUEST_WINDOW_HOURS),
+          matchUrl: `${ctx.matchUrl}#review`,
+        },
+      });
+    } else if (event === "accepted") {
+      const changed = Number(m.requested_weight_kg) !== Number(m.agreed_weight_kg) || Number(m.requested_price) !== Number(m.agreed_price);
+      await sendEmail({
+        ...base,
+        template: "request_accepted",
+        data: {
+          name: first(to),
+          traveller: first(ctx.traveller),
+          route: ctx.route,
+          weightKg: ctx.weightKg,
+          price: ctx.price,
+          changeNote: changed
+            ? t("match.request.email.changed", {
+                askedKg: kg(m.requested_weight_kg),
+                askedPrice: money(m.requested_price),
+                kg: ctx.weightKg,
+                price: ctx.price,
+              })
+            : "",
+          hours: String(paymentHours),
+          matchUrl: `${ctx.matchUrl}#payment`,
+        },
+      });
+    } else {
+      await sendEmail({
+        ...base,
+        template: "request_declined",
+        data: {
+          name: first(to),
+          traveller: first(ctx.traveller),
+          route: ctx.route,
+          reasonLine: m.decline_reason ? t("match.request.email.reason", { reason: m.decline_reason }) : "",
+          searchUrl: `${publicEnv.appUrl()}/live-journeys`,
+        },
+      });
+    }
+  } catch (err) {
+    console.error("[notifyRequest]", event, err);
   }
 }

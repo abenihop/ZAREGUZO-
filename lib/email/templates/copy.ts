@@ -195,6 +195,102 @@ export const emailCopy: CopyBook = {
       cta: { label: "ግጥሚያውን ይመልከቱ", url: "matchUrl" },
     },
   },
+  booking_request: {
+    en: {
+      subject: "New booking request: {route}",
+      preview: "{sender} would like to send {weightKg} kg for {price}",
+      heading: "You have a new booking request",
+      paragraphs: [
+        "Hi {name}, {sender} would like you to carry {weightKg} kg on {route} for {price}.",
+        "{spaceNote}",
+        "Open the request to see the parcel, its photos and the sender's note, then accept it as asked, accept with a different weight or price, or decline. Contact details are shared only after the sender's payment is held in escrow.",
+        "Requests close after {hours} hours without an answer.",
+      ],
+      cta: { label: "Review request", url: "matchUrl" },
+    },
+    am: {
+      subject: "አዲስ የማስያዝ ጥያቄ፦ {route}",
+      preview: "{sender} {weightKg} ኪ.ግ በ{price} መላክ ይፈልጋሉ",
+      heading: "አዲስ የማስያዝ ጥያቄ አለዎት",
+      paragraphs: [
+        "ሰላም {name}፣ {sender} በ{route} {weightKg} ኪ.ግ በ{price} እንዲይዙላቸው ይፈልጋሉ።",
+        "{spaceNote}",
+        "ጥቅሉን፣ ፎቶዎቹንና የላኪውን ማስታወሻ ለማየት ጥያቄውን ይክፈቱ። ከዚያ እንደተጠየቀው ይቀበሉ፣ በተለየ ክብደት ወይም ዋጋ ይቀበሉ፣ ወይም አይቀበሉ። የመገናኛ መረጃ የሚጋራው የላኪው ክፍያ በአደራ (እስክሮው) ከተያዘ በኋላ ብቻ ነው።",
+        "መልስ ያልተሰጠው ጥያቄ ከ{hours} ሰዓት በኋላ ይዘጋል።",
+      ],
+      cta: { label: "ጥያቄውን ይገምግሙ", url: "matchUrl" },
+    },
+  },
+  request_accepted: {
+    en: {
+      subject: "{traveller} accepted your request: {route}",
+      preview: "{weightKg} kg for {price}. Pay into escrow to confirm.",
+      heading: "Your traveller said yes",
+      paragraphs: [
+        "Hi {name}, {traveller} accepted your request for {route}: {weightKg} kg for {price}.",
+        "{changeNote}",
+        "Pay into escrow within {hours} hours to confirm the booking. Contact details are shared with you both as soon as the payment is held, so you can arrange the handover. The traveller is paid only after your parcel is collected.",
+      ],
+      cta: { label: "Pay into escrow", url: "matchUrl" },
+    },
+    am: {
+      subject: "{traveller} ጥያቄዎን ተቀብለዋል፦ {route}",
+      preview: "{weightKg} ኪ.ግ በ{price}። ለማረጋገጥ ወደ አደራ (እስክሮው) ይክፈሉ።",
+      heading: "ተጓዥዎ ተቀብለዋል",
+      paragraphs: [
+        "ሰላም {name}፣ {traveller} ለ{route} ያቀረቡትን ጥያቄ ተቀብለዋል፦ {weightKg} ኪ.ግ በ{price}።",
+        "{changeNote}",
+        "ማስያዣውን ለማረጋገጥ በ{hours} ሰዓት ውስጥ ወደ አደራ (እስክሮው) ይክፈሉ። ክፍያው እንደተያዘ የመገናኛ መረጃ ለሁለታችሁም ይጋራል፤ ርክክቡን ማዘጋጀት ትችላላችሁ። ተጓዡ የሚከፈለው ጥቅልዎ ከተረከበ በኋላ ብቻ ነው።",
+      ],
+      cta: { label: "ወደ እስክሮው ይክፈሉ", url: "matchUrl" },
+    },
+  },
+  request_declined: {
+    en: {
+      subject: "Your request for {route} wasn't accepted",
+      preview: "Your parcel is open again for other travellers.",
+      heading: "This traveller can't take your parcel",
+      paragraphs: [
+        "Hi {name}, {traveller} declined your request for {route}.",
+        "{reasonLine}",
+        "Nothing was paid. Your parcel is open again, so you can send a request to another traveller on this route.",
+      ],
+      cta: { label: "Find another traveller", url: "searchUrl" },
+    },
+    am: {
+      subject: "ለ{route} ያቀረቡት ጥያቄ አልተቀበለም",
+      preview: "ጥቅልዎ ለሌሎች ተጓዦች እንደገና ክፍት ነው።",
+      heading: "ይህ ተጓዥ ጥቅልዎን መውሰድ አይችሉም",
+      paragraphs: [
+        "ሰላም {name}፣ {traveller} ለ{route} ያቀረቡትን ጥያቄ አልተቀበሉም።",
+        "{reasonLine}",
+        "ምንም ክፍያ አልተፈጸመም። ጥቅልዎ እንደገና ክፍት ነው፤ በዚህ መንገድ ለሌላ ተጓዥ ጥያቄ መላክ ይችላሉ።",
+      ],
+      cta: { label: "ሌላ ተጓዥ ይፈልጉ", url: "searchUrl" },
+    },
+  },
+  request_expired: {
+    en: {
+      subject: "Your request for {route} expired",
+      preview: "The traveller didn't answer in time. Nothing was paid.",
+      heading: "Your request expired",
+      paragraphs: [
+        "Hi {name}, the traveller didn't answer your request for {route} within {hours} hours, or the flight has already left.",
+        "Nothing was paid. Your parcel is open again, so you can send a request to another traveller.",
+      ],
+      cta: { label: "Find another traveller", url: "searchUrl" },
+    },
+    am: {
+      subject: "ለ{route} ያቀረቡት ጥያቄ ጊዜው አልፏል",
+      preview: "ተጓዡ በጊዜው አልመለሱም። ምንም ክፍያ አልተፈጸመም።",
+      heading: "የጥያቄዎ ጊዜ አልፏል",
+      paragraphs: [
+        "ሰላም {name}፣ ተጓዡ ለ{route} ያቀረቡትን ጥያቄ በ{hours} ሰዓት ውስጥ አልመለሱም፣ ወይም በረራው ተነስቷል።",
+        "ምንም ክፍያ አልተፈጸመም። ጥቅልዎ እንደገና ክፍት ነው፤ ለሌላ ተጓዥ ጥያቄ መላክ ይችላሉ።",
+      ],
+      cta: { label: "ሌላ ተጓዥ ይፈልጉ", url: "searchUrl" },
+    },
+  },
   payment_instructions: {
     en: {
       subject: "How to pay for your Zareguzo booking ({reference})",

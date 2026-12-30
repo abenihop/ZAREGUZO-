@@ -50,6 +50,16 @@ export function notificationText(t: Translator, n: NotificationView): { title: s
       return { title: t(k("disputeOpened")), body: t(k("disputeOpenedBody"), { route: r }) };
     case "dispute_resolved":
       return { title: t(k("disputeResolved")), body: t(`match.dispute.outcomes.${s(m.outcome) || "closed"}` as MessageKey) };
+    case "booking_request":
+      return { title: t(k("bookingRequest"), { name }), body: t(k("bookingRequestBody"), { route: r, kg: s(m.kg) }) };
+    case "request_accepted":
+      return { title: t(k("requestAccepted"), { name }), body: t(k("requestAcceptedBody"), { route: r }) };
+    case "request_declined":
+      return { title: t(k("requestDeclined"), { name }), body: t(k("requestDeclinedBody"), { route: r }) };
+    case "request_expired":
+      return { title: t(k("requestExpired")), body: r };
+    case "request_withdrawn":
+      return { title: t(k("requestWithdrawn"), { name }), body: r };
     case "booking_cancelled":
       return { title: t(k("bookingCancelled")), body: r };
     case "trip_posted":

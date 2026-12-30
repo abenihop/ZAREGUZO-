@@ -9,7 +9,8 @@ import { createClient } from "@/lib/supabase/server";
 import { markChatNotificationsRead } from "@/lib/notifications/read";
 import { getCurrentUser, isAdminSession } from "@/lib/auth/session";
 import { getPaymentProvider, ManualPaymentProvider, type PaymentMethod } from "@/lib/payments";
-import { notifyBooking, notifyPaymentReported, sendPaymentInstructions, type PayToAccount } from "./notify";
+import { notifyBooking, notifyPaymentReported, notifyRequest, sendPaymentInstructions, type PayToAccount } from "./notify";
+import { PAYMENT_WINDOW_HOURS } from "./housekeeping";
 import { formatMoney } from "@/lib/format";
 import type { MessageRow } from "@/types/database";
 
@@ -49,14 +50,53 @@ export async function offerToCarry(input: { tripId: string; itemId: string }): P
   return { ok: true, data };
 }
 
-// ── Either person can cancel before payment (traveller "declines") ───
+// ── Either person can cancel before payment (a sender withdraws a request) ──
 export async function cancelBooking(matchId: string): Promise<ActionResult> {
   if (!uuid.safeParse(matchId).success) return fail("invalid");
   if (!(await activeUser())) return fail("signed_out");
   const supabase = await createClient();
-  const { error } = await supabase.from("matches").update({ status: "cancelled" }).eq("id", matchId).eq("status", "pending_payment");
+  const { data, error } = await supabase
+    .from("matches")
+    .update({ status: "cancelled" })
+    .eq("id", matchId)
+    .in("status", ["pending_traveller_approval", "pending_payment"])
+    .select("id")
+    .maybeSingle();
   if (error) return fail(error);
+  if (!data) return fail("not_found");
   refresh(matchId);
+  revalidatePath("/live-journeys");
+  return { ok: true };
+}
+
+// ── Traveller answers a booking request ─────────────────────────────
+const respondSchema = z.discriminatedUnion("accept", [
+  z.object({
+    accept: z.literal(true),
+    weightKg: z.number().min(0.1).max(100).optional(),
+    price: z.number().gt(0).max(1_000_000).optional(),
+  }),
+  z.object({ accept: z.literal(false), reason: z.string().trim().max(300).optional() }),
+]);
+
+export async function respondToRequest(matchId: string, input: z.input<typeof respondSchema>): Promise<ActionResult> {
+  if (!uuid.safeParse(matchId).success) return fail("invalid");
+  const parsed = respondSchema.safeParse(input);
+  if (!parsed.success) return fail("invalid");
+  if (!(await activeUser())) return fail("signed_out");
+  const v = parsed.data;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("respond_to_booking_request", {
+    p_match_id: matchId,
+    p_accept: v.accept,
+    p_weight_kg: v.accept ? (v.weightKg ?? null) : null,
+    p_price: v.accept ? (v.price ?? null) : null,
+    p_reason: v.accept ? null : v.reason || null,
+  });
+  if (error) return fail(error);
+  await notifyRequest(matchId, v.accept ? "accepted" : "declined", PAYMENT_WINDOW_HOURS);
+  refresh(matchId);
+  revalidatePath("/live-journeys");
   return { ok: true };
 }
 

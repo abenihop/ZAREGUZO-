@@ -9,7 +9,7 @@ import { PageTrail } from "@/components/nav/PageTrail";
 
 export const metadata: Metadata = { title: "Edit your trip", robots: { index: false } };
 
-const LIVE = ["pending_payment", "paid_escrow", "handed_to_traveler", "in_transit", "disputed"] as const;
+const LIVE = ["pending_traveller_approval", "pending_payment", "paid_escrow", "handed_to_traveler", "in_transit", "disputed"] as const;
 
 export default async function EditTripPage({ params }: PageProps<"/dashboard/trips/[id]/edit">) {
   const { id } = await params;

@@ -8,7 +8,7 @@ import type { MatchStatus } from "@/types/database";
 
 export const metadata: Metadata = { title: "Bookings" };
 const PAGE = 25;
-const STATUSES: MatchStatus[] = ["pending_payment", "paid_escrow", "handed_to_traveler", "in_transit", "delivered", "disputed", "cancelled", "refunded"];
+const STATUSES: MatchStatus[] = ["pending_traveller_approval", "pending_payment", "paid_escrow", "handed_to_traveler", "in_transit", "delivered", "disputed", "cancelled", "refunded"];
 
 /** "ZG-1A2B3C4D" or a pasted id → the id range it covers. */
 function referenceRange(ref: string) {

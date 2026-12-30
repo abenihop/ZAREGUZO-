@@ -11,7 +11,8 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { todayIso } from "@/lib/format";
-import { notifyBooking } from "./notify";
+import { notifyRequest } from "./notify";
+import { PAYMENT_WINDOW_HOURS } from "./housekeeping";
 
 /**
  * Marketplace writes. Every write runs with the signed-in user's own Supabase
@@ -162,13 +163,14 @@ export async function requestBooking(input: { tripId: string; itemId: string }):
   if (!user) return { ok: false, error: "signed_out" };
   if (!isMember(user.profile)) return { ok: false, error: "wrong_role" };
 
-  // create_match enforces: KYC approved, documents confirmed, trip open,
-  // remaining_kg > 0 and weight <= remaining_kg, own item only.
+  // create_match enforces: KYC approved, documents confirmed, trip open with
+  // space left, own item only. A sender's booking is a request: the
+  // traveller accepts (as asked or adjusted) or declines before anyone pays.
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_match", { p_trip_id: ids.data.tripId, p_item_id: ids.data.itemId });
   if (error || !data) return { ok: false, error: error?.message ?? "generic" };
 
-  await notifyBooking(data, "created");
+  await notifyRequest(data, "requested", PAYMENT_WINDOW_HOURS);
   await trackEvent("booking_created");
   revalidatePath("/dashboard");
   revalidatePath("/live-journeys");

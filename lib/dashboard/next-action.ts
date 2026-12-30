@@ -1,6 +1,8 @@
 import type { MatchView } from "@/lib/matches";
 
 export type NextActionKey =
+  | "answerRequests"
+  | "awaitingAcceptance"
   | "pay"
   | "senderHandover"
   | "travellerDropOff"
@@ -32,9 +34,11 @@ export function nextAction(opts: {
 }): NextAction {
   const { role, asSender, asTraveller, kycApproved, today } = opts;
   const link = (list: MatchView[], anchor: string) =>
-    list.length === 1 ? `/dashboard/matches/${list[0].id}#${anchor}` : list.every((m) => m.status === "pending_payment" && asTraveller.includes(m)) ? "#requests" : "#bookings";
+    list.length === 1 ? `/dashboard/matches/${list[0].id}#${anchor}` : list.every((m) => ["pending_traveller_approval", "pending_payment"].includes(m.status) && asTraveller.includes(m)) ? "#requests" : "#bookings";
   const make = (key: NextActionKey, list: MatchView[], anchor: string, tone: "amber" | "blue"): NextAction => ({ key, n: list.length, tone, href: link(list, anchor) });
 
+  const toAnswer = asTraveller.filter((m) => m.status === "pending_traveller_approval");
+  const awaiting = asSender.filter((m) => m.status === "pending_traveller_approval");
   const toPay = asSender.filter((m) => m.status === "pending_payment" && !m.payment?.sender_reported_paid_at);
   const senderHandover = asSender.filter((m) => m.status === "paid_escrow");
   const dropOff = asTraveller.filter((m) => m.status === "paid_escrow");
@@ -46,6 +50,7 @@ export function nextAction(opts: {
   const onTheWay = asSender.filter((m) => m.status === "handed_to_traveler" || m.status === "in_transit");
 
   // Things the member must do, most urgent first.
+  if (toAnswer.length) return make("answerRequests", toAnswer, "review", "amber");
   if (toPay.length) return make("pay", toPay, "payment", "amber");
   if (dropOff.length) return make("travellerDropOff", dropOff, "handover", dropOff.some((m) => soon(m, today)) ? "amber" : "blue");
   if (senderHandover.length) return make("senderHandover", senderHandover, "contact", senderHandover.some((m) => soon(m, today)) ? "amber" : "blue");
@@ -56,6 +61,7 @@ export function nextAction(opts: {
   // Nothing to do: say what is happening.
   if (disputes.length) return make("dispute", disputes, "dispute", "blue");
   if (checking.length) return make("checkingPayment", checking, "payment", "blue");
+  if (awaiting.length) return make("awaitingAcceptance", awaiting, "review", "blue");
   if (waiting.length) return make("waitingPayment", waiting, "chat", "blue");
   if (depart.length) return make("depart", depart, "handover", "blue");
   if (onTheWay.length) return make("onTheWay", onTheWay, "handover", "blue");

@@ -15,6 +15,11 @@ export type TimelineProps = {
   status: MatchStatus;
   paymentStatus: PaymentStatus | null;
   createdAt: string;
+  /** A booking request the traveller hasn't answered yet. */
+  requested?: boolean;
+  requestDeadline?: string;
+  requestKg?: string;
+  requestPrice?: string;
   paidAt: string | null;
   reportedPaidAt: string | null;
   releasedAt: string | null;
@@ -57,7 +62,7 @@ export function Timeline(p: TimelineProps) {
   const reached = Math.max(0, ORDER.indexOf(p.status));
   const released = p.paymentStatus === "released";
   const done = [
-    true,
+    !p.requested,
     p.paymentStatus === "held_in_escrow" || released || reached >= 1,
     Boolean(p.dropOffAt) || reached >= 2,
     reached >= 3 || Boolean(p.collectionAt),
@@ -101,7 +106,9 @@ export function Timeline(p: TimelineProps) {
                 {hold ? <CircleAlert aria-hidden className="h-5 w-5" /> : isDone ? <Check aria-hidden className="h-5 w-5" /> : i + 1}
               </span>
               <span className="min-w-0">
-                <span className={`block text-sm font-semibold sm:text-xs ${isDone || isCurrent ? "text-ink" : "text-ink-muted"}`}>{t(`match.steps.${s}`)}</span>
+                <span className={`block text-sm font-semibold sm:text-xs ${isDone || isCurrent ? "text-ink" : "text-ink-muted"}`}>
+                  {i === 0 && p.requested ? t("match.steps.requested") : t(`match.steps.${s}`)}
+                </span>
                 {dates[i] && <span className="block text-xs text-ink-muted">{dates[i]}</span>}
               </span>
             </li>
@@ -150,6 +157,15 @@ function nextStep(p: TimelineProps, current: number): Next | null {
   if (p.cancelPending) return { who: "team", text: t("cancel.nextPending"), href: "#cancel", action: t("cancel.view") };
 
   switch (current) {
+    case 0:
+      if (T)
+        return {
+          who: "you",
+          text: t("match.next.requestTraveller", { name, kg: p.requestKg ?? "", price: p.requestPrice ?? "", deadline: p.requestDeadline ?? "" }),
+          href: "#review",
+          action: t("match.next.actions.answer"),
+        };
+      return { who: "them", text: t("match.next.requestSender", { name, deadline: p.requestDeadline ?? "" }), href: "#chat", action: t("match.next.actions.chat", { name }) };
     case 1:
       if (S && p.reportedPaidAt) return { who: "team", text: t("match.next.payReported") };
       if (S) return { who: "you", text: t("match.next.paySender", { amount: p.amount, deadline: p.payDeadline }), href: "#payment", action: t("match.next.actions.pay") };

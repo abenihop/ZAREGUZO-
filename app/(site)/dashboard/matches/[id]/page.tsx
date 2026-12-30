@@ -14,6 +14,8 @@ import { ManualPaymentProvider } from "@/lib/payments";
 import { formatDate, formatDateTime, formatKg, formatMoney, nowMs, todayIso } from "@/lib/format";
 import { AdminPayoutForm } from "@/components/admin/PayoutForm";
 import { PAYMENT_WINDOW_HOURS } from "@/lib/marketplace/housekeeping";
+import { REQUEST_WINDOW_HOURS } from "@/lib/marketplace/notify";
+import { RequestReview } from "@/components/match/RequestReview";
 import { cityName } from "@/components/journeys/JourneyCard";
 import { Timeline } from "@/components/match/Timeline";
 import { CancelRequestForm, WithdrawCancellation } from "@/components/match/CancelRequest";
@@ -42,6 +44,7 @@ const closedStatus = (s: MatchStatus) => s === "delivered" || s === "cancelled" 
 export const metadata: Metadata = { title: "Booking", robots: { index: false } };
 
 const STATUS_BADGE: Record<string, string> = {
+  pending_traveller_approval: "badge-warning",
   pending_payment: "badge-warning",
   paid_escrow: "badge-info",
   handed_to_traveler: "badge-info",
@@ -77,7 +80,14 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
   const ref = ManualPaymentProvider.referenceFor(m.id);
   const money = (n: number) => formatMoney(n, m.currency, locale);
   const closed = m.status === "cancelled" || m.status === "refunded";
-  const payDeadline = formatDateTime(new Date(new Date(m.created_at).getTime() + PAYMENT_WINDOW_HOURS * 3600e3).toISOString(), locale);
+  // The payment window starts when the traveller accepts; a request has its own window to be answered.
+  const requested = m.status === "pending_traveller_approval";
+  const payDeadline = formatDateTime(new Date(new Date(m.accepted_at ?? m.created_at).getTime() + PAYMENT_WINDOW_HOURS * 3600e3).toISOString(), locale);
+  const requestDeadline = formatDateTime(new Date(new Date(m.created_at).getTime() + REQUEST_WINDOW_HOURS * 3600e3).toISOString(), locale);
+  const askedKg = Number(m.requested_weight_kg ?? m.agreed_weight_kg);
+  const askedPrice = Number(m.requested_price ?? m.agreed_price);
+  const adjusted = !requested && m.accepted_at !== null && (askedKg !== Number(m.agreed_weight_kg) || askedPrice !== Number(m.agreed_price));
+  const fromRequest = m.status === "cancelled" && (m.declined_at !== null || m.accepted_at === null);
   const paid = p?.status === "held_in_escrow" || p?.status === "released";
   const dropOff = handovers.find((h) => h.handover_type === "drop_off");
   const collection = handovers.find((h) => h.handover_type === "collection");
@@ -141,7 +151,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
     m.contact_revealed_at ? supabase.rpc("get_match_contacts", { p_match_id: m.id }).then((r) => r.data ?? []) : [],
     supabase.from("messages").select("*").eq("match_id", m.id).order("sent_at").limit(500).then((r) => (r.data ?? []) as MessageRow[]),
     // Methods the sender can use right now: those with active payment details for this currency (or any).
-    isSender && p?.status === "pending"
+    isSender && p?.status === "pending" && !requested
       ? supabase
           .from("payment_accounts")
           .select("method, currency")
@@ -198,7 +208,11 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
           role={isSender ? "sender" : isTraveller ? "traveller" : "admin"}
           status={m.status}
           paymentStatus={p?.status ?? null}
-          createdAt={m.created_at}
+          createdAt={m.accepted_at ?? m.created_at}
+          requested={requested}
+          requestDeadline={requestDeadline}
+          requestKg={formatKg(askedKg)}
+          requestPrice={money(askedPrice)}
           paidAt={p?.held_at ?? null}
           reportedPaidAt={p?.sender_reported_paid_at ?? null}
           releasedAt={p?.released_at ?? null}
@@ -220,6 +234,46 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-start">
         <div className="space-y-6">
+          {/* Booking request: the traveller answers; the sender waits (and can withdraw). */}
+          {requested && isTraveller && (
+            <Panel title={t("match.request.title")} id="review">
+              <p className="mb-4">{t("match.request.intro", { name: m.senderName })}</p>
+              <RequestReview
+                matchId={m.id}
+                askedKg={askedKg}
+                askedPrice={askedPrice}
+                remainingKg={Number(m.trip?.remaining_kg ?? 0)}
+                pricePerKg={Number(m.trip?.price_per_kg ?? 0)}
+                currency={m.currency}
+              />
+              <p className="mt-4 text-sm text-ink-muted">⏳ {t("match.request.answerBy", { deadline: requestDeadline })}</p>
+              <p className="mt-2 flex items-start gap-2 text-sm text-ink-muted">
+                <ShieldCheck aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {t("trust.contactHiddenUntilPaid")}
+              </p>
+            </Panel>
+          )}
+          {requested && isSender && (
+            <Panel title={t("match.request.senderTitle")} id="review">
+              <p className="font-semibold" data-testid="request-waiting">{t("match.request.senderWaiting")}</p>
+              <p className="mt-2 text-ink-muted">{t("match.request.senderWaitingBody", { name: m.travellerName, deadline: requestDeadline })}</p>
+              <div className="mt-4 rounded-lg border border-line bg-surface p-4">
+                <p className="text-sm text-ink-muted">{t("match.request.asked")}</p>
+                <p className="text-xl font-extrabold">{t("match.request.askedValue", { kg: formatKg(askedKg), price: money(askedPrice) })}</p>
+              </div>
+              {m.trip && askedKg > Number(m.trip.remaining_kg) && (
+                <p className="mt-3 rounded-lg border border-warning/30 bg-warning-bg p-3 text-sm font-medium">
+                  {t("match.request.senderOverSpace", { remaining: formatKg(Number(m.trip.remaining_kg)) })}
+                </p>
+              )}
+              <p className="mt-3 flex items-start gap-2 text-sm text-ink-muted">
+                <ShieldCheck aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {t("trust.contactHiddenUntilPaid")}
+              </p>
+              <div className="mt-4 border-t border-line pt-4">
+                <CancelBookingButton matchId={m.id} label={t("match.request.withdraw")} success="toast.requestWithdrawn" />
+              </div>
+            </Panel>
+          )}
+
           {/* Summary */}
           <Panel title={t("match.summary.item")}>
             <p className="font-semibold">{m.item?.description}</p>
@@ -268,8 +322,28 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
 
           {/* Payment */}
           <Panel title={t("match.payment.title")} id="payment">
-            {m.status === "cancelled" ? (
+            {m.status === "cancelled" && fromRequest ? (
+              <div className="space-y-3" data-testid="request-outcome">
+                <p className="font-medium">
+                  {m.declined_at
+                    ? isTraveller ? t("match.request.declinedYou") : t("match.request.declined", { name: m.travellerName })
+                    : m.auto_cancelled_at
+                      ? t("match.request.expired")
+                      : isSender ? t("match.request.withdrawnYou") : t("match.request.withdrawn")}
+                </p>
+                {m.declined_at && m.decline_reason && (isSender || isTraveller || isAdmin) && (
+                  <p className="rounded-lg border border-line bg-surface p-3 text-sm">
+                    {isTraveller ? t("match.request.yourReason", { reason: m.decline_reason }) : t("match.request.reason", { reason: m.decline_reason })}
+                  </p>
+                )}
+                {isSender && (
+                  <Link href="/live-journeys" className="btn-secondary w-full sm:w-auto">{t("match.request.findAnother")}</Link>
+                )}
+              </div>
+            ) : m.status === "cancelled" ? (
               <p className="text-ink-muted">{m.auto_cancelled_at ? t("match.payment.autoCancelled", { hours: PAYMENT_WINDOW_HOURS }) : t("match.payment.cancelled")}</p>
+            ) : requested ? (
+              <p className="text-ink-muted" data-testid="pay-after-accept">{isSender ? t("match.request.payLater") : t("match.request.travellerPayLater")}</p>
             ) : p?.status === "refunded" ? (
               <p className="badge-danger">{t("match.payment.refunded")}</p>
             ) : p?.status === "released" ? (
@@ -290,7 +364,19 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
             ) : isSender && p && p.sender_reported_paid_at ? (
               <PaymentReported reference={ref} method={p.method} reportedAt={p.sender_reported_paid_at} note={p.sender_payment_note} />
             ) : isSender && p ? (
+              <div className="space-y-4">
+                {m.accepted_at && (
+                  <p className="rounded-lg border border-success/30 bg-success-bg px-4 py-3 font-medium text-success" data-testid="accepted-banner">
+                    {t("match.request.payAfterAccept")}
+                  </p>
+                )}
+                {adjusted && (
+                  <p className="rounded-lg border border-warning/30 bg-warning-bg p-3 text-sm font-medium" data-testid="adjusted-note">
+                    {t("match.request.changed", { askedKg: formatKg(askedKg), askedPrice: money(askedPrice), kg: formatKg(m.agreed_weight_kg), price: money(m.agreed_price) })}
+                  </p>
+                )}
               <PaymentChooser matchId={m.id} current={p.method} reference={ref} available={payMethods} currency={m.currency} />
+              </div>
             ) : (
               <p className="text-ink-muted">{p?.sender_reported_paid_at ? t("match.payment.report.travellerChecking") : t("match.payment.travellerWaiting")}</p>
             )}
@@ -642,7 +728,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
           t={t}
           matchId={m.id}
           chat
-          primary={isSender && m.status === "pending_payment" && !m.payment?.sender_reported_paid_at ? "pay" : isTraveller && m.status === "paid_escrow" ? "handover" : null}
+          primary={isTraveller && requested ? "review" : isSender && m.status === "pending_payment" && !m.payment?.sender_reported_paid_at ? "pay" : isTraveller && m.status === "paid_escrow" ? "handover" : null}
         />
       )}
     </section>
