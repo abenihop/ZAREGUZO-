@@ -255,6 +255,17 @@
       "password": "New password",
       "submit": "Save new password",
       "expired": "This link has expired. Please request a new one."
+    },
+    "social": {
+      "google": "Continue with Google",
+      "apple": "Continue with Apple",
+      "or": "or use your email",
+      "failed": "We couldn't sign you in that way. Please try again, or use your email and password.",
+      "termsBefore": "By continuing, you agree to our",
+      "terms": "Terms",
+      "and": "and",
+      "privacy": "Privacy Policy",
+      "termsAfter": "."
     }
   },
   "common": {

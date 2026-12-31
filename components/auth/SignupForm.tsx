@@ -5,6 +5,7 @@ import { BusyText } from "@/components/ui/BusyText";
 import { Gift, MailCheck, Package, Plane } from "lucide-react";
 import { IconBox } from "@/components/ui/IconBox";
 
+import { SocialButtons } from "./SocialButtons";
 import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 import { signUp } from "@/lib/auth/actions";
@@ -97,6 +98,8 @@ export function SignupForm({ initialRole, next, referralCode, inviter }: { initi
         </div>
         <p className="mt-2 text-sm text-ink-muted" data-testid="both-hint">{t("auth.signup.bothHint")}</p>
       </fieldset>
+
+      <SocialButtons signup next={next} role={role} referralCode={referralCode} />
 
       <div>
         <label htmlFor="fullName" className="field-label">

@@ -7,6 +7,7 @@ import { resendConfirmation, signIn } from "@/lib/auth/actions";
 import { useT } from "@/components/i18n/LanguageProvider";
 import type { MessageKey } from "@/lib/i18n/translate";
 import { FormAlert } from "./AuthShell";
+import { SocialButtons } from "./SocialButtons";
 
 const ERRORS: Record<string, MessageKey> = {
   invalid_credentials: "auth.errors.invalidCredentials",
@@ -15,6 +16,7 @@ const ERRORS: Record<string, MessageKey> = {
   account_banned: "auth.errors.accountBanned",
   link_invalid: "auth.errors.linkInvalid",
   link_expired: "auth.errors.linkExpired",
+  oauth_failed: "auth.social.failed",
 };
 
 export function LoginForm({ next, initialError, notice }: { next?: string; initialError?: string; notice?: MessageKey }) {
@@ -49,6 +51,7 @@ export function LoginForm({ next, initialError, notice }: { next?: string; initi
     <form onSubmit={onSubmit} className="space-y-4" noValidate={false}>
       {notice && !error && <FormAlert tone="success">{t(notice)}</FormAlert>}
       {error && <FormAlert tone="error">{t(ERRORS[error] ?? "auth.errors.generic")}</FormAlert>}
+      <SocialButtons next={next} />
       {error === "email_not_verified" &&
         (resent ? (
           <FormAlert tone="success">{t("auth.login.resent")}</FormAlert>

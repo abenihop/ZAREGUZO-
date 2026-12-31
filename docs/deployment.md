@@ -81,6 +81,45 @@ The **Database** workflow (Actions → Database → Run workflow) has four modes
 5. **Storage:** the four buckets (`kyc-documents`, `item-photos`, `handover-photos`, `dispute-evidence`) and their access rules are created by the migrations. Don't change them by hand.
 6. **Database → Backups:** on Pro, check daily backups are on. Consider Point-in-Time Recovery once money is moving.
 
+## 5b. Sign in with Google or Apple (optional)
+
+The login and sign-up pages show "Continue with Google" and "Continue with
+Apple" only for the providers listed in `NEXT_PUBLIC_AUTH_PROVIDERS`
+(`google`, `apple` or `google,apple`). Set each one up first:
+
+**Google** (free)
+1. Google Cloud Console → APIs & Services → OAuth consent screen: app name
+   Zareguzo, support email, logo, links to /privacy and /terms. Publish it.
+2. Credentials → Create credentials → OAuth client ID → Web application.
+   Authorised redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`
+   (Supabase shows the exact address on the Google provider page).
+3. Supabase → Authentication → Sign In / Providers → Google: turn on, paste
+   the Client ID and Client secret, save.
+
+**Apple** (needs an Apple Developer account, $99 a year)
+1. developer.apple.com → Identifiers → an App ID with "Sign in with Apple",
+   then a Services ID (e.g. `site.zareguzo.web`) with the domain
+   `<project-ref>.supabase.co` and the return URL
+   `https://<project-ref>.supabase.co/auth/v1/callback`.
+2. Keys → a new key with "Sign in with Apple"; download the .p8 file and
+   note the Key ID and your Team ID.
+3. Supabase → Authentication → Sign In / Providers → Apple: turn on, enter
+   the Services ID and the secret Supabase helps you generate from the key.
+   Apple's secret expires after 6 months: set a reminder to renew it.
+
+**Then**
+4. Supabase → Authentication → URL Configuration → Redirect URLs: add
+   `https://www.zareguzo.site/auth/callback`.
+5. Vercel → Environment Variables: `NEXT_PUBLIC_AUTH_PROVIDERS=google,apple`
+   (or just `google`), then redeploy.
+
+What the site does: people come back to `/auth/callback`. Suspended accounts
+are signed out, admins still need their two-step code, and new members get
+their language, their "send or travel" choice and any invite code applied.
+Someone who already has an account with the same Google email is signed in
+to that same account. Apple's "Hide my email" gives a private relay address,
+so that becomes a separate account.
+
 ## 6. Resend
 
 - Domain `zareguzo.site` must show **Verified** (SPF, DKIM records in your DNS).
