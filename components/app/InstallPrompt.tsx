@@ -63,6 +63,13 @@ export function InstallPrompt() {
     };
   }, []);
 
+  const showing = Boolean(mode && consentDecided && !pathname.startsWith("/admin") && !pathname.startsWith("/hub"));
+  // While this card sits at the bottom of the screen, the back-to-top button steps aside (globals.css).
+  useEffect(() => {
+    if (!showing) return;
+    document.documentElement.dataset.installOpen = "";
+    return () => void delete document.documentElement.dataset.installOpen;
+  }, [showing]);
   if (!mode || !consentDecided || pathname.startsWith("/admin") || pathname.startsWith("/hub")) return null;
 
   const dismiss = () => {

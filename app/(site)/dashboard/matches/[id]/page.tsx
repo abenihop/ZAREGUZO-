@@ -180,7 +180,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/da
   const reviewed = reviews.some((r) => r.reviewer_id === user.id);
 
   return (
-    <section className="container-page py-12 lg:py-16">
+    <section className="print-summary container-page py-12 lg:py-16">
       <PageTrail back={isTraveller ? "/dashboard#deliveries" : "/dashboard#bookings"} crumbs={[{ label: t("crumbs.dashboard"), href: "/dashboard" }, { label: isTraveller ? t("crumbs.deliveries") : t("crumbs.bookings"), href: isTraveller ? "/dashboard#deliveries" : "/dashboard#bookings" }, { label: ref }]} />
 
       <header className="mt-2 flex flex-wrap items-center gap-3">

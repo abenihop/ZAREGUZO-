@@ -358,3 +358,29 @@ html[data-reveal-on] [data-in]:not([data-done]) {
   html[data-reveal-on] [data-reveal],
   html[data-reveal-on] [data-reveal-stagger] > * { opacity: 1 !important; transform: none !important; }
 }
+
+/* Page change (app/(site)/template.tsx): a quick fade, never a white flash. */
+@keyframes page-in {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+.page-in { animation: page-in 140ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .page-in { animation: none; } }
+
+/* Focus ring on dark photo sections (hero, call-to-action): white, so it shows. */
+.on-dark :focus-visible { outline-color: #ffffff; }
+
+/* Printing a booking page: a clean summary, without the chat, forms or buttons. */
+@media print {
+  html, body { background: #ffffff !important; }
+  body { color: #000000; }
+  .print-summary #chat,
+  .print-summary form,
+  .print-summary button,
+  .print-summary [data-print-hide],
+  .print-summary a[class*="btn-"],
+  .print-summary [data-testid="timeline-next"] a { display: none !important; }
+  .print-summary .card, .print-summary section { break-inside: avoid; box-shadow: none !important; }
+  .page-in { animation: none !important; }
+}
+html[data-install-open] [data-testid="back-to-top"] { display: none; }

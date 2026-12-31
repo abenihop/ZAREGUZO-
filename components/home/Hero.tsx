@@ -11,7 +11,7 @@ export async function Hero() {
   const sendHref = user ? "/post/item" : "/signup?role=sender&next=/post/item";
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#0a1223] text-white">
+    <section className="on-dark relative isolate overflow-hidden bg-[#0a1223] text-white">
       {/* Airliner and suitcases at sunset: the same photo as the share preview (626×417 as supplied). */}
       {/* Phones: full width. Desktop: the right two-thirds, so the plane and suitcases sit beside the
           headline rather than behind it, and the small photo is stretched less. */}

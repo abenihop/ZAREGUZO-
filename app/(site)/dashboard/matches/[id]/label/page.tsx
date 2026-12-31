@@ -132,12 +132,12 @@ export default async function ParcelLabelPage({ params }: PageProps<"/dashboard/
       </div>
 
       {/* Tips */}
-      <div className="mt-10 grid gap-8 print:mt-6 print:gap-4 lg:grid-cols-[3fr_2fr]">
+      <div className="mt-10 grid gap-8 print:mt-5 print:grid-cols-[3fr_2fr] print:gap-6 lg:grid-cols-[3fr_2fr]">
         <div>
           <h2 className="h3-card flex items-center gap-2">
             <PackageCheck aria-hidden className="h-6 w-6 text-brand-600" /> {tips.tipsTitle}
           </h2>
-          <ul className="mt-4 space-y-3 print:space-y-1.5 print:text-sm" data-testid="packing-tips">
+          <ul className="mt-4 space-y-3 print:mt-2 print:space-y-1 print:text-xs" data-testid="packing-tips">
             {tips.tips.map((tip) => (
               <li key={tip} className="flex gap-3">
                 <CircleCheck aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-success" />
@@ -151,7 +151,7 @@ export default async function ParcelLabelPage({ params }: PageProps<"/dashboard/
         </div>
         <div className="print:break-inside-avoid">
           <h2 className="h3-card">{tips.handoverTitle}</h2>
-          <ol className="mt-4 list-decimal space-y-3 pl-5 print:space-y-1.5 print:text-sm">
+          <ol className="mt-4 list-decimal space-y-3 pl-5 print:mt-2 print:space-y-1 print:text-xs">
             {tips.handover.map((h) => (
               <li key={h}>{h}</li>
             ))}

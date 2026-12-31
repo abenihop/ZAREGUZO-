@@ -30,7 +30,22 @@ export function Navbar({ signedIn = false }: { signedIn?: boolean }) {
     // Hides the bottom bar and support button while the menu is open (globals.css).
     html.dataset.drawerOpen = "";
     closeButton.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return setOpen(false);
+      // Keep Tab inside the open menu (it is a modal dialog).
+      if (e.key !== "Tab") return;
+      const box = document.getElementById("mobile-drawer");
+      const f = box ? [...box.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, select, [tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null) : [];
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !box!.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !box!.contains(document.activeElement))) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => {
       [html.style.overflow, document.body.style.overflow] = prev;

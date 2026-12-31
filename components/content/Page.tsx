@@ -97,7 +97,7 @@ export function CtaBand({ title, body, href, label, secondary }: { title: string
   return (
     <section className="py-12 lg:py-16">
       <div className="container-page">
-        <div className="relative isolate overflow-hidden rounded-card bg-[#0B1220] px-6 py-10 text-center text-white sm:px-10">
+        <div className="on-dark relative isolate overflow-hidden rounded-card bg-[#0B1220] px-6 py-10 text-center text-white sm:px-10">
           <CtaBackdrop />
           <h2 className="h2-section">{title}</h2>
           {body && <p className="mx-auto mt-3 max-w-xl text-white/80">{body}</p>}

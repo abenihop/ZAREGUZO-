@@ -82,6 +82,20 @@ export function SearchDialog() {
       ref={ref}
       aria-labelledby={`${id}-label`}
       onClick={(e) => e.target === ref.current && close()}
+      onKeyDown={(e) => {
+        // Keep Tab inside the dialog rather than moving out to the browser's toolbar.
+        if (e.key !== "Tab" || !ref.current) return;
+        const f = [...ref.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input")].filter((el) => el.offsetParent !== null);
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }}
       onClose={() => window.dispatchEvent(new CustomEvent(SEARCH_STATE_EVENT, { detail: false }))}
       className="m-0 h-dvh max-h-none w-screen max-w-none bg-white p-0 backdrop:bg-ink/40 lg:mx-auto lg:mt-[10vh] lg:h-fit lg:max-h-[75vh] lg:w-[min(40rem,calc(100vw-2rem))] lg:rounded-card lg:border lg:border-line lg:shadow-card-hover"
       data-testid="search-dialog"
