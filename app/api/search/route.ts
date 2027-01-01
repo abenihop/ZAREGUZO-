@@ -7,6 +7,8 @@ import { ROUTES } from "@/lib/routes-data";
 import type { SearchHit, SearchResults } from "@/lib/search/types";
 import { cityName } from "@/components/journeys/JourneyCard";
 import { CITIES } from "@/lib/site";
+import { serverEnv } from "@/lib/env";
+import { searchHelp } from "@/lib/help/articles";
 
 // Help pages people look for by name.
 const PAGES = [
@@ -54,13 +56,16 @@ export async function GET(req: NextRequest) {
     }));
 
   const posts = await listPublishedPosts(locale, 50).catch(() => []);
+  // Help articles first: someone searching "refund" or "late" usually wants an answer, not a blog post.
+  const help: SearchHit[] = searchHelp(q, locale, serverEnv.platformFeePercent(), 3).map((h) => ({ title: h.title, subtitle: t("search.helpSub"), href: `/help/${h.slug}` }));
   const guides: SearchHit[] = [
+    ...help,
     ...posts
       .filter((p) => has(p.title, p.excerpt))
       .slice(0, 4)
       .map((p) => ({ title: p.title, subtitle: t("search.guideSub", { n: readingMinutes(p.body) }), href: `/blog/${p.slug}` })),
     ...PAGES.filter((p) => has(t(p.key), p.words)).map((p) => ({ title: t(p.key), subtitle: t("search.pageSub"), href: p.href })),
-  ].slice(0, 6);
+  ].slice(0, 7);
 
   return NextResponse.json({ routes, journeys, guides } satisfies SearchResults, { headers: { "Cache-Control": "private, max-age=30" } });
 }

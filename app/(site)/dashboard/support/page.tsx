@@ -12,6 +12,9 @@ import { NewTicketForm } from "@/components/support/NewTicketForm";
 import type { MessageKey } from "@/lib/i18n/translate";
 import type { SupportStatus } from "@/types/database";
 import { PageTrail } from "@/components/nav/PageTrail";
+import { serverEnv } from "@/lib/env";
+import { helpIndex } from "@/lib/help/articles";
+import { BookOpen } from "lucide-react";
 
 export const generateMetadata = localizedMetadata({ title: "Help and support", robots: { index: false } }, "meta.titles.support");
 
@@ -39,12 +42,15 @@ export default async function SupportPage({ searchParams }: PageProps<"/dashboar
       <PageTrail back={"/dashboard"} crumbs={[{ label: t("crumbs.dashboard"), href: "/dashboard" }, { label: t("support.pageTitle") }]} />
       <h1 className="h1-page mt-2">{t("support.pageTitle")}</h1>
       <p className="mt-2 max-w-2xl text-ink-muted">{t("support.intro")}</p>
+      <Link href="/help" className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-brand-700 hover:underline" data-testid="support-help-link">
+        <BookOpen aria-hidden className="h-5 w-5" /> {t("helpCentre.allArticles")} →
+      </Link>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className="card p-4 sm:p-6 bg-white">
           <h2 className="h3-card">{t("support.newTitle")}</h2>
           <div className="mt-4">
-            <NewTicketForm bookings={bookings} defaultBooking={wanted} />
+            <NewTicketForm bookings={bookings} defaultBooking={wanted} helpIndex={helpIndex(locale, serverEnv.platformFeePercent())} />
           </div>
         </div>
         <div>

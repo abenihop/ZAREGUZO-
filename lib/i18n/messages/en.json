@@ -1985,7 +1985,7 @@
     "whatsapp": "Chat on WhatsApp",
     "telegram": "Chat on Telegram",
     "email": "Send an email instead",
-    "help": "Help & FAQs"
+    "help": "Search help articles"
   },
   "share": {
     "button": "Share",
@@ -2022,7 +2022,8 @@
     "kg": "kg",
     "guideSub": "Guide · {n} min read",
     "pageSub": "Page",
-    "hint": "Tip: press / anywhere to search. Esc to close."
+    "hint": "Tip: press / anywhere to search. Esc to close.",
+    "helpSub": "Help article"
   },
   "empty": {
     "liveJourneys": {
@@ -2284,7 +2285,8 @@
     "packing": "Packing guide",
     "editItem": "Edit item",
     "editTrip": "Edit trip",
-    "back": "Back"
+    "back": "Back",
+    "help": "Help"
   },
   "trust": {
     "contactHiddenUntilPaid": "Contact details are shared only after payment is held in escrow."
@@ -2486,5 +2488,29 @@
     "home": "Go to the homepage",
     "help": "Contact support",
     "ref": "Reference"
+  },
+  "helpCentre": {
+    "pill": "Help centre",
+    "title": "How can we help?",
+    "intro": "Search our help articles or browse by topic. Still stuck? Our team is happy to help.",
+    "searchLabel": "Search help articles",
+    "searchPlaceholder": "e.g. escrow, cancel, late parcel",
+    "search": "Search",
+    "popular": "Popular questions",
+    "browse": "Browse by topic",
+    "results": "Results ({n})",
+    "noResults": "No articles match “{query}”",
+    "noResultsBody": "Try a simpler word, like “payment” or “cancel”, or ask our team.",
+    "contactCta": "Contact support",
+    "clear": "Clear search",
+    "count": "Articles: {n}",
+    "related": "Related articles",
+    "seeAlso": "Useful links",
+    "stillTitle": "Still need help?",
+    "stillBody": "Send our team a message. We reply in English or Amharic, usually within one working day.",
+    "contactTitle": "Contact us",
+    "allArticles": "All help articles",
+    "suggestTitle": "These articles might answer your question",
+    "suggestNote": "They open in a new tab, so you won't lose what you've typed."
   }
 }
