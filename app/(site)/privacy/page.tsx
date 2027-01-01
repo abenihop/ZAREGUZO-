@@ -101,7 +101,7 @@ export default async function PrivacyPage() {
             <ul>
               <li><strong>The other person in a booking:</strong> your display name (first name and initial), rating and booking details. Your phone and email are shared only after payment is in escrow and you both agree.</li>
               <li><strong>Hub staff:</strong> the booking details and names needed to confirm a handover. Hub staff who are trained as ID reviewers can also see the ID documents and selfies waiting for review, through links that expire after a few minutes.</li>
-              <li><strong>Our service providers,</strong> who process data only on our instructions: Supabase (database, login and file storage), Vercel (website hosting) and Resend (email delivery). When card and mobile-money payments are added, the payment provider will receive the data needed to process your payment.</li>
+              <li><strong>Our service providers,</strong> who process data only on our instructions: Supabase (database, login and file storage), Vercel (website hosting), Resend (email delivery) and Sentry (error monitoring: when something breaks, it receives technical details such as the page, browser and error, with email addresses and phone numbers removed). When card and mobile-money payments are added, the payment provider will receive the data needed to process your payment.</li>
               <li><strong>Authorities,</strong> such as the police, customs or regulators, when the law requires it or to protect someone’s safety.</li>
             </ul>
           ),

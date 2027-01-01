@@ -89,6 +89,13 @@ export async function SetupCheck() {
         : "None yet: add your bank or telebirr details under Payment details, or staff must email them by hand",
     },
     {
+      label: "Error monitoring",
+      ok: Boolean(env.NEXT_PUBLIC_SENTRY_DSN),
+      detail: env.NEXT_PUBLIC_SENTRY_DSN
+        ? `Sentry is on${env.SENTRY_AUTH_TOKEN ? " with readable stack traces" : " (add SENTRY_AUTH_TOKEN for readable stack traces)"}. Use "Send a test error" below to check.`
+        : "Not connected: add NEXT_PUBLIC_SENTRY_DSN (see docs/deployment.md, Error monitoring)",
+    },
+    {
       label: "Payments",
       ok: "info",
       detail: `${env.PAYMENT_PROVIDER ?? "manual"} provider, ${env.PLATFORM_FEE_PERCENT ?? 10}% fee. Live gateways: see docs/payments-handoff.md`,
@@ -120,6 +127,14 @@ export async function SetupCheck() {
           </li>
         ))}
       </ul>
+      {env.NEXT_PUBLIC_SENTRY_DSN && (
+        <p className="mt-3 text-sm">
+          <a href="/api/admin/test-error" target="_blank" rel="noopener" className="font-semibold text-brand-600 hover:underline" data-testid="sentry-test">
+            Send a test error
+          </a>{" "}
+          <span className="text-ink-muted">opens an error page in a new tab; the report should appear in Sentry within a minute.</span>
+        </p>
+      )}
     </section>
   );
 }

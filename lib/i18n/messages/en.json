@@ -2478,5 +2478,13 @@
   },
   "timeline": {
     "acceptedAwaitingPayment": "Traveller accepted. Sender needs to pay into escrow."
+  },
+  "errorPage": {
+    "title": "Something went wrong on our side",
+    "body": "Sorry, this page didn't load properly. Our team has been alerted automatically. Please try again; if it keeps happening, contact support.",
+    "retry": "Try again",
+    "home": "Go to the homepage",
+    "help": "Contact support",
+    "ref": "Reference"
   }
 }

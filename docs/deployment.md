@@ -120,6 +120,34 @@ Someone who already has an account with the same Google email is signed in
 to that same account. Apple's "Hide my email" gives a private relay address,
 so that becomes a separate account.
 
+## 5c. Error monitoring and uptime (Sentry, optional but recommended)
+
+When something breaks for a visitor, Sentry emails you with the page, the
+browser and the error, before anyone writes in. Reports travel through
+`www.zareguzo.site/monitoring` (so ad blockers don't drop them) and have email
+addresses, phone numbers, ID numbers and one-time links removed first. Sentry
+sets no cookies, and nothing is sent while the site works normally: no
+performance tracing, session replay or per-visit pings. Server `console.error`
+lines are sent too, cleaned the same way.
+
+1. Sign up at sentry.io (the free **Developer** plan is enough to start).
+   Choose the **EU (Frankfurt)** data region if offered, to keep data in Europe.
+2. Create a project: platform **Next.js**, name `zareguzo`. Copy the **DSN**
+   (Settings → Projects → zareguzo → Client Keys).
+3. Vercel → Environment Variables: `NEXT_PUBLIC_SENTRY_DSN` = the DSN. Redeploy.
+4. Check: Admin → Setup check shows "Error monitoring: Sentry is on". Click
+   **Send a test error**; the issue appears in Sentry within a minute, and you
+   get an email (Sentry's default alert for new issues).
+5. Optional, readable stack traces: in Sentry, Settings → Developer Settings →
+   Organization Tokens → create a token. Add `SENTRY_AUTH_TOKEN` (mark it
+   Sensitive), `SENTRY_ORG` (your organisation slug) and `SENTRY_PROJECT`
+   (`zareguzo`) in Vercel, then redeploy.
+
+**Uptime check:** in Sentry → Insights/Alerts → Uptime Monitors → Add
+monitor: URL `https://www.zareguzo.site/api/health`, every 5 minutes. It
+answers 200 when the site and database work and 503 when the database is
+down, and alerts you by email if it stops answering.
+
 ## 6. Resend
 
 - Domain `zareguzo.site` must show **Verified** (SPF, DKIM records in your DNS).
