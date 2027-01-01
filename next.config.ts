@@ -5,7 +5,13 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
   ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
   : undefined;
 
+// Where error reports go (Sentry, EU region). Not a secret: it only lets the
+// site send reports. Used on the live site only, unless the env var overrides it.
+const SENTRY_DSN_LIVE = "https://3b31722566738b4d395f48982abf15e4@o4512699554004992.ingest.de.sentry.io/4512699598176336";
+const sentryDsn = process.env.NEXT_PUBLIC_SENTRY_DSN ?? (process.env.VERCEL_ENV === "production" ? SENTRY_DSN_LIVE : "");
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_SENTRY_DSN: sentryDsn },
   // Most pages read the session or language cookie, so we render per request
   // rather than opting into Cache Components for now.
   poweredByHeader: false,
