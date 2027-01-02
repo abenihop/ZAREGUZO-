@@ -13,7 +13,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronRight, Package, Plane, RotateCcw, UserRound } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
-import { signOut } from "@/lib/auth/actions";
+import { SignOutButton } from "@/components/auth/SignOutButton";
 import { getTranslations } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getMatches, type MatchView } from "@/lib/matches";
@@ -228,11 +228,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
             )}
             {t("profile.dashboardLink")}
           </Link>
-          <form action={signOut}>
-            <button type="submit" className="btn-secondary">
-              {t("nav.logout")}
-            </button>
-          </form>
+          <SignOutButton label={t("nav.logout")} />
         </div>
       </div>
 

@@ -10,6 +10,7 @@ import { NotificationIcon } from "@/components/notifications/NotificationIcon";
 import { MarkAllRead } from "@/components/notifications/MarkAllRead";
 import { notificationText, relativeTime, type NotificationView } from "@/lib/notifications/text";
 import { PageTrail } from "@/components/nav/PageTrail";
+import { PushSettings } from "@/components/push/PushSettings";
 
 export const generateMetadata = localizedMetadata({ title: "Notifications", robots: { index: false } }, "meta.titles.notifications");
 
@@ -36,7 +37,10 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/da
         <h1 className="h1-page">{t("notifications.title")}</h1>
         {unread > 0 && <MarkAllRead />}
       </div>
-      <nav aria-label={t("notifications.title")} className="mt-5 inline-grid grid-cols-2 gap-1 rounded-full border border-line bg-white p-1">
+      <div className="mt-6">
+        <PushSettings />
+      </div>
+      <nav aria-label={t("notifications.title")} className="mt-8 inline-grid grid-cols-2 gap-1 rounded-full border border-line bg-white p-1">
         <Link href="/dashboard/notifications" aria-current={!unreadOnly ? "page" : undefined} className={tab(!unreadOnly)}>{t("notifications.all")}</Link>
         <Link href="/dashboard/notifications?filter=unread" aria-current={unreadOnly ? "page" : undefined} className={tab(unreadOnly)}>
           {t("notifications.unread")}{unread > 0 ? ` (${unread})` : ""}

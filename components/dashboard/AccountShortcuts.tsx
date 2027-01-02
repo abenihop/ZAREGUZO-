@@ -65,6 +65,7 @@ export function AccountShortcuts({ t }: { t: Translator }) {
           text={t("dashboard.shortcuts.prefsText")}
           chips
           actions={[
+            { href: "/dashboard/notifications#push", label: t("push.shortcut") },
             { href: "/dashboard/emails", label: t("dashboard.shortcuts.emailLink") },
             { href: "/dashboard/saved", label: t("dashboard.shortcuts.savedLink") },
             { href: "/dashboard/emails#texts", label: t("textSettings.dashboardLink") },

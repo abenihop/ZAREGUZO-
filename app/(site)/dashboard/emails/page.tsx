@@ -8,6 +8,7 @@ import { EmailSettingsForm } from "@/components/emails/EmailSettingsForm";
 import { TextSettingsForm } from "@/components/emails/TextSettingsForm";
 import { textRemindersLive } from "@/lib/text/send";
 import { PageTrail } from "@/components/nav/PageTrail";
+import { PushSettings } from "@/components/push/PushSettings";
 
 export const generateMetadata = localizedMetadata({ title: "Email settings", robots: { index: false } }, "meta.titles.emails");
 
@@ -22,6 +23,10 @@ export default async function EmailSettingsPage() {
         <IconBox icon={Mail} size="lg" /> {t("emailSettings.title")}
       </h1>
       <p className="mt-2 text-lg text-ink-muted">{t("emailSettings.subtitle", { email: p.email })}</p>
+
+      <div className="mt-8">
+        <PushSettings compact />
+      </div>
 
       <section className="mt-8">
         <h2 className="h3-card">{t("emailSettings.optionalTitle")}</h2>

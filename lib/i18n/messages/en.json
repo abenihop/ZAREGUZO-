@@ -2512,5 +2512,27 @@
     "allArticles": "All help articles",
     "suggestTitle": "These articles might answer your question",
     "suggestNote": "They open in a new tab, so you won't lose what you've typed."
+  },
+  "push": {
+    "title": "Phone notifications",
+    "body": "Get a pop-up on this phone the moment something happens: a new message, a booking request, an accepted request or a payment.",
+    "onBody": "On for this phone. We'll alert you about new messages, requests, payments and handovers.",
+    "turnOn": "Turn on notifications",
+    "turningOn": "Turning on…",
+    "turnOff": "Turn off",
+    "turningOff": "Turning off…",
+    "test": "Send a test",
+    "sending": "Sending…",
+    "testTitle": "Notifications are working",
+    "testBody": "You'll get alerts like this for new messages, requests and payments.",
+    "turnedOn": "Notifications turned on",
+    "turnedOff": "Notifications turned off",
+    "testSent": "Test sent: check your phone",
+    "iosBefore": "On iPhone, add Zareguzo to your Home Screen first: tap",
+    "iosAfter": "Share, then “Add to Home Screen”. Open Zareguzo from there and come back to this page to turn notifications on.",
+    "denied": "Notifications are blocked for Zareguzo on this phone. To allow them, open your browser or phone settings, find Zareguzo (or zareguzo.site) under Notifications, choose Allow, then reload this page.",
+    "unsupported": "This browser can't show notifications. Try Chrome on Android, or Safari on iPhone after adding Zareguzo to your Home Screen.",
+    "whatYouGet": "Turn it on separately on each phone or computer you use. We never send adverts, and emails about your bookings continue as normal.",
+    "shortcut": "Phone notifications"
   }
 }

@@ -17,6 +17,7 @@ export async function SetupCheck() {
   const appUrl = env.NEXT_PUBLIC_APP_URL ?? "";
   // The address people actually use, so a "www" mismatch is caught.
   const servedHost = (await headers()).get("host") ?? "";
+  const push = await createAdminClient().rpc("push_health").then((r) => r.data ?? null, () => null);
   let appHost = "";
   try {
     appHost = appUrl ? new URL(appUrl).host : "";
@@ -94,6 +95,15 @@ export async function SetupCheck() {
       detail: env.NEXT_PUBLIC_SENTRY_DSN
         ? `Sentry is on${env.SENTRY_AUTH_TOKEN ? " with readable stack traces" : " (add SENTRY_AUTH_TOKEN for readable stack traces)"}. Use "Send a test error" below to check.`
         : "Not connected: add NEXT_PUBLIC_SENTRY_DSN (see docs/deployment.md, Error monitoring)",
+    },
+    {
+      label: "Phone notifications",
+      ok: push ? (push.pg_net ? true : push.devices ? false : "info") : "info",
+      detail: !push
+        ? "Status unavailable (database update not applied yet?)"
+        : !push.pg_net
+          ? "The database can't call the website (pg_net is off), so alerts only go out with the 15-minute job. Turn on pg_net in Supabase → Database → Extensions."
+          : `${push.members} member(s) on ${push.devices} phone(s)${push.last_sent ? `, last sent ${new Date(push.last_sent).toLocaleString("en-GB", { timeZone: "Europe/London" })}` : ""}. Members turn them on under Dashboard → Notifications.`,
     },
     {
       label: "Payments",

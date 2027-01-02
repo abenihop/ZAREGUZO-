@@ -16,7 +16,7 @@ export async function buildAccountExport(userId: string) {
   const others = [...new Set(matches.flatMap((m) => [m.sender_id, m.traveler_id]).filter((id) => id !== userId))];
   const none = ["00000000-0000-0000-0000-000000000000"];
 
-  const [kyc, trips, items, payments, messages, disputes, reviewsGiven, reviewsReceived, alerts, payout, payoutsReceived, supportTickets, cancellations, referralCode, referralsMade, referredBy, emails, audit, names, notifications] = await Promise.all([
+  const [kyc, trips, items, payments, messages, disputes, reviewsGiven, reviewsReceived, alerts, payout, payoutsReceived, supportTickets, cancellations, referralCode, referralsMade, referredBy, emails, audit, names, notifications, devices] = await Promise.all([
     one(admin.from("kyc_documents").select("document_type, document_number, expiry_date, uploaded_at, reviewed_at, selfie_uploaded_at, delete_after").eq("user_id", userId)),
     one(admin.from("trips").select("id, departure_city, destination_city, flight_date, airline, available_kg, remaining_kg, price_per_kg, currency, status, created_at").eq("traveler_id", userId).order("created_at")),
     one(admin.from("items").select("id, description, weight_kg, destination_city, preferred_date, declared_value, status, created_at").eq("sender_id", userId).order("created_at")),
@@ -37,6 +37,7 @@ export async function buildAccountExport(userId: string) {
     one(admin.from("audit_log").select("entity_type, action, created_at").eq("entity_id", userId).order("created_at")),
     one(admin.from("public_profiles").select("id, display_name").in("id", others.length ? others : none)),
     one(admin.from("notifications").select("type, title, body, is_read, created_at").eq("user_id", userId).order("created_at")),
+    one(admin.from("push_subscriptions").select("device, created_at, last_success_at").eq("user_id", userId).order("created_at")),
   ]);
   const myEmail = (user as { email?: string } | null)?.email?.toLowerCase();
   const cityRequests = myEmail
@@ -66,6 +67,7 @@ export async function buildAccountExport(userId: string) {
     })),
     payments: payments ?? [],
     notifications: notifications ?? [],
+    phones_with_notifications: devices ?? [],
     chat_messages: (messages ?? []).map((x) => ({ booking: x.match_id, from: who(x.sender_id), body: x.body, sent_at: x.sent_at, read_at: x.read_at })),
     disputes: (disputes ?? []).map((d) => ({ booking: d.match_id, raised_by: who(d.raised_by_user_id), reason: d.reason, status: d.status, decision: d.resolution_notes, opened_at: d.opened_at, resolved_at: d.resolved_at })),
     reviews_you_gave: reviewsGiven ?? [],

@@ -373,7 +373,24 @@ export type NotificationRow = {
   metadata: Record<string, unknown> | null;
   dedupe_key: string | null;
   created_at: string;
+  pushed_at: string | null;
 };
+
+export type PushSubscriptionRow = {
+  id: string;
+  user_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  device: string | null;
+  created_at: string;
+  last_success_at: string | null;
+  failures: number;
+};
+
+export type AppSecretRow = { key: string; value: string; created_at: string };
+
+export type PendingPushRow = Pick<NotificationRow, "id" | "user_id" | "type" | "title" | "body" | "link" | "metadata" | "created_at" | "is_read"> & { locale: string };
 
 export type AuditLogRow = {
   id: string;
@@ -525,6 +542,8 @@ export type Database = {
       payouts: Table<PayoutRow, Insertable<PayoutRow, "payment_id" | "match_id" | "traveller_id" | "amount" | "currency" | "method" | "reference" | "paid_on">>;
       delivery_photos: Table<DeliveryPhotoRow, Insertable<DeliveryPhotoRow, "match_id" | "path">>;
       notifications: Table<NotificationRow, Insertable<NotificationRow, "user_id" | "type" | "title">>;
+      push_subscriptions: Table<PushSubscriptionRow, Insertable<PushSubscriptionRow, "user_id" | "endpoint" | "p256dh" | "auth">>;
+      app_secrets: Table<AppSecretRow, Insertable<AppSecretRow, "key" | "value">>;
       saved_recipients: Table<SavedRecipientRow, Insertable<SavedRecipientRow, "user_id" | "full_name" | "phone">>;
       traveller_follows: Table<TravellerFollowRow, Insertable<TravellerFollowRow, "follower_id" | "traveller_id">>;
       referral_codes: Table<ReferralCodeRow, Insertable<ReferralCodeRow, "user_id" | "code">>;
@@ -567,6 +586,8 @@ export type Database = {
       get_match_recipient: { Args: { p_match: string }; Returns: Json };
       notify: { Args: { p_user: string; p_type: string; p_title: string; p_body: string; p_link: string | null; p_meta?: Json; p_key?: string | null }; Returns: undefined };
       purge_old_notifications: { Args: Record<string, never>; Returns: number };
+      claim_pending_pushes: { Args: { p_limit?: number }; Returns: PendingPushRow[] };
+      push_health: { Args: Record<string, never>; Returns: { pg_net: boolean; configured: boolean; devices: number; members: number; last_sent: string | null } };
       open_route_counts: { Args: Record<string, never>; Returns: { departure_city: string; destination_city: string; travellers: number }[] };
       set_item_recipient: { Args: { p_item: string; p_name: string; p_phone: string; p_email?: string | null; p_save?: boolean }; Returns: undefined };
       recipient_tracking: { Args: { p_token: string }; Returns: Json };

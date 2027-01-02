@@ -27,6 +27,9 @@ export async function deleteMyAccount(confirmEmail: string): Promise<DeleteResul
     return { ok: false, error: "generic" };
   }
 
+  // Phones stop getting notifications.
+  await admin.from("push_subscriptions").delete().eq("user_id", user.id);
+
   // Profile photo: the file and the link go.
   const { data: photos } = await admin.storage.from("avatars").list(user.id, { limit: 100 });
   if (photos?.length) await admin.storage.from("avatars").remove(photos.map((f) => `${user.id}/${f.name}`)).catch(() => undefined);

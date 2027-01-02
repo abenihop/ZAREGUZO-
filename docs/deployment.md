@@ -148,6 +148,16 @@ monitor: URL `https://www.zareguzo.site/api/health`, every 5 minutes. It
 answers 200 when the site and database work and 503 when the database is
 down, and alerts you by email if it stops answering.
 
+## 5d. Phone notifications (no setup needed)
+
+Members turn them on under **Dashboard → Notifications**. There is nothing to add in Vercel:
+
+- The signing keys are created automatically the first time someone turns notifications on, and are kept in the database (`app_secrets` table, readable only by the server).
+- When a notification is created, the database calls `/api/push/dispatch` straight away through Supabase's `pg_net` extension (on by default in Supabase). If `pg_net` is ever off, the 15-minute `chat-emails` job sends them instead. **Admin → Setup check** shows which.
+- Android: works in Chrome, Samsung Internet, Edge and Firefox, and in the installed app.
+- iPhone/iPad (iOS 16.4 or later): Apple only allows them once Zareguzo is added to the Home Screen and opened from there. The page explains this to iPhone users.
+- Alerts older than 30 minutes are dropped rather than sent late. Logging out or deleting the account stops them on that phone.
+
 ## 6. Resend
 
 - Domain `zareguzo.site` must show **Verified** (SPF, DKIM records in your DNS).

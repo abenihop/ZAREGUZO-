@@ -693,6 +693,45 @@ export const HELP_ARTICLES: HelpArticle[] = [
     },
   },
   {
+    slug: "phone-notifications",
+    category: "account",
+    keywords: "notification notifications push alert alerts pop-up phone app iphone android turn on off messages ማሳወቂያ ማሳወቂያዎች ስልክ አይፎን አንድሮይድ",
+    en: {
+      title: "How do I get notifications on my phone?",
+      summary: "Turn them on under Dashboard → Notifications. On iPhone, add Zareguzo to your Home Screen first.",
+      body: [
+        "Phone notifications pop up the moment something happens: a new message, a booking request, an accepted request, a payment, a handover or a collection. Tapping one opens the right booking.",
+        { steps: [
+          "On iPhone only: open zareguzo.site in Safari, tap Share, then Add to Home Screen, and open Zareguzo from your Home Screen.",
+          "Sign in and go to Dashboard → Notifications.",
+          "Tap Turn on notifications, then Allow when your phone asks.",
+          "Tap Send a test to check it works.",
+        ] },
+        "Turn them on separately on each phone or computer you use. We never send adverts, and emails about your bookings continue as normal.",
+        "To stop them, tap Turn off on the same page. Logging out also stops them on that phone.",
+        { note: "If your phone says notifications are blocked, open your phone or browser settings, find Zareguzo (or zareguzo.site) under Notifications and choose Allow." },
+      ],
+      links: [{ label: "Notification settings", href: "/dashboard/notifications#push" }],
+    },
+    am: {
+      title: "በስልኬ ላይ ማሳወቂያዎችን እንዴት አገኛለሁ?",
+      summary: "በዳሽቦርድ → ማሳወቂያዎች ስር ያብሯቸው። በአይፎን ላይ መጀመሪያ ዛሬጉዞን ወደ መነሻ ገጽ ያክሉ።",
+      body: [
+        "የስልክ ማሳወቂያዎች አንድ ነገር በተፈጠረ ቅጽበት ይመጣሉ፦ አዲስ መልዕክት፣ የቦታ ማስያዝ ጥያቄ፣ የተቀበለ ጥያቄ፣ ክፍያ፣ ርክክብ ወይም መረከብ። አንዱን ሲነኩ ትክክለኛውን ቦታ ማስያዝ ይከፍታል።",
+        { steps: [
+          "በአይፎን ብቻ፦ zareguzo.siteን በSafari ይክፈቱ፣ «Share»ን ይንኩ፣ ከዚያ «Add to Home Screen»፣ ዛሬጉዞንም ከመነሻ ገጽዎ ይክፈቱ።",
+          "ይግቡና ወደ ዳሽቦርድ → ማሳወቂያዎች ይሂዱ።",
+          "«ማሳወቂያዎችን አብራ»ን ይንኩ፣ ስልክዎ ሲጠይቅም «Allow» ይበሉ።",
+          "እየሰራ መሆኑን ለማረጋገጥ «ሙከራ ላክ»ን ይንኩ።",
+        ] },
+        "በሚጠቀሙበት እያንዳንዱ ስልክ ወይም ኮምፒውተር ላይ ለየብቻ ያብሯቸው። ማስታወቂያ በፍጹም አንልክም፤ ስለ ቦታ ማስያዣዎችዎ የሚላኩ ኢሜይሎችም እንደተለመደው ይቀጥላሉ።",
+        "ለማቆም በዚያው ገጽ ላይ «አጥፋ»ን ይንኩ። መውጣትም በዚያ ስልክ ላይ ያቆማቸዋል።",
+        { note: "ስልክዎ ማሳወቂያዎች ታግደዋል ካለ፣ የስልክዎን ወይም የአሳሽዎን ቅንብሮች ይክፈቱ፣ በማሳወቂያዎች ስር ዛሬጉዞን (ወይም zareguzo.site) ያግኙና «Allow» ይምረጡ።" },
+      ],
+      links: [{ label: "የማሳወቂያ ቅንብሮች", href: "/dashboard/notifications#push" }],
+    },
+  },
+  {
     slug: "language-and-emails",
     category: "account",
     keywords: "language amharic english email notifications settings unsubscribe alerts profile phone name change ቋንቋ አማርኛ ኢሜይል ማሳወቂያ ቅንብሮች መገለጫ",
