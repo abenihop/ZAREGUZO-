@@ -2291,7 +2291,20 @@
     "help": "Help"
   },
   "trust": {
-    "contactHiddenUntilPaid": "Contact details are shared only after payment is held in escrow."
+    "contactHiddenUntilPaid": "Contact details are shared only after payment is held in escrow.",
+    "top": "Top traveller",
+    "topHint": "5+ deliveries, rated 4.7★ or more, no lost disputes and quick replies.",
+    "replyHour": "Usually replies within an hour",
+    "replyHours": "Usually replies within a few hours",
+    "replyDay": "Usually replies within a day",
+    "replyDays": "Usually replies within a few days",
+    "deliveries": "{n} deliveries",
+    "oneDelivery": "1 delivery",
+    "noDeliveries": "No deliveries yet",
+    "memberSince": "Member since {date}",
+    "label": "Why you can trust this traveller",
+    "howTitle": "About these badges",
+    "how": "Badges are worked out automatically from completed deliveries, reviews, disputes and how quickly the traveller answered messages and requests in the last 6 months. Travellers can't buy or edit them."
   },
   "meta": {
     "titles": {

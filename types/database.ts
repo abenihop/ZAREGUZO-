@@ -587,6 +587,10 @@ export type Database = {
       notify: { Args: { p_user: string; p_type: string; p_title: string; p_body: string; p_link: string | null; p_meta?: Json; p_key?: string | null }; Returns: undefined };
       purge_old_notifications: { Args: Record<string, never>; Returns: number };
       claim_pending_pushes: { Args: { p_limit?: number }; Returns: PendingPushRow[] };
+      traveller_trust: {
+        Args: { p_ids: string[] };
+        Returns: { id: string; deliveries_completed: number; reply_minutes: number | null; reply_samples: number; top_traveller: boolean }[];
+      };
       push_health: { Args: Record<string, never>; Returns: { pg_net: boolean; configured: boolean; devices: number; members: number; last_sent: string | null } };
       open_route_counts: { Args: Record<string, never>; Returns: { departure_city: string; destination_city: string; travellers: number }[] };
       set_item_recipient: { Args: { p_item: string; p_name: string; p_phone: string; p_email?: string | null; p_save?: boolean }; Returns: undefined };

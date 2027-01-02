@@ -8,8 +8,9 @@ import { getTranslations } from "@/lib/i18n/server";
 import { getJourney } from "@/lib/journeys";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate, formatKg, formatMoney, formatMonthYear } from "@/lib/format";
+import { formatDate, formatKg, formatMoney } from "@/lib/format";
 import { cityName, Rating } from "@/components/journeys/JourneyCard";
+import { TopTravellerBadge, TrustFacts } from "@/components/trust/TrustBadges";
 import { BookingForm } from "@/components/journeys/BookingForm";
 import { FollowButton } from "@/components/follow/FollowButton";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
@@ -45,7 +46,6 @@ export default async function JourneyPage({ params, searchParams }: PageProps<"/
     items = data ?? [];
   }
 
-  const memberSince = formatMonthYear(j.traveller.member_since, locale);
 
   return (
     <section className="container-page py-12 lg:py-16">
@@ -64,10 +64,13 @@ export default async function JourneyPage({ params, searchParams }: PageProps<"/
                 <BadgeCheck aria-hidden className="h-3.5 w-3.5" />
                 {t("journeys.card.verified")}
               </span>
+              {j.trust?.top_traveller && <TopTravellerBadge t={t} />}
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <div className="mt-2">
               <Rating t={t} avg={j.traveller.avg_rating} count={j.traveller.review_count} />
-              <span className="text-sm text-ink-muted">{t("journeys.detail.memberSince", { date: memberSince })}</span>
+            </div>
+            <div className="mt-3">
+              <TrustFacts t={t} locale={locale} trust={j.trust} memberSince={j.traveller.member_since} />
             </div>
             <Link href={`/travellers/${j.traveler_id}`} className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline">
               {t("traveller.viewProfile")} →

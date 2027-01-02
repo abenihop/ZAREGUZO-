@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { todayIso } from "@/lib/format";
 import type { TripRow } from "@/types/database";
+import { getTravellerTrust, type TravellerTrust } from "@/lib/trust";
 
 export type TravellerProfile = {
   id: string;
@@ -12,7 +13,7 @@ export type TravellerProfile = {
   member_since: string;
 };
 
-export type Journey = TripRow & { traveller: TravellerProfile };
+export type Journey = TripRow & { traveller: TravellerProfile; trust?: TravellerTrust };
 
 export type JourneyFilters = { from?: string; to?: string; date?: string; kg?: number };
 
@@ -26,15 +27,15 @@ async function attachProfiles(trips: TripRow[]): Promise<Journey[]> {
   if (trips.length === 0) return [];
   const supabase = await createClient();
   const ids = [...new Set(trips.map((t) => t.traveler_id))];
-  const { data } = await supabase
-    .from("public_profiles")
-    .select("id, display_name, kyc_verified, avg_rating, review_count, member_since")
-    .in("id", ids);
+  const [{ data }, trust] = await Promise.all([
+    supabase.from("public_profiles").select("id, display_name, kyc_verified, avg_rating, review_count, member_since").in("id", ids),
+    getTravellerTrust(ids),
+  ]);
   const byId = new Map((data ?? []).map((p) => [p.id as string, p as TravellerProfile]));
   // Only verified, active travellers are bookable, so only they are listed.
   return trips.flatMap((t) => {
     const traveller = byId.get(t.traveler_id);
-    return traveller?.kyc_verified ? [{ ...t, traveller }] : [];
+    return traveller?.kyc_verified ? [{ ...t, traveller, trust: trust.get(t.traveler_id) }] : [];
   });
 }
 

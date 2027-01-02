@@ -13,6 +13,8 @@ import { FollowButton } from "@/components/follow/FollowButton";
 import { getCurrentUser } from "@/lib/auth/session";
 import type { CurrencyCode } from "@/types/database";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { getTravellerTrust } from "@/lib/trust";
+import { TopTravellerBadge, TrustFacts } from "@/components/trust/TrustBadges";
 
 type Review = { id: string; rating: number; comment: string | null; created_at: string; reviewer: string; from: string; to: string; tags?: string[] };
 type Upcoming = { id: string; from: string; to: string; flight_date: string; remaining_kg: number; price_per_kg: number; currency: CurrencyCode };
@@ -32,7 +34,9 @@ async function load(id: string) {
     supabase.from("public_profiles").select("avatar_url").eq("id", id).maybeSingle(),
   ]);
   const p = (data as unknown as Profile | null) ?? null;
-  return p ? { ...p, avatar_url: (pub?.avatar_url as string | null | undefined) ?? null } : null;
+  if (!p) return null;
+  const trust = (await getTravellerTrust([id])).get(id);
+  return { ...p, avatar_url: (pub?.avatar_url as string | null | undefined) ?? null, trust };
 }
 
 export async function generateMetadata({ params }: PageProps<"/travellers/[id]">): Promise<Metadata> {
@@ -71,7 +75,6 @@ export default async function TravellerPage({ params }: PageProps<"/travellers/[
     const { data: f } = await supabase.from("traveller_follows").select("traveller_id").eq("traveller_id", id).maybeSingle();
     following = Boolean(f);
   }
-  const memberSince = formatMonthYear(p.member_since, locale);
   const month = (iso: string) => formatMonthYear(iso, locale);
   const total = Number(p.review_count);
   const avg = p.avg_rating === null ? null : Number(p.avg_rating);
@@ -91,11 +94,16 @@ export default async function TravellerPage({ params }: PageProps<"/travellers/[
           <span className="badge-success">
             <BadgeCheck aria-hidden className="h-3.5 w-3.5" /> {t("journeys.card.verified")}
           </span>
+          {p.trust?.top_traveller && <TopTravellerBadge t={t} />}
         </div>
-        <p className="mt-2 text-sm text-ink-muted">
-          {t("journeys.detail.memberSince", { date: memberSince })}
-          {p.country ? ` · ${p.country}` : ""}
-        </p>
+        <div className="mt-3">
+          <TrustFacts t={t} locale={locale} trust={p.trust ?? { deliveries_completed: p.deliveries_completed, reply_minutes: null, top_traveller: false }} memberSince={p.member_since} />
+        </div>
+        {p.trust?.top_traveller && <p className="mt-2 text-xs text-ink-muted">{t("trust.top")}: {t("trust.topHint")}</p>}
+        <details className="mt-2 text-xs text-ink-muted">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-brand-600">{t("trust.howTitle")}</summary>
+          <p className="pb-2">{t("trust.how")}</p>
+        </details>
         {viewer?.id !== id && (
           <div className="mt-4">
             <FollowButton travellerId={id} following={following} loggedIn={Boolean(viewer?.profile)} name={p.display_name} />

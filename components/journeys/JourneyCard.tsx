@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/i18n/config";
 import type { Journey } from "@/lib/journeys";
 import { formatDate, formatKg, formatMoney } from "@/lib/format";
 import { cityLabelKey } from "@/lib/site";
+import { TopTravellerBadge, TrustFacts } from "@/components/trust/TrustBadges";
 
 export function cityName(t: Translator, name: string) {
   const k = cityLabelKey(name);
@@ -38,10 +39,16 @@ export function JourneyCard({ j, t, locale, query = "" }: { j: Journey; t: Trans
             <Rating t={t} avg={j.traveller.avg_rating} count={j.traveller.review_count} />
           </div>
         </div>
-        <span className="badge-success shrink-0">
-          <BadgeCheck aria-hidden className="h-3.5 w-3.5" />
-          {t("journeys.card.verified")}
-        </span>
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
+          <span className="badge-success">
+            <BadgeCheck aria-hidden className="h-3.5 w-3.5" />
+            {t("journeys.card.verified")}
+          </span>
+          {j.trust?.top_traveller && <TopTravellerBadge t={t} />}
+        </div>
+      </div>
+      <div className="mt-3">
+        <TrustFacts t={t} locale={locale} trust={j.trust} memberSince={j.traveller.member_since} compact />
       </div>
 
       <p className="mt-4 flex flex-wrap items-center gap-x-2 font-bold">
