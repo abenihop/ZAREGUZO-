@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BellOff, BellRing, Share, Smartphone } from "lucide-react";
+import { BellOff, BellRing, Smartphone } from "lucide-react";
+import { IosInstallSteps } from "@/components/app/IosInstallSteps";
 import { useT } from "@/components/i18n/LanguageProvider";
 import { BusyText } from "@/components/ui/BusyText";
 import { toast, toastError } from "@/lib/toast";
@@ -153,9 +154,10 @@ export function PushSettings({ compact = false }: { compact?: boolean }) {
       )}
 
       {state === "ios-install" && (
-        <p className="mt-4 rounded-card border border-info/20 bg-info-bg p-4 text-sm text-ink" data-testid="push-ios">
-          {t("push.iosBefore")} <Share aria-label={t("install.share")} className="inline h-4 w-4 align-[-2px] text-info" /> {t("push.iosAfter")}
-        </p>
+        <div className="mt-4 rounded-card border border-line bg-surface p-4" data-testid="push-ios">
+          <p className="mb-3 text-sm font-semibold text-ink">{t("iosSteps.intro")}</p>
+          <IosInstallSteps />
+        </div>
       )}
 
       {state === "denied" && (

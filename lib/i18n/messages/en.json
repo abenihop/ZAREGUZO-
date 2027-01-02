@@ -2536,5 +2536,14 @@
     "unsupported": "This browser can't show notifications. Try Chrome on Android, or Safari on iPhone after adding Zareguzo to your Home Screen.",
     "whatYouGet": "Turn it on separately on each phone or computer you use. We never send adverts, and emails about your bookings continue as normal.",
     "shortcut": "Phone notifications"
+  },
+  "iosSteps": {
+    "intro": "On iPhone, add Zareguzo to your Home Screen first. Only Safari can do this, so follow these steps:",
+    "one": "Tap ☰ next to zareguzo.site at the bottom of Safari (older iPhones: skip this).",
+    "two": "Tap Share (square with an arrow).",
+    "three": "Scroll down, tap “Add to Home Screen”, then tap Add.",
+    "four": "Open Zareguzo from the new icon on your Home Screen and come back to this page.",
+    "note": "The pictures show Safari’s buttons; they aren’t buttons themselves.",
+    "short": "In Safari, tap ☰ next to the address (older iPhones: start at Share)."
   }
 }

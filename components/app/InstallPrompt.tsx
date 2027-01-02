@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useConsent } from "@/lib/consent";
 import { usePathname } from "next/navigation";
-import { Share, X } from "lucide-react";
+import { X } from "lucide-react";
+import { IosInstallSteps } from "@/components/app/IosInstallSteps";
 import { useT } from "@/components/i18n/LanguageProvider";
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
@@ -100,9 +101,7 @@ export function InstallPrompt() {
           {mode === "android" ? (
             <p className="mt-1 text-sm text-ink-muted">{t("install.body")}</p>
           ) : (
-            <p className="mt-1 text-sm text-ink-muted">
-              {t("install.iosBefore")} <Share aria-label={t("install.share")} className="inline h-4 w-4 align-text-bottom text-brand-600" /> {t("install.iosAfter")}
-            </p>
+            <IosInstallSteps className="mt-2" compact />
           )}
           <div className="mt-3 flex gap-2">
             {mode === "android" && (
