@@ -702,7 +702,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       body: [
         "Phone notifications pop up the moment something happens: a new message, a booking request, an accepted request, a payment, a handover or a collection. Tapping one opens the right booking.",
         { steps: [
-          "On iPhone only: open zareguzo.site in Safari, tap Share, then Add to Home Screen, and open Zareguzo from your Home Screen.",
+          "On iPhone only: open zareguzo.site in Safari, tap Share (on newer iPhones, tap ⋯ first, then Share), then Add to Home Screen, and open Zareguzo from your Home Screen.",
           "Sign in and go to Dashboard → Notifications.",
           "Tap Turn on notifications, then Allow when your phone asks.",
           "Tap Send a test to check it works.",
@@ -719,7 +719,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       body: [
         "የስልክ ማሳወቂያዎች አንድ ነገር በተፈጠረ ቅጽበት ይመጣሉ፦ አዲስ መልዕክት፣ የቦታ ማስያዝ ጥያቄ፣ የተቀበለ ጥያቄ፣ ክፍያ፣ ርክክብ ወይም መረከብ። አንዱን ሲነኩ ትክክለኛውን ቦታ ማስያዝ ይከፍታል።",
         { steps: [
-          "በአይፎን ብቻ፦ zareguzo.siteን በSafari ይክፈቱ፣ «Share»ን ይንኩ፣ ከዚያ «Add to Home Screen»፣ ዛሬጉዞንም ከመነሻ ገጽዎ ይክፈቱ።",
+          "በአይፎን ብቻ፦ zareguzo.siteን በSafari ይክፈቱ፣ «Share»ን ይንኩ (በአዲስ አይፎኖች መጀመሪያ ⋯ን፣ ከዚያ «Share»ን)፣ ከዚያ «Add to Home Screen»፣ ዛሬጉዞንም ከመነሻ ገጽዎ ይክፈቱ።",
           "ይግቡና ወደ ዳሽቦርድ → ማሳወቂያዎች ይሂዱ።",
           "«ማሳወቂያዎችን አብራ»ን ይንኩ፣ ስልክዎ ሲጠይቅም «Allow» ይበሉ።",
           "እየሰራ መሆኑን ለማረጋገጥ «ሙከራ ላክ»ን ይንኩ።",

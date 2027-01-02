@@ -5,6 +5,7 @@ import { Check, Link2, Share2 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useT } from "@/components/i18n/LanguageProvider";
 import { FacebookIcon, TelegramIcon, WhatsAppIcon } from "./BrandIcons";
+import { copyText, nativeShare } from "@/lib/share";
 
 type Network = "whatsapp" | "telegram" | "facebook";
 const noop = () => () => {};
@@ -47,9 +48,7 @@ export function ShareButtons({
   };
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(full);
-    } catch {
+    if (!(await copyText(full))) {
       window.prompt(t("share.copy"), full);
       return;
     }
@@ -66,7 +65,9 @@ export function ShareButtons({
         <button
           type="button"
           className={btn}
-          onClick={() => navigator.share({ title: "Zareguzo", text, url: full }).catch(() => undefined)}
+          onClick={async () => {
+            if ((await nativeShare({ title: "Zareguzo", text, url: full })) === "unavailable") await copy();
+          }}
         >
           <Share2 aria-hidden className="h-4 w-4" /> {t("share.button")}
         </button>

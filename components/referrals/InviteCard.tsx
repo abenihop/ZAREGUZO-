@@ -2,7 +2,8 @@
 
 import { toast } from "@/lib/toast";
 import { useState } from "react";
-import { Check, Copy, Gift, Share2 } from "lucide-react";
+import { Check, Copy, Gift } from "lucide-react";
+import { ShareMenu } from "@/components/share/ShareMenu";
 import { WhatsAppIcon } from "@/components/share/BrandIcons";
 import { IconBox } from "@/components/ui/IconBox";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
@@ -26,19 +27,6 @@ export function InviteCard({ link, stats }: { link: string; stats: Stats }) {
     setCopied(true);
     toast("toast.linkCopied");
     setTimeout(() => setCopied(false), 2500);
-  }
-
-  async function share() {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: "Zareguzo", text: message });
-        return;
-      } catch {
-        // cancelled: fall through to nothing
-        return;
-      }
-    }
-    await copy();
   }
 
   return (
@@ -75,9 +63,7 @@ export function InviteCard({ link, stats }: { link: string; stats: Stats }) {
         >
           <WhatsAppIcon className="h-5 w-5 text-[#1DA851]" /> {t("referral.card.whatsapp")}
         </a>
-        <button type="button" onClick={share} className="btn-secondary gap-2" data-testid="invite-share">
-          <Share2 aria-hidden className="h-4 w-4" /> {t("referral.card.share")}
-        </button>
+        <ShareMenu url={link} text={message} testId="invite-share" />
       </div>
 
       <dl className="mt-6 grid grid-cols-3 gap-2 sm:gap-3" data-testid="invite-stats">
